@@ -1,0 +1,44 @@
+import { computed } from '@angular/core';
+import { useIntervalFn, useMounted, useNow } from '@core/browser';
+import { isBusinessHoursTimezoneKnown, resolveBusinessHoursState } from '@shared/utils/business-hours';
+import { useStoreSettings } from './use-store-settings';
+
+/**
+ * THE reader for the ``BUSINESS_HOURS`` extra_setting — weekly
+ * schedule plus a live, timezone-correct open/closed state.
+ *
+ * Fail-open chrome: no setting, or an ``Intl``-unknown timezone, all
+ * resolve to ``hasData === false`` and every consumer renders nothing —
+ * a data hiccup never breaks the page.
+ *
+ * The open/closed check is minute-accurate in the STORE's timezone
+ * (see ``resolveBusinessHoursState``) on a ``useNow`` minute tick, so
+ * a visitor's local clock never shifts the badge.
+ *
+ * The clock-dependent fields (``today``, ``todayHours``, ``isOpen``) are
+ * ``null`` on the server and through hydration, and fill in once the
+ * component has mounted. Pages are served from the page cache for minutes
+ * after they were rendered, so a server-side clock is stale by the time
+ * the visitor reads it (and at every opening time, closing time and
+ * midnight it contradicts the client's, which is a hydration mismatch).
+ * The schedule, timezone and ``hasData`` do not depend on the clock and
+ * stay in the server HTML.
+ */
+export function useBusinessHours() {
+  const { businessHours: hours } = useStoreSettings();
+
+  const now = useNow({ scheduler: (update) => useIntervalFn(update, 60_000) });
+
+  const mounted = useMounted();
+
+  const state = computed(() => (mounted() && hours() ? resolveBusinessHoursState(hours()!, now()) : null));
+
+  return {
+    hasData: computed(() => hours() !== null && isBusinessHoursTimezoneKnown(hours()!)),
+    schedule: computed(() => hours()?.schedule ?? null),
+    timezone: computed(() => hours()?.timezone ?? null),
+    today: computed(() => state()?.day ?? null),
+    todayHours: computed(() => state()?.todayHours ?? null),
+    isOpen: computed(() => state()?.isOpen ?? null),
+  };
+}

@@ -1,0 +1,19 @@
+<ui-page-grid
+  as="ul"
+  [rootClass]="cx('grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-6', rootClass())"
+  [rootAttrs]="rootAttrs()"
+>
+  @for (product of items(); track product.id; let index = $index) {
+    <app-product-card
+      [product]="product"
+      [showAddToCartButton]="showAddToCart()"
+      [rootAttrs]="{ 'data-phone-hidden': phoneHidden(phoneLimit(), index) }"
+    />
+  }
+  @if (categories().length) {
+    <ng-container
+      [uiDynamic]="PageSectionProductsCategoryTile"
+      [uiDynamicProps]="{ ...tile(), categories: categories() }"
+    />
+  }
+</ui-page-grid>

@@ -1,0 +1,74 @@
+@if (vm(); as vm) {
+  <ui-form
+    [schema]="vm.schema"
+    [state]="vm.state"
+    [handleSubmit]="event => vm.onSubmit(event)"
+    rootClass="flex flex-col gap-5"
+    (errored)="scrollToFirstFormError($event)"
+  >
+    <ui-alert color="neutral" variant="subtle" icon="i-lucide-calendar">
+      <ng-template uiSlot="description">
+        @if (offer().deadline) {
+          <app-translated-text [i18n]="vm.i18n" keypath="deadline" tag="span">
+            <ng-template uiSlot="date">
+              <app-shop-time
+                [datetime]="offer().deadline!"
+                [locale]="vm.locale()"
+                day="numeric"
+                month="long"
+                year="numeric"
+                rootClass="font-semibold"
+              />
+            </ng-template>
+          </app-translated-text>
+        }
+        @else {
+          <span>{{ vm.t('not_delivered') }}</span>
+        }
+      </ng-template>
+    </ui-alert>
+    @if (vm.refund() !== null) {
+      <p>{{ vm.t('gift_card_refund', { amount: vm.$i18n.n(vm.refund()!, 'currency') }) }}</p>
+    }
+    <!-- A fieldset names the group: a `ui-form-field` label would be a <label
+         for> its own id, which every checkbox inside inherits, so they
+         would share one id and take the question as their name. The
+         field stays for the group's error. -->
+    @if (vm.state.lines.length) {
+      <fieldset>
+        <legend class="mb-1 text-sm font-medium text-default">{{ vm.t('items') }}</legend>
+        <ui-form-field [name]="'lines'">
+          <ul class="flex flex-col divide-y divide-default">
+            @for (line of vm.state.lines; track line.item; let index = $index) {
+              <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+                <ui-checkbox
+                  [id]="`withdrawal-line-${line.item}`"
+                  [label]="line.name"
+                  rootClass="min-h-11 min-w-0 flex-1 items-center"
+                  [(modelValue)]="line.selected"
+                />
+                <ui-form-field [name]="`lines.${index}.quantity`">
+                  <ui-input-number
+                    [min]="1"
+                    [max]="line.max"
+                    [disabled]="!line.selected"
+                    rootClass="w-32"
+                    [rootAttrs]="{ 'aria-label': vm.t('quantity_of', { name: line.name }) }"
+                    [(modelValue)]="line.quantity"
+                  />
+                </ui-form-field>
+              </li>
+            }
+          </ul>
+        </ui-form-field>
+      </fieldset>
+    }
+    <ui-form-field [label]="vm.t('full_name')" [name]="'fullName'" [required]="true">
+      <ui-input autocomplete="name" [(modelValue)]="vm.state.fullName" />
+    </ui-form-field>
+    <ui-form-field [label]="vm.t('reason')" [hint]="vm.t('optional')" [name]="'reason'">
+      <ui-textarea [rows]="3" [rootAttrs]="{ maxlength: 1000 }" [(modelValue)]="vm.state.reason" />
+    </ui-form-field>
+    <ui-button type="submit" [label]="vm.t('continue')" size="lg" [block]="true" />
+  </ui-form>
+}

@@ -1,0 +1,15 @@
+<ui-select-menu
+  [modelValue]="modelValue()"
+  [items]="options()"
+  [placeholder]="placeholder()"
+  [clear]="clear()"
+  [name]="name()"
+  [disabled]="disabled()"
+  [icon]="icon()"
+  [size]="size()"
+  [color]="color()"
+  valueKey="value"
+  [rootClass]="rootClass()"
+  [rootAttrs]="{ ...rootAttrs(), 'aria-label': accessibleName() }"
+  (modelValueChange)="pick($event)"
+/>

@@ -1,0 +1,70 @@
+@if (mounted()) {
+  @if (hasItems()) {
+    <section
+      [attr.aria-labelledby]="hideTitle() ? undefined : 'recently-viewed-title'"
+      [attr.aria-label]="hideTitle() ? heading() || i18n.t('title') : undefined"
+      class="w-full max-w-full space-y-4 overflow-hidden"
+      [class]="cx(rootClass())"
+      [uiAttrs]="rootAttrs()"
+    >
+      @if (!hideTitle()) {
+        <header class="flex items-center justify-between gap-3">
+          <h2
+            id="recently-viewed-title"
+            [attr.data-builder-text]="mark.text('/heading')"
+            class="text-xl font-semibold text-primary-950 dark:text-primary-50"
+          >{{ heading() || i18n.t('title') }}</h2>
+        </header>
+      }
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <ui-carousel
+          #listElementRef
+          [items]="visibleItems()"
+          [ui]="carouselUI"
+          [arrows]="false"
+          align="start"
+          [dragFree]="true"
+          containScroll="trimSnaps"
+          rootClass="w-full max-w-full md:mx-auto"
+        >
+          <ng-template uiSlot="default" let-item="item" let-index="index">
+            <a
+              [uiLinkTo]="localePath({ path: urls.productUrl(item.id, item.slug ?? '') })"
+              class="group flex h-full flex-col gap-2 rounded-lg border border-neutral-200 bg-white p-3 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary-500 dark:border-neutral-800 dark:bg-neutral-900"
+              (click)="selectItem(index)"
+            >
+              <div class="relative aspect-square overflow-hidden rounded-md bg-neutral-50 dark:bg-neutral-800">
+                <app-img-with-fallback
+                  [src]="item.mainImagePath ?? undefined"
+                  [width]="280"
+                  [height]="280"
+                  fit="contain"
+                  [background]="'ffffff'"
+                  sizes="xs:50vw md:33vw lg:20vw xxl:256px"
+                  densities="x1 x2"
+                  rootClass="size-full object-contain transition-transform duration-200 group-hover:scale-105"
+                  [rootAttrs]="{ alt: item.name, loading: 'lazy' }"
+                />
+              </div>
+              <p class="line-clamp-2 text-sm font-medium text-primary-950 dark:text-primary-50">{{ item.name }}</p>
+              @if (item.finalPrice != null) {
+                <p class="text-sm font-semibold text-secondary-600 dark:text-secondary-400">{{ nuxtApp.$i18n.n(pricing(item).price ?? 0, 'currency') }}</p>
+              }
+              @if (pricing(item).perUnit) {
+                <app-product-price-per-unit
+                  [amount]="pricing(item).perUnit!.amount"
+                  [per]="pricing(item).perUnit!.per"
+                  rootClass="text-sm text-secondary-600 dark:text-secondary-400"
+                />
+              }
+            </a>
+          </ng-template>
+        </ui-carousel>
+      }
+    </section>
+  }
+}
+@else {
+  <!-- Not drawn on the server: the history is the browser's, and an empty shell swapped for the
+       carousel would flash an empty heading. The placeholder keeps the layout neutral. -->
+}

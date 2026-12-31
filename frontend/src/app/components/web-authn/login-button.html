@@ -1,0 +1,14 @@
+<!-- A passkey or a security key: the browser offers whichever the
+     shopper has. `type="button"`: it sits beside the sign-in form,
+     and must never submit it. -->
+<ui-button
+  icon="i-lucide-key-round"
+  [label]="i18n.t('webauthn.login')"
+  [loading]="passkeyLogin.loading()"
+  color="neutral"
+  variant="outline"
+  size="lg"
+  [block]="true"
+  type="button"
+  (click)="passkeyLogin.login()"
+/>

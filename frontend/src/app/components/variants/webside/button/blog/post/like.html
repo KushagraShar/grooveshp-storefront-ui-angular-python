@@ -1,0 +1,22 @@
+@if (vm(); as vm) {
+  @if (vm.offered()) {
+    @let name = vm.buttonLabel();
+    <ui-button
+      [label]="name.label"
+      [icon]="vm.liked() ? 'i-heroicons-hand-thumb-up-solid' : 'i-heroicons-hand-thumb-up'"
+      [size]="size()"
+      [color]="vm.getColor()"
+      [variant]="variant()"
+      [square]="true"
+      [ui]="vm.mergedUI()"
+      [rootClass]="rootClass()"
+      [rootAttrs]="{ ...rootAttrs(), 'aria-label': name['aria-label'], title: name.title }"
+      (click)="vm.toggleFavourite()"
+    />
+  }
+  @if (vm.signInOpen()) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-webside-account-login-form-modal [(modelValue)]="vm.signInOpen" />
+    }
+  }
+}

@@ -1,0 +1,8 @@
+[
+  {"id": 1, "name": "hero-charging", "size": [1920, 1080], "el": "Ασύρματη βάση φόρτισης σε γραφείο", "en": "A wireless charging stand on a desk"},
+  {"id": 2, "name": "hero-audio", "size": [1920, 1080], "el": "Ακουστικά πάνω σε ξύλινο ράφι", "en": "Headphones on a wooden shelf"},
+  {"id": 3, "name": "hero-home", "size": [1920, 1080], "el": "Σαλόνι με ζεστό φως", "en": "A living room in warm light"},
+  {"id": 4, "name": "storefront", "size": [1600, 1200], "el": "Η βιτρίνα του καταστήματος", "en": "The shop window"},
+  {"id": 5, "name": "workbench", "size": [1600, 1200], "el": "Ο πάγκος των δοκιμών", "en": "The test bench"},
+  {"id": 6, "name": "portrait-kostas", "size": [600, 600], "el": "Ο Κώστας, πελάτης μας", "en": "Kostas, a customer"}
+]

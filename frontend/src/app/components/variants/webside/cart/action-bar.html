@@ -1,0 +1,22 @@
+<div
+  data-dock="bar"
+  data-dock-flush
+  data-dock-until-lg
+  class="fixed inset-x-0 bottom-(--dock-floor) z-40 flex h-[calc(var(--dock-bar-height)+var(--dock-floor-pad))] items-center border-t border-gray-200 bg-white/95 px-4 pb-(--dock-floor-pad) shadow-lg backdrop-blur-sm lg:hidden dark:border-gray-700 dark:bg-gray-900/95"
+>
+  <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4">
+    <!-- The total keeps its room: the button's words give way, on two lines. -->
+    <div class="flex shrink-0 flex-col">
+      <span class="text-xs text-toned">{{ i18n.t('total') }}</span>
+      <span class="text-lg font-bold text-primary-600 tabular-nums dark:text-primary-400">{{ i18n.n(total(), 'currency') }}</span>
+    </div>
+    <ui-button
+      [to]="localePath('checkout')"
+      [disabled]="blocked()"
+      [color]="blocked() ? 'warning' : 'secondary'"
+      [icon]="blocked() ? undefined : 'i-lucide-lock'"
+      size="xl"
+      [rootClass]="blocked() ? 'min-w-0 text-center text-sm/tight text-balance' : 'shrink-0'"
+    >{{ blocked() ? i18n.t('fix') : i18n.t('checkout') }}</ui-button>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+<!-- The room under a trail at the top of a page is that place's, not the trail's. -->
+@if (part() && crumbs()) {
+  <div
+    class="w-full text-start [&>nav]:mb-0"
+    [class]="cx(rootClass())"
+    [uiAttrs]="{ ...mark(part()), ...rootAttrs() }"
+  >
+    @if (drawn(); as trail) {
+      <ng-container [uiDynamic]="trail.component" [uiDynamicProps]="trail.props" />
+    }
+    @else {
+      <ng-container [ngTemplateOutlet]="template()" />
+    }
+  </div>
+}
+@else if (part() && onCanvas) {
+  @defer (on immediate; hydrate on interaction; hydrate when true) {
+    <app-page-section-element-empty-note [rootClass]="rootClass()" [rootAttrs]="{ ...mark(part()), ...rootAttrs() }">{{ i18n.t(trail?.crumbs() ? 'builder_canvas.trail_not_shown' : 'builder_canvas.no_trail') }}</app-page-section-element-empty-note>
+  }
+}

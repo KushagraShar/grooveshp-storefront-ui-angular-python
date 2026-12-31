@@ -1,0 +1,38 @@
+@if (state(); as vm) {
+  @if (vm.blogTags() && vm.blogTags()!.count > 0) {
+    <div role="region" [attr.aria-label]="vm.t('tags')" class="row-start-1 hidden md:row-start-2 lg:grid">
+      <div class="flex gap-4 md:flex-col">
+        <div class="grid items-center md:justify-center">
+          <h3 class="flex items-center gap-2 text-center text-2xl font-bold"><ui-icon [name]="'i-heroicons-tag'" /> {{ vm.t('tags') }}</h3>
+        </div>
+        <label class="sr-only" for="search">{{ vm.t('search.title') }}</label>
+        <ui-input
+          [id]="'search'"
+          [name]="'search'"
+          icon="i-heroicons-magnifying-glass-20-solid"
+          color="neutral"
+          [trailing]="false"
+          variant="outline"
+          [placeholder]="`${vm.t('search.title')}...`"
+          rootClass="hidden md:grid"
+          [(modelValue)]="vm.searchQuery"
+        />
+        @if (vm.filteredTags() && vm.filteredTags()!.length > 0) {
+          <ul class="grid max-h-80 items-center overflow-y-auto md:max-h-none md:gap-4">
+            @for (tag of vm.filteredTags()!; track tag.id) {
+              <li>
+                <ui-button
+                  color="neutral"
+                  variant="solid"
+                  icon="i-heroicons-hashtag"
+                  [label]="extractTranslated(tag, 'name', vm.locale())"
+                  rootClass="flex w-full items-center"
+                />
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+}

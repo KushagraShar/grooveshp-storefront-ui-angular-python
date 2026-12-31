@@ -1,0 +1,29 @@
+@if (vm(); as vm) {
+  <div
+    id="nuxt-loading-indicator"
+    role="progressbar"
+    [attr.aria-label]="vm.t('aria.loading')"
+    [attr.aria-valuenow]="vm.isLoading() ? Math.round(vm.progress()) : undefined"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-hidden]="!vm.isLoading()"
+    [style]="{
+      position: 'fixed',
+      top: 0,
+      right: 0,
+      left: 0,
+      pointerEvents: 'none',
+      width: 'auto',
+      height: `${height()}px`,
+      opacity: vm.isLoading() ? 1 : 0,
+      background: color() || undefined,
+      backgroundSize: `${(100 / vm.progress()) * 100}% auto`,
+      transform: `scaleX(${vm.progress()}%)`,
+      transformOrigin: 'left',
+      transition: 'transform 0.1s, height 0.4s, opacity 0.4s',
+      zIndex: 999999
+    }"
+  >
+    <ng-content />
+  </div>
+}

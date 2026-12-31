@@ -1,0 +1,221 @@
+<ui-container [rootClass]="cx('flex flex-col pb-12 lg:pb-22', rootClass())" [rootAttrs]="rootAttrs()">
+  @if (pageAnchor.heading()) {
+    <ui-primitive [as]="pageAnchor.heading()!" rootClass="sr-only">{{ searchPage.query() ? i18n.t('title_query', { query: searchPage.query() }) : i18n.t('title') }}</ui-primitive>
+  }
+  <div class="mx-auto mt-5 w-full max-w-205 lg:mt-7">
+    <ui-input
+      icon="i-heroicons-magnifying-glass"
+      [placeholder]="i18n.t('placeholder')"
+      [autofocus]="true"
+      [ui]="{
+        base: 'h-13 rounded-full ps-12 text-base font-semibold lg:h-16 lg:ps-13 lg:text-[1.1875rem]',
+        leading: 'ps-4.5 lg:ps-5',
+        leadingIcon: 'size-5 lg:size-6',
+        trailing: 'gap-2 pe-2.5'
+      }"
+      rootClass="w-full"
+      [rootAttrs]="{ 'aria-label': i18n.t('title') }"
+      [(modelValue)]="searchPage.draft"
+      (modelValueChange)="searchPage.commitDraft()"
+    >
+      <ng-template uiSlot="trailing">
+        @if (searchPage.draft()) {
+          <ui-button
+            icon="i-heroicons-x-mark"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            [rootAttrs]="{ 'aria-label': i18n.t('clear') }"
+            (click)="searchPage.search('')"
+          />
+        }
+        @else {
+          <ui-icon [name]="'i-heroicons-magnifying-glass'" rootClass="size-5 shrink-0 text-dimmed" [rootAttrs]="{ 'data-slot': 'trailingIcon' }" />
+        }
+      </ng-template>
+    </ui-input>
+  </div>
+  @if (trendingQueries().length) {
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+      <span class="text-[0.8125rem] font-semibold text-muted">{{ i18n.t('trending') }}</span>
+      @for (term of trendingQueries(); track term) {
+        <ui-button
+          [to]="searchPage.linkTo({ query: term })"
+          color="neutral"
+          variant="outline"
+          size="xs"
+          [label]="term"
+          rootClass="text-[0.8125rem]"
+        />
+      }
+    </div>
+  }
+  @if (searchPage.hasQuery()) {
+    <div class="mt-8 flex items-end justify-between gap-4 border-b border-default lg:mt-11">
+      <ui-tabs
+        [modelValue]="searchPage.tab()"
+        [items]="tabItems()"
+        [content]="false"
+        variant="link"
+        color="neutral"
+        [ui]="{ list: 'gap-6 border-0', trigger: `px-1 pb-3 text-[0.9375rem] font-semibold`, indicator: `h-0.5` }"
+        (modelValueChange)="searchPage.selectTab($event)"
+      >
+        <ng-template uiSlot="trailing" let-item="item">
+          <ui-badge
+            [label]="String(item.badge)"
+            [color]="item.value === searchPage.tab() ? 'primary' : 'neutral'"
+            [variant]="item.value === searchPage.tab() ? 'solid' : 'soft'"
+            size="sm"
+          />
+        </ng-template>
+      </ui-tabs>
+      <div class="hidden items-center gap-2 pb-2 lg:flex">
+        <p class="text-sm text-muted">
+          <app-translated-text [i18n]="i18n" keypath="results" [plural]="searchPage.openCount()">
+            <ng-template uiSlot="count">{{ searchPage.openCount() }}</ng-template>
+            <ng-template uiSlot="query">
+              <strong class="text-highlighted">“{{ searchPage.query() }}”</strong>
+            </ng-template>
+          </app-translated-text>
+        </p>
+        <ui-select
+          [modelValue]="searchPage.limit()"
+          [items]="limitOptions()"
+          valueKey="value"
+          [ui]="{ base: 'h-9 rounded-full ps-3.5 font-semibold ring-default md:text-sm' }"
+          [rootAttrs]="{ 'aria-label': i18n.t('per_page_label') }"
+          (modelValueChange)="searchPage.changeLimit($event)"
+        />
+      </div>
+    </div>
+    @if (searchPage.openCount()) {
+      <div role="status" class="mt-5 hidden gap-3 rounded-[0.875rem] bg-(--ui-info-soft) px-4 py-3.5 text-info lg:flex">
+        <ui-icon [name]="'i-heroicons-sparkles'" rootClass="mt-0.5 size-5 shrink-0" />
+        <div class="flex flex-col gap-0.5 text-sm">
+          <strong>{{ searchPage.relaxedQuery() ? i18n.t('relaxed', { query: searchPage.relaxedQuery()! }) : i18n.t('forgiving.title') }}</strong>
+          <span class="text-toned">{{ i18n.t('forgiving.body') }}</span>
+        </div>
+      </div>
+    }
+    @if (searchPage.pending() && !searchPage.openCount()) {
+      <div class="mt-6 grid grid-cols-2 gap-3.5 lg:grid-cols-3 lg:gap-6">
+        @for (i of countTo(6); track i) {
+          <app-product-card-skeleton />
+        }
+      </div>
+    }
+    @else if (searchPage.noResults()) {
+      <ui-empty
+        icon="i-heroicons-magnifying-glass-minus"
+        [title]="i18n.t('empty.title')"
+        [description]="i18n.t('empty.description', { query: searchPage.query() })"
+        rootClass="mt-10"
+      />
+    }
+    @else if (searchPage.tab() === 'products') {
+      <div class="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
+        <div class="flex flex-col gap-10">
+          <!-- No products, but guides: say so, and the guides beside it
+               show at every width rather than on a desk only. -->
+          @if (searchPage.emptyTab()) {
+            <ui-empty
+              icon="i-heroicons-magnifying-glass-minus"
+              [title]="i18n.t('empty_products.title')"
+              [description]="i18n.t('empty_products.description', { query: searchPage.query() })"
+            />
+          }
+          @else if (searchPage.emptyPage()) {
+            <ui-empty
+              icon="i-heroicons-magnifying-glass-minus"
+              [title]="i18n.t('empty_page.title')"
+              [actions]="[{ label: i18n.t('empty_page.first'), color: 'neutral', to: searchPage.pageLink(1) }]"
+            />
+          }
+          @else {
+            <ol #listElementRef class="grid grid-cols-2 gap-3.5 lg:grid-cols-3 lg:gap-6">
+              @for (product of searchPage.products()?.results ?? []; track product.id; let index = $index) {
+                <app-product-card
+                  [product]="product"
+                  [imgLoading]="index > 5 ? 'lazy' : 'eager'"
+                  (click.capture)="searchPage.onProductClick(product, index)"
+                />
+              }
+            </ol>
+          }
+          @if (searchPage.productCount() > searchPage.limit()) {
+            <app-products-pagination
+              [page]="searchPage.page()"
+              [total]="searchPage.productCount()"
+              [itemsPerPage]="searchPage.limit()"
+              [to]="searchPage.pageLink"
+            />
+          }
+        </div>
+        @if (searchPage.asideGuides().length) {
+          <aside
+            class="flex-col gap-3"
+            [class]="searchPage.productCount() ? ['hidden', 'lg:flex'] : 'flex'"
+            [attr.aria-labelledby]="'search-guides-heading'"
+          >
+            <h2 id="search-guides-heading" class="text-[0.9375rem] font-extrabold text-highlighted">{{ i18n.t('from_guides') }}</h2>
+            @for (post of searchPage.asideGuides(); track post.id; let index = $index) {
+              <app-search-guide-card [post]="post" (clicked)="searchPage.onGuideClick(post, index)" />
+            }
+          </aside>
+        }
+      </div>
+    }
+    @else {
+      <div class="mt-6 flex flex-col gap-10">
+        <!-- No guides, but products: say so, and open them. -->
+        @if (searchPage.emptyTab()) {
+          <ui-empty
+            icon="i-heroicons-magnifying-glass-minus"
+            [title]="i18n.t('empty_guides.title')"
+            [description]="i18n.t('empty_guides.description', { query: searchPage.query() })"
+            [actions]="[
+              {
+                label: i18n.t('empty_guides.show_products'),
+                color: 'neutral',
+                onClick: () => searchPage.selectTab('products')
+              }
+            ]"
+          />
+        }
+        @else if (searchPage.emptyPage()) {
+          <ui-empty
+            icon="i-heroicons-magnifying-glass-minus"
+            [title]="i18n.t('empty_page.title')"
+            [actions]="[{ label: i18n.t('empty_page.first'), color: 'neutral', to: searchPage.pageLink(1) }]"
+          />
+        }
+        @else {
+          <ul class="grid gap-3 lg:grid-cols-2">
+            @for (post of searchPage.guides()?.results ?? []; track post.id; let index = $index) {
+              <li>
+                <app-search-guide-card [post]="post" (clicked)="searchPage.onGuideClick(post, index)" />
+              </li>
+            }
+          </ul>
+        }
+        @if (searchPage.guideCount() > searchPage.limit()) {
+          <app-products-pagination
+            [page]="searchPage.page()"
+            [total]="searchPage.guideCount()"
+            [itemsPerPage]="searchPage.limit()"
+            [to]="searchPage.pageLink"
+          />
+        }
+      </div>
+    }
+  }
+  @else {
+    <ui-empty
+      icon="i-heroicons-magnifying-glass"
+      [title]="i18n.t('start.title')"
+      [description]="i18n.t('start.description')"
+      rootClass="mt-12"
+    />
+  }
+</ui-container>

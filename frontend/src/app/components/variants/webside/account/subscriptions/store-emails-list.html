@@ -1,0 +1,44 @@
+@if (emailPreferences.error()) {
+  <ui-alert
+    color="error"
+    variant="soft"
+    icon="i-heroicons-exclamation-triangle"
+    [title]="i18n.t('error.title')"
+    [description]="i18n.t('error.description')"
+  />
+}
+@else {
+  @for (group of emailPreferences.groups(); track group.name) {
+    <div class="space-y-4">
+      <div class="flex items-center gap-3">
+        <ui-icon
+          [name]="group.name === 'emails' ? 'i-heroicons-envelope' : 'i-heroicons-shopping-bag'"
+          rootClass="size-6 shrink-0 text-primary"
+        />
+        <h3 class="text-lg font-semibold text-default">{{ i18n.t(`${group.name}.title`) }}</h3>
+        @if (group.name === 'emails') {
+          <ui-badge variant="soft" color="neutral" size="sm">{{ group.types.length }}</ui-badge>
+        }
+      </div>
+      <p class="text-sm text-muted">{{ i18n.t(`${group.name}.description`) }}</p>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        @for (type of group.types; track type.key) {
+          <ui-card variant="subtle" rootClass="h-full">
+            <div class="flex items-center justify-between gap-4">
+              <h4 class="min-w-0 text-base font-semibold wrap-anywhere text-default">{{ type.title }}</h4>
+              <ui-switch
+                [modelValue]="type.enabled"
+                [loading]="emailPreferences.saving() === type.key"
+                [disabled]="emailPreferences.saving() !== null"
+                color="success"
+                size="md"
+                [rootAttrs]="{ 'aria-label': type.title }"
+                (modelValueChange)="emailPreferences.setEnabled(type.key, $event)"
+              />
+            </div>
+          </ui-card>
+        }
+      </div>
+    </div>
+  }
+}

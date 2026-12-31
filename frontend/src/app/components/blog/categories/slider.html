@@ -1,0 +1,66 @@
+<!-- `min-w-0`: at `md` this becomes a flex container whose carousel
+     child cannot shrink below its own min-content, so without it the row
+     grows past a 768px viewport and the whole page scrolls sideways. -->
+<div class="grid min-w-0 gap-2 md:flex" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+  @if (categories().length > 0) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <ui-carousel
+        [items]="categories()"
+        [ui]="{ item: 'flex basis-[33%] md:basis-[17%]' }"
+        rootClass="overflow-hidden md:w-full"
+        [rootAttrs]="{ 'aria-label': i18n.t('carousel.categories') }"
+      >
+        <ng-template uiSlot="default" let-item="item">
+          <ui-button
+            [label]="text.contentShorten(
+              extractTranslated(item, 'name', i18n.locale()),
+              0,
+              device.isMobileOrTablet() ? 6 : 10
+            )"
+            [to]="localePath({ name: 'blog-category-id-slug', params: { id: item?.id, slug: item?.slug } })"
+            color="secondary"
+            size="xl"
+            rootClass="w-full p-2! font-bold"
+          >
+            <ng-template uiSlot="leading">
+              @if (item?.icon) {
+                <ui-icon
+                  [name]="item.icon"
+                  rootClass="size-[25px] text-primary-100"
+                  [rootAttrs]="{ 'aria-label': extractTranslated(item, 'name', i18n.locale()) }"
+                />
+              }
+              @else {
+                <app-img-with-fallback
+                  fit="fill"
+                  [format]="'svg'"
+                  [height]="25"
+                  [src]="item?.mainImagePath"
+                  [width]="25"
+                  quality="80"
+                  [modifiers]="{ position: 'entropy' }"
+                  rootClass="aspect-square"
+                  [rootAttrs]="{ alt: extractTranslated(item, 'name', i18n.locale()) }"
+                />
+              }
+            </ng-template>
+            <!-- No `text-primary-100` here: this is a SOLID secondary
+                             button, and it would replace the button's own
+                             `--ui-on-secondary` (white) with zinc-100, under AA on a
+                             16px label in dark. -->
+            <span>{{ text.contentShorten(extractTranslated(item, 'name', i18n.locale()), 0, device.isMobileOrTablet() ? 6 : 10) }}</span>
+          </ui-button>
+        </ng-template>
+      </ui-carousel>
+    }
+  }
+  @if (showAllButton()) {
+    <ui-button
+      [to]="localePath('blog-categories')"
+      size="sm"
+      color="neutral"
+      variant="outline"
+      [label]="device.isMobileOrTablet() ? i18n.t('all') : i18n.t('see_all')"
+    />
+  }
+</div>

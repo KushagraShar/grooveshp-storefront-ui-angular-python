@@ -1,0 +1,47 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (photo()) {
+  <div
+    class="mx-auto w-full max-w-8xl lg:grid lg:grid-cols-2 lg:gap-8 lg:px-8"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <!-- `sizes` names a breakpoint (`lg:50vw`): a bare `50vw` is read as a
+         size of 50 in a screen that does not exist. Lazy, so a phone, where
+         the panel is hidden, never fetches the photo. -->
+    <aside
+      class="relative hidden overflow-hidden rounded-xl lg:sticky lg:top-24 lg:mt-4 lg:block lg:h-[calc(100dvh-8rem)] lg:min-h-96 lg:self-start"
+    >
+      <app-img-with-fallback
+        [src]="photo()"
+        [width]="960"
+        [height]="1080"
+        sizes="lg:50vw"
+        fit="cover"
+        rootClass="absolute inset-0 size-full object-cover"
+        [rootAttrs]="{ alt: '', loading: 'lazy' }"
+      />
+      @if (tagline()) {
+        <div
+          aria-hidden="true"
+          class="absolute inset-0 bg-linear-to-t from-inverted/90 via-inverted/0 via-45% to-inverted/15"
+        ></div>
+      }
+      @if (tagline()) {
+        <p class="absolute inset-x-0 bottom-0 p-8 text-3xl/tight font-bold text-balance text-inverted">{{ tagline() }}</p>
+      }
+    </aside>
+    <div class="min-w-0">
+      <app-storefront-auth-page>
+        <ng-container [ngTemplateOutlet]="defaultSlot()" />
+      </app-storefront-auth-page>
+    </div>
+  </div>
+}
+@else {
+  <app-storefront-auth-page>
+    <ng-container [ngTemplateOutlet]="defaultSlot()" />
+  </app-storefront-auth-page>
+}

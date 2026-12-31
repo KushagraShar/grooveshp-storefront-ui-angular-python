@@ -1,0 +1,15 @@
+<app-webside-page-wrapper [rootClass]="cx('flex flex-col gap-4 md:gap-8', rootClass())" [rootAttrs]="rootAttrs()">
+  <app-webside-page-title [text]="i18n.t('title')" rootClass="text-center capitalize" />
+  <div class="flex flex-col items-center justify-end sm:flex-row">
+    <span class="text-sm text-primary-950 dark:text-primary-50">{{ i18n.t('description') }}</span>
+    <ui-button
+      [label]="i18n.t('login')"
+      [to]="localePath(authLinks.authLink('account-login'))"
+      color="secondary"
+      size="md"
+      type="button"
+      variant="link"
+    />
+  </div>
+  <app-webside-account-provider-signup />
+</app-webside-page-wrapper>

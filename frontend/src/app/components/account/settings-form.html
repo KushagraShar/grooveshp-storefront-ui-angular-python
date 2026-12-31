@@ -1,0 +1,120 @@
+@if (state(); as vm) {
+  <ui-form
+    #formRef
+    [id]="'accountSettingsForm'"
+    [schema]="vm.schema"
+    [state]="vm.state"
+    [handleSubmit]="vm.onSubmit"
+    rootClass="flex flex-col gap-6 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+    [rootAttrs]="{ 'aria-label': vm.t('form.label') }"
+    (errored)="scrollToFirstFormError($event)"
+  >
+    <div class="flex flex-wrap items-center gap-4">
+      <ui-avatar
+        [src]="vm.avatarSrc()"
+        [alt]="vm.avatarName()"
+        [ui]="{ root: 'bg-volt', fallback: 'font-display font-bold text-on-volt' }"
+        rootClass="size-18 shrink-0 text-2xl"
+      />
+      <div class="flex flex-wrap items-center gap-2">
+        <ui-file-upload accept="image/jpeg,image/png" [interactive]="false" [(modelValue)]="vm.avatarFile">
+          <ng-template uiSlot="default" let-open="open">
+            <ui-button
+              [label]="vm.t('avatar.upload')"
+              [loading]="vm.isAvatarBusy()"
+              color="neutral"
+              variant="outline"
+              (click)="open()"
+            />
+          </ng-template>
+        </ui-file-upload>
+        @if (vm.user()?.mainImagePath) {
+          <ui-button
+            [label]="vm.t('avatar.remove')"
+            [disabled]="vm.isAvatarBusy()"
+            color="neutral"
+            variant="ghost"
+            (click)="vm.patchAvatar('', vm.t('avatar.removed'))"
+          />
+        }
+      </div>
+    </div>
+    <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+      <ui-form-field [label]="vm.t('form.first_name')" [name]="'firstName'" [required]="true">
+        <ui-input autocomplete="given-name" type="text" rootClass="w-full" [(modelValue)]="vm.state.firstName" />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.last_name')" [name]="'lastName'" [required]="true">
+        <ui-input autocomplete="family-name" type="text" rootClass="w-full" [(modelValue)]="vm.state.lastName" />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.username')" [name]="'username'">
+        <ui-input autocomplete="username" type="text" rootClass="w-full" [(modelValue)]="vm.state.username" />
+      </ui-form-field>
+      <app-form-phone-input
+        [label]="vm.t('form.phone')"
+        [name]="'phone'"
+        [followCountry]="vm.formCountry()?.alpha2"
+        [(modelValue)]="vm.state.phone"
+        [(country)]="vm.phonePick"
+      />
+      <ui-form-field [label]="vm.t('form.birth_date')" [name]="'birthDate'">
+        <ui-input-date
+          [readonly]="!vm.hydrated()"
+          icon="i-lucide-calendar"
+          rootClass="w-full"
+          [(modelValue)]="vm.calendarDate"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.language')" [name]="'languageCode'" [description]="vm.t('form.language_help')">
+        <ui-select
+          [name]="'languageCode'"
+          [items]="vm.languageOptions()"
+          [disabled]="vm.languageOptions().length < 2"
+          valueKey="value"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.languageCode"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.country')" [name]="'country'">
+        <ui-select
+          [name]="'country'"
+          autocomplete="country"
+          valueKey="value"
+          [items]="vm.countryOptions()"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.country"
+          (modelValueChange)="vm.onCountryChange($event)"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.city')" [name]="'city'">
+        <ui-input autocomplete="address-level2" type="text" rootClass="w-full" [(modelValue)]="vm.state.city" />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.region')" [name]="'region'">
+        <app-region-picker
+          [label]="vm.t('form.region')"
+          [items]="vm.regionOptions()"
+          [retry]="vm.retryRegions()"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.region"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.zipcode')" [name]="'zipcode'">
+        <ui-input autocomplete="postal-code" type="text" rootClass="w-full" [(modelValue)]="vm.state.zipcode" />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.address')" [name]="'address'">
+        <ui-input autocomplete="address-line1" type="text" rootClass="w-full" [(modelValue)]="vm.state.address" />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.place')" [name]="'place'">
+        <ui-input autocomplete="address-level3" type="text" rootClass="w-full" [(modelValue)]="vm.state.place" />
+      </ui-form-field>
+    </div>
+    <ui-button
+      [loading]="vm.isSubmitting()"
+      [disabled]="vm.isSubmitting()"
+      [label]="vm.t('form.submit')"
+      type="submit"
+      color="neutral"
+      size="lg"
+      rootClass="max-sm:w-full max-sm:justify-center sm:self-start"
+    />
+  </ui-form>
+}

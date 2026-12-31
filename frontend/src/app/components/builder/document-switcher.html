@@ -1,0 +1,11 @@
+<ui-select-menu
+  [items]="items()"
+  valueKey="value"
+  color="neutral"
+  variant="ghost"
+  [searchInput]="{ placeholder: i18n.t('search') }"
+  [ui]="{ content: 'min-w-64' }"
+  [rootClass]="rootClass()"
+  [rootAttrs]="{ 'aria-label': i18n.t('label') }"
+  [(modelValue)]="selected"
+/>

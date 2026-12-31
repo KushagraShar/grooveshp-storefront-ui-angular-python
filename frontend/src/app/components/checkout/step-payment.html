@@ -1,0 +1,125 @@
+<div class="flex flex-col gap-6">
+  <section
+    [attr.aria-labelledby]="paymentHeadingId"
+    class="flex flex-col gap-5 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+  >
+    <h2 [attr.id]="paymentHeadingId" class="font-display text-[1.375rem] font-bold text-highlighted">{{ i18n.t('form.payment_method') }}</h2>
+    <ui-form
+      [id]="CHECKOUT_STEP_FORM_ID[CHECKOUT_STEP.payment]"
+      [state]="formState()"
+      [schema]="schema()"
+      [handleSubmit]="event => onFormSubmit()"
+      rootClass="flex flex-col gap-4"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <ui-form-field [name]="'payWay'" [ui]="{ container: 'mt-0' }">
+        <ui-radio-group
+          [items]="items()"
+          [legend]="i18n.t('form.payment_method')"
+          [disabled]="isSubmitting()"
+          variant="card"
+          color="secondary"
+          size="lg"
+          [ui]="PAY_WAY_UI"
+          rootClass="w-full"
+          [(modelValue)]="formState().payWay"
+        >
+          <ng-template uiSlot="label" let-item="item">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex min-w-0 items-center gap-3">
+                @if (item.mainImagePath) {
+                  <app-img-with-fallback
+                    [src]="item.mainImagePath"
+                    [width]="24"
+                    [height]="24"
+                    fit="contain"
+                    [format]="'svg'"
+                    [background]="'transparent'"
+                    densities="x1 x2"
+                    rootClass="size-6 shrink-0 object-contain"
+                    [rootAttrs]="{ alt: '' }"
+                  />
+                }
+                @else {
+                  <ui-icon [name]="item.icon" rootClass="size-5 shrink-0 text-toned" />
+                }
+                <span class="font-semibold text-highlighted">{{ item.title }}</span>
+              </span>
+              @if (item.isCard) {
+                <span class="flex shrink-0 flex-wrap justify-end gap-1.5 max-sm:hidden">
+                  @for (brand of CARD_BRANDS; track brand) {
+                    <ui-badge [label]="brand" color="neutral" variant="outline" size="sm" rootClass="font-semibold" />
+                  }
+                </span>
+              }
+              <!-- The quoted fee shows for a card provider too, beside its
+                   brands. -->
+              @if (item.hasCost) {
+                <span class="shrink-0 font-mono font-semibold text-highlighted"> +{{ i18n.n(item.cost!, 'currency') }}</span>
+              }
+            </div>
+          </ng-template>
+          <ng-template uiSlot="description" let-item="item">
+            <div class="ps-8">
+              @if (item.description) {
+                <div
+                  class="pay-way-text text-sm text-toned"
+                  [innerHTML]="trustedHtml(htmlContent.sanitize(item.description, item.embeddedVideos))"
+                ></div>
+              }
+              @if (item.freeThresholdHint) {
+                <p class="mt-1 text-sm font-medium text-toned">{{ item.freeThresholdHint }}</p>
+              }
+              @if (item.value === formState().payWay && finishLine()) {
+                <p class="mt-3 flex items-start gap-2 text-sm text-toned"><ui-icon [name]="'i-lucide-lock'" rootClass="mt-0.5 size-4 shrink-0" /> {{ finishLine() }}</p>
+              }
+            </div>
+          </ng-template>
+          <!-- Operator-authored, so sanitised like every other WYSIWYG
+               field (`sanitizeRichHtml`, same helper the blog body and
+               product description use). Overriding the slot rather than
+               letting `descriptionKey` render it as plain text, which
+               would print the `<div>` wrapper TinyMCE stores. -->
+        </ui-radio-group>
+      </ui-form-field>
+      @if (hasInstructions()) {
+        <ui-collapsible [(open)]="instructionsOpen">
+          <ng-template uiSlot="content">
+            <div
+              class="pay-way-text mt-2 rounded-lg border border-default bg-elevated/50 p-3 text-sm"
+              [innerHTML]="trustedHtml(selectedInstructions())"
+            ></div>
+          </ng-template>
+          <ui-button
+            color="neutral"
+            variant="subtle"
+            size="md"
+            [block]="true"
+            type="button"
+            leadingIcon="i-lucide-info"
+            [label]="i18n.t('form.payment_instructions')"
+            trailingIcon="i-lucide-chevron-down"
+            [ui]="INSTRUCTIONS_TRIGGER_UI"
+            rootClass="group"
+          />
+        </ui-collapsible>
+      }
+    </ui-form>
+  </section>
+  <section
+    [attr.aria-labelledby]="reviewHeadingId"
+    class="flex flex-col gap-5 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+  >
+    <h2 [attr.id]="reviewHeadingId" class="font-display text-[1.375rem] font-bold text-highlighted">{{ i18n.t('review') }}</h2>
+    <app-checkout-review-summary [formState]="formState()" />
+    @if (newsletterConsent()) {
+      <app-checkout-consent-opt-in
+        [name]="'newsletter'"
+        [consent]="newsletterConsent()!"
+        [(modelValue)]="newsletterWanted"
+      />
+    }
+    <app-legal-guarantee-reminder />
+    <app-checkout-terms-notice purchase="order" [changed]="legalTextsChanged()" />
+  </section>
+</div>

@@ -1,0 +1,22 @@
+@if (title() || field()) {
+  <app-page-section-band
+    [heading]="title()"
+    padding="sm"
+    [texts]="{ heading: '/title' }"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <!-- Measured, not centred: the band left-aligns its heading, so a
+           centred field would sit away from the title above it. -->
+      @if (field()) {
+        <div [uiAttrs]="field()!.mark" class="w-full max-w-2xl">
+          <ng-container
+            [uiDynamic]="searchField().component"
+            [uiDynamicProps]="searchField().props({ placeholder: field()!.placeholder })"
+          />
+        </div>
+      }
+    </ng-template>
+  </app-page-section-band>
+}

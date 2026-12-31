@@ -1,0 +1,29 @@
+@if (state(); as vm) {
+  <ui-form
+    [schema]="vm.schema"
+    [state]="{ newPassword1: vm.newPassword1(), newPassword2: vm.newPassword2(), key: String(vm.key) }"
+    [handleSubmit]="vm.onSubmit"
+    rootClass="flex flex-col gap-4"
+    (errored)="scrollToFirstFormError($event)"
+  >
+    @if (vm.hasError()) {
+      <ui-alert
+        color="error"
+        variant="soft"
+        icon="i-lucide-circle-alert"
+        [title]="vm.t('error.title')"
+        [description]="vm.t('error.description')"
+        [close]="true"
+        (openChange)="vm.hasError.set(false)"
+      />
+    }
+    <ui-form-field [name]="'newPassword1'" [label]="vm.t('new_password')" [required]="true">
+      <app-form-password-input [rootAttrs]="{ autocomplete: 'new-password' }" [(modelValue)]="vm.newPassword1" />
+      <app-form-password-strength-meter [password]="vm.newPassword1()" />
+    </ui-form-field>
+    <ui-form-field [name]="'newPassword2'" [label]="vm.t('repeat_password')" [required]="true">
+      <app-form-password-input [rootAttrs]="{ autocomplete: 'new-password' }" [(modelValue)]="vm.newPassword2" />
+    </ui-form-field>
+    <ui-button [label]="vm.t('submit')" [loading]="vm.isSubmitting()" size="lg" [block]="true" type="submit" />
+  </ui-form>
+}

@@ -1,0 +1,28 @@
+<div role="status" class="flex flex-col gap-4">
+  <ui-alert
+    color="success"
+    variant="subtle"
+    icon="i-lucide-circle-check"
+    [title]="i18n.t('title')"
+    [description]="i18n.t('emailed', { email: statement().email })"
+  />
+  <p class="text-sm text-muted">{{ i18n.t('sent_at') }} <app-shop-time
+    [datetime]="statement().submittedAt"
+    [locale]="i18n.locale()"
+    day="numeric"
+    month="long"
+    year="numeric"
+    hour="2-digit"
+    minute="2-digit"
+  /></p>
+  @if (giftCard()) {
+    <p>{{ giftCard()!.status === zGiftCardWithdrawalStatusEnum.enum.SUBMITTED ? i18n.t('gift_card_blocked', { amount: nuxtApp.$i18n.n(giftCard()!.refundAmount, 'currency') }) : giftCard()!.statusDisplay }}</p>
+  }
+  @if (lines().length) {
+    <ul class="flex flex-col gap-1">
+      @for (line of lines(); track line.item) {
+        <li class="font-semibold">{{ line.quantity }} × {{ line.name }}</li>
+      }
+    </ul>
+  }
+</div>

@@ -1,0 +1,14 @@
+<div class="z-10 grid md:flex md:h-full md:flex-col md:items-center">
+  <ui-dropdown-menu
+    [items]="items()"
+    [ui]="{ item: 'text-primary-800 dark:text-primary-200' }"
+    rootClass="md:h-full"
+  >
+    <ui-button
+      [label]="selectedOrderingLabel()"
+      color="neutral"
+      variant="outline"
+      trailingIcon="i-heroicons-chevron-down-20-solid"
+    />
+  </ui-dropdown-menu>
+</div>

@@ -1,0 +1,40 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-account-page-header [title]="vm.t('title')" [lead]="vm.t('lead')" />
+    @if (vm.supportedFactors().length) {
+      @if (!vm.authenticators()) {
+        <app-account-load-error [message]="vm.t('two_step.load_error')" (retry)="vm.load()" />
+      }
+      @else {
+        <app-account-section
+          [title]="vm.t('two_step.title')"
+          [description]="vm.twoStepSummary()"
+          [rootAttrs]="{ id: 'two-step' }"
+        >
+          <app-account-security-two-step />
+        </app-account-section>
+        @if (vm.supports('webauthn')) {
+          <app-account2-fa-web-authn-list [rootAttrs]="{ id: 'passkeys' }" />
+        }
+      }
+    }
+    <app-account-section
+      [title]="vm.t('password.title')"
+      [description]="vm.hasCurrentPassword() ? vm.t('password.set') : vm.t('password.unset')"
+      [rootAttrs]="{ id: 'password' }"
+    >
+      <ng-template uiSlot="actions">
+        <ui-button
+          [label]="vm.hasCurrentPassword() ? vm.t('password.change') : vm.t('password.create')"
+          [to]="vm.localePath('account-password-change')"
+          color="neutral"
+          variant="outline"
+          size="sm"
+        />
+      </ng-template>
+    </app-account-section>
+    <app-account-email-manage [rootAttrs]="{ id: 'emails' }" />
+    <app-account-sessions-manage [rootAttrs]="{ id: 'devices' }" />
+    <app-account-providers-manage [rootAttrs]="{ id: 'connected-accounts' }" />
+  </div>
+}

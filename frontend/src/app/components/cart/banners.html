@@ -1,0 +1,39 @@
+<div class="flex flex-col gap-3">
+  @if (qualified()) {
+    <ui-alert
+      color="success"
+      variant="soft"
+      icon="i-lucide-truck"
+      [title]="i18n.t('unlocked_title')"
+      [description]="progress()?.threshold ? i18n.t('unlocked_description', { threshold: i18n.n(progress()!.threshold!, 'currency') }) : i18n.t('unlocked_by_offer')"
+    />
+  }
+  @else {
+    <app-shipping-free-shipping-notice />
+  }
+  @for (miss of nearMisses(); track `miss-${miss.promotionId}`) {
+    <div class="flex items-center gap-3 rounded-xl bg-volt px-4 py-3 text-sm font-medium text-on-volt">
+      <ui-icon [name]="'i-lucide-sparkles'" rootClass="size-4 shrink-0" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+      <div class="flex min-w-0 flex-col gap-2">
+        @if (miss.rewardProducts.length) {
+          <p>{{ i18n.t('near_miss_reward', { name: miss.name }, miss.rewardProducts.length) }}</p>
+        }
+        @else if (miss.remainingQuantity !== null) {
+          <p>{{ i18n.t('near_miss_quantity', { count: miss.remainingQuantity, name: miss.name }, miss.remainingQuantity) }}</p>
+        }
+        @else if (miss.remainingAmount !== null) {
+          <p>{{ i18n.t('near_miss', { amount: i18n.n(miss.remainingAmount, 'currency'), name: miss.name }) }}</p>
+        }
+        @if (miss.rewardProducts.length) {
+          <ul class="flex flex-wrap gap-x-4 gap-y-2">
+            @for (product of miss.rewardProducts.slice(0, REWARD_CHIP_LIMIT); track product.id) {
+              <li class="min-w-0">
+                <app-offers-product-chip [product]="product" [named]="true" />
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+</div>

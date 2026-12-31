@@ -1,0 +1,10 @@
+[data-form-late] {
+  animation: form-late 1ms 6s forwards;
+}
+
+@keyframes form-late {
+  to {
+    max-height: none;
+    visibility: visible;
+  }
+}

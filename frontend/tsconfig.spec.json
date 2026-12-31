@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "noEmit": true,
+    "paths": {
+      "@core/*": ["./src/app/core/*"],
+      "@ui/*": ["./src/app/ui/*"],
+      "@shared/*": ["./src/app/shared/*"],
+      "@app/*": ["./src/app/*"],
+      "@tests/*": ["./tests/*"],
+      "zod": ["./src/app/vendor/zod-jitless.ts"]
+    }
+  },
+  "include": ["tests/**/*.ts", "src/**/*.d.ts", "src/app/plugins/plugin-table.ts"]
+}

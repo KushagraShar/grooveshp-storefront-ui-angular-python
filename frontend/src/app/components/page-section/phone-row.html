@@ -1,0 +1,17 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (row()) {
+  <div
+    [attr.role]="wide() ? undefined : 'region'"
+    [attr.aria-label]="wide() ? undefined : label() || i18n.t('label')"
+    [attr.tabindex]="wide() ? undefined : 0"
+    class="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current max-sm:relative max-sm:-mx-(--band-gutter,1rem) max-sm:-my-px max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-(--band-gutter,1rem) max-sm:scrollbar-none max-sm:overflow-x-auto max-sm:px-(--band-gutter,1rem) max-sm:py-px"
+  >
+    <ng-container [ngTemplateOutlet]="defaultSlot()" />
+  </div>
+}
+@else {
+  <ng-container [ngTemplateOutlet]="defaultSlot()" />
+}

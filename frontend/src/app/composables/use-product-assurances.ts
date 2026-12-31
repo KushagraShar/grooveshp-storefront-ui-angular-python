@@ -1,0 +1,232 @@
+import { computed } from '@angular/core';
+import { useApp } from '@core/app-context';
+import { toValue } from '@core/reactivity';
+import type { MaybeSignal } from '@core/reactivity';
+import { useRequestHeaders } from '@core/request';
+import type { RouteLocationRaw } from '@core/routing/route-location';
+import { useCartStore } from '@app/stores/cart';
+import { formatDeliveryDate } from '@app/utils/delivery-date';
+import { useAnswerExpiry } from './use-answer-expiry';
+import { useApi } from './use-api';
+import { useStoreAssuranceFacts } from './use-store-assurance-facts';
+import type { PayWayMark } from './use-store-assurance-facts';
+import { useStoreFeature } from './use-store-feature';
+import { useStorePreference } from './use-store-preference';
+
+export interface ProductAssuranceRow {
+  kind: 'delivery' | 'payment' | 'returns';
+  icon: string;
+  text: string;
+  /**
+   * The date the order is expected, worded as an estimate, under the row's
+   * text when that text says something else (the delivery days). Without a
+   * second line to sit under, the estimate is the text itself.
+   */
+  estimate?: string;
+  /** The line under the text, when the row has one. */
+  note?: string;
+  /**
+   * What the row's shipping line (its `note`, or its `text` when it has none)
+   * may say on this page, so its place holds the longest of them from the
+   * first paint and the cart's words move nothing (`ProductAssuranceLine`).
+   */
+  room?: ShippingLineRoom;
+  /** The ways to pay, one mark each: the payment row's own list. */
+  marks?: PayWayMark[];
+  to?: RouteLocationRaw;
+}
+
+export interface ShippingLineRoom {
+  /** What the server says to everyone: the product's own price. */
+  standing: string;
+  /** What a cart on its way to free delivery would say. */
+  cart: string;
+}
+
+/**
+ * The purchase assurances under the product page's buy button: how long
+ * delivery takes, what shipping the product costs, how the shopper can pay and
+ * for how long they can return it.
+ *
+ * ONE reader for every design: both product pages draw the rows this
+ * returns, and a design's own templates fetch nothing. The facts are the
+ * store's (`useStoreAssuranceFacts`, which the `store_assurances` band reads
+ * too); this picks the product page's three rows from them, and each hides
+ * when its fact is missing (no delivery days entered, no active pay way, no
+ * return window), so a store never promises what it has not said. The whole
+ * box is the store's `productAssurances` preference, and needs the cart: a
+ * browse-only store promises no delivery.
+ *
+ * The delivery row also states the day the order is expected when Django
+ * has one (`estimate.estimatedDelivery`, null when the cheapest rate states
+ * no days): "Estimated delivery by Thu 17/12", an estimate and never a
+ * promise. The date is Django's; this only prints it.
+ *
+ * The delivery row also says what shipping THIS product costs
+ * (`GET /api/shipping/product/<id>`, Django's price of a cart holding it
+ * alone, as checkout would charge it): "shipping from 1,99 € · free over
+ * 39,90 €", or that it ships free. It is the note under the delivery days,
+ * or the row's own text for a store that entered none, and never sits under
+ * the ways to pay, where it would read as a cash-on-delivery fee. It is
+ * left out when Django has no price for it (the store ships nowhere, no
+ * carrier takes it, or the request failed).
+ *
+ * That line keeps its place for as long as the page is open; only its words
+ * change. The page is cached and says the same to everyone, and the shopper's
+ * cart arrives in the browser: one with a free-shipping route is then told its
+ * own distance ("12 € to go"), or that it ships free, in the same line. A
+ * product that ships free by itself says so whatever the cart holds.
+ *
+ * `coversFreeShipping` is whether the row states what shipping costs, so the
+ * product page draws no notice of its own beside it. It rests on the
+ * product's price alone, never on the cart, so nothing appears or goes away
+ * when the cart arrives.
+ */
+export async function useProductAssurances(productId: MaybeSignal<number | string>) {
+  const { $i18n } = useApp();
+  const preferred = useStorePreference('productAssurances');
+  const label = computed(() => $i18n.t('product_assurances.label'));
+
+  // A store that turned the box off asks for nothing.
+  if (!preferred()) {
+    return { rows: computed<ProductAssuranceRow[]>(() => []), label, coversFreeShipping: computed(() => false) };
+  }
+
+  const { cart } = useCartStore();
+  /** The route to free shipping of a cart that holds something: an empty one is the visitor's without a cart. */
+  const cartProgress = computed(() => (cart()?.items.length ? cart()!.freeShippingProgress : null));
+
+  const cartEnabled = useStoreFeature('cart');
+  // Made before the first `await`, while the component instance is current.
+  const answerExpiry = useAnswerExpiry();
+  // Both start before either is awaited: after an `await` there is no injection
+  // context, and a request started then is not released with the component.
+  const [facts, answer] = await Promise.all([
+    useStoreAssuranceFacts(),
+    useApi(() => `/api/shipping/product/${toValue(productId)}`, {
+      key: () => `shipping:product:${toValue(productId)}`,
+      headers: useRequestHeaders(),
+      enabled: cartEnabled,
+    }),
+  ]);
+
+  /** The answer's date holds only until `estimatedDeliveryValidUntil`. */
+  const { data: shipping } = answer;
+  const hasPassed = answerExpiry(() => [shipping()?.estimate?.estimatedDeliveryValidUntil], answer);
+
+  // Money carries its currency (Django's estimate, the cart): format in it, not the page's.
+  const money = (value: number, currency: string) => $i18n.n(value, { key: 'currency', currency });
+
+  /** What shipping this product costs, in a line, the same for everyone. */
+  const standingLine = computed(() => {
+    const estimate = shipping()?.estimate;
+    if (!estimate) return undefined;
+    if (estimate.free) return $i18n.t('product_assurances.ships_free');
+    const price = money(estimate.price, estimate.currency);
+    return estimate.freeShippingThreshold === null
+      ? $i18n.t('product_assurances.shipping_from', { price })
+      : $i18n.t('product_assurances.shipping_from_free_over', {
+          price,
+          amount: money(estimate.freeShippingThreshold, estimate.currency),
+        });
+  });
+
+  /** How far the shopper's cart is from free shipping, when it has a route there. */
+  const cartLine = computed(() => {
+    const progress = cartProgress();
+    if (!progress) return undefined;
+    if (progress.free) return $i18n.t('product_assurances.cart_ships_free');
+    if (progress.remainingAmount !== null) {
+      return $i18n.t('product_assurances.cart_amount_left', {
+        amount: money(progress.remainingAmount, cart()!.currency),
+      });
+    }
+    return progress.remainingQuantity === null
+      ? undefined
+      : $i18n.t(
+          'product_assurances.cart_items_left',
+          { count: progress.remainingQuantity },
+          progress.remainingQuantity,
+        );
+  });
+
+  const shippingLine = computed(() => {
+    if (standingLine() === undefined || shipping()?.estimate?.free) return standingLine();
+    return cartLine() ?? standingLine()!;
+  });
+
+  /** The place of the line: none for one whose words never change. */
+  const room = computed<ShippingLineRoom | undefined>(() => {
+    const estimate = shipping()?.estimate;
+    if (!estimate || estimate.free || standingLine() === undefined) return undefined;
+    return {
+      standing: standingLine()!,
+      cart: $i18n.t('product_assurances.cart_amount_left', {
+        amount: money(estimate.freeShippingThreshold ?? estimate.price, estimate.currency),
+      }),
+    };
+  });
+
+  /** The day the order is expected, worded as an estimate; none when Django has none. */
+  const estimateLine = computed(() => {
+    const date = shipping()?.estimate?.estimatedDelivery;
+    return date && !hasPassed(shipping()?.estimate?.estimatedDeliveryValidUntil)
+      ? $i18n.t('product_assurances.delivery_estimate', { date: formatDeliveryDate(date, $i18n.locale()) })
+      : undefined;
+  });
+
+  const delivery = computed<ProductAssuranceRow | null>(() => {
+    const days = facts()?.deliveryDays;
+    const shipping = shippingLine();
+    const estimate = estimateLine();
+    if (!days) {
+      const text = estimate ?? shipping;
+      if (text === undefined) return null;
+      return {
+        kind: 'delivery',
+        icon: 'i-lucide-truck',
+        text,
+        note: estimate === undefined ? undefined : shipping,
+        room: room(),
+      };
+    }
+
+    const { min, max } = days;
+    // A delivery the store makes only to some regions says which.
+    const regions = new Intl.ListFormat($i18n.locale(), { type: 'conjunction' }).format(days.regions);
+    const text = days.regions.length
+      ? min === max
+        ? $i18n.t('product_assurances.delivery_days_in', { count: min, regions }, min)
+        : $i18n.t('product_assurances.delivery_range_in', { min, max, regions })
+      : min === max
+        ? $i18n.t('product_assurances.delivery_days', { count: min }, min)
+        : $i18n.t('product_assurances.delivery_range', { min, max });
+    return { kind: 'delivery', icon: 'i-lucide-truck', text, estimate, note: shipping, room: room() };
+  });
+
+  const payment = computed<ProductAssuranceRow | null>(() => {
+    const marks = facts()?.payWayMarks;
+    return marks?.length
+      ? { kind: 'payment', icon: 'i-lucide-credit-card', text: $i18n.t('product_assurances.payment_secure'), marks }
+      : null;
+  });
+
+  const returns = computed<ProductAssuranceRow | null>(() => {
+    const days = facts()?.returnDays;
+    if (!days) return null;
+    return {
+      kind: 'returns',
+      icon: 'i-lucide-undo-2',
+      text: $i18n.t('product_assurances.returns', { count: days }, days),
+      to: facts()?.returnPolicy,
+    };
+  });
+
+  const rows = computed<ProductAssuranceRow[]>(() => [delivery(), payment(), returns()].filter((row) => row !== null));
+
+  return {
+    rows,
+    label,
+    coversFreeShipping: computed(() => standingLine() !== undefined),
+  };
+}

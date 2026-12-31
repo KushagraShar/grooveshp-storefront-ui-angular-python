@@ -1,0 +1,80 @@
+/*
+ * «Εκ φύσεως Φυτειάς» — the tenant variant's colour roles.
+ *
+ * For the ekfyseosfyteias variant components alone (its header, footer
+ * and blog pages). Every variant component paints through these roles, never through a
+ * literal hex, so light and dark mode are one decision made here.
+ *
+ * Light values come from the co-op's logo: the sage disc (#b1bd99), the
+ * black φ, the apricot berries (#d09870). Every text/ground pair below is
+ * WCAG AA (≥ 4.5:1), measured: the site is checked with AChecker and WAVE
+ * as part of its EU-funding (ΕΣΠΑ) compliance evidence. A part of a page in the
+ * other scheme (`.light` / `.dark`, a dark band) takes that scheme's.
+ *
+ * The page builder's sections are the shared ones: what this design gives them
+ * is the bands' own tokens at the end (`utils/band-ground.ts`).
+ */
+html,
+html .light {
+  --fy-ground: #f2f3ec;
+  --fy-raised: #e4e8d8;
+  --fy-surface: #ffffff;
+  --fy-sage: #b1bd99;
+  --fy-text: #1c1a17;
+  --fy-text-muted: #524a45;
+  --fy-eyebrow: #4a5636;
+  --fy-ink-band: #1c1a17;
+  --fy-on-ink: #f2f3ec;
+  --fy-on-ink-muted: #c7cabb;
+  --fy-accent: #d09870;
+  --fy-on-accent: #1c1a17;
+  --fy-accent-text: #7a4f2f;
+  --fy-chip: #dfe4cf;
+  --fy-rule: rgb(28 26 23 / 30%);
+  --fy-rule-on-ink: rgb(242 243 236 / 32%);
+  --fy-focus: #1d4f91;
+}
+
+html.dark,
+html .dark {
+  --fy-ground: #1d201a;
+  --fy-raised: #262a22;
+  --fy-surface: #2c3027;
+  --fy-sage: #2f3826;
+  --fy-text: #f2f3ec;
+  --fy-text-muted: #c7cabb;
+  --fy-eyebrow: #b1bd99;
+  --fy-ink-band: #11120f;
+  --fy-on-ink: #f2f3ec;
+  --fy-on-ink-muted: #c7cabb;
+  --fy-accent: #d09870;
+  --fy-on-accent: #1c1a17;
+  --fy-accent-text: #e0b48f;
+  --fy-chip: #3d4a2a;
+  --fy-rule: rgb(242 243 236 / 28%);
+  --fy-rule-on-ink: rgb(242 243 236 / 32%);
+  --fy-focus: #8fb4e8;
+}
+
+/*
+ * The bands of the page builder's sections: the dark sage (the light one is
+ * the store's own primary), the cards and the apricot as a fill. Also on a part
+ * forced into a scheme (`.light` / `.dark`), which takes that scheme's. The
+ * muted and ink grounds live in the store's theme (`--ds-theme-ground`,
+ * `--ds-theme-ink`).
+ */
+html,
+html .light {
+  --ds-band-primary: var(--ui-color-primary-400);
+  --ds-band-card: #ffffff;
+  --ds-band-accent: #d09870;
+  --ds-on-band-accent: #1c1a17;
+  --ds-band-accent-hover: color-mix(in srgb, var(--ds-band-accent) 85%, var(--ui-text-highlighted));
+}
+
+html.dark,
+html .dark {
+  --ds-band-primary: #2f3826;
+  --ds-band-card: #2c3027;
+  --ds-band-accent-hover: color-mix(in srgb, var(--ds-band-accent) 85%, var(--ui-text-highlighted));
+}

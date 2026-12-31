@@ -1,0 +1,21 @@
+.product-fade-enter-active {
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+}
+
+.product-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-fade-enter-active {
+    transition: none;
+  }
+
+  .product-fade-enter-from {
+    opacity: 1;
+    transform: none;
+  }
+}

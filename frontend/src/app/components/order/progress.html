@@ -1,0 +1,23 @@
+@if (reached() > 0) {
+  <div class="flex flex-col gap-2">
+    <ol
+      class="grid grid-cols-5 gap-1.5"
+      [attr.aria-label]="i18n.t('label', { reached: reached(), total: ORDER_FLOW.length })"
+    >
+      @for (step of ORDER_FLOW; track step; let index = $index) {
+        <li class="flex flex-col gap-2" [attr.aria-current]="index + 1 === reached() ? 'step' : undefined">
+          <span class="h-1.5 rounded-full" [class]="index < reached() ? 'bg-secondary' : 'bg-accented'"></span>
+          @if (labels()) {
+            <span
+              class="text-xs font-medium max-sm:sr-only"
+              [class]="index < reached() ? 'text-highlighted' : 'text-toned'"
+            >{{ i18n.t(`steps.${step}`) }}</span>
+          }
+        </li>
+      }
+    </ol>
+    @if (labels() && current()) {
+      <p class="text-xs font-medium text-highlighted sm:hidden" aria-hidden="true">{{ i18n.t(`steps.${current()!}`) }}</p>
+    }
+  </div>
+}

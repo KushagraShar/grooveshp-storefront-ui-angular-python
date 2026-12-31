@@ -1,0 +1,38 @@
+<ui-form
+  [schema]="passwordChange.schema()"
+  [state]="passwordChange.state"
+  [handleSubmit]="event => onSubmit()"
+  rootClass="flex max-w-md flex-col gap-4"
+  (errored)="scrollToFirstFormError($event)"
+>
+  @if (passwordChange.hasCurrentPassword()) {
+    <ui-form-field [label]="i18n.t('current')" [name]="'current_password'" [required]="true">
+      <app-form-password-input
+        [rootAttrs]="{ autocomplete: 'current-password' }"
+        [(modelValue)]="passwordChange.state.current_password"
+      />
+    </ui-form-field>
+  }
+  <ui-form-field [label]="i18n.t('new')" [name]="'new_password'" [required]="true">
+    <app-form-password-input
+      [rootAttrs]="{ autocomplete: 'new-password' }"
+      [(modelValue)]="passwordChange.state.new_password"
+    />
+    <app-form-password-strength-meter [password]="passwordChange.state.new_password" />
+  </ui-form-field>
+  <ui-form-field [label]="i18n.t('confirm')" [name]="'confirm_password'" [required]="true">
+    <app-form-password-input
+      [rootAttrs]="{ autocomplete: 'new-password' }"
+      [(modelValue)]="passwordChange.state.confirm_password"
+    />
+  </ui-form-field>
+  <div class="flex flex-wrap items-center gap-2 pt-2">
+    <ui-button
+      [label]="passwordChange.hasCurrentPassword() ? i18n.t('submit.change') : i18n.t('submit.set')"
+      [loading]="passwordChange.isSubmitting()"
+      type="submit"
+      color="neutral"
+    />
+    <ui-button [label]="i18n.t('cancel')" [to]="localePath('account-security')" color="neutral" variant="ghost" />
+  </div>
+</ui-form>

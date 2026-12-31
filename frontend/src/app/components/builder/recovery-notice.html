@@ -1,0 +1,23 @@
+@if (kept().length) {
+  <div class="flex flex-col gap-2 border-b border-default p-3">
+    @for (entry of kept(); track entry.key) {
+      @let key = entry.key;
+      @let recovery = entry.recovery;
+      @let changedSince = entry.changedSince;
+      <ui-alert
+        icon="i-lucide-history"
+        color="warning"
+        variant="subtle"
+        [title]="i18n.t('title')"
+        [actions]="[
+          { label: i18n.t('restore'), color: 'neutral', variant: 'solid', onClick: () => restore(key, recovery) },
+          { label: i18n.t('discard'), color: 'neutral', variant: 'ghost', onClick: () => forget(key) }
+        ]"
+      >
+        <ng-template uiSlot="description">{{ i18n.t('kept') }}
+          <app-time-text [datetime]="recovery.keptAt" [locale]="i18n.locale()" dateStyle="medium" timeStyle="short" />.
+          @if (changedSince) {{{ i18n.t('changedSince') }}}</ng-template>
+      </ui-alert>
+    }
+  </div>
+}

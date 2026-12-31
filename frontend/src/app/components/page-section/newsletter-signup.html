@@ -1,0 +1,224 @@
+@if (state(); as vm) {
+  <!-- The bold look (`look: 'bold'`): on a desk a band between two rules (`band-ruled`),
+       88px below the band above when its shell lays bands out open, the
+       promise left and the form right (at most 480px); on a phone a bordered
+       card with the form under the promise. The heading is heavier, and an
+       accent heading takes `--ds-accent-heading`. The same signup, texts and
+       outcome states as the band below; only the layout differs. -->
+  @if (look() === 'bold' && vm.available()) {
+    <section
+      data-newsletter-section
+      class="w-full pt-11 lg:band-ruled lg:pt-0"
+      [class]="cx(
+        vm.openFlow ? 'lg:mt-22 lg:border-t!' : 'lg:mt-0',
+        surface()! === 'muted' ? 'lg:bg-(--ds-theme-ground,var(--ui-bg-muted))' : 'lg:bg-default',
+        rootClass()
+      )"
+      [uiAttrs]="rootAttrs()"
+    >
+      <ui-container>
+        <div
+          class="flex flex-col gap-2.5 rounded-xl border border-default px-4 py-5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-12 lg:gap-y-6 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:py-12"
+          [class]="surface()! === 'muted' ? BAND_MUTED : 'bg-default'"
+        >
+          <div class="flex flex-col gap-2 lg:flex-[1_1_22.5rem]">
+            <h2
+              [attr.data-builder-text]="vm.mark.text('/heading')"
+              class="font-display text-[1.375rem]/[1.25] font-extrabold text-balance wrap-break-word lg:text-[1.875rem]/[1.2]"
+              [class]="headingColor() === 'accent' ? 'text-(--ds-accent-heading)' : 'text-highlighted'"
+            >{{ heading() || vm.t('heading') }}</h2>
+            <p
+              [attr.data-builder-text]="vm.mark.text('/description')"
+              class="text-[0.9375rem]/normal text-pretty text-muted lg:text-lg/normal"
+            >{{ description() || vm.t('description') }}</p>
+          </div>
+          <div class="mt-1 w-full lg:mt-0 lg:max-w-120 lg:flex-[1_1_22.5rem]">
+            @if (vm.outcome() === 'pending_confirmation') {
+              <div role="status" class="flex items-start gap-3">
+                <ui-icon [name]="'i-heroicons-envelope-open'" rootClass="mt-0.5 size-6 shrink-0 text-success" />
+                <div class="flex flex-col gap-1">
+                  <p class="font-semibold text-highlighted">{{ vm.t('sent.title') }}</p>
+                  <p class="text-sm text-muted">{{ vm.t('sent.description') }}</p>
+                </div>
+              </div>
+            }
+            @else if (vm.outcome() === 'already_subscribed') {
+              <div role="status" class="flex items-start gap-3">
+                <ui-icon [name]="'i-heroicons-check-circle'" rootClass="mt-0.5 size-6 shrink-0 text-success" />
+                <div class="flex flex-col items-start gap-1">
+                  <p class="font-semibold text-highlighted">{{ vm.t('already.title') }}</p>
+                  <p class="text-sm text-muted">{{ vm.t('already.description') }}</p>
+                  <ui-link
+                    [to]="vm.localePath('account-subscriptions')"
+                    rootClass="text-sm text-(--ui-primary-text) underline underline-offset-2 hover:text-(--ui-primary-text)/80"
+                  >{{ vm.t('already.manage') }}</ui-link>
+                </div>
+              </div>
+            }
+            @else {
+              <ui-form
+                [schema]="vm.schema"
+                [state]="vm.state"
+                [handleSubmit]="vm.onSubmit"
+                rootClass="flex flex-col gap-3"
+              >
+                <div class="flex flex-col gap-2.5 lg:flex-row lg:items-start lg:gap-2">
+                  <ui-form-field
+                    [name]="'email'"
+                    [label]="vm.t('email_label')"
+                    [ui]="HIDDEN_LABEL_FIELD_UI"
+                    rootClass="flex-1"
+                  >
+                    <ui-input
+                      type="email"
+                      autocomplete="email"
+                      size="xl"
+                      [placeholder]="placeholder() || vm.t('placeholder')"
+                      [ui]="{ base: 'h-auto min-h-12' }"
+                      rootClass="w-full"
+                      [(modelValue)]="vm.state.email"
+                    />
+                  </ui-form-field>
+                  <ui-button
+                    type="submit"
+                    [label]="buttonText() || vm.t('submit')"
+                    [loading]="vm.submitting()"
+                    color="secondary"
+                    size="xl"
+                    trailingIcon="i-heroicons-arrow-right"
+                    rootClass="min-h-12 shrink-0 justify-center px-5 text-[0.9375rem] font-semibold"
+                  >
+                    @if (vm.mark.onCanvas) {
+                      <ng-template uiSlot="default" let-ui="ui">
+                        <span
+                          [attr.data-builder-text]="vm.mark.text('/buttonText')"
+                          data-slot="label"
+                          [class]="ui.label()"
+                        >{{ buttonText() || vm.t('submit') }}</span>
+                      </ng-template>
+                    }
+                  </ui-button>
+                </div>
+                <ui-form-field [name]="'consent'">
+                  <ui-checkbox [ui]="{ label: 'text-sm/relaxed text-muted' }" [(modelValue)]="vm.state.consent">
+                    <ng-template uiSlot="label">{{ vm.consent().before }}<ui-link
+                        [to]="vm.localePath('privacy-policy')"
+                        rootClass="text-(--ui-primary-text) underline underline-offset-2 hover:text-(--ui-primary-text)/80"
+                      >{{ vm.consent().privacy }}</ui-link>{{ vm.consent().after }}</ng-template>
+                  </ui-checkbox>
+                </ui-form-field>
+                @if (vm.errorMessage()) {
+                  <p role="alert" class="text-sm whitespace-pre-line text-error">{{ vm.errorMessage() }}</p>
+                }
+              </ui-form>
+            }
+          </div>
+        </div>
+      </ui-container>
+    </section>
+  }
+  @else if (vm.available()) {
+    <app-page-section-band
+      [surface]="surface()!"
+      [rootClass]="rootClass()"
+      [rootAttrs]="{ ...rootAttrs(), 'data-newsletter-section': '' }"
+    >
+      <ng-template uiSlot="header">
+        <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
+          <div class="flex max-w-2xl flex-col gap-2">
+            <h2
+              [attr.data-builder-text]="vm.mark.text('/heading')"
+              class="font-display text-2xl font-semibold tracking-tight text-balance wrap-break-word md:text-3xl"
+              [class]="headingColor() === 'accent' ? 'text-accent' : 'text-highlighted'"
+            >{{ heading() || vm.t('heading') }}</h2>
+            <p
+              [attr.data-builder-text]="vm.mark.text('/description')"
+              class="text-base text-pretty text-muted md:text-lg"
+            >{{ description() || vm.t('description') }}</p>
+          </div>
+          <div class="w-full md:max-w-md">
+            @if (vm.outcome() === 'pending_confirmation') {
+              <div role="status" class="flex items-start gap-3">
+                <ui-icon [name]="'i-heroicons-envelope-open'" rootClass="mt-0.5 size-6 shrink-0 text-success" />
+                <div class="flex flex-col gap-1">
+                  <p class="font-semibold text-highlighted">{{ vm.t('sent.title') }}</p>
+                  <p class="text-sm text-muted">{{ vm.t('sent.description') }}</p>
+                </div>
+              </div>
+            }
+            @else if (vm.outcome() === 'already_subscribed') {
+              <div role="status" class="flex items-start gap-3">
+                <ui-icon [name]="'i-heroicons-check-circle'" rootClass="mt-0.5 size-6 shrink-0 text-success" />
+                <div class="flex flex-col items-start gap-1">
+                  <p class="font-semibold text-highlighted">{{ vm.t('already.title') }}</p>
+                  <p class="text-sm text-muted">{{ vm.t('already.description') }}</p>
+                  <ui-link
+                    [to]="vm.localePath('account-subscriptions')"
+                    rootClass="text-sm text-(--ui-primary-text) underline underline-offset-2 hover:text-(--ui-primary-text)/80"
+                  >{{ vm.t('already.manage') }}</ui-link>
+                </div>
+              </div>
+            }
+            @else {
+              <ui-form
+                [schema]="vm.schema"
+                [state]="vm.state"
+                [handleSubmit]="vm.onSubmit"
+                rootClass="flex flex-col gap-3"
+              >
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
+                  <ui-form-field
+                    [name]="'email'"
+                    [label]="vm.t('email_label')"
+                    [ui]="HIDDEN_LABEL_FIELD_UI"
+                    rootClass="flex-1"
+                  >
+                    <ui-input
+                      type="email"
+                      autocomplete="email"
+                      size="xl"
+                      [placeholder]="placeholder() || vm.t('placeholder')"
+                      [ui]="{ base: 'h-auto min-h-11 sm:min-h-0' }"
+                      rootClass="w-full"
+                      [(modelValue)]="vm.state.email"
+                    />
+                  </ui-form-field>
+                  <ui-button
+                    type="submit"
+                    [label]="buttonText() || vm.t('submit')"
+                    [loading]="vm.submitting()"
+                    color="secondary"
+                    size="xl"
+                    trailingIcon="i-heroicons-arrow-right"
+                    rootClass="min-h-11 shrink-0 justify-center sm:min-h-0"
+                  >
+                    @if (vm.mark.onCanvas) {
+                      <ng-template uiSlot="default" let-ui="ui">
+                        <span
+                          [attr.data-builder-text]="vm.mark.text('/buttonText')"
+                          data-slot="label"
+                          [class]="ui.label()"
+                        >{{ buttonText() || vm.t('submit') }}</span>
+                      </ng-template>
+                    }
+                  </ui-button>
+                </div>
+                <ui-form-field [name]="'consent'">
+                  <ui-checkbox [ui]="{ label: 'text-sm/relaxed text-muted' }" [(modelValue)]="vm.state.consent">
+                    <ng-template uiSlot="label">{{ vm.consent().before }}<ui-link
+                        [to]="vm.localePath('privacy-policy')"
+                        rootClass="text-(--ui-primary-text) underline underline-offset-2 hover:text-(--ui-primary-text)/80"
+                      >{{ vm.consent().privacy }}</ui-link>{{ vm.consent().after }}</ng-template>
+                  </ui-checkbox>
+                </ui-form-field>
+                @if (vm.errorMessage()) {
+                  <p role="alert" class="text-sm whitespace-pre-line text-error">{{ vm.errorMessage() }}</p>
+                }
+              </ui-form>
+            }
+          </div>
+        </div>
+      </ng-template>
+    </app-page-section-band>
+  }
+}

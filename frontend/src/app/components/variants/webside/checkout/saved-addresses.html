@@ -1,0 +1,21 @@
+<ui-radio-group
+  [items]="items()"
+  variant="card"
+  color="primary"
+  size="md"
+  orientation="vertical"
+  [ui]="{ fieldset: 'space-y-3', item: 'w-full', description: 'text-toned' }"
+  [(modelValue)]="modelValue"
+>
+  <ng-template uiSlot="label" let-item="item">
+    <span class="flex items-center gap-2">
+      <span>{{ (item).label }}</span>
+      @if ((item).isMain) {
+        <span class="text-xs font-medium text-accent"> · {{ i18n.t('main') }}</span>
+      }
+      @if ((item).notServed) {
+        <span class="text-xs font-medium text-muted"> · {{ i18n.t('not_served') }}</span>
+      }
+    </span>
+  </ng-template>
+</ui-radio-group>

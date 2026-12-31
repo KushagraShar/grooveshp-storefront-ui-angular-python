@@ -1,0 +1,18 @@
+@if (mounted()) {
+  <button
+    type="button"
+    class="inline-flex size-11 items-center justify-center rounded-full border-2 border-(--fy-text) text-(--fy-text) hover:bg-(--fy-chip) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-focus)"
+    [attr.aria-pressed]="dark()"
+    [attr.aria-label]="i18n.t('dark_theme')"
+    (click)="toggle()"
+  >
+    <ui-icon
+      [name]="dark() ? 'i-lucide:moon' : 'i-lucide:sun'"
+      rootClass="size-5"
+      [rootAttrs]="{ 'aria-hidden': 'true' }"
+    />
+  </button>
+}
+@else {
+  <span aria-hidden="true" class="block size-11"></span>
+}

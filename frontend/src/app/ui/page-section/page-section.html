@@ -1,0 +1,48 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content><ng-content /></ng-template>
+<ng-template #words let-text>{{ text }}</ng-template>
+@let parts = slots();
+<ui-primitive [as]="tags().root" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  <ui-container [rootClass]="styles().container({ class: ui()?.['container'] })" [rootAttrs]="{ 'data-slot': 'container' }">
+    @if (hasHeader() || parts['body']) {
+      <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+        @if (hasHeader()) {
+          <div data-slot="header" [class]="styles().header({ class: ui()?.['header'] })">
+            @if (icon() || parts['leading']) {
+              <div data-slot="leading" [class]="styles().leading({ class: ui()?.['leading'] })">
+                @if (parts['leading']; as own) {
+                  <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+                } @else if (icon(); as name) {
+                  <ui-icon [name]="name" [rootClass]="styles().leadingIcon({ class: ui()?.['leadingIcon'] })" [rootAttrs]="{ 'data-slot': 'leadingIcon' }" />
+                }
+              </div>
+            }
+            @if (headline() || parts['headline']) {
+              <div data-slot="headline" [class]="styles().headline({ class: ui()?.['headline'], headline: !parts['headline'] })">
+                <ng-container [ngTemplateOutlet]="parts['headline'] ?? words" [ngTemplateOutletContext]="{ $implicit: headline() }" />
+              </div>
+            }
+            @if (title() || parts['title']) {
+              <ui-primitive [as]="tags().title" [rootClass]="styles().title({ class: ui()?.['title'] })" [rootAttrs]="{ 'data-slot': 'title' }">
+                <ng-container [ngTemplateOutlet]="parts['title'] ?? words" [ngTemplateOutletContext]="{ $implicit: title() }" />
+              </ui-primitive>
+            }
+            @if (description() || parts['description']) {
+              <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+                <ng-container [ngTemplateOutlet]="parts['description'] ?? words" [ngTemplateOutletContext]="{ $implicit: description() }" />
+              </div>
+            }
+          </div>
+        }
+        @if (parts['body']; as own) {
+          <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })"><ng-container [ngTemplateOutlet]="own" /></div>
+        }
+      </div>
+    }
+    @if (defaultSlot(); as own) {
+      <ng-container [ngTemplateOutlet]="own" />
+    } @else if (orientation() === 'horizontal') {
+      <div class="hidden lg:block"></div>
+    }
+  </ui-container>
+</ui-primitive>

@@ -1,0 +1,39 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-5">
+    @if (vm.unused() > 0) {
+      <ui-alert
+        [title]="vm.t('existing.title', vm.unused())"
+        [description]="vm.t('existing.description')"
+        icon="i-lucide-triangle-alert"
+        color="warning"
+        variant="soft"
+      />
+    }
+    @else {
+      <p class="text-sm text-toned">{{ vm.t('none') }}</p>
+    }
+    <ul class="flex list-disc flex-col gap-1 ps-5 text-sm text-toned">
+      <li>{{ vm.t('points.new_set') }}</li>
+      <li>{{ vm.t('points.once') }}</li>
+      <li>{{ vm.t('points.keep') }}</li>
+    </ul>
+    @if (vm.unused() > 0) {
+      <ui-checkbox [label]="vm.t('confirm')" [(modelValue)]="vm.confirmed" />
+    }
+    <div class="flex flex-wrap items-center gap-2">
+      <ui-button
+        [label]="vm.t('generate')"
+        [loading]="vm.loading()"
+        [disabled]="!vm.ready()"
+        color="neutral"
+        (click)="vm.generate()"
+      />
+      <ui-button
+        [label]="vm.t('cancel')"
+        [to]="vm.unused() > 0 ? vm.localePath('account-2fa-recovery-codes') : vm.localePath('account-security')"
+        color="neutral"
+        variant="ghost"
+      />
+    </div>
+  </div>
+}

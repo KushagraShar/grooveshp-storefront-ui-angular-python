@@ -1,0 +1,70 @@
+@if (vm(); as vm) {
+  <div
+    [class]="cx('flex items-center', compact() ? 'min-w-0' : 'w-full', vm.large() && 'gap-2', rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    @if (compact()) {
+      <ui-button
+        icon="i-lucide-search"
+        color="neutral"
+        variant="ghost"
+        [square]="true"
+        rootClass="max-sm:min-h-11 max-sm:min-w-11 lg:hidden"
+        [rootAttrs]="{ 'aria-label': vm.label(), 'aria-keyshortcuts': vm.owner() ? KEY_SHORTCUTS : undefined }"
+        (click)="vm.openSearchModal()"
+      />
+    }
+    <!-- A hero's field: white on any band, body-size type, and its own
+         button beside it that opens the same palette (a phone has no room
+         for it beside a 50px field). The field is the one control a keyboard
+         or a screen reader meets: the button repeats it for a pointer, so it
+         takes no tab stop and is hidden from assistive tech. -->
+    @if (vm.large()) {
+      <ui-button
+        color="neutral"
+        variant="solid"
+        rootClass="h-12.5 min-w-0 flex-1 justify-start gap-2.5 bg-default ps-3.5 text-base font-normal text-muted hover:bg-default sm:h-13 sm:ps-4"
+        [rootAttrs]="{ 'aria-keyshortcuts': vm.owner() ? KEY_SHORTCUTS : undefined }"
+        (click)="vm.openSearchModal()"
+      >
+        <ui-icon [name]="'i-lucide-search'" rootClass="size-5 shrink-0" />
+        <span class="flex-1 truncate text-start">{{ vm.label() }}</span>
+      </ui-button>
+      <ui-button
+        [label]="vm.t('search.submit')"
+        color="secondary"
+        size="xl"
+        rootClass="h-13 shrink-0 px-5.5 text-base font-semibold max-sm:hidden"
+        [rootAttrs]="{ tabindex: '-1', 'aria-hidden': 'true' }"
+        (click)="vm.openSearchModal()"
+      />
+    }
+    @else {
+      <!-- A section's field is a target of at least 44px on a phone. -->
+      <ui-button
+        color="neutral"
+        variant="outline"
+        [rootClass]="cx(
+          'justify-start gap-2 px-3.5 text-sm font-medium text-muted',
+          compact() ? 'hidden h-10.5 w-75 min-w-36 lg:flex' : 'h-11 w-full sm:h-10.5'
+        )"
+        [rootAttrs]="{ 'aria-keyshortcuts': vm.owner() ? KEY_SHORTCUTS : undefined }"
+        (click)="vm.openSearchModal()"
+      >
+        <ui-icon [name]="'i-lucide-search'" rootClass="size-4 shrink-0" />
+        <span class="flex-1 truncate text-start">{{ vm.label() }}</span>
+        @if (vm.owner()) {
+          <span class="flex shrink-0 items-center gap-0.5">
+            <ui-kbd value="meta" />
+            <ui-kbd value="K" />
+          </span>
+        }
+      </ui-button>
+    }
+    @if (vm.modalMounted()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-search-modal [(open)]="vm.isModalOpen" [(query)]="vm.searchQuery" />
+      }
+    }
+  </div>
+}

@@ -1,0 +1,53 @@
+@if (state(); as vm) {
+  @if (vm.rows().length) {
+    <section class="rounded-lg border border-default bg-elevated/40" [attr.aria-label]="vm.t('title')">
+      <h2 class="flex items-center gap-2 border-b border-default px-4 py-3 text-sm font-semibold"><ui-icon [name]="'i-heroicons-ticket'" rootClass="size-5 text-primary" /> {{ vm.t('title') }}
+        <ui-badge color="primary" variant="subtle" size="sm">{{ vm.rows().length }}</ui-badge></h2>
+      <ul class="list-none divide-y divide-default p-0">
+        @for (offer of vm.specific(); track offer.id) {
+          <app-webside-product-offer-row
+            [offer]="offer"
+            [clipboardSupported]="vm.clipboardSupported()"
+            (copied)="vm.copyCode($event)"
+          />
+        }
+      </ul>
+      @if (vm.storeWide().length) {
+        <ui-collapsible [defaultOpen]="!vm.specific().length">
+          <ng-template uiSlot="content">
+            <ul class="list-none divide-y divide-default border-t border-default p-0">
+              @for (offer of vm.storeWide(); track offer.id) {
+                <app-webside-product-offer-row
+                  [offer]="offer"
+                  [clipboardSupported]="vm.clipboardSupported()"
+                  (copied)="vm.copyCode($event)"
+                />
+              }
+            </ul>
+          </ng-template>
+          <ui-button
+            color="neutral"
+            variant="ghost"
+            [block]="true"
+            size="sm"
+            trailingIcon="i-heroicons-chevron-down"
+            [ui]="{ trailingIcon: 'transition-transform group-data-[state=open]:rotate-180' }"
+            [label]="vm.t('store_wide', vm.storeWide().length)"
+            rootClass="group justify-between rounded-none border-t border-default"
+          />
+        </ui-collapsible>
+      }
+      <div class="border-t border-default px-4 py-2">
+        <ui-button
+          [to]="vm.localePath('offers')"
+          color="neutral"
+          variant="link"
+          size="sm"
+          trailingIcon="i-heroicons-arrow-right"
+          [label]="vm.t('see_all')"
+          rootClass="px-0"
+        />
+      </div>
+    </section>
+  }
+}

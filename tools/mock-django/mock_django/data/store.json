@@ -1,0 +1,193 @@
+{
+  "tenants": {
+    "localhost": {
+      "schemaName": "grooveshop",
+      "storeName": "GrooveShop Demo",
+      "isPlatform": true,
+      "el": "Συσκευές για ήχο, φόρτιση και έξυπνο σπίτι.",
+      "en": "Devices for audio, charging and the smart home."
+    },
+    "webside.localhost": {
+      "schemaName": "webside",
+      "storeName": "Webside Demo",
+      "el": "Συσκευές για το γραφείο και το σπίτι.",
+      "en": "Devices for the office and the home."
+    },
+    "ekf.localhost": {
+      "schemaName": "ekfyseosfyteias",
+      "storeName": "Εκ Φύσεως Demo",
+      "el": "Μικρές συλλογές για το σπίτι.",
+      "en": "Small collections for the home."
+    },
+    "consent.localhost": {
+      "schemaName": "consent",
+      "storeName": "Consent Demo",
+      "el": "Κατάστημα που ζητά συγκατάθεση για cookies.",
+      "en": "A store that asks for consent to cookies.",
+      "settings": {
+        "gaTrackingId": "G-DEMO000000",
+        "googleAdsConversionId": "AW-000000000",
+        "metaPixelId": "000000000000000",
+        "tiktokPixelId": "DEMO0000000000000000",
+        "clarityProjectId": "demo000000"
+      }
+    }
+  },
+  "legalIdentity": {
+    "name": "GrooveShop Demo Ιδιωτική Κεφαλαιουχική Εταιρεία",
+    "distinctiveTitle": "GrooveShop Demo",
+    "legalForm": "ΙΚΕ",
+    "vatId": "EL999999999",
+    "taxOffice": "Α΄ Θεσσαλονίκης",
+    "registrationNumber": "000000000000",
+    "businessActivity": "Λιανικό εμπόριο ηλεκτρονικών",
+    "addressLine1": "Τσιμισκή 100",
+    "addressLine2": "",
+    "city": "Θεσσαλονίκη",
+    "postalCode": "54622",
+    "country": "GR",
+    "phone": "+302310000000",
+    "email": "store@example.com",
+    "inLiquidation": false,
+    "missingFields": [],
+    "isComplete": true
+  },
+  "settings": {
+    "settings": {},
+    "announcementBar": {
+      "enabled": true,
+      "text": "10% στην πρώτη σου παραγγελία με τον κωδικό",
+      "shortText": "−10% με τον κωδικό",
+      "code": "WELCOME10",
+      "link": "/offers",
+      "icon": "i-heroicons-tag",
+      "color": "primary",
+      "dismissible": true,
+      "id": "welcome",
+      "i18n": {
+        "en": {
+          "text": "10% off your first order with the code",
+          "shortText": "−10% with the code"
+        }
+      }
+    },
+    "authPanel": {
+      "imageUrl": "",
+      "tagline": "Οι παραγγελίες, οι πόντοι και τα αγαπημένα σου σε ένα μέρος.",
+      "i18n": {
+        "en": {
+          "tagline": "Your orders, points and favourites in one place."
+        }
+      }
+    },
+    "fundingBanner": {
+      "enabled": false
+    },
+    "storeOffices": [
+      {
+        "label": "Κατάστημα Θεσσαλονίκης",
+        "street": "Τσιμισκή 100",
+        "area": "Κέντρο",
+        "postal": "54622",
+        "city": "Θεσσαλονίκη",
+        "role": "Κεντρικό",
+        "phones": [
+          "+302310000000"
+        ],
+        "i18n": {
+          "en": {
+            "label": "Thessaloniki store",
+            "city": "Thessaloniki"
+          }
+        }
+      },
+      {
+        "label": "Σημείο παραλαβής Αθήνας",
+        "street": "Νίκης 14",
+        "area": "Σύνταγμα",
+        "postal": "10557",
+        "city": "Αθήνα",
+        "role": "Παραλαβές",
+        "phones": [
+          "+302100000000"
+        ],
+        "i18n": {
+          "en": {
+            "label": "Athens pickup point",
+            "city": "Athens"
+          }
+        }
+      }
+    ],
+    "businessHours": {
+      "timezone": "Europe/Athens",
+      "schedule": {
+        "mon": {
+          "opens": "09:00",
+          "closes": "21:00"
+        },
+        "tue": {
+          "opens": "09:00",
+          "closes": "21:00"
+        },
+        "wed": {
+          "opens": "09:00",
+          "closes": "21:00"
+        },
+        "thu": {
+          "opens": "09:00",
+          "closes": "21:00"
+        },
+        "fri": {
+          "opens": "09:00",
+          "closes": "21:00"
+        },
+        "sat": {
+          "opens": "10:00",
+          "closes": "18:00"
+        },
+        "sun": null
+      }
+    },
+    "contactAttachmentsTypes": [
+      "image/jpeg",
+      "image/png",
+      "application/pdf"
+    ],
+    "withdrawalPeriodDays": 14,
+    "withdrawalTakesGiftCards": true,
+    "values": {
+      "contactAttachmentsMaxCount": 3,
+      "contactAttachmentsMaxMb": 10,
+      "contactEmail": "store@example.com",
+      "demoAccountB2bEmail": "",
+      "demoAccountB2bPassword": "",
+      "demoAccountEmail": "",
+      "demoAccountPassword": "",
+      "dispatchCutoff": "15:00",
+      "formAnswersRetentionDays": 365,
+      "giftCardMaxAmount": 500,
+      "giftCardMinAmount": 10,
+      "giftCardValidityDays": 1825,
+      "loyaltyNewCustomerBonusEnabled": true,
+      "loyaltyNewCustomerBonusPoints": 100,
+      "loyaltyPointsExpirationDays": 365,
+      "loyaltyPointsFactor": 1,
+      "loyaltyQuizDailyLimit": 1,
+      "loyaltyQuizPoints": 10,
+      "loyaltyRedemptionRatioEur": 100,
+      "loyaltyReferralFriendPoints": 50,
+      "loyaltyReferralMaxFriends": 20,
+      "loyaltyReferralReferrerPoints": 100,
+      "loyaltyStreakDays": 7,
+      "loyaltyStreakGraceDays": 1,
+      "loyaltyStreakPoints": 50,
+      "loyaltyTierMultiplierEnabled": true,
+      "loyaltyXpPerLevel": 100,
+      "returnFees": "customer",
+      "returnWindowDays": 30,
+      "storeGeoLat": 40.6323,
+      "storeGeoLng": 22.9413
+    }
+  }
+}

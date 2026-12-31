@@ -1,0 +1,35 @@
+@if (vm(); as vm) {
+  <!-- The theme's accent, solid: the shop's primary action, in the one
+         colour the store chose for it. A product that cannot be bought gets
+         no colour of its own: neutral, subtle, disabled, and it says why. -->
+  @if (vm.cartEnabled() && iconOnly()) {
+    <ui-button
+      icon="i-heroicons-shopping-cart"
+      [size]="size()"
+      [square]="true"
+      [loadingAuto]="true"
+      [color]="vm.buttonColor()"
+      [variant]="vm.buttonVariant()"
+      [disabled]="vm.disabled()"
+      [rootClass]="rootClass()"
+      [rootAttrs]="{ ...rootAttrs(), 'aria-label': vm.accessibleName(), title: vm.accessibleName() }"
+      (click)="$event.preventDefault(); vm.addToCart($event)"
+    />
+  }
+  @else if (vm.cartEnabled()) {
+    <ui-button
+      icon="i-heroicons-shopping-cart"
+      [label]="vm.visibleLabel()"
+      [size]="size()"
+      [trailing]="!leadingIcon()"
+      [loadingAuto]="true"
+      [color]="vm.buttonColor()"
+      [variant]="vm.buttonVariant()"
+      [disabled]="vm.disabled()"
+      [ui]="{ base: 'w-full place-content-center place-items-center' }"
+      [rootClass]="rootClass()"
+      [rootAttrs]="{ ...rootAttrs(), 'aria-label': vm.disabled() ? vm.t('unavailable') : text() }"
+      (click)="$event.preventDefault(); vm.addToCart($event)"
+    />
+  }
+}

@@ -1,0 +1,65 @@
+import { computed } from '@angular/core';
+import { useI18n } from '@core/i18n';
+import { formatOfficeAddress } from '@shared/utils/store-offices';
+import { useStoreSettings } from './use-store-settings';
+
+/** An office as the active locale renders it: the locale overlay is applied. */
+export interface ResolvedStoreOffice {
+  label: string;
+  street: string;
+  area?: string;
+  postal?: string;
+  city?: string;
+  /** The short word a design prints beside an office ("ΕΔΡΑ"). */
+  role?: string;
+  phones: string[];
+  /** See `formatOfficeAddress`. */
+  addressLine: string;
+}
+
+/**
+ * THE reader for the `STORE_OFFICES` extra-setting — the merchant's
+ * PUBLIC offices, resolved for the active locale.
+ *
+ * Not the same thing as `useMerchantIdentity()`, which returns the
+ * registered seat: the seat is where a legal notice goes, an office is
+ * where a customer visits, and a merchant often has several that are
+ * none of them the seat.
+ *
+ * Fail-open chrome, matching `useBusinessHours`: an absent setting or
+ * the empty default resolves to an empty list and every consumer renders
+ * nothing.
+ *
+ * The locale overlay is a PARTIAL merge: a postcode and a phone
+ * number read the same in every language, so the overlay carries the text
+ * keys only.
+ */
+export function useStoreOffices() {
+  const { locale } = useI18n();
+  const { storeOffices } = useStoreSettings();
+
+  const offices = computed<ResolvedStoreOffice[]>(() =>
+    storeOffices().map((office) => {
+      const merged = { ...office, ...(office.i18n?.[locale()] ?? {}) };
+      return {
+        label: merged.label,
+        street: merged.street,
+        area: merged.area,
+        postal: merged.postal,
+        city: merged.city,
+        role: merged.role,
+        phones: office.phones ?? [],
+        addressLine: formatOfficeAddress(merged),
+      };
+    }),
+  );
+
+  /** Every office's phones, de-duplicated, in office order. */
+  const phones = computed<string[]>(() => [...new Set(offices().flatMap((office) => office.phones))]);
+
+  return {
+    offices,
+    phones,
+    hasOffices: computed(() => offices().length > 0),
+  };
+}

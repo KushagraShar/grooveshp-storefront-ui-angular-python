@@ -1,0 +1,140 @@
+<app-webside-page-wrapper
+  [rootClass]="cx('mt-0! flex flex-col gap-0 p-0 md:mt-4!', rootClass())"
+  [rootAttrs]="rootAttrs()"
+>
+  <ui-breadcrumb
+    [items]="items()"
+    [ui]="{
+      item: device.isMobileOrTablet() ? 'text-primary-950 dark:text-primary-50' : 'text-primary-950 dark:text-primary-50',
+      root: 'text-xs md:text-base'
+    }"
+    rootClass="relative mx-auto w-auto max-w-full bg-transparent px-4! pt-2! sm:max-w-xl md:mb-5 md:w-full md:pt-0! dark:bg-transparent"
+  />
+  <ui-container rootClass="mt-12 w-xl max-w-full sm:px-0 md:mt-0 lg:px-0">
+    <ui-page-card variant="outline" rootClass="w-full max-w-full">
+      <div class="space-y-6">
+        <div class="text-center">
+          <div class="mb-4 inline-flex items-center justify-center">
+            <ui-icon [name]="'i-heroicons-envelope-open'" rootClass="size-12 text-primary" />
+          </div>
+          <h1 class="text-2xl font-bold text-highlighted">{{ i18n.t('title') }}</h1>
+          @if (!verifyEmail.codesUsedUp()) {
+            <p class="mt-2 text-sm text-muted">{{ description() }}</p>
+          }
+        </div>
+        <app-auth-step-ended [ended]="verifyEmail.ended()" [addingEmail]="verifyEmail.addsAddress" />
+        <app-auth-daily-limit [reached]="verifyEmail.limit()" />
+        <app-auth-email-taken
+          [taken]="verifyEmail.taken()"
+          [to]="localePath(verifyEmail.addsAddress ? 'account-email' : authLinks.authLink('account-signup'))"
+        />
+        @if (verifyEmail.hasError()) {
+          <ui-alert
+            color="error"
+            variant="soft"
+            icon="i-heroicons-exclamation-circle"
+            [title]="i18n.t('error.title')"
+            [description]="i18n.t('error.description')"
+            [close]="true"
+            (openChange)="verifyEmail.hasError.set(false)"
+          />
+        }
+        @if (!verifyEmail.codesUsedUp()) {
+          <ui-form
+            [schema]="verifyEmail.schema"
+            [state]="{ key: verifyEmail.codeString() }"
+            [handleSubmit]="event => verifyEmail.onSubmit()"
+            rootClass="space-y-6"
+            (errored)="scrollToFirstFormError($event)"
+          >
+            <ui-form-field
+              [name]="'key'"
+              [label]="i18n.t('key')"
+              [ui]="{ labelWrapper: 'items-center justify-center gap-2' }"
+            >
+              <ng-template uiSlot="hint">
+                <div class="text-center text-xs text-muted"> ({{ i18n.t('code_hint') }}) </div>
+              </ng-template>
+              <div class="flex justify-center">
+                <ui-pin-input
+                  #codeInputRef
+                  [length]="6"
+                  type="text"
+                  [otp]="true"
+                  size="xl"
+                  placeholder="○"
+                  [ui]="{ base: 'max-[22.5rem]:w-9' }"
+                  rootClass="gap-2 pt-2"
+                  [(modelValue)]="verifyEmail.code"
+                />
+              </div>
+            </ui-form-field>
+            <ui-button
+              type="submit"
+              [disabled]="verifyEmail.codeString().length !== 6"
+              [block]="true"
+              color="neutral"
+              variant="subtle"
+              size="lg"
+              icon="i-heroicons-check-circle"
+            >{{ i18n.t('entry') }}</ui-button>
+          </ui-form>
+        }
+        @if (!verifyEmail.limit()) {
+          @for (key of [`resend-${verifyEmail.corrections()}`]; track key) {
+            <app-auth-resend-code
+              [send]="allAuthAuthentication.resendEmailVerificationCode"
+              [startOver]="verifyEmail.addsAddress ? 'account-email' : 'account-signup'"
+              (limited)="verifyEmail.limit.set($event)"
+            />
+          }
+        }
+        <div class="text-center text-sm text-muted">{{ i18n.t('wrong_address') }} <ui-button
+            [label]="i18n.t('change')"
+            color="neutral"
+            variant="link"
+            rootClass="p-0 font-semibold text-accent"
+            [rootAttrs]="{ 'aria-expanded': verifyEmailChange.changing() }"
+            (click)="verifyEmailChange.changing.set(!verifyEmailChange.changing())"
+          /></div>
+        @if (verifyEmailChange.changing()) {
+          <ui-form
+            [schema]="verifyEmailChange.schema"
+            [state]="{ email: verifyEmailChange.newEmail() }"
+            [handleSubmit]="event => verifyEmailChange.onChange(event)"
+            rootClass="space-y-4"
+            (errored)="scrollToFirstFormError($event)"
+          >
+            <ui-form-field [name]="'email'" [label]="i18n.t('new_email')">
+              <ui-input
+                type="email"
+                autocomplete="email"
+                icon="i-heroicons-envelope"
+                size="xl"
+                rootClass="w-full"
+                [(modelValue)]="verifyEmailChange.newEmail"
+              />
+            </ui-form-field>
+            <ui-button
+              type="submit"
+              [label]="i18n.t('change_submit')"
+              [loading]="verifyEmailChange.saving()"
+              [block]="true"
+              color="neutral"
+              variant="outline"
+              size="lg"
+            />
+          </ui-form>
+        }
+        @if (!verifyEmail.codesUsedUp()) {
+          <ui-alert
+            color="info"
+            variant="soft"
+            icon="i-heroicons-information-circle"
+            [description]="i18n.t('info_text')"
+          />
+        }
+      </div>
+    </ui-page-card>
+  </ui-container>
+</app-webside-page-wrapper>

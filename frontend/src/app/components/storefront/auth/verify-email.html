@@ -1,0 +1,108 @@
+<!-- 5 minutes: Django's ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT is 300 s. -->
+<app-auth-panel
+  icon="i-lucide-mail-check"
+  [title]="i18n.t('title')"
+  [lead]="lead()"
+  [rootClass]="rootClass()"
+  [rootAttrs]="rootAttrs()"
+>
+  <ui-form
+    [schema]="verifyEmail.schema"
+    [state]="{ key: verifyEmail.codeString() }"
+    [handleSubmit]="event => verifyEmail.onSubmit()"
+    rootClass="flex flex-col gap-6"
+    (errored)="scrollToFirstFormError($event)"
+  >
+    @if (!verifyEmail.codesUsedUp()) {
+      <ui-form-field [name]="'key'" [label]="i18n.t('key')" [ui]="HIDDEN_LABEL_FIELD_UI">
+        <ui-pin-input
+          #codeInputRef
+          [length]="6"
+          type="text"
+          [otp]="true"
+          size="xl"
+          [rootAttrs]="{ 'aria-label': i18n.t('key') }"
+          [(modelValue)]="verifyEmail.code"
+        />
+      </ui-form-field>
+    }
+    <app-auth-step-ended [ended]="verifyEmail.ended()" [addingEmail]="verifyEmail.addsAddress" />
+    <app-auth-daily-limit [reached]="verifyEmail.limit()" />
+    <app-auth-email-taken [taken]="verifyEmail.taken()" (changed)="verifyEmailChange.changing.set(true)" />
+    @if (verifyEmail.hasError()) {
+      <ui-alert
+        color="error"
+        variant="soft"
+        icon="i-lucide-circle-alert"
+        [title]="i18n.t('error.title')"
+        [description]="i18n.t('error.description')"
+        [close]="true"
+        (openChange)="verifyEmail.hasError.set(false)"
+      />
+    }
+    @if (!verifyEmail.codesUsedUp()) {
+      <ui-button
+        [label]="i18n.t('submit')"
+        [disabled]="verifyEmail.codeString().length !== 6"
+        size="lg"
+        [block]="true"
+        type="submit"
+      />
+    }
+    @if (!verifyEmail.limit()) {
+      @for (key of [`resend-${verifyEmail.corrections()}`]; track key) {
+        <app-auth-resend-code
+          [send]="allAuthAuthentication.resendEmailVerificationCode"
+          [startOver]="verifyEmail.addsAddress ? 'account-email' : 'account-signup'"
+          (limited)="verifyEmail.limit.set($event)"
+        />
+      }
+    }
+    @if (!verifyEmail.addsAddress && !verifyEmail.codesUsedUp()) {
+      <p class="text-center text-sm text-muted">{{ i18n.t('no_code') }}</p>
+    }
+    <p class="text-center text-sm text-muted">{{ i18n.t('wrong_address') }} <ui-button
+        [label]="i18n.t('change')"
+        color="neutral"
+        variant="link"
+        size="sm"
+        rootClass="px-0 font-semibold text-accent"
+        [rootAttrs]="{ 'aria-expanded': verifyEmailChange.changing() }"
+        (click)="verifyEmailChange.changing.set(!verifyEmailChange.changing())"
+      /></p>
+  </ui-form>
+  @if (verifyEmailChange.changing()) {
+    <ui-form
+      [schema]="verifyEmailChange.schema"
+      [state]="{ email: verifyEmailChange.newEmail() }"
+      [handleSubmit]="event => verifyEmailChange.onChange(event)"
+      rootClass="flex flex-col gap-4"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <ui-form-field [name]="'email'" [label]="i18n.t('new_email')">
+        <ui-input type="email" autocomplete="email" rootClass="w-full" [(modelValue)]="verifyEmailChange.newEmail" />
+      </ui-form-field>
+      <ui-button
+        [label]="i18n.t('change_submit')"
+        [loading]="verifyEmailChange.saving()"
+        color="neutral"
+        variant="outline"
+        size="lg"
+        [block]="true"
+        type="submit"
+      />
+    </ui-form>
+  }
+  @if (verifyEmail.addsAddress) {
+    <p class="text-center text-sm">
+      <ui-button
+        [label]="i18n.t('added.back')"
+        [to]="localePath('account-email')"
+        color="neutral"
+        variant="link"
+        size="sm"
+        rootClass="px-0 font-semibold text-accent"
+      />
+    </p>
+  }
+</app-auth-panel>

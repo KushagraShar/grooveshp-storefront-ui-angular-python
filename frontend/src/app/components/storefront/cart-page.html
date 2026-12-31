@@ -1,0 +1,13 @@
+@if (state(); as vm) {
+  @if (vm.saved?.(); as sections) {
+    <app-storefront-saved-cart
+      [body]="vm.body()"
+      [sections]="sections"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    />
+  }
+  @else {
+    <ng-container [uiDynamic]="vm.body()" [uiDynamicProps]="{ class: rootClass(), ...rootAttrs() }" />
+  }
+}

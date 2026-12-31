@@ -1,0 +1,21 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6">
+    <ng-content />
+    <!-- The factors this account has other than the one on screen. -->
+    @if (vm.filteredFlows().length) {
+      <div class="flex flex-col gap-2.5">
+        <ui-separator [label]="vm.t('alternative_options')" />
+        @for (f of vm.filteredFlows(); track f.id) {
+          <ui-button
+            [label]="f.label"
+            [icon]="f.icon"
+            [to]="vm.localePath({ name: f.path, query: { next: vm.next } })"
+            [variant]="f.id === AuthenticatorType.WEBAUTHN ? 'outline' : 'ghost'"
+            color="neutral"
+            [block]="true"
+          />
+        }
+      </div>
+    }
+  </div>
+}

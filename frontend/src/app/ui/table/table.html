@@ -1,0 +1,59 @@
+<ng-content select="[uiSlot]" />
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="{ 'data-slot': 'root', ...rootAttrs() }">
+  <table data-slot="base" [attr.aria-busy]="loading() ? 'true' : null" [class]="styles().base({ class: ui()?.['base'] })">
+    @if (caption() || slots()['caption']) {
+      <caption data-slot="caption" [class]="styles().caption({ class: ui()?.['caption'] })">
+        @if (slots()['caption']; as own) {
+          <ng-container [ngTemplateOutlet]="own" />
+        } @else {
+          {{ caption() }}
+        }
+      </caption>
+    }
+    <thead data-slot="thead" [class]="styles().thead({ class: ui()?.['thead'] })">
+      <tr data-slot="tr" [class]="styles().tr({ class: ui()?.['tr'] })">
+        @for (column of drawnColumns(); track column.id) {
+          <th scope="col" data-slot="th" [class]="styles().th({ class: [ui()?.['th'], column.meta?.class?.th] })">
+            @if (slots()[column.id + '-header']; as own) {
+              <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ column }" />
+            } @else {
+              {{ column.header }}
+            }
+          </th>
+        }
+      </tr>
+      <tr data-slot="separator" [class]="styles().separator({ class: ui()?.['separator'] })"></tr>
+    </thead>
+    <tbody data-slot="tbody" [class]="styles().tbody({ class: ui()?.['tbody'] })">
+      @for (row of rows(); track row.id) {
+        <tr data-slot="tr" [class]="styles().tr({ class: ui()?.['tr'] })">
+          @for (column of drawnColumns(); track column.id) {
+            <td data-slot="td" [class]="styles().td({ class: [ui()?.['td'], column.meta?.class?.td] })">
+              @if (slots()[column.id + '-cell']; as own) {
+                <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ row, column }" />
+              } @else {
+                {{ textOf(row, column) }}
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          @if (loading()) {
+            <td data-slot="loading" [attr.colspan]="drawnColumns().length" [class]="styles().loading({ class: ui()?.['loading'] })">
+              <ng-container [ngTemplateOutlet]="slots()['loading'] ?? null" />
+            </td>
+          } @else {
+            <td data-slot="empty" [attr.colspan]="drawnColumns().length" [class]="styles().empty({ class: ui()?.['empty'] })">
+              @if (slots()['empty']; as own) {
+                <ng-container [ngTemplateOutlet]="own" />
+              } @else {
+                {{ empty() || locale.t('table.noData') }}
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</ui-primitive>

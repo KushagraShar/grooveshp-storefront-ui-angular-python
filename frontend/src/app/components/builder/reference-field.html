@@ -1,0 +1,67 @@
+@if (vm(); as vm) {
+  <div #rootRef class="flex flex-col gap-3">
+    <ui-file-upload
+      [multiple]="true"
+      [accept]="BUILDER_REFERENCE_ACCEPT"
+      icon="i-lucide-images"
+      [label]="vm.t('add')"
+      [description]="vm.t('addHelp', vm.LIMITS)"
+      [modelValue]="[]"
+      [disabled]="vm.off()"
+      [reset]="true"
+      (modelValueChange)="vm.add($event)"
+      (reject)="vm.add($event)"
+    />
+    @if (vm.items().length > 0) {
+      <ul class="flex flex-col gap-1" [attr.aria-label]="vm.t('files')">
+        @for (item of vm.items(); track item.id) {
+          <li [attr.data-file]="item.id" class="flex items-start gap-2">
+            <ui-icon
+              [name]="item.kind === 'image' ? 'i-lucide-image' : 'i-lucide-file-text'"
+              rootClass="mt-1.5 size-4 shrink-0 text-muted"
+            />
+            <div class="min-w-0 flex-1 py-1 text-sm">
+              <p class="truncate">{{ item.name }}</p>
+              @if (item.kind === 'image' && item.shown < 1) {
+                <p class="flex items-start gap-1.5 text-xs"><ui-icon [name]="'i-lucide-triangle-alert'" rootClass="mt-0.5 size-3.5 shrink-0 text-warning" />
+                  {{ vm.t('leftOut', { sent: vm.percent(vm.sent(item.shown)), left: vm.percent(1 - vm.sent(item.shown)) }) }}</p>
+              }
+              @else {
+                <p class="text-xs text-muted">{{ item.kind === 'html' ? vm.t('html') : vm.t('whole') }}</p>
+              }
+            </div>
+            <ui-button
+              icon="i-lucide-x"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              [disabled]="vm.off()"
+              [rootAttrs]="{ 'aria-label': vm.t('remove', { name: item.name }) }"
+              (click)="vm.remove(item.id)"
+            />
+          </li>
+        }
+      </ul>
+    }
+    <div role="alert">
+      @if (vm.problems().length > 0) {
+        <ui-alert icon="i-lucide-triangle-alert" color="error" variant="subtle" [title]="vm.t('notTaken')">
+          <ng-template uiSlot="description">
+            @for (entry of vm.problems(); track index; let index = $index) {
+              @let name = entry.name;
+              @let problem = entry.problem;
+              <p class="wrap-break-word">{{ name }}: {{ vm.t(`problems.${problem}`, vm.LIMITS) }}</p>
+            }
+          </ng-template>
+        </ui-alert>
+      }
+    </div>
+    <ui-checkbox
+      [label]="vm.t('mine')"
+      [description]="vm.t('mineHelp')"
+      [disabled]="vm.off()"
+      [(modelValue)]="vm.textsAreMine"
+    />
+    <p class="flex items-start gap-2 text-xs text-muted"><ui-icon [name]="'i-lucide-shield'" rootClass="mt-0.5 size-4 shrink-0" /> {{ vm.t('goesTo') }}</p>
+  </div>
+}

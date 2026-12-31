@@ -1,0 +1,148 @@
+<ng-template #closeButton>
+  <ui-button
+    color="neutral"
+    variant="ghost"
+    [size]="size()"
+    [icon]="icons['close']"
+    [rootClass]="styles().close({ class: ui()?.['close'] })"
+    [rootAttrs]="{ 'aria-label': t('commandPalette.close'), 'data-slot': 'close' }"
+    (click)="openChange.emit(false)"
+  />
+</ng-template>
+
+<ng-template #row let-item="item" let-group="group" let-active="active" let-index="index">
+  @let context = { item, index, ui: styles() };
+  @if (itemSlot(item, group); as own) {
+    <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="context" />
+  } @else {
+    @if (itemSlot(item, group, 'leading'); as leading) {
+      <ng-container [ngTemplateOutlet]="leading" [ngTemplateOutletContext]="context" />
+    } @else if (item.icon) {
+      <ui-icon
+        [name]="item.icon"
+        [rootClass]="styles().itemLeadingIcon({ class: [ui()?.['itemLeadingIcon'], item.ui?.itemLeadingIcon], active })"
+        [rootAttrs]="{ 'data-slot': 'itemLeadingIcon' }"
+      />
+    }
+
+    @let label = itemSlot(item, group, 'label');
+    @let description = itemSlot(item, group, 'description');
+    @if (item.label || label || item.description || description) {
+      <span data-slot="itemWrapper" [class]="styles().itemWrapper({ class: [ui()?.['itemWrapper'], item.ui?.itemWrapper] })">
+        <span data-slot="itemLabel" [class]="styles().itemLabel({ class: [ui()?.['itemLabel'], item.ui?.itemLabel], active })">
+          @if (label) {
+            <ng-container [ngTemplateOutlet]="label" [ngTemplateOutletContext]="context" />
+          } @else {
+            <span data-slot="itemLabelBase" [class]="styles().itemLabelBase({ class: [ui()?.['itemLabelBase'], item.ui?.itemLabelBase], active })">{{ item.label }}</span>
+          }
+        </span>
+        @if (item.description || description) {
+          <span data-slot="itemDescription" [class]="styles().itemDescription({ class: [ui()?.['itemDescription'], item.ui?.itemDescription] })">
+            @if (description) {
+              <ng-container [ngTemplateOutlet]="description" [ngTemplateOutletContext]="context" />
+            } @else {
+              {{ item.description }}
+            }
+          </span>
+        }
+      </span>
+    }
+
+    <span data-slot="itemTrailing" [class]="styles().itemTrailing({ class: [ui()?.['itemTrailing'], item.ui?.itemTrailing] })">
+      <ng-container [ngTemplateOutlet]="itemSlot(item, group, 'trailing') ?? null" [ngTemplateOutletContext]="context" />
+      @if (isChosen(item)) {
+        <ui-icon
+          [name]="icons['check']"
+          [rootClass]="styles().itemTrailingIcon({ class: [ui()?.['itemTrailingIcon'], item.ui?.itemTrailingIcon] })"
+          [rootAttrs]="{ 'data-slot': 'itemTrailingIcon' }"
+        />
+      }
+    </span>
+  }
+</ng-template>
+
+<div
+  #root
+  data-slot="root"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [uiAttrs]="rootAttrs()"
+  (pointerleave)="list.clear()"
+  (focusout)="onFocusOut($event)"
+>
+  <ng-container [uiDynamic]="Input" [uiDynamicProps]="inputProps()" [uiDynamicSlots]="inputSlots()" />
+
+  <div role="listbox" tabindex="-1" aria-orientation="vertical" aria-multiselectable="false" data-slot="content" [attr.aria-label]="t('commandPalette.results')" [class]="styles().content({ class: ui()?.['content'] })">
+    @if (shown().length) {
+      <div role="presentation" data-slot="viewport" [class]="styles().viewport({ class: ui()?.['viewport'] })">
+        @for (group of shown(); track group.id) {
+          @let labelId = baseId + '-' + group.id;
+          <div role="group" data-slot="group" [attr.aria-labelledby]="group.label ? labelId : null" [class]="styles().group({ class: ui()?.['group'] })">
+            @if (group.label) {
+              <div data-slot="label" [id]="labelId" [class]="styles().label({ class: ui()?.['label'] })">{{ group.label }}</div>
+            }
+            @for (item of group.items; track $index) {
+              @let active = isActive(item);
+              @let chosen = isChosen(item);
+              @let itemClass = styles().item({ class: [ui()?.['item'], item.ui?.['item'], item.class], active });
+              @if (target(item); as to) {
+                <a
+                  role="option"
+                  data-slot="item"
+                  [id]="labelId + '-' + $index"
+                  [uiListItem]="list"
+                  [itemDisabled]="item.disabled"
+                  [uiLinkTo]="to"
+                  [target]="item.target"
+                  [rel]="item.rel"
+                  [noRel]="item.noRel"
+                  [external]="item.external"
+                  [replace]="item.replace"
+                  [linkDisabled]="item.disabled"
+                  [ariaCurrentValue]="null"
+                  [attr.aria-selected]="chosen"
+                  [attr.data-state]="chosen ? 'checked' : 'unchecked'"
+                  [class]="itemClass"
+                  [uiAttrs]="itemAttrs(item)"
+                  (click)="choose(item, $event.currentTarget)"
+                >
+                  <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{ item, group, active, index: $index }" />
+                </a>
+              } @else {
+                <button
+                  type="button"
+                  role="option"
+                  data-slot="item"
+                  [id]="labelId + '-' + $index"
+                  [uiListItem]="list"
+                  [itemDisabled]="item.disabled"
+                  [disabled]="item.disabled ?? false"
+                  [attr.aria-selected]="chosen"
+                  [attr.data-state]="chosen ? 'checked' : 'unchecked'"
+                  [class]="itemClass"
+                  [uiAttrs]="itemAttrs(item)"
+                  (click)="choose(item, $event.currentTarget)"
+                >
+                  <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{ item, group, active, index: $index }" />
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <div data-slot="empty" [class]="styles().empty({ class: ui()?.['empty'] })">
+        @if (slots()['empty']; as own) {
+          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ searchTerm: searchTerm() }" />
+        } @else {
+          {{ emptyText() }}
+        }
+      </div>
+    }
+  </div>
+
+  @if (slots()['footer']; as footer) {
+    <div data-slot="footer" [class]="styles().footer({ class: ui()?.['footer'] })">
+      <ng-container [ngTemplateOutlet]="footer" [ngTemplateOutletContext]="{ ui: styles() }" />
+    </div>
+  }
+</div>

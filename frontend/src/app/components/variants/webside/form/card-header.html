@@ -1,0 +1,14 @@
+<div class="flex items-center gap-3">
+  <!-- `min-w-10` alongside `size-10`: inside the header's flex row a
+       long title would otherwise shrink the badge into an ellipse.
+       Carried over from the reference implementation. -->
+  <div class="flex size-10 min-w-10 items-center justify-center rounded-full" [class]="badge().bg">
+    <ui-icon [name]="icon()" [rootClass]="cx('size-5', badge().icon)" />
+  </div>
+  <div>
+    <h2 class="text-lg font-semibold text-primary-950 md:text-xl dark:text-primary-50">{{ title() }}</h2>
+    @if (description()) {
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-200">{{ description()! }}</p>
+    }
+  </div>
+</div>

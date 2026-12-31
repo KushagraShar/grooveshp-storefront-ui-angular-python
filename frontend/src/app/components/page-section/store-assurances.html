@@ -1,0 +1,81 @@
+@if (state(); as vm) {
+  @if (vm.rows().length && layout() === 'card') {
+    <section
+      [attr.aria-label]="heading() || vm.t('label')"
+      class="relative z-10 w-full pt-5 lg:pt-0"
+      [class]="cx(vm.followsBand ? 'lg:-mt-9' : undefined, rootClass())"
+      [uiAttrs]="rootAttrs()"
+    >
+      <ui-container>
+        <ul
+          class="grid grid-cols-2 gap-2 lg:gap-1 lg:rounded-xl lg:border lg:border-default lg:bg-default lg:p-2 lg:shadow-(--ds-raised-shadow)"
+          [class]="DESK_COLUMNS[Math.min(vm.rows().length, DESK_COLUMNS.length) - 1]"
+        >
+          @for (row of vm.rows(); track row.kind) {
+            <li
+              class="relative flex flex-col gap-2 rounded-lg border border-default bg-default p-3 lg:flex-row lg:items-start lg:gap-3.5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-4"
+            >
+              <span
+                class="grid size-9 shrink-0 place-items-center rounded-lg bg-(--ds-accent-tint) text-accent lg:size-11"
+              >
+                <ui-icon [name]="row.icon" rootClass="size-5 lg:size-5.5" />
+              </span>
+              <div class="flex flex-col gap-2 lg:gap-0.75">
+                <p class="text-sm/[1.3] font-bold text-highlighted lg:text-[0.9375rem]/[1.35]">
+                  @if (row.to) {
+                    <a
+                      [uiLinkTo]="row.to"
+                      class="after:absolute after:inset-0 hover:text-accent focus-visible:outline-2 focus-visible:outline-secondary"
+                    >{{ row.title }}</a>
+                  }
+                  @else {{{ row.title }}}
+                </p>
+                @if (row.note) {
+                  <p class="text-xs/[1.4] text-muted lg:text-[0.8125rem]/[1.45]">{{ row.note }}</p>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </ui-container>
+    </section>
+  }
+  @else if (vm.rows().length) {
+    <app-page-section-band
+      [heading]="heading()"
+      [surface]="surface()!"
+      padding="sm"
+      [texts]="BAND_TEXTS"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    >
+      <ng-template uiSlot="default">
+        <ui-page-grid
+          as="ul"
+          [rootClass]="cx(
+            'grid-cols-2 gap-x-4 gap-y-6 lg:gap-8',
+            DESK_COLUMNS[Math.min(vm.rows().length, DESK_COLUMNS.length) - 1]
+          )"
+          [rootAttrs]="{ 'aria-label': heading() ? undefined : vm.t('label') }"
+        >
+          @for (row of vm.rows(); track row.kind) {
+            <ui-page-feature
+              as="li"
+              [icon]="row.icon"
+              [title]="row.title"
+              [description]="row.note"
+              [to]="row.to"
+              orientation="vertical"
+              [ui]="{
+                leading: 'size-11 rounded-md bg-secondary/10',
+                leadingIcon: 'size-5.5 text-accent',
+                title: 'text-sm/snug lg:text-base/snug',
+                description: 'text-[0.8125rem]/snug'
+              }"
+            />
+          }
+        </ui-page-grid>
+      </ng-template>
+    </app-page-section-band>
+  }
+}

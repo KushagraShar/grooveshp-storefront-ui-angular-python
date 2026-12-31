@@ -1,0 +1,168 @@
+{
+  "key": "template:home",
+  "document": {
+    "sections": {
+      "00000000-0000-4000-8000-5eed00000001": {
+        "type": "hero_carousel@4",
+        "settings": {}
+      },
+      "00000000-0000-4000-8000-5eed00000002": {
+        "type": "trust_badges@3",
+        "settings": {}
+      },
+      "00000000-0000-4000-8000-5eed00000003": {
+        "type": "product_categories@4",
+        "settings": {
+          "categories": {
+            "mode": "roots",
+            "limit": 8
+          }
+        },
+        "blocks": {
+          "00000000-0000-4000-8000-5eed00000003-seeAllButton": {
+            "type": "button@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "00000000-0000-4000-8000-5eed00000003-seeAllButton"
+        ]
+      },
+      "00000000-0000-4000-8000-5eed00000004": {
+        "type": "products_grid@5",
+        "settings": {
+          "surface": "muted",
+          "products": {
+            "mode": "filter",
+            "ordering": "newest",
+            "limit": 8
+          }
+        },
+        "blocks": {
+          "00000000-0000-4000-8000-5eed00000004-seeAllButton": {
+            "type": "button@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "00000000-0000-4000-8000-5eed00000004-seeAllButton"
+        ]
+      },
+      "00000000-0000-4000-8000-5eed00000005": {
+        "type": "offers_preview@5",
+        "settings": {
+          "offers": {
+            "limit": 3
+          }
+        },
+        "blocks": {
+          "00000000-0000-4000-8000-5eed00000005-seeAllButton": {
+            "type": "button@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "00000000-0000-4000-8000-5eed00000005-seeAllButton"
+        ]
+      },
+      "00000000-0000-4000-8000-5eed00000006": {
+        "type": "featured_products@5",
+        "settings": {
+          "products": {
+            "mode": "filter",
+            "ordering": "mostLiked",
+            "limit": 8
+          }
+        },
+        "blocks": {
+          "00000000-0000-4000-8000-5eed00000006-seeAllButton": {
+            "type": "button@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "00000000-0000-4000-8000-5eed00000006-seeAllButton"
+        ]
+      },
+      "00000000-0000-4000-8000-5eed00000007": {
+        "type": "loyalty_hero@2",
+        "settings": {
+          "surface": "default"
+        },
+        "blocks": {
+          "00000000-0000-4000-8000-5eed00000007-primaryButton": {
+            "type": "button@1",
+            "settings": {}
+          },
+          "00000000-0000-4000-8000-5eed00000007-secondaryButton": {
+            "type": "button@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "00000000-0000-4000-8000-5eed00000007-primaryButton",
+          "00000000-0000-4000-8000-5eed00000007-secondaryButton"
+        ]
+      },
+      "00000000-0000-4000-8000-5eed00000008": {
+        "type": "stats_strip@2",
+        "settings": {
+          "surface": "default"
+        }
+      },
+      "00000000-0000-4000-8000-5eed00000009": {
+        "type": "blog_posts_grid@5",
+        "settings": {
+          "surface": "muted",
+          "posts": {
+            "mode": "filter",
+            "ordering": "newest",
+            "limit": 3
+          }
+        },
+        "blocks": {
+          "00000000-0000-4000-8000-5eed00000009-seeAllButton": {
+            "type": "button@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "00000000-0000-4000-8000-5eed00000009-seeAllButton"
+        ]
+      },
+      "00000000-0000-4000-8000-5eed00000010": {
+        "type": "testimonials@3",
+        "settings": {}
+      },
+      "00000000-0000-4000-8000-5eed00000011": {
+        "type": "faq@3",
+        "settings": {
+          "surface": "muted"
+        },
+        "blocks": {
+          "00000000-0000-4000-8000-5eed00000011-contactButton": {
+            "type": "button@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "00000000-0000-4000-8000-5eed00000011-contactButton"
+        ]
+      }
+    },
+    "order": [
+      "00000000-0000-4000-8000-5eed00000001",
+      "00000000-0000-4000-8000-5eed00000002",
+      "00000000-0000-4000-8000-5eed00000003",
+      "00000000-0000-4000-8000-5eed00000004",
+      "00000000-0000-4000-8000-5eed00000005",
+      "00000000-0000-4000-8000-5eed00000006",
+      "00000000-0000-4000-8000-5eed00000007",
+      "00000000-0000-4000-8000-5eed00000008",
+      "00000000-0000-4000-8000-5eed00000009",
+      "00000000-0000-4000-8000-5eed00000010",
+      "00000000-0000-4000-8000-5eed00000011"
+    ]
+  },
+  "i18n": {}
+}

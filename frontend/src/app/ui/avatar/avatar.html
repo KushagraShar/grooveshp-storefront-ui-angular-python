@@ -1,0 +1,51 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content><ng-content /></ng-template>
+
+<ng-template #inner>
+  @if (src() && !failed()) {
+    @if (imageComponent(); as image) {
+      <ng-container
+        [uiDynamic]="image"
+        [uiDynamicProps]="{ src: src(), alt: alt(), width: pixels(), height: pixels(), ...innerAttrs(), 'data-slot': 'image', class: imageClasses(), onError: onError }"
+      />
+    } @else {
+      <ui-image
+        [src]="src()"
+        [alt]="alt()"
+        [width]="pixels()"
+        [height]="pixels()"
+        [rootClass]="imageClasses()"
+        [rootAttrs]="{ ...innerAttrs(), 'data-slot': 'image' }"
+        (errored)="onError()"
+      />
+    }
+  } @else if (defaultSlot(); as own) {
+    <ng-container [ngTemplateOutlet]="own" />
+  } @else if (icon(); as name) {
+    <ui-icon [name]="name" [rootClass]="styles().icon({ class: ui()?.['icon'] })" [rootAttrs]="{ ...innerAttrs(), 'data-slot': 'icon' }" />
+  } @else {
+    <span data-slot="fallback" [class]="styles().fallback({ class: ui()?.['fallback'] })" [uiAttrs]="innerAttrs()">{{ fallback() || '\u00A0' }}</span>
+  }
+</ng-template>
+
+@if (chipOptions(); as options) {
+  <ui-chip
+    [as]="tags().root"
+    [text]="options.text"
+    [color]="options.color"
+    [size]="options.size"
+    [position]="options.position"
+    [inset]="options.inset ?? true"
+    [standalone]="options.standalone"
+    [show]="options.show ?? true"
+    [ui]="options.ui"
+    [rootClass]="rootClasses()"
+    [rootAttrs]="outerAttrs()"
+  >
+    <ng-container [ngTemplateOutlet]="inner" />
+  </ui-chip>
+} @else {
+  <ui-primitive [as]="tags().root" [rootClass]="rootClasses()" [rootAttrs]="outerAttrs()">
+    <ng-container [ngTemplateOutlet]="inner" />
+  </ui-primitive>
+}

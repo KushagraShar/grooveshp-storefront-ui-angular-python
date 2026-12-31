@@ -1,0 +1,58 @@
+@if (state(); as vm) {
+  <div>
+    @if (vm.gone()) {
+      <ui-empty
+        icon="i-lucide-link-2-off"
+        [title]="vm.refused() ? vm.t('expired.title') : vm.t('unavailable.title')"
+        [description]="vm.refused() ? vm.t('expired.description') : vm.t('unavailable.description')"
+        rootClass="min-h-96"
+      />
+    }
+    @else {
+      <ui-alert
+        icon="i-lucide-eye"
+        color="neutral"
+        variant="subtle"
+        [title]="vm.t('banner.title')"
+        [description]="vm.t('banner.description')"
+        rootClass="rounded-none"
+      />
+      @if (vm.readFailed()) {
+        <ui-alert
+          icon="i-lucide-triangle-alert"
+          color="warning"
+          variant="subtle"
+          [title]="vm.t('readFailed.title')"
+          [description]="vm.t('readFailed.description')"
+          rootClass="rounded-none"
+        />
+      }
+      @if (vm.findingRecord()) {
+        <div class="grid min-h-96 place-items-center" role="status">
+          <span class="flex items-center gap-2 text-sm text-muted"><ui-icon [name]="'i-lucide-loader-circle'" rootClass="size-5 animate-spin" />
+            {{ vm.t(`records.${vm.recordKind}.finding`) }}</span>
+        </div>
+      }
+      @else if (vm.recordFailed()) {
+        <ui-empty
+          icon="i-lucide-rotate-cw"
+          [title]="vm.t(`records.${vm.recordKind}.failed.title`)"
+          [description]="vm.t(`records.${vm.recordKind}.failed.description`)"
+          [actions]="[{ label: vm.t('retry'), color: 'neutral', variant: 'outline', onClick: vm.refreshRecord }]"
+          rootClass="min-h-96"
+        />
+      }
+      @else if (vm.noRecord()) {
+        <ui-empty
+          icon="i-lucide-circle-off"
+          [title]="vm.t(`records.${vm.recordKind}.none.title`)"
+          [description]="vm.t(`records.${vm.recordKind}.none.description`)"
+          rootClass="min-h-96"
+        />
+      }
+      @else {
+        <ng-container [uiDynamic]="vm.component()" [uiDynamicProps]="vm.body().props" />
+      }
+    }
+  </div>
+}

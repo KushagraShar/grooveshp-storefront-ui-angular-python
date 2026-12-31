@@ -1,0 +1,16 @@
+<ui-carousel
+  [items]="products()"
+  [arrows]="!device.isMobileOrTablet() && showArrows()"
+  [dots]="showDots()"
+  [ui]="carouselUi"
+  [prev]="arrowButton"
+  [next]="arrowButton"
+  rootClass="-mx-2"
+>
+  <ng-template uiSlot="default" let-item="item">
+    <ng-container
+      [uiDynamic]="card().component"
+      [uiDynamicProps]="{ ...(card().props({ product: item, showAddToCart: showAddToCart() })), class: 'h-full' }"
+    />
+  </ng-template>
+</ui-carousel>

@@ -1,0 +1,15 @@
+@if (state(); as vm) {
+  <app-auth-panel
+    icon="i-lucide-mail"
+    [title]="vm.t('title')"
+    [lead]="vm.t('lead', { address: vm.maskedAddress() })"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-account2-fa-reauthenticate-flow [flow]="Flows.REAUTHENTICATE_BY_CODE">
+      <form class="flex flex-col gap-4" (submit)="$event.preventDefault(); vm.onSubmit()">
+        <ui-button [label]="vm.t('submit')" [loading]="vm.sending()" size="lg" [block]="true" type="submit" />
+      </form>
+    </app-account2-fa-reauthenticate-flow>
+  </app-auth-panel>
+}

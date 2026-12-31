@@ -1,0 +1,130 @@
+@if (vm(); as vm) {
+  @if (part()) {
+    <div
+      #rootRef
+      class="@container w-full max-w-3xl"
+      [class]="cx(rootClass())"
+      data-clarity-mask="true"
+      (focusin)="vm.touched.set(true)"
+      (pointerdown)="vm.touched.set(true)"
+      [uiAttrs]="{ ...vm.mark(part()), ...rootAttrs() }"
+    >
+      @if (vm.sent()) {
+        <p
+          #thanksRef
+          role="status"
+          tabindex="-1"
+          class="flex items-start gap-3 rounded-lg bg-default p-4 whitespace-pre-line text-highlighted ring ring-default outline-none"
+        ><ui-icon [name]="'i-heroicons-check-circle'" rootClass="mt-0.5 size-6 shrink-0 text-success" />
+          {{ part()!.thanks || vm.t('thanks') }}</p>
+      }
+      @else {
+        @for (key2 of [vm.key()]; track key2) {
+          <ui-form
+            #formRef
+            [state]="vm.values()"
+            [validate]="vm.check"
+            [loadingAuto]="false"
+            [handleSubmit]="event => vm.submit()"
+            rootClass="grid grid-cols-1 gap-5 @md:grid-cols-2"
+            [rootAttrs]="{ novalidate: '' }"
+            (errored)="vm.goToFirst($event)"
+          >
+            @for (entry of part()!.elements; track entry.part.nodeId) {
+              @let type = entry.type;
+              @let field = entry.part;
+              @if (isStoreFormField(type)) {
+                <app-page-section-element-form-field
+                  [type]="type"
+                  [part]="field"
+                  [closed]="vm.closed() || vm.sending()"
+                  [today]="vm.today()"
+                  [rootClass]="cx('min-w-0 @md:col-span-2', field.width === 'half' && HALF)"
+                  [(modelValue)]="vm.values()[field.nodeId!]"
+                />
+              }
+              @else {
+                <app-page-section-element
+                  [type]="type"
+                  [part]="field"
+                  [look]="FREE_LOOKS[type]"
+                  [noted]="true"
+                  rootClass="min-w-0 @md:col-span-2"
+                />
+              }
+            }
+            <!-- A program fills in every field it finds; a person never meets this one, nor does a keyboard or a screen reader. -->
+            <div inert aria-hidden="true" class="sr-only">
+              <input
+                [value]="vm.trap()"
+                (input)="vm.trap.set($any($event.target).value)"
+                type="text"
+                name="fax_extension"
+                tabindex="-1"
+                autocomplete="off"
+              >
+            </div>
+            <div class="flex flex-col items-start gap-4 @md:col-span-2">
+              <p class="text-sm whitespace-pre-line text-toned">
+                <app-page-section-words [words]="vm.purpose()" pointer="/purpose" [after]="` ${vm.keptFor()} `" />
+                <a
+                  [uiLinkTo]="vm.localePath('privacy-policy')"
+                  class="text-highlighted underline underline-offset-4 hover:no-underline"
+                >{{ vm.t('privacy') }}</a>
+              </p>
+              @if (vm.closed()) {
+                <p class="font-medium text-highlighted">{{ vm.t('closed') }}</p>
+              }
+              @if (vm.failure()) {
+                <div
+                  #alertRef
+                  role="alert"
+                  tabindex="-1"
+                  class="w-full rounded-lg bg-default p-4 text-sm ring ring-error outline-none"
+                >
+                  <p class="font-medium text-highlighted">{{ vm.failure()!.title }}</p>
+                  @if (vm.failure()!.description) {
+                    <p class="mt-1 text-toned">{{ vm.failure()!.description }}</p>
+                  }
+                  @if (vm.failure()!.contact) {
+                    <a
+                      [uiLinkTo]="vm.localePath('contact')"
+                      class="mt-1 inline-block text-highlighted underline underline-offset-4 hover:no-underline"
+                    >{{ vm.t('contact') }}</a>
+                  }
+                </div>
+              }
+              <ng-template #bodyTemplate>
+                <app-page-section-words
+                  [words]="vm.sending() ? vm.t('sending') : vm.buttonWords() || vm.t('send')"
+                  pointer="/label"
+                />
+              </ng-template>
+              <ng-container
+                [uiDynamic]="UiButton"
+                [uiDynamicProps]="{
+                  ...({ ...vm.look(), ...vm.mark(vm.button()) }),
+                  type: 'submit',
+                  disabled: !vm.live() || vm.closed() || vm.questions().length === 0,
+                  loadingIcon: undefined,
+                  ui: { base: 'max-w-full', label: 'overflow-visible text-center whitespace-normal' },
+                  'aria-busy': vm.sending() || undefined
+                }"
+                [uiDynamicSlots]="{ default: bodyTemplate }"
+              />
+              <!-- Takes no room until it shows, so that nothing moves when the page is live in time. -->
+              @if (!vm.live() && !vm.closed()) {
+                <p data-form-late class="invisible -mt-4 max-h-0 overflow-hidden text-sm text-toned">
+                  <span class="block pt-4">{{ vm.t('late') }}{{ ' ' }} <a
+                      [uiLinkTo]="vm.localePath('contact')"
+                      class="text-highlighted underline underline-offset-4 hover:no-underline"
+                    >{{ vm.t('contact') }}</a></span>
+                </p>
+              }
+            </div>
+          </ui-form>
+        }
+      }
+    </div>
+  }
+}

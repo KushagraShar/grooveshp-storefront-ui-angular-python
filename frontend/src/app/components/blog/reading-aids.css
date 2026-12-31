@@ -1,0 +1,26 @@
+@supports (animation-timeline: view()) {
+  [data-reading-body] {
+    view-timeline: --reading-body block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not(.a11y-motion) [data-reading-progress] {
+      display: block;
+      animation-name: reading-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --reading-body;
+      /* From the text's top at the screen's top to its end at the bottom. */
+      animation-range: contain 0% contain 100%;
+    }
+  }
+
+  @keyframes reading-progress {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+}

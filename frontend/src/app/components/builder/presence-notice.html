@@ -1,0 +1,37 @@
+@if (lines().length) {
+  <ui-alert
+    icon="i-lucide-users"
+    color="info"
+    variant="subtle"
+    [title]="title()"
+    rootClass="rounded-none"
+    [rootAttrs]="{ role: 'status' }"
+  >
+    <ng-template uiSlot="description">
+      <ul class="list-none">
+        @for (line of lines(); track line.key) {
+          <li>
+            @if (line.kind === 'people') {{{ line.text }}}
+            @else if (line.kind === 'ownApp') {
+              <app-translated-text [i18n]="i18n" keypath="ownApp">
+                <ng-template uiSlot="app">
+                  <span class="inline-block max-w-48 truncate align-bottom font-medium" [attr.title]="line.app">{{ line.app }}</span>
+                </ng-template>
+                <ng-template uiSlot="document">{{ line.document }}</ng-template>
+              </app-translated-text>
+            }
+            @else {
+              <app-translated-text [i18n]="i18n" keypath="otherApp">
+                <ng-template uiSlot="app">
+                  <span class="inline-block max-w-48 truncate align-bottom font-medium" [attr.title]="line.app">{{ line.app }}</span>
+                </ng-template>
+                <ng-template uiSlot="name">{{ line.name }}</ng-template>
+                <ng-template uiSlot="document">{{ line.document }}</ng-template>
+              </app-translated-text>
+            }
+          </li>
+        }
+      </ul>
+    </ng-template>
+  </ui-alert>
+}

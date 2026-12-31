@@ -1,0 +1,25 @@
+@if (text() && text().length > maxChars()) {
+  <div class="relative flex flex-col">
+    @if (!showFullText()) {
+      <div class="overflow-hidden text-primary-950 dark:text-primary-50">
+        <span class="block text-sm md:text-base">{{ trimmedText() }}</span>
+      </div>
+    }
+    @else {
+      <div class="overflow-hidden text-primary-950 dark:text-primary-50">
+        <span class="block text-sm md:text-base">{{ text() }}</span>
+      </div>
+    }
+    <div class="right-0 bottom-0 grid justify-end">
+      <ui-button
+        [label]="showFullText() ? i18n.t('read_less') : i18n.t('read_more')"
+        size="xs"
+        color="neutral"
+        (click)="toggleFullText()"
+      />
+    </div>
+  </div>
+}
+@else {
+  <span class="block text-sm text-primary-950 md:text-base dark:text-primary-50">{{ text() }}</span>
+}

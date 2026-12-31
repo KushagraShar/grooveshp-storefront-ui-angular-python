@@ -1,0 +1,77 @@
+<div #toggleButtonRef class="relative grid items-center">
+  <ui-chip size="md" color="success" [show]="notificationsBell.show()">
+    <ui-button
+      color="neutral"
+      size="xl"
+      type="button"
+      variant="ghost"
+      [ui]="{ base: 'p-0 hover:bg-transparent' }"
+      [rootAttrs]="{
+        'aria-label': i18n.t('notifications.title'),
+        'aria-expanded': isDropdownVisible(),
+        title: i18n.t('notifications.title')
+      }"
+      (click)="toggleDropdown()"
+    >
+      <ui-transition [name]="'bell-fade'" mode="out-in">
+        @for (key of [isDropdownVisible() ? 'solid' : 'outline']; track key) {
+          <ui-icon [name]="isDropdownVisible() ? 'i-heroicons-solid:bell' : 'i-heroicons-bell'" rootClass="size-6" />
+        }
+      </ui-transition>
+    </ui-button>
+  </ui-chip>
+  <ui-transition>
+    <div
+      [style.display]="isDropdownVisible() ? null : 'none'"
+      #dropdownRef
+      class="absolute top-12 right-0 max-h-[min(70vh,32rem)] w-80 overflow-y-auto overscroll-contain rounded-lg border border-gray-200 bg-neutral-50 shadow-md md:top-14 lg:-right-12 dark:border-gray-800 dark:bg-neutral-900"
+    >
+      <div class="relative grid gap-1 p-2">
+        @if (!notificationsBell.pending() && notificationsBell.userNotifications().length) {
+          @for (row of notificationsBell.userNotifications(); track row.id) {
+            <ui-button
+              color="neutral"
+              variant="link"
+              rootClass="justify-start"
+              [rootAttrs]="{ id: String(row.id) }"
+              (click)="notificationsBell.onNotificationClick(row.id, row.notification?.link)"
+            >
+              <ui-card variant="subtle" [ui]="{ root: 'size-full', body: 'p-2 sm:p-3' }">
+                <div class="flex items-start gap-3 text-left">
+                  <ui-icon
+                    [name]="notificationPresentation.presentationFor(row.notification?.kind, row.notification?.category).categoryIcon"
+                    [rootClass]="cx(
+                      'mt-0.5 size-5 shrink-0',
+                      notificationPresentation.presentationFor(row.notification?.kind, row.notification?.category).textClass
+                    )"
+                  />
+                  <div class="grid min-w-0 gap-0.5">
+                    <span class="truncate text-sm font-medium">{{ extractTranslated(row.notification, 'title', i18n.locale()) }}</span>
+                    <span class="line-clamp-2 text-xs text-neutral-600 dark:text-neutral-300">{{ extractTranslated(row.notification, 'message', i18n.locale()) }}</span>
+                  </div>
+                </div>
+              </ui-card>
+            </ui-button>
+          }
+          <ui-button
+            [to]="localePath('account-notifications')"
+            color="neutral"
+            variant="soft"
+            size="sm"
+            icon="i-heroicons-arrow-right"
+            [trailing]="true"
+            [block]="true"
+            rootClass="mt-1"
+            (click)="isDropdownVisible.set(false)"
+          >{{ i18n.t('notifications.view_all') }}</ui-button>
+        }
+        @else if (!notificationsBell.pending() && !notificationsBell.userNotifications().length) {
+          <div class="grid items-center justify-center justify-items-center gap-2 p-2">
+            <ui-icon [name]="'i-heroicons-bell-alert'" rootClass="size-12" />
+            <p class="text-center text-sm">{{ i18n.t('notifications.no_notifications') }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </ui-transition>
+</div>

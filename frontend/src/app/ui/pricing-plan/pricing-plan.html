@@ -1,0 +1,88 @@
+<ng-content select="[uiSlot]" />
+<ng-template #words let-text>{{ text }}</ng-template>
+@let parts = slots();
+<ng-template #cost>
+  @if (price() || parts['price'] || billingCycle() || billingPeriod() || parts['billing']) {
+    <div data-slot="priceWrapper" [class]="styles().priceWrapper({ class: ui()?.['priceWrapper'] })">
+      @if (price() || parts['price']) {
+        <div data-slot="price" [class]="styles().price({ class: ui()?.['price'] })">
+          <ng-container [ngTemplateOutlet]="parts['price'] ?? words" [ngTemplateOutletContext]="{ $implicit: price() }" />
+        </div>
+      }
+      @if (billingCycle() || billingPeriod() || parts['billing']) {
+        <div data-slot="billing" [class]="styles().billing({ class: ui()?.['billing'] })">
+          @if (parts['billing']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+          } @else {
+            <span data-slot="billingPeriod" [class]="styles().billingPeriod({ class: ui()?.['billingPeriod'] })">{{ billingPeriod() || '\u00A0' }}</span>
+            @if (billingCycle(); as cycle) {
+              <span data-slot="billingCycle" [class]="styles().billingCycle({ class: ui()?.['billingCycle'] })">{{ cycle }}</span>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</ng-template>
+
+<ui-primitive [as]="tags().root" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })">
+    <div data-slot="titleWrapper" [class]="styles().titleWrapper({ class: ui()?.['titleWrapper'] })">
+      @if (title() || parts['title']) {
+        <ui-primitive [as]="tags().title" [rootClass]="styles().title({ class: ui()?.['title'] })" [rootAttrs]="{ 'data-slot': 'title' }">
+          <ng-container [ngTemplateOutlet]="parts['title'] ?? words" [ngTemplateOutletContext]="{ $implicit: title() }" />
+        </ui-primitive>
+      }
+      @if (badgeOptions(); as badge) {
+        <ng-container
+          [uiDynamic]="Badge"
+          [uiDynamicProps]="{ color: 'primary', variant: 'subtle', ...badge, 'data-slot': 'badge', class: [badge.class, styles().badge({ class: ui()?.['badge'] })] }"
+        />
+      }
+    </div>
+    @if (description() || parts['description']) {
+      <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+        <ng-container [ngTemplateOutlet]="parts['description'] ?? words" [ngTemplateOutletContext]="{ $implicit: description() }" />
+      </div>
+    }
+    @if (orientation() === 'vertical') {
+      <ng-container [ngTemplateOutlet]="cost" />
+    }
+    @if (points().length || parts['features']) {
+      <ul data-slot="features" [class]="styles().features({ class: ui()?.['features'] })">
+        @if (parts['features']; as own) {
+          <ng-container [ngTemplateOutlet]="own" />
+        } @else {
+          @for (point of points(); track $index) {
+            <li data-slot="feature" [class]="styles().feature({ class: ui()?.['feature'] })">
+              <ui-icon
+                [name]="point.icon || successIcon"
+                [rootClass]="styles().featureIcon({ class: ui()?.['featureIcon'] })"
+                [rootAttrs]="{ 'data-slot': 'featureIcon' }"
+              />
+              <span data-slot="featureTitle" [class]="styles().featureTitle({ class: ui()?.['featureTitle'] })">{{ point.title }}</span>
+            </li>
+          }
+        }
+      </ul>
+    }
+  </div>
+  @if (hasFooter()) {
+    <div data-slot="footer" [class]="styles().footer({ class: ui()?.['footer'] })">
+      @if (tagline() || parts['tagline']) {
+        <div data-slot="tagline" [class]="styles().tagline({ class: ui()?.['tagline'] })">
+          <ng-container [ngTemplateOutlet]="parts['tagline'] ?? words" [ngTemplateOutletContext]="{ $implicit: tagline() }" />
+        </div>
+      }
+      @if (orientation() === 'horizontal') {
+        <ng-container [ngTemplateOutlet]="cost" />
+      }
+      <ng-container [ngTemplateOutlet]="parts['button'] ?? null" [ngTemplateOutletContext]="{ ui: styles() }" />
+      @if (terms() || parts['terms']) {
+        <div data-slot="terms" [class]="styles().terms({ class: ui()?.['terms'] })">
+          <ng-container [ngTemplateOutlet]="parts['terms'] ?? words" [ngTemplateOutletContext]="{ $implicit: terms() }" />
+        </div>
+      }
+    </div>
+  }
+</ui-primitive>

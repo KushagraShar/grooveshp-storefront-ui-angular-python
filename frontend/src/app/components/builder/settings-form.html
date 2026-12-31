@@ -1,0 +1,78 @@
+@if (node() && definition()) {
+  <form #formRef class="flex flex-col gap-4" novalidate (submit)="$event.preventDefault()">
+    @if (fields().length === 0 && undrawn().length === 0) {
+      <p class="text-sm text-muted">{{ i18n.t('noSettings') }}</p>
+    }
+    @if (definition()!) {
+      @for (field of first(); track field.path) {
+        <app-builder-setting-field
+          [blockType]="definition()!.type"
+          [field]="field"
+          [settings]="values()"
+          [errors]="errors()"
+          [disabled]="!store.canEdit()"
+          [translation]="translation()"
+          (update)="update($event[0], $event[1])"
+        />
+      }
+      <app-builder-held-list [documentKey]="documentKey()" [nodeId]="nodeId()" />
+      @if (rarer().length) {
+        <details [attr.open]="rarerProblem() ? '' : null" class="rounded-md border border-default">
+          <summary class="cursor-pointer px-3 py-2 text-sm font-medium">{{ i18n.t('more') }}</summary>
+          <div class="flex flex-col gap-4 px-3 pb-3">
+            @for (field of rarer(); track field.path) {
+              <app-builder-setting-field
+                [blockType]="definition()!.type"
+                [field]="field"
+                [settings]="values()"
+                [errors]="errors()"
+                [disabled]="!store.canEdit()"
+                [translation]="translation()"
+                (update)="update($event[0], $event[1])"
+              />
+            }
+          </div>
+        </details>
+      }
+      @if (undrawn().length) {
+        <details [attr.open]="undrawnProblem() ? '' : null" class="rounded-md border border-default">
+          <summary class="cursor-pointer px-3 py-2 text-sm font-medium">{{ i18n.t('undrawn.title') }}</summary>
+          <div class="flex flex-col gap-4 px-3 pb-3">
+            <p class="text-sm text-muted">{{ i18n.t('undrawn.help') }}</p>
+            @for (field of undrawn(); track field.path) {
+              <div class="flex flex-col items-start gap-2">
+                <app-builder-setting-field
+                  [blockType]="definition()!.type"
+                  [field]="field"
+                  [settings]="values()"
+                  [errors]="errors()"
+                  [disabled]="!store.canEdit()"
+                  [translation]="translation()"
+                  rootClass="w-full"
+                  (update)="update($event[0], $event[1])"
+                />
+                @if (store.canEdit() && !translation()) {
+                  <ui-button
+                    type="button"
+                    size="xs"
+                    color="neutral"
+                    variant="outline"
+                    icon="i-lucide-eraser"
+                    [label]="i18n.t('undrawn.clear')"
+                    [rootAttrs]="{
+                      'aria-label': i18n.t(
+                        'undrawn.clearNamed',
+                        { name: builderLabels.settingLabel(definition()!.type, field.path) }
+                      )
+                    }"
+                    (click)="update(field.path, undefined)"
+                  />
+                }
+              </div>
+            }
+          </div>
+        </details>
+      }
+    }
+  </form>
+}

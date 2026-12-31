@@ -1,0 +1,127 @@
+@if (state(); as vm) {
+  <app-webside-account-area-page-wrapper
+    [rootClass]="cx('flex flex-col gap-4 md:mt-1 md:gap-6 md:p-0!', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <app-webside-page-title [text]="vm.t('title')" rootClass="md:mt-0" />
+      @if (vm.hasUnseenInView()) {
+        <ui-button
+          color="primary"
+          variant="soft"
+          size="sm"
+          icon="i-heroicons-check-circle"
+          [loading]="vm.isMarkingAllSeen()"
+          [disabled]="vm.isMarkingAllSeen()"
+          (click)="vm.onMarkAllSeen()"
+        >{{ vm.t('mark_all.cta') }}</ui-button>
+      }
+    </div>
+    <app-account-notifications-push-settings />
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <ui-tabs
+        [modelValue]="vm.filter()"
+        [items]="vm.filterItems()"
+        color="primary"
+        variant="pill"
+        size="sm"
+        [content]="false"
+        [ui]="{ trigger: 'max-sm:px-2', label: 'whitespace-normal' }"
+        (modelValueChange)="vm.onTabChange($event)"
+      />
+      <div class="flex flex-wrap items-center gap-2">
+        @if (vm.pagination()) {
+          <app-webside-account-area-pagination-page-number
+            [count]="vm.pagination()!.count"
+            [page]="vm.pagination()!.page"
+            [pageSize]="vm.pagination()!.pageSize"
+          />
+        }
+        <app-webside-ordering
+          [ordering]="vm.ordering()"
+          [orderingOptions]="vm.orderingOptions().orderingOptionsArray()"
+        />
+      </div>
+    </div>
+    @if (vm.status() === 'pending') {
+      <div class="grid gap-2">
+        @for (i of countTo(vm.pageSize()); track i) {
+          <ui-skeleton rootClass="h-24 w-full" />
+        }
+      </div>
+    }
+    @else if (vm.error()) {
+      <app-webside-error [error]="vm.error()!" />
+    }
+    @else if (vm.rows().length) {
+      <ol class="grid gap-3">
+        @for (row of vm.rows(); track row.id) {
+          <li>
+            <ui-card
+              [ui]="{
+                root: ` transition-colors ${row.seen ? 'bg-neutral-50 dark:bg-neutral-900' : 'bg-primary-50 dark:bg-primary-900/30'} `,
+                body: 'p-3 sm:p-4'
+              }"
+            >
+              <div class="flex items-start gap-3">
+                <ui-icon
+                  [name]="vm.presentationFor(row.notification?.kind, row.notification?.category).categoryIcon"
+                  [rootClass]="cx(
+                    'mt-1 size-6 shrink-0',
+                    vm.presentationFor(row.notification?.kind, row.notification?.category).textClass
+                  )"
+                />
+                <button
+                  type="button"
+                  class="grid min-w-0 flex-1 cursor-pointer gap-1 text-left"
+                  (click)="vm.onRowClick(row)"
+                ><div class="flex items-center gap-2"><h3 class="truncate text-sm font-semibold text-primary-950 dark:text-primary-50">{{ extractTranslated(row.notification, 'title', vm.locale()) }}</h3><!-- The spaces keep the button's name in words: it is made of what the row shows. -->
+                    {{ ' ' }}@if (!row.seen) {
+                      <ui-badge [label]="vm.t('badge.new')" color="primary" variant="soft" size="xs" />
+                    }</div>
+                  {{ ' ' }}<p class="text-sm text-neutral-700 dark:text-neutral-300">{{ extractTranslated(row.notification, 'message', vm.locale()) }}</p>
+                  {{ ' ' }}<div class="flex flex-wrap items-center gap-2 text-xs text-neutral-700 dark:text-neutral-200"><app-shop-time
+                    [datetime]="row.createdAt"
+                    [locale]="vm.locale()"
+                    [relative]="true"
+                    numeric="auto"
+                  /> {{ ' ' }}@if (row.notification?.link) {
+                      <span class="inline-flex items-center gap-1">
+                        <ui-icon [name]="'i-heroicons-arrow-top-right-on-square'" rootClass="size-3" />
+                        <span>{{ vm.t('card.open') }}</span>
+                      </span>
+                    }</div></button>
+                <ui-tooltip [text]="row.seen ? vm.t('actions.mark_unseen') : vm.t('actions.mark_seen')">
+                  <ui-button
+                    [icon]="row.seen ? 'i-heroicons-envelope' : 'i-heroicons-envelope-open'"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    [rootAttrs]="{ 'aria-label': row.seen ? vm.t('actions.mark_unseen') : vm.t('actions.mark_seen') }"
+                    (click)="$event.stopPropagation(); vm.onToggleSeen(row)"
+                  />
+                </ui-tooltip>
+              </div>
+            </ui-card>
+          </li>
+        }
+      </ol>
+    }
+    @else {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-webside-empty-state
+          [title]="vm.filter() === 'unseen' ? vm.t('empty.unseen_title') : vm.t('empty.title')"
+          [description]="vm.filter() === 'unseen' ? vm.t('empty.unseen_description') : vm.t('empty.description')"
+          rootClass="w-full"
+        >
+          <ng-template uiSlot="icon">
+            <ui-icon [name]="'i-heroicons-bell'" size="xl" />
+          </ng-template>
+          <ng-template uiSlot="actions">
+            <ui-button [to]="vm.localePath('index')" color="primary" variant="soft" size="sm">{{ vm.t('empty.cta') }}</ui-button>
+          </ng-template>
+        </app-webside-empty-state>
+      }
+    }
+  </app-webside-account-area-page-wrapper>
+}

@@ -1,0 +1,36 @@
+@if (items()?.length) {
+  <section [attr.aria-label]="label() || title()" [class]="cx(ground(), rootClass())" [uiAttrs]="rootAttrs()">
+    <div class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-x-5 gap-y-2.5 px-6 py-7.5">
+      @if (label()) {
+        <p
+          [attr.data-builder-text]="mark.text('/label')"
+          class="text-[13px] font-bold tracking-[0.16em] uppercase"
+          [class]="cx(labelColour())"
+        >{{ label()! }}</p>
+      }
+      <ul
+        class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-display text-[clamp(20px,1.9vw,26px)] font-medium text-highlighted italic"
+      >
+        @for (item of items()!; track item.name; let index = $index) {
+          <li
+            [uiAttrs]="mark(item)"
+            [attr.data-builder-text]="item.href ? undefined : mark.text('/name')"
+            class="flex items-center gap-5"
+          >
+            @if (item.href) {
+              <a
+                [uiLinkTo]="linkTo(item.href)"
+                [attr.data-builder-text]="mark.text('/name')"
+                class="inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-3"
+              >{{ item.name }}</a>
+            }
+            @else {{{ item.name }}}
+            @if (index < items()!.length - 1) {
+              <span aria-hidden="true" class="block size-2 shrink-0 rounded-full" [class]="BAND_ACCENT"></span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+}

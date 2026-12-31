@@ -1,0 +1,121 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="blog-author"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [contained]="true"
+    [rootClass]="cx('mt-2 mb-6 md:mt-4 md:mb-12', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail>
+        <ng-template uiSlot="default">
+          <ui-breadcrumb
+            [items]="vm.items()"
+            [ui]="{ item: 'text-primary-950 dark:text-primary-50', root: 'text-xs md:text-base' }"
+            rootClass="relative mb-5 min-w-0"
+          />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default" let-above="above" let-below="below">
+      <!-- Room between it and a section of the store above or below it. -->
+      <ui-container [rootClass]="cx('flex flex-col', above && 'pt-4 md:pt-8', below && 'pb-4 md:pb-8')">
+        <!-- Author identity. Stacks centred on a phone and goes side-by-side
+                     from `sm` up, so the portrait never eats the fold on mobile
+                     while desktop still reads as a proper profile header.
+                     Built from `ui-avatar` + a native h1: the author's name IS this
+                     page's heading. -->
+        <header
+          class="mb-8 flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:gap-6 sm:text-left"
+        >
+          <ui-avatar
+            [src]="vm.avatarSrc()"
+            [alt]="vm.authorName()"
+            [text]="vm.authorInitials()"
+            size="3xl"
+            rootClass="size-20 shrink-0 ring-2 ring-(--ui-border-accented) sm:size-24"
+          />
+          <div class="flex w-full min-w-0 flex-col items-center gap-3 sm:items-start">
+            <h1 class="text-2xl font-bold text-primary-950 md:text-3xl dark:text-primary-50">{{ vm.authorName() }}</h1>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <ui-badge color="neutral" variant="subtle" icon="i-heroicons-document-text">{{ vm.t('stats.posts', { count: vm.totalPosts() }) }}</ui-badge>
+              @if (vm.totalLikes()) {
+                <ui-badge color="neutral" variant="subtle" icon="i-heroicons-heart">{{ vm.t('stats.likes', { count: vm.totalLikes() }) }}</ui-badge>
+              }
+            </div>
+            @if (vm.authorBioHtml()) {
+              <div
+                class="article w-full max-w-2xl text-sm text-pretty text-muted md:text-base"
+                [innerHTML]="trustedHtml(vm.authorBioHtml())"
+              ></div>
+            }
+            @if (vm.author()?.website) {
+              <ui-button
+                [to]="vm.author()!.website"
+                [external]="true"
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                color="neutral"
+                variant="link"
+                size="sm"
+                icon="i-heroicons-globe-alt"
+                rootClass="px-0"
+              >{{ vm.t('website') }}</ui-button>
+            }
+          </div>
+        </header>
+        <div class="flex w-full flex-col gap-4">
+          <h2 class="sr-only">{{ vm.t('articles') }}</h2>
+          @if (vm.pagination()) {
+            <div class="flex flex-row flex-wrap items-center gap-2">
+              <app-webside-pagination
+                [loading]="vm.postStatus() === 'pending'"
+                [paginationType]="vm.paginationType"
+                [count]="vm.pagination()!.count"
+                [links]="vm.pagination()!.links"
+                [page]="vm.pagination()!.page"
+                [pageSize]="vm.pagination()!.pageSize"
+                [totalPages]="vm.pagination()!.totalPages"
+              />
+              <app-webside-ordering
+                [ordering]="String(vm.ordering())"
+                [orderingOptions]="vm.orderingOptions().orderingOptionsArray()"
+              />
+            </div>
+          }
+          @if (vm.postStatus() === 'success' && vm.posts()?.results?.length) {
+            <ol class="grid grid-cols-1 items-center justify-center gap-4 sm:grid-cols-2 md:grid-cols-3">
+              @for (post of vm.posts()?.results; track index; let index = $index) {
+                <ng-container
+                  [uiDynamic]="vm.BlogPostCard()"
+                  [uiDynamicProps]="{ imgLoading: index > 7 ? 'lazy' : 'eager', post: post }"
+                />
+              }
+            </ol>
+          }
+          @else if (vm.postStatus() === 'pending') {
+            <div class="grid grid-cols-1 items-center justify-center gap-4 sm:grid-cols-2 md:grid-cols-3">
+              @for (i of countTo(6); track i) {
+                <app-webside-blog-post-card-skeleton />
+              }
+            </div>
+          }
+          @else {
+            @defer (on immediate; hydrate on interaction; hydrate when true) {
+              <app-webside-empty-state
+                [title]="vm.t('empty.title')"
+                [description]="vm.t('empty.description')"
+                rootClass="w-full"
+              >
+                <ng-template uiSlot="icon">
+                  <ui-icon [name]="'i-heroicons-document-text'" size="xl" />
+                </ng-template>
+              </app-webside-empty-state>
+            }
+          }
+        </div>
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

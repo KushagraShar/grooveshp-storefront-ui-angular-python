@@ -1,0 +1,44 @@
+<ui-container>
+  <div class="grid grid-cols-4 gap-8 pt-9 pb-10">
+    @for (category of categories(); track category.id) {
+      <div class="flex flex-col gap-3">
+        <ui-link
+          [to]="localePath(pathLocation(category.to))"
+          rootClass="flex items-center gap-1.5 text-base font-extrabold text-highlighted"
+        >{{ category.label }} <ui-icon [name]="'i-heroicons-arrow-right'" rootClass="size-4" /></ui-link>
+        @for (child of category.children; track child.id) {
+          <ui-link
+            [to]="localePath(pathLocation(child.to))"
+            rootClass="text-[0.9375rem] font-semibold text-muted hover:text-highlighted"
+          >{{ child.label }}</ui-link>
+        }
+      </div>
+    }
+  </div>
+  <div class="flex flex-wrap gap-2.5 pb-7">
+    <ui-button
+      [to]="localePath('products')"
+      [label]="i18n.t('all_products')"
+      color="neutral"
+      variant="outline"
+      size="sm"
+    />
+    <ui-button
+      [to]="localePath({ path: '/products', query: { sort: '-createdAt' } })"
+      [label]="i18n.t('new_arrivals')"
+      color="neutral"
+      variant="outline"
+      size="sm"
+    />
+    <ui-button
+      [to]="localePath({ path: '/products', query: { sort: '-viewCount' } })"
+      [label]="i18n.t('most_viewed')"
+      color="neutral"
+      variant="outline"
+      size="sm"
+    />
+    @if (offersEnabled()) {
+      <ui-button [to]="localePath('offers')" [label]="i18n.t('on_offer')" color="neutral" variant="outline" size="sm" />
+    }
+  </div>
+</ui-container>

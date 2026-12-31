@@ -1,0 +1,13 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="message"
+    [page]="vm.page()"
+    [sections]="vm.without()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <ng-container [uiDynamic]="vm.body()" />
+    </ng-template>
+  </app-storefront-anchored-page>
+}

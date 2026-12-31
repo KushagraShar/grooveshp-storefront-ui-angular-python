@@ -1,0 +1,19 @@
+@if (merchantIdentity.hasIdentity()) {
+  <address class="not-italic" [class]="cx(rootClass())">
+    @for (part of parts(); track part; let index = $index) {
+      @if (index) {
+        <span aria-hidden="true"> · </span>
+      }
+      <span>{{ part }}</span>
+    }
+    <!-- Disclosing liquidation is itself the art. 22 §4 obligation, so
+         it must be legible rather than tucked in with the rest. -->
+    @if (merchantIdentity.inLiquidation()) {
+      <strong class="flex items-center gap-1.5 font-semibold text-default"><ui-icon
+          [name]="'i-lucide-triangle-alert'"
+          rootClass="size-4 shrink-0 text-warning"
+          [rootAttrs]="{ 'aria-hidden': 'true' }"
+        /> {{ i18n.t('in_liquidation') }}</strong>
+    }
+  </address>
+}

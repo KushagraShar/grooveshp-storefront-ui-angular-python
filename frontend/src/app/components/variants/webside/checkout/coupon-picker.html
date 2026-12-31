@@ -1,0 +1,81 @@
+@if (state(); as vm) {
+  @if (vm.rows().length) {
+    <div>
+      <ui-button
+        color="secondary"
+        variant="soft"
+        size="sm"
+        [block]="true"
+        icon="i-heroicons-ticket"
+        (click)="vm.open.set(true)"
+      >
+        <!-- A sentence the shopper must read: it wraps instead of being cut. -->
+        <span class="min-w-0 text-start">{{ vm.triggerLabel() }}</span>
+      </ui-button>
+      <ui-modal
+        [title]="vm.t('title')"
+        [description]="vm.t('description')"
+        [ui]="{ content: 'max-w-lg' }"
+        [(open)]="vm.open"
+      >
+        <ng-template uiSlot="body">
+          <ul class="list-none space-y-3 p-0">
+            @for (row of vm.rows(); track row.code) {
+              <li
+                class="rounded-lg border p-3"
+                [class]="row.applied ? 'border-success bg-success/5' : row.eligible ? 'border-default' : 'border-default bg-elevated/40 opacity-70'"
+              >
+                <div class="flex items-start justify-between gap-3">
+                  <ui-badge
+                    [color]="row.eligible ? vm.color(row.promotion) : 'neutral'"
+                    [icon]="vm.icon(row.promotion)"
+                    variant="subtle"
+                    rootClass="shrink-0 font-semibold"
+                  >{{ vm.headline(row.promotion) }}</ui-badge>
+                  <code class="rounded-md border border-dashed border-default px-2 py-0.5 font-mono text-xs font-bold">{{ row.code }}</code>
+                </div>
+                <p class="mt-2 text-sm font-medium">{{ row.promotion.name }}</p>
+                @if (row.promotion.description) {
+                  <p class="mt-0.5 text-xs text-muted">{{ row.promotion.description }}</p>
+                }
+                @if (vm.conditions(row.promotion).length) {
+                  <p class="mt-1 text-xs text-muted">{{ vm.conditions(row.promotion).join(' · ') }}</p>
+                }
+                <!-- The verdict. An eligible coupon worth nothing right now
+                     still applies — the shopper is told so rather than
+                     finding out from a total that did not move. -->
+                @if (!row.eligible) {
+                  <p class="mt-2 flex items-start gap-1.5 text-xs text-error"><ui-icon [name]="'i-heroicons-exclamation-circle'" rootClass="mt-px size-3.5 shrink-0" />
+                    {{ vm.rejectionMessage(row.reason) }}</p>
+                }
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  @if (row.applied) {
+                    <span class="flex items-center gap-1 text-sm font-medium text-success"><ui-icon [name]="'i-heroicons-check-circle'" rootClass="size-4" /> {{ vm.t('applied') }}</span>
+                  }
+                  @else if (vm.savingLabel(row)) {
+                    <span class="text-sm font-bold text-success">{{ vm.savingLabel(row) }}</span>
+                  }
+                  @else if (row.eligible) {
+                    <span class="text-xs text-muted">{{ vm.t('no_saving') }}</span>
+                  }
+                  @if (!row.applied) {
+                    <ui-button
+                      size="sm"
+                      color="secondary"
+                      [variant]="row.eligible ? 'solid' : 'ghost'"
+                      [disabled]="!row.eligible"
+                      [loading]="vm.submitting() === row.code"
+                      [label]="vm.t('apply')"
+                      rootClass="ms-auto"
+                      (click)="vm.applyCoupon(row)"
+                    />
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        </ng-template>
+      </ui-modal>
+    </div>
+  }
+}

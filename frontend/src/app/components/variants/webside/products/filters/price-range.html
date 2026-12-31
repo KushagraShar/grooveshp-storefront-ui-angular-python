@@ -1,0 +1,71 @@
+@if (hasValidStats()) {
+  <div class="space-y-5">
+    <!-- Price range display -->
+    <div class="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-2 dark:bg-neutral-800/50">
+      <span class="text-sm text-neutral-600 dark:text-neutral-300">{{ i18n.t('selected_range') }} : </span>
+      <span [attr.id]="rangeTextId" class="text-sm font-semibold text-primary-600 dark:text-primary-400">{{ i18n.n(currentPriceRange()[0] ?? 0, 'currency') }} – {{ i18n.n(currentPriceRange()[1] ?? 0, 'currency') }}</span>
+    </div>
+    <!-- Slider -->
+    <div class="px-1">
+      <ui-slider
+        [modelValue]="currentPriceRange()"
+        [min]="productSearchData.priceStats().min"
+        [max]="productSearchData.priceStats().max"
+        [step]="1"
+        rootClass="py-2"
+        [rootAttrs]="{ 'aria-label': i18n.t('price_range'), 'aria-describedby': rangeTextId }"
+        (modelValueChange)="onSliderChange($event)"
+        (changed)="onSliderCommit()"
+      />
+    </div>
+    <!-- Min/Max input fields -->
+    <div class="grid grid-cols-2 gap-3">
+      <div class="space-y-1.5">
+        <label for="price-min-input" class="text-sm font-medium text-neutral-700 dark:text-neutral-300">{{ i18n.t('minimum') }}</label>
+        <ui-input
+          [id]="'price-min-input'"
+          [modelValue]="currentPriceRange()[0]"
+          type="number"
+          size="sm"
+          [placeholder]="productSearchData.priceStats().min.toString()"
+          [rootAttrs]="{
+            min: productSearchData.priceStats().min,
+            max: currentPriceRange()[1],
+            'aria-label': i18n.t('price_min')
+          }"
+          (changed)="onMinChange($event)"
+        >
+          <ng-template uiSlot="leading">
+            <span class="text-sm text-neutral-400">{{ currencySymbol() }}</span>
+          </ng-template>
+        </ui-input>
+      </div>
+      <div class="space-y-1.5">
+        <label for="price-max-input" class="text-sm font-medium text-neutral-700 dark:text-neutral-300">{{ i18n.t('maximum') }}</label>
+        <ui-input
+          [id]="'price-max-input'"
+          [modelValue]="currentPriceRange()[1]"
+          type="number"
+          size="sm"
+          [placeholder]="productSearchData.priceStats().max.toString()"
+          [rootAttrs]="{
+            min: currentPriceRange()[0],
+            max: productSearchData.priceStats().max,
+            'aria-label': i18n.t('price_max')
+          }"
+          (changed)="onMaxChange($event)"
+        >
+          <ng-template uiSlot="leading">
+            <span class="text-sm text-neutral-400">{{ currencySymbol() }}</span>
+          </ng-template>
+        </ui-input>
+      </div>
+    </div>
+  </div>
+}
+@else {
+  <!-- Loading state -->
+  <div class="flex items-center gap-2 py-4">
+    <ui-skeleton rootClass="h-2 w-full rounded-full" />
+  </div>
+}

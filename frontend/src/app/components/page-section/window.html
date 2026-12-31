@@ -1,0 +1,19 @@
+<ng-template #titleTemplate>
+  <span [attr.data-builder-text]="mark.text('/title')">{{ part().title || i18n.t('builder_canvas.unnamed') }}</span>
+</ng-template>
+<ng-template #descriptionTemplate>
+  <span [attr.data-builder-text]="mark.text('/description')">{{ part().description }}</span>
+</ng-template>
+@for (place of places(); track place.slot) {
+  <ng-template #placeTemplate>
+    @if (place.slot === binding().main) {
+      <!-- Its own elements stand between its title and its foot, and scroll where they have no room. -->
+      <app-page-section-element-scroll [label]="title()" [upright]="true" [rootClass]="cx('p-4 sm:p-6', bodyClass())">
+        <app-page-section-elements [elements]="place.elements" [gap]="place.gap" />
+      </app-page-section-element-scroll>
+    } @else {
+      <app-page-section-elements [elements]="place.elements" [gap]="place.gap" [rootAttrs]="mark(place.part)" />
+    }
+  </ng-template>
+}
+<ng-container [uiDynamic]="component()" [uiDynamicProps]="drawn()" [uiDynamicSlots]="slots()" />

@@ -1,0 +1,237 @@
+@if (store.canEdit()) {
+  <ui-chip [show]="anyChanged()" color="warning" [inset]="true">
+    <ui-button
+      icon="i-lucide-rocket"
+      [label]="i18n.t('publish')"
+      size="sm"
+      [disabled]="store.status() !== 'ready'"
+      [ui]="{ leadingIcon: 'max-sm:hidden' }"
+      (click)="begin()"
+    />
+  </ui-chip>
+  <ui-modal
+    [title]="i18n.t('title')"
+    [description]="i18n.t('description')"
+    [content]="{ onCloseAutoFocus }"
+    [(open)]="open"
+  >
+    <ng-template uiSlot="body">
+      <form id="builder-publish" class="flex flex-col gap-4" (submit)="$event.preventDefault(); publish()">
+        <ui-checkbox-group [items]="items()" [legend]="i18n.t('documents')" [(modelValue)]="picked" />
+        <ui-radio-group
+          [items]="whenItems()"
+          [legend]="i18n.t('when.label')"
+          orientation="horizontal"
+          variant="table"
+          indicator="hidden"
+          size="sm"
+          [(modelValue)]="when"
+        />
+        @if (when() === 'later') {
+          <ui-form-field
+            [label]="i18n.t('at.label')"
+            [help]="i18n.t('at.help', { zone: timeZone })"
+            [error]="atInvalid() ? i18n.t('at.past') : undefined"
+          >
+            <ui-input-date
+              granularity="minute"
+              [minValue]="earliest()"
+              [locale]="i18n.locale()"
+              rootClass="w-full"
+              [(modelValue)]="at"
+            />
+          </ui-form-field>
+        }
+        <ui-form-field [label]="i18n.t('note')" [help]="i18n.t('noteHelp')">
+          <ui-textarea
+            [rows]="2"
+            [autoresize]="true"
+            rootClass="w-full"
+            [rootAttrs]="{ maxlength: NOTE_MAX_LENGTH }"
+            [(modelValue)]="note"
+          />
+        </ui-form-field>
+        @if (unsaved().length) {
+          <ui-alert
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-cloud-off"
+            [title]="i18n.t('unsaved.title')"
+            [description]="i18n.t(
+              'unsaved.description',
+              { documents: unsaved().map(builderLabels.documentLabel).join(', ') }
+            )"
+          />
+        }
+        @if (problems().length) {
+          <ui-alert
+            color="error"
+            variant="subtle"
+            icon="i-lucide-circle-alert"
+            [title]="i18n.t('problems', { count: problems().length }, problems().length)"
+          >
+            <ng-template uiSlot="description">
+              <ul class="mt-1 flex flex-col gap-1">
+                @for (problem of problems(); track index; let index = $index) {
+                  <li class="flex items-start justify-between gap-2">
+                    <span>@if (problem.document) {
+                        <span class="font-medium">{{ builderLabels.documentLabel(problem.document) }}: </span>
+                      }{{ builderLabels.problemText(problem) }}</span>
+                    @if (showable(problem)) {
+                      <ui-button
+                        color="error"
+                        variant="link"
+                        size="xs"
+                        [label]="i18n.t('show')"
+                        rootClass="shrink-0"
+                        [rootAttrs]="{ 'aria-label': showWhat(problemLine(problem)) }"
+                        (click)="show(problem)"
+                      />
+                    }
+                  </li>
+                }
+              </ul>
+            </ng-template>
+          </ui-alert>
+        }
+        @for (key of blanks(); track key) {
+          <ui-alert
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-file-x-2"
+            [title]="i18n.t('blank.title', { document: builderLabels.documentLabel(key) })"
+            [description]="i18n.t('blank.description')"
+          />
+        }
+        @if (notes().length) {
+          <ui-alert
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-notebook-pen"
+            [title]="i18n.t('notes.title', { count: notes().length }, notes().length)"
+          >
+            <ng-template uiSlot="description">
+              <p>{{ i18n.t('notes.description') }}</p>
+              <ul class="mt-1 flex max-h-48 flex-col gap-1 overflow-y-auto">
+                @for (left of notes(); track left.nodeId) {
+                  <li class="flex items-start justify-between gap-2">
+                    <span class="font-medium">{{ noteLine(left) }}</span>
+                    <ui-button
+                      color="warning"
+                      variant="link"
+                      size="xs"
+                      [label]="i18n.t('show')"
+                      rootClass="shrink-0"
+                      [rootAttrs]="{ 'aria-label': showWhat(noteLine(left)) }"
+                      (click)="showNote(left)"
+                    />
+                  </li>
+                }
+              </ul>
+            </ng-template>
+          </ui-alert>
+        }
+        @if (themeWarnings().length) {
+          <ui-alert
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-contrast"
+            [title]="i18n.t('themeWarnings.title', { count: themeWarnings().length }, themeWarnings().length)"
+          >
+            <ng-template uiSlot="description">
+              <p>{{ i18n.t('themeWarnings.description') }}</p>
+              <ul class="mt-1 flex flex-col gap-1">
+                @for (warning of themeWarnings(); track warning.rule.id) {
+                  <li class="flex items-start justify-between gap-2">
+                    <span class="font-medium">{{ builderLabels.contrastRuleLabel(warning.rule) }}</span>
+                    <ui-button
+                      color="warning"
+                      variant="link"
+                      size="xs"
+                      [label]="i18n.t('show')"
+                      rootClass="shrink-0"
+                      [rootAttrs]="{ 'aria-label': showWhat(builderLabels.contrastRuleLabel(warning.rule)) }"
+                      (click)="showThemeRule(warning.rule.id)"
+                    />
+                  </li>
+                }
+              </ul>
+            </ng-template>
+          </ui-alert>
+        }
+      </form>
+      @if (failed().length || pending().length) {
+        <section
+          class="mt-6 flex flex-col gap-3 border-t border-default pt-4"
+          [attr.aria-label]="i18n.t('schedules.title')"
+        >
+          <h3 class="text-sm font-semibold text-highlighted">{{ i18n.t('schedules.title') }}</h3>
+          @for (schedule of failed(); track schedule.id) {
+            <ui-alert
+              color="error"
+              variant="subtle"
+              icon="i-lucide-calendar-x-2"
+              [title]="i18n.t('schedules.failed', { when: formatTime(schedule.scheduledFor) })"
+              [actions]="[
+                {
+                  label: i18n.t('schedules.acknowledge'),
+                  color: 'error',
+                  variant: 'outline',
+                  size: 'xs',
+                  loading: acting() === schedule.id,
+                  onClick: () => acknowledge(schedule)
+                }
+              ]"
+            >
+              <ng-template uiSlot="description">
+                <p>{{ schedule.documents.map(builderLabels.documentLabel).join(', ') }}</p>
+                <ul class="mt-1 list-disc ps-4">
+                  @for (problem of schedule.failure ?? []; track index; let index = $index) {
+                    <li>@if (problem.document) {
+                        <span class="font-medium">{{ builderLabels.documentLabel(problem.document) }}: </span>
+                      }{{ builderLabels.problemText(problem) }}</li>
+                  }
+                </ul>
+              </ng-template>
+            </ui-alert>
+          }
+          <ul class="flex flex-col divide-y divide-default">
+            @for (schedule of pending(); track schedule.id) {
+              <li class="flex items-start justify-between gap-3 py-2">
+                <div class="min-w-0 text-sm">
+                  <p class="font-medium text-highlighted">{{ formatTime(schedule.scheduledFor) }}</p>
+                  <p class="text-muted">{{ schedule.documents.map(builderLabels.documentLabel).join(', ') }}</p>
+                  @if (schedule.note || schedule.scheduledBy) {
+                    <p class="text-dimmed">{{ [schedule.note, schedule.scheduledBy?.name].filter(Boolean).join(' · ') }}</p>
+                  }
+                </div>
+                <ui-button
+                  color="neutral"
+                  variant="outline"
+                  size="xs"
+                  [label]="i18n.t('schedules.cancel')"
+                  [loading]="acting() === schedule.id"
+                  rootClass="shrink-0"
+                  (click)="cancelSchedule(schedule)"
+                />
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </ng-template>
+    <ng-template uiSlot="footer">
+      <div class="flex w-full justify-end gap-2">
+        <ui-button color="neutral" variant="ghost" [label]="i18n.t('cancel')" (click)="open.set(false)" />
+        <ui-button
+          type="submit"
+          [icon]="when() === 'later' ? 'i-lucide-calendar-clock' : 'i-lucide-rocket'"
+          [label]="when() === 'later' ? i18n.t('confirmLater') : i18n.t('confirm')"
+          [loading]="publishing() || checking()"
+          [disabled]="picked().length === 0 || problems().length > 0"
+          [rootAttrs]="{ form: 'builder-publish' }"
+        />
+      </div>
+    </ng-template>
+  </ui-modal>
+}

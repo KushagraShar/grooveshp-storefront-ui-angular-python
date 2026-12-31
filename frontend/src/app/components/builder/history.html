@@ -1,0 +1,58 @@
+@if (store.canEdit()) {
+  <div class="flex min-w-0 items-center gap-1">
+    <ui-tooltip [text]="i18n.t('undo')" [kbds]="['meta', 'z']">
+      <ui-button
+        icon="i-lucide-undo-2"
+        color="neutral"
+        variant="ghost"
+        [disabled]="!store.canUndo()"
+        [rootAttrs]="{ 'aria-label': i18n.t('undo') }"
+        (click)="store.undo()"
+      />
+    </ui-tooltip>
+    <ui-tooltip [text]="i18n.t('redo')" [kbds]="['meta', 'shift', 'z']">
+      <ui-button
+        icon="i-lucide-redo-2"
+        color="neutral"
+        variant="ghost"
+        [disabled]="!store.canRedo()"
+        [rootAttrs]="{ 'aria-label': i18n.t('redo') }"
+        (click)="store.redo()"
+      />
+    </ui-tooltip>
+    <!-- Where the bar has no room for their texts, the status and Retry are icons: the tooltips keep what they say. -->
+    <ui-tooltip [text]="i18n.t(`status.${autosave.overall()}`)">
+      <span
+        role="status"
+        tabindex="0"
+        class="ms-1 flex min-w-0 items-center gap-1 rounded-sm text-sm whitespace-nowrap text-toned outline-primary focus-visible:outline-2"
+      >
+        <ui-icon
+          [name]="status().icon"
+          [rootClass]="cx(
+            'size-4 shrink-0',
+            status().tone,
+            autosave.overall() === 'saving' ? 'animate-spin motion-reduce:animate-none' : '',
+            autosave.overall() === 'failed' && 'max-sm:hidden'
+          )"
+        />
+        <span class="truncate max-md:sr-only @max-[33rem]/actions:sr-only">{{ i18n.t(`status.${autosave.overall()}`) }}</span>
+      </span>
+    </ui-tooltip>
+    <!-- On a phone it stands for the status too, whose icon leaves it the room. -->
+    @if (autosave.overall() === 'failed') {
+      <ui-tooltip [text]="i18n.t('retry')">
+        <ui-button
+          color="error"
+          variant="outline"
+          size="sm"
+          icon="i-lucide-rotate-cw"
+          [rootAttrs]="{ 'aria-label': i18n.t('retry') }"
+          (click)="autosave.retry()"
+        >
+          <span class="max-sm:hidden @max-[53rem]/actions:hidden">{{ i18n.t('retry') }}</span>
+        </ui-button>
+      </ui-tooltip>
+    }
+  </div>
+}

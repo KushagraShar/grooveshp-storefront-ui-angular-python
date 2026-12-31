@@ -1,0 +1,99 @@
+<div class="space-y-4">
+  <h3 class="text-lg font-medium text-primary-900 dark:text-primary-100">{{ i18n.t('delivery_address') }}</h3>
+  <app-form-street-input
+    [label]="i18n.t('form.street')"
+    [name]="'street'"
+    numberName="streetNumber"
+    addressLine2Name="addressLine2"
+    [required]="true"
+    icon="i-heroicons-map-pin"
+    size="xl"
+    [(modelValue)]="formState().street"
+    [(streetNumber)]="formState().streetNumber"
+    [(addressLine2)]="formState().addressLine2"
+    [(movedRest)]="formState().movedRest"
+  />
+  <ui-form-field [label]="i18n.t('form.address_line_2')" [name]="'addressLine2'">
+    <ui-input
+      size="xl"
+      autocomplete="address-line2"
+      [placeholder]="i18n.t('form.address_line_2_placeholder')"
+      rootClass="w-full"
+      [rootAttrs]="{ maxlength: '255' }"
+      [(modelValue)]="formState().addressLine2"
+    />
+  </ui-form-field>
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <ui-form-field [label]="i18n.t('form.zipcode')" [name]="'zipcode'" [required]="true">
+      <ui-input
+        size="xl"
+        autocomplete="postal-code"
+        [placeholder]="postcodeExample() ? i18n.t('form.zipcode_placeholder', { example: postcodeExample()! }) : undefined"
+        rootClass="w-full"
+        [rootAttrs]="{ inputmode: 'numeric' }"
+        [(modelValue)]="formState().zipcode"
+      />
+    </ui-form-field>
+    <ui-form-field [label]="i18n.t('form.city')" [name]="'city'" [required]="true">
+      <ui-input
+        size="xl"
+        autocomplete="address-level2"
+        leadingIcon="i-heroicons-building-office-2"
+        rootClass="w-full"
+        [(modelValue)]="formState().city"
+      />
+    </ui-form-field>
+  </div>
+  @if (selectedCountry()?.hasRegions !== false) {
+    <ui-form-field [label]="i18n.t('form.region')" [name]="'region'" [required]="true">
+      <app-region-picker
+        [label]="i18n.t('form.region')"
+        [items]="regionOptions()"
+        [retry]="retryRegions()"
+        [disabled]="!regionOptions().length"
+        rootClass="w-full"
+        size="xl"
+        [(modelValue)]="formState().region"
+      />
+    </ui-form-field>
+  }
+  <!-- ACS address-validation chip (Phase 4b polish).
+       Greece-only because ACS only services GR, and only for
+       a store with an ACS contract (the proxy answers 503
+       otherwise); failures are silent so a misconfigured
+       provider never blocks the form. -->
+  <app-webside-checkout-acs-address-suggestion
+    [enabled]="formState().country === 'GR' && acsEnabled()"
+    [(formState)]="formState"
+  />
+  <!-- Save-to-address-book affordance. The checkout form already
+       collects every required UserAddress field except ``title``;
+       the title input appears only once the user opts in so we
+       don't clutter the form with a field most shoppers won't need. -->
+  @if (canOfferSave()) {
+    <ui-separator />
+    <ui-checkbox
+      [label]="i18n.t('save_address.label')"
+      [description]="i18n.t('save_address.description')"
+      color="primary"
+      [(modelValue)]="formState().saveAddress"
+    />
+    @if (formState().saveAddress) {
+      <ui-form-field
+        [label]="i18n.t('save_address.title_label')"
+        [help]="i18n.t('save_address.title_help')"
+        [name]="'addressTitle'"
+        [required]="true"
+      >
+        <ui-input
+          size="xl"
+          [placeholder]="i18n.t('save_address.title_placeholder')"
+          leadingIcon="i-heroicons-bookmark"
+          rootClass="w-full"
+          [rootAttrs]="{ maxlength: '255' }"
+          [(modelValue)]="formState().addressTitle"
+        />
+      </ui-form-field>
+    }
+  }
+</div>

@@ -1,0 +1,19 @@
+/* The bio is operator-authored rich text. Only what a bio holds is
+   styled: paragraph rhythm and links. The shared `.article` prose class
+   belongs to the webside design and is not reused here. */
+.author-bio ::ng-deep p {
+  margin-block: 0.5rem;
+}
+
+.author-bio ::ng-deep p:first-child {
+  margin-top: 0;
+}
+
+.author-bio ::ng-deep p:last-child {
+  margin-bottom: 0;
+}
+
+.author-bio ::ng-deep a {
+  color: var(--ui-secondary-text, var(--ui-secondary));
+  text-decoration: underline;
+}

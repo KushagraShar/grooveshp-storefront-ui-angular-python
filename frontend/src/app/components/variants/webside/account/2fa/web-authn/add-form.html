@@ -1,0 +1,37 @@
+<section class="grid gap-4 lg:flex">
+  <ng-content />
+  <div class="w-full space-y-6">
+    <ui-card>
+      <ui-alert
+        color="info"
+        variant="soft"
+        icon="i-heroicons-information-circle"
+        [title]="i18n.t('alert.title')"
+        [description]="i18n.t('alert.description')"
+      />
+      <div class="space-y-4 py-4">
+        <div>
+          <h3 class="mb-2 text-lg font-semibold">{{ i18n.t('add_key_title') }}</h3>
+          <p class="text-sm text-muted">{{ i18n.t('add_key_description') }}</p>
+        </div>
+        <ui-alert color="info" variant="soft" icon="i-heroicons-light-bulb">
+          <ng-template uiSlot="title">{{ i18n.t('tip.title') }}</ng-template>
+          <ng-template uiSlot="description">
+            <ul class="mt-2 list-inside list-disc space-y-1 text-sm">
+              <li>{{ i18n.t('tip.browser') }}</li>
+              <li>{{ i18n.t('tip.device') }}</li>
+              <li>{{ i18n.t('tip.passwordless') }}</li>
+            </ul>
+          </ng-template>
+        </ui-alert>
+      </div>
+      <app-dynamic-form
+        [buttonLabel]="i18n.t('submit')"
+        [schema]="formSchema()"
+        [loading]="addWebAuthnKey.loading()"
+        rootClass="flex! flex-col"
+        (submitted)="onSubmit($event)"
+      />
+    </ui-card>
+  </div>
+</section>

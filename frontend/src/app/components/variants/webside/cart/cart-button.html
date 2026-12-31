@@ -1,0 +1,25 @@
+<ui-chip
+  [size]="'3xl'"
+  [color]="color()"
+  [show]="!cartStore.pending()"
+  [text]="displayCount()"
+  [ui]="color() === 'secondary' ? { base: 'text-(--ui-on-secondary)' } : undefined"
+>
+  <!-- A 24px icon, a 44px target below `lg` (WCAG 2.5.5): the hit area
+       reaches 10px around it, so the icon and its count stay put. -->
+  <ui-button
+    icon="i-heroicons-shopping-cart"
+    [size]="size()"
+    color="neutral"
+    variant="ghost"
+    [to]="cartDrawer.ready() ? undefined : localePath('cart')"
+    [ui]="{ base: 'cursor-pointer hover:bg-transparent' }"
+    rootClass="relative p-0 max-lg:after:absolute max-lg:after:-inset-2.5"
+    [rootAttrs]="{
+      'aria-label': i18n.t('cart'),
+      'aria-haspopup': cartDrawer.ready() ? 'dialog' : undefined,
+      title: i18n.t('cart')
+    }"
+    (click)="openDrawer($event)"
+  />
+</ui-chip>

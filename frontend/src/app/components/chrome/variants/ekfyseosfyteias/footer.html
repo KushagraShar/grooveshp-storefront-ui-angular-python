@@ -1,0 +1,153 @@
+<footer class="bg-(--fy-ink-band) text-(--fy-on-ink)">
+  <div class="mx-auto flex w-full max-w-(--ui-container) flex-col gap-11 px-4 pt-14 pb-9 sm:px-6 md:pt-18 lg:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-7">
+      @if (!hideIntro()) {
+        <div class="flex flex-wrap items-center gap-6">
+          @if (tenantBranding.logoLightUrl()) {
+            <span class="flex shrink-0 [&>img]:size-[clamp(40px,6vw,72px)]!">
+              <app-tenant-logo [width]="72" [height]="72" imgClass="object-center" />
+            </span>
+          }
+          <p
+            class="max-w-[15em] font-display text-[clamp(30px,3.2vw,44px)] leading-[1.1] font-semibold text-balance italic"
+          >{{ i18n.t('invitation') }}</p>
+        </div>
+      }
+      @if (phone()) {
+        <a
+          [attr.href]="telHref()"
+          class="inline-flex min-h-14 items-center gap-3 rounded-full bg-(--fy-accent) px-6.5 text-[17px] font-bold text-(--fy-on-accent) focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-(--fy-on-ink)"
+        ><ui-icon [name]="'i-lucide:phone'" rootClass="size-5" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+          {{ i18n.t('call', { phone: phone() }) }}</a>
+      }
+    </div>
+    <div class="border-t-[1.5px] border-dashed border-(--fy-rule-on-ink)"></div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-x-10 gap-y-8">
+      @if (storeOffices.offices().length) {
+        <section class="flex flex-col gap-2.5">
+          <h2 class="text-[13px] font-bold tracking-[0.14em] text-(--fy-accent) uppercase">{{ i18n.t('address') }}</h2>
+          <address class="flex flex-col gap-3 not-italic">
+            @for (office of storeOffices.offices(); track office.label) {
+              <p class="text-base leading-[1.6] text-(--fy-on-ink-muted)">{{ office.addressLine }}</p>
+            }
+          </address>
+        </section>
+      }
+      @if (phone() || email()) {
+        <section class="flex flex-col gap-2.5">
+          <h2 class="text-[13px] font-bold tracking-[0.14em] text-(--fy-accent) uppercase">{{ i18n.t('contact') }}</h2>
+          @if (phone()) {
+            <a
+              [attr.href]="telHref()"
+              class="w-fit rounded-sm text-base underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-on-ink)"
+            >{{ phone() }}</a>
+          }
+          @if (email()) {
+            <a
+              [attr.href]="`mailto:${email()}`"
+              class="w-fit rounded-sm text-base break-all underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-on-ink)"
+            >{{ email() }}</a>
+          }
+        </section>
+      }
+      @if ((businessHours.hasData() && !hideHours()) || (storeSocials.socials().length && !hideSocials())) {
+        <section class="flex flex-col gap-2.5">
+          @if (businessHours.hasData() && !hideHours()) {
+            <h2 class="text-[13px] font-bold tracking-[0.14em] text-(--fy-accent) uppercase">{{ i18n.t('hours') }}</h2>
+            <ul class="flex flex-col gap-2 text-base text-(--fy-on-ink-muted)">
+              @for (row of hours(); track row.key) {
+                <li class="flex flex-col">
+                  <span>{{ row.days }}</span>
+                  @if (row.entry) {
+                    <span class="tabular-nums">{{ row.entry.opens }} – {{ row.entry.closes }}</span>
+                  }
+                  @else {
+                    <span>{{ i18n.t('closed') }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (storeSocials.socials().length && !hideSocials()) {
+            <ul class="mt-1.5 flex flex-wrap gap-2">
+              @for (social of storeSocials.socials(); track social.key) {
+                <li>
+                  <a
+                    [attr.href]="social.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [attr.aria-label]="social.label"
+                    class="flex size-11 items-center justify-center rounded-full border-[1.5px] border-(--fy-rule-on-ink) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-on-ink)"
+                  >
+                    <ui-icon [name]="social.icon" rootClass="size-[18px]" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+      @if (pages().length) {
+        <nav [attr.aria-label]="i18n.t('pages_label')" class="flex flex-col gap-2.5">
+          <h2 class="text-[13px] font-bold tracking-[0.14em] text-(--fy-accent) uppercase">{{ i18n.t('site') }}</h2>
+          <ul class="flex flex-col gap-2.5">
+            @for (link of pages(); track link.to) {
+              <li [uiAttrs]="mark(link)">
+                <a
+                  [uiLinkTo]="link.to"
+                  [attr.data-builder-text]="mark.text('/label')"
+                  class="inline-flex min-h-6 items-center gap-2 rounded-sm text-base underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-on-ink)"
+                >@if (link.icon) {
+                    <ui-icon
+                      [name]="link.icon"
+                      rootClass="size-[18px] shrink-0"
+                      [rootAttrs]="{ 'aria-hidden': 'true' }"
+                    />
+                  } {{ link.label }}</a>
+              </li>
+            }
+          </ul>
+          @if (identityUnderPages()) {
+            <app-merchant-identity rootClass="text-sm text-(--fy-on-ink-muted)" />
+          }
+        </nav>
+      }
+    </div>
+    <app-chrome-funding-banner [framed]="true" />
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-(--fy-on-ink-muted)">
+      <div class="flex flex-col gap-1">
+        <p>© {{ year }} {{ tenantStore.storeName() }}</p>
+        @if (!identityUnderPages()) {
+          <app-merchant-identity />
+        }
+        <app-withdrawal-link
+          rootClass="inline-flex min-h-6 w-fit items-center rounded-sm text-(--fy-on-ink) underline underline-offset-3 hover:text-(--fy-on-ink) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-on-ink)"
+        />
+      </div>
+      <ul class="flex flex-wrap gap-x-5 gap-y-1">
+        @for (link of footerNavigation.secondary(); track link.to) {
+          <li [uiAttrs]="mark(link)">
+            <a
+              [uiLinkTo]="link.to"
+              [attr.data-builder-text]="mark.text('/label')"
+              class="inline-flex min-h-6 items-center gap-1.5 rounded-sm underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-on-ink)"
+            >@if (link.icon) {
+                <ui-icon [name]="link.icon" rootClass="size-4 shrink-0" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+              } {{ link.label }}</a>
+          </li>
+        }
+        @if (tenantStore.hasOptionalServices()) {
+          <li>
+            @if (mounted()) {
+              <button
+                type="button"
+                class="inline-flex min-h-6 items-center rounded-sm underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-on-ink)"
+                (click)="cookieControl.isModalActive.set(true)"
+              >{{ i18n.t('cookie_settings') }}</button>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</footer>

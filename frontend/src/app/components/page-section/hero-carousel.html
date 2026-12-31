@@ -1,0 +1,251 @@
+@if (vm(); as vm) {
+  @if (vm.items().length) {
+    <div class="pt-4 pb-2 lg:pt-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <ui-container>
+        <div class="relative">
+          <ui-carousel
+            #carouselRef
+            [items]="vm.items()"
+            [ui]="carouselUi"
+            [autoplay]="vm.autoplay()"
+            [loop]="vm.several()"
+            [rootAttrs]="{ 'aria-label': vm.t('carousel.banner') }"
+            (selected)="vm.onSelect($event)"
+          >
+            <ng-template uiSlot="default" let-item="item" let-index="index">
+              <div
+                [uiAttrs]="{
+                  ...vm.mark(item),
+                  ...vm.promotion(
+                    index,
+                    item.heading || item.eyebrow || imagePartAlt(item.picture, item.shown, title() || '')
+                  )
+                }"
+                [class]="cx(
+                  'grid size-full grid-rows-[auto_1fr]',
+                  item.hasCopy && vm.artwork(item) && 'lg:min-h-150 lg:grid-cols-[5fr_7fr] lg:grid-rows-1'
+                )"
+              >
+                @if (vm.artwork(item)) {
+                  <div
+                    [class]="cx(
+                      'relative overflow-hidden bg-elevated',
+                      vm.aspect().class,
+                      item.hasCopy ? 'lg:order-2 lg:aspect-auto' : vm.aspect().desk
+                    )"
+                  >
+                    <ng-container
+                      [uiDynamic]="ImgWithFallback"
+                      [uiDynamicProps]="{
+                        ...item.picture?.mark,
+                        src: vm.artwork(item),
+                        width: vm.crop(item)[0],
+                        height: vm.crop(item)[1],
+                        sizes: vm.imageSizes(item),
+                        fit: 'cover',
+                        densities: 'x1 x2',
+                        preload: index === 0 && vm.leadsPage,
+                        alt: vm.altOf(item),
+                        loading: index === 0 && vm.leadsPage ? 'eager' : 'lazy',
+                        fetchpriority: index === 0 && vm.leadsPage ? 'high' : 'auto',
+                        class: 'absolute inset-0 size-full object-cover'
+                      }"
+                    />
+                    <!-- A slide with no copy has no button column, so its link
+                         covers the photograph. -->
+                    @if (!item.hasCopy && item.pictureLink) {
+                      <a
+                        [uiLinkTo]="vm.linkTo(item.pictureLink)"
+                        [uiAttrs]="item.picture?.mark"
+                        [attr.aria-label]="vm.t('carousel.bannerLink')"
+                        class="absolute inset-0"
+                      ></a>
+                    }
+                    @if (vm.chips()[index]) {
+                      <a
+                        [uiLinkTo]="vm.chips()[index]!.to"
+                        class="absolute inset-s-3 bottom-3 flex items-center gap-3.5 rounded-[1.125rem] bg-default p-2.5 pe-4.5 shadow-lg lg:inset-s-7 lg:bottom-7"
+                      >
+                        <app-img-with-fallback
+                          [src]="vm.chips()[index]!.image"
+                          [width]="128"
+                          [height]="128"
+                          fit="cover"
+                          rootClass="size-16 shrink-0 rounded-[0.875rem] bg-elevated object-cover"
+                          [rootAttrs]="{ alt: '' }"
+                        />
+                        <span class="flex min-w-0 flex-col gap-0.5">
+                          <span class="text-sm font-bold text-highlighted">{{ vm.chips()[index]!.name }}</span>
+                          <span class="flex flex-wrap items-baseline gap-2">
+                            <span class="font-mono text-base font-bold text-highlighted tabular-nums">{{ vm.chips()[index]!.price }}</span>
+                            @if (vm.chips()[index]!.announcement) {
+                              <app-product-prior-price
+                                [price]="vm.chips()[index]!.announcement!.priorPrice"
+                                rootClass="font-mono text-xs text-muted tabular-nums"
+                              />
+                            }
+                            @else if (vm.chips()[index]!.wasPrice) {
+                              <s class="font-mono text-xs text-muted tabular-nums">{{ vm.formatPrice(vm.chips()[index]!.wasPrice!) }}</s>
+                            }
+                          </span>
+                          @if (vm.chips()[index]!.perUnit) {
+                            <app-product-price-per-unit
+                              [amount]="vm.chips()[index]!.perUnit!.amount"
+                              [priorAmount]="vm.chips()[index]!.perUnit!.priorAmount"
+                              [per]="vm.chips()[index]!.perUnit!.per"
+                              priorClass="text-xs text-muted"
+                              rootClass="font-mono text-base text-highlighted tabular-nums"
+                            />
+                          }
+                        </span>
+                      </a>
+                    }
+                  </div>
+                }
+                @if (item.hasCopy) {
+                  <div class="flex flex-col px-5.5 pt-6 pb-6.5 lg:px-14 lg:py-16">
+                    <div class="flex flex-col items-start gap-3.5 lg:gap-5.5">
+                      @if (item.eyebrow || vm.several()) {
+                        <ui-badge
+                          size="md"
+                          color="neutral"
+                          [rootClass]="cx('bg-volt text-on-volt', !item.eyebrow && 'max-lg:hidden')"
+                        >
+                          @if (item.eyebrow) {
+                            <span [attr.data-builder-text]="vm.mark.text('/eyebrow')">{{ item.eyebrow }}</span>
+                          }
+                          <!-- The counter is the desk's: a phone swipes, and its
+                               dots say the same thing. Read aloud as words, by
+                               the line after the badge. The badge's own gap
+                               spaces the parts. -->
+                          @if (vm.several()) {
+                            @if (item.eyebrow) {
+                              <span aria-hidden="true" class="hidden lg:inline">·</span>
+                            }
+                            <span aria-hidden="true" class="hidden tabular-nums lg:inline">{{ index + 1 }} / {{ vm.items().length }}</span>
+                          }
+                        </ui-badge>
+                      }
+                      @if (vm.several()) {
+                        <span class="sr-only">{{ vm.t('carousel.position', { current: index + 1, total: vm.items().length }) }}</span>
+                      }
+                      @if (item.heading?.trim()) {
+                        <ui-primitive
+                          [as]="vm.headingTag(index)"
+                          rootClass="font-display text-[2.375rem]/[1.02] font-bold tracking-[-0.03em] text-balance sm:text-5xl/[1] xl:text-[4.75rem]/[0.98] xl:tracking-[-0.035em]"
+                          [rootAttrs]="{ 'data-builder-text': vm.mark.text('/heading') }"
+                        >{{ item.heading }}</ui-primitive>
+                      }
+                      @if (item.subheading) {
+                        <p
+                          [attr.data-builder-text]="vm.mark.text('/subheading')"
+                          class="max-w-105 text-[0.9375rem] text-pretty text-inverted/80 lg:text-[1.1875rem]"
+                        >{{ item.subheading }}</p>
+                      }
+                      @if (item.primary || item.secondary) {
+                        <div class="flex flex-wrap items-center gap-2.5 lg:gap-3 lg:pt-1.5">
+                          @if (item.primary) {
+                            <app-page-section-button
+                              [button]="item.primary"
+                              [rootClass]="cx(
+                                item.primary.ownLook && 'bg-volt text-on-volt hover:bg-volt/90 active:bg-volt/90'
+                              )"
+                              [trailingIcon]="item.primary.arrow ? 'i-heroicons-arrow-right' : undefined"
+                              [ui]="item.primary.ownSize ? CTA_UI : item.primary.ownLook ? { trailingIcon: CTA_UI.trailingIcon } : undefined"
+                            />
+                          }
+                          @if (item.secondary) {
+                            <app-page-section-button
+                              [button]="item.secondary"
+                              [rootClass]="item.secondary.ownLook && ON_CARD_OUTLINE"
+                              [ui]="item.secondary.ownSize ? CTA_UI : undefined"
+                            />
+                          }
+                        </div>
+                      }
+                    </div>
+                    <!-- The bottom row of every panel. On a desk it is room for
+                         the controls laid over it below (one set for the whole
+                         carousel, so it does not slide away with its slide):
+                         their 36px row under a 40px gap from the copy. On a
+                         phone it carries this slide's place as dots. Kept for
+                         a single slide too, so a hero that grows a second one
+                         does not jump. -->
+                    <div class="mt-auto flex items-center gap-1.5 pt-4.5 lg:h-19 lg:pt-0" aria-hidden="true">
+                      @if (vm.several()) {
+                        @for (dot of countTo(vm.items().length); track dot) {
+                          <span
+                            [class]="cx(
+                              'h-1.5 rounded-full lg:hidden',
+                              dot - 1 === index ? 'w-5.5 bg-volt' : 'w-1.5 bg-(--ui-text-inverted)/30'
+                            )"
+                          ></span>
+                        }
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </ng-template>
+          </ui-carousel>
+          <!-- The desk's controls, laid over the copy column's bottom row:
+               a chip per slide, named after it, then the previous/next
+               pair. Outside the slides, so they stay put while the slides
+               move; `go` stops the autoplay, which cannot see them. -->
+          @if (vm.several()) {
+            <div
+              [class]="cx(
+                'absolute z-10 hidden items-center gap-3 lg:flex',
+                vm.editorial() ? 'inset-s-14 bottom-16 w-[calc((100%*5/12)-7rem)] justify-between' : 'inset-e-6 bottom-6'
+              )"
+            >
+              @if (vm.editorial()) {
+                <div role="group" [attr.aria-label]="vm.t('carousel.slides')" class="flex min-w-0 flex-wrap gap-2">
+                  @for (slide of vm.items(); track index; let index = $index) {
+                    <ui-button
+                      [label]="vm.chipLabel(slide, index)"
+                      size="sm"
+                      color="neutral"
+                      [variant]="vm.selected() === index ? 'solid' : 'outline'"
+                      [rootClass]="vm.selected() === index ? ON_CARD_CURRENT : vm.ON_CARD_CHIP"
+                      [rootAttrs]="{ 'aria-current': vm.selected() === index ? 'true' : undefined }"
+                      (click)="vm.go(index)"
+                    >
+                      @if (vm.mark.onCanvas && slide.eyebrow) {
+                        <ng-template uiSlot="default" let-ui="ui">
+                          <span [uiAttrs]="vm.mark.textOf(slide, '/eyebrow')" data-slot="label" [class]="ui.label()">{{ slide.eyebrow }}</span>
+                        </ng-template>
+                      }
+                    </ui-button>
+                  }
+                </div>
+              }
+              <div class="flex shrink-0 items-center gap-2">
+                <ui-button
+                  icon="i-heroicons-arrow-left"
+                  size="sm"
+                  color="neutral"
+                  variant="outline"
+                  [square]="true"
+                  [rootClass]="ON_CARD_OUTLINE"
+                  [rootAttrs]="{ 'aria-label': vm.t('carousel.prev') }"
+                  (click)="vm.go('prev')"
+                />
+                <ui-button
+                  icon="i-heroicons-arrow-right"
+                  size="sm"
+                  color="neutral"
+                  variant="outline"
+                  [square]="true"
+                  [rootClass]="ON_CARD_OUTLINE"
+                  [rootAttrs]="{ 'aria-label': vm.t('carousel.next') }"
+                  (click)="vm.go('next')"
+                />
+              </div>
+            </div>
+          }
+        </div>
+      </ui-container>
+    </div>
+  }
+}

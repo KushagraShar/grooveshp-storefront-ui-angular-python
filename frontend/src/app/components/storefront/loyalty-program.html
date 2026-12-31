@@ -1,0 +1,138 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="loyalty-program"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default" let-heading="heading">
+      <div class="flex flex-col">
+        <section class="py-6 lg:py-10">
+          <ui-container>
+            <div
+              class="grid items-center gap-8 rounded-4xl bg-volt px-5.5 py-7 text-on-volt lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:p-14"
+            >
+              <div class="flex flex-col items-start gap-5">
+                <app-page-trail>
+                  <ng-template uiSlot="default">
+                    <ui-breadcrumb [items]="vm.breadcrumb()" [ui]="BREADCRUMB_UI" />
+                  </ng-template>
+                </app-page-trail>
+                <ui-primitive
+                  [as]="heading ?? 'p'"
+                  rootClass="font-display text-[2.5rem]/none font-bold tracking-[-0.02em] text-balance lg:text-[4rem]/none"
+                >{{ vm.t('headline') }}</ui-primitive>
+                <p class="max-w-prose text-base text-on-volt/80">{{ vm.lead() }}</p>
+                <!-- Ink in both colour schemes: the volt card does not change
+                     with the mode, so the theme's primary (which turns light
+                     in dark mode) would vanish into it. -->
+                <div class="flex flex-wrap gap-2.5">
+                  @if (vm.member()) {
+                    <ui-button
+                      [to]="vm.localePath('products')"
+                      [label]="vm.t('cta.shop')"
+                      color="neutral"
+                      rootClass="bg-on-volt text-white hover:bg-on-volt/90 active:bg-on-volt/90"
+                    />
+                    <ui-button
+                      [to]="vm.localePath('account-loyalty')"
+                      [label]="vm.t('cta.points')"
+                      color="neutral"
+                      variant="outline"
+                      rootClass="bg-transparent text-on-volt ring-on-volt/25 hover:bg-on-volt/5 hover:ring-on-volt/40 active:bg-on-volt/5"
+                    />
+                  }
+                  @else {
+                    <ui-button
+                      [to]="vm.localePath(vm.authLink('account-signup', { hash: PAGE_CONTENT }))"
+                      [label]="vm.t('cta.join')"
+                      color="neutral"
+                      rootClass="bg-on-volt text-white hover:bg-on-volt/90 active:bg-on-volt/90"
+                    />
+                    <ui-button
+                      [to]="vm.localePath(vm.authLink('account-login', { hash: PAGE_CONTENT }))"
+                      [label]="vm.t('cta.sign_in')"
+                      color="neutral"
+                      variant="outline"
+                      rootClass="bg-transparent text-on-volt ring-on-volt/25 hover:bg-on-volt/5 hover:ring-on-volt/40 active:bg-on-volt/5"
+                    />
+                  }
+                </div>
+              </div>
+              @if (vm.example()) {
+                <div class="flex flex-col gap-3 rounded-[1.25rem] bg-default p-6 text-default">
+                  <p class="text-xs font-semibold tracking-wider text-muted uppercase">{{ vm.t('example.eyebrow') }}</p>
+                  <p class="text-sm text-toned">{{ vm.t('example.order', { amount: vm.example()!.order }) }}</p>
+                  <p class="font-mono text-[3rem]/none font-bold tracking-tight text-highlighted">{{ vm.t('example.points', { points: vm.example()!.points }) }}</p>
+                  @if (vm.example()!.worth) {
+                    <p class="text-sm text-toned">{{ vm.t('example.worth', { amount: vm.example()!.worth }) }}</p>
+                  }
+                  @if (vm.example()!.top) {
+                    <p class="text-sm text-toned">{{ vm.t('example.top', { tier: vm.example()!.top!.tier, multiplier: vm.example()!.top!.multiplier }) }}</p>
+                  }
+                </div>
+              }
+            </div>
+          </ui-container>
+        </section>
+        <app-page-section-band surface="muted" [heading]="vm.t('how.title')">
+          <ng-template uiSlot="default">
+            <ol
+              [attr.aria-label]="vm.t('how.title')"
+              class="grid gap-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col"
+            >
+              @for (step of vm.steps(); track step.key; let index = $index) {
+                <li class="flex flex-col gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-sm font-semibold text-accent">{{ String(index + 1).padStart(2, '0') }}</span>
+                    <span class="h-px flex-1 bg-accented" aria-hidden="true"></span>
+                    <ui-icon [name]="step.icon" rootClass="size-5 text-toned" />
+                  </div>
+                  <h3 class="font-display text-xl font-bold text-highlighted">{{ vm.t(`steps.${step.key}.title`) }}</h3>
+                  <p class="text-sm text-toned">{{ step.text }}</p>
+                </li>
+              }
+            </ol>
+          </ng-template>
+        </app-page-section-band>
+        @if (vm.ladder().length && vm.xpPerLevel() !== null) {
+          <app-page-section-band [heading]="vm.t('tiers.title')" [subheading]="vm.t('tiers.lead')">
+            <ng-template uiSlot="default">
+              <ol
+                [attr.aria-label]="vm.t('tiers.title')"
+                class="grid gap-4 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col"
+              >
+                @for (tier of vm.ladder(); track tier.id; let index = $index) {
+                  <app-loyalty-tier-card
+                    [tier]="tier"
+                    [xpPerLevel]="vm.xpPerLevel()!"
+                    [showMultiplier]="!!vm.settings()?.tierMultiplierEnabled"
+                    [featured]="vm.ladder().length > 1 && index === vm.ladder().length - 1"
+                  />
+                }
+              </ol>
+            </ng-template>
+          </app-page-section-band>
+        }
+        <app-page-section-band surface="muted">
+          <ng-template uiSlot="default">
+            <div class="grid gap-8 lg:grid-cols-[1fr_2fr]">
+              <h2 class="font-display text-3xl/tight font-bold text-highlighted lg:text-[2.5rem]/tight">{{ vm.t('faq.title') }}</h2>
+              <ui-accordion
+                [items]="vm.faq()"
+                type="single"
+                [collapsible]="true"
+                [ui]="{
+                  item: 'border-t border-b-0 border-default last:border-b',
+                  trigger: 'py-5 text-[1.0625rem] font-bold text-highlighted',
+                  body: 'pb-5 text-sm text-toned'
+                }"
+              />
+            </div>
+          </ng-template>
+        </app-page-section-band>
+      </div>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

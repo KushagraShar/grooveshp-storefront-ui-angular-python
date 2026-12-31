@@ -1,0 +1,48 @@
+@if (favourites()) {
+  <div class="grid w-full items-start gap-4">
+    @if (displayTotal()) {
+      <div class="flex items-center justify-center gap-1">
+        <span class="text-sm font-semibold">{{ i18n.t('favourites.count', favouritesCount()) }}</span>
+      </div>
+    }
+    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      @for (favourite of favourites()!; track favourite.id) {
+        <ui-card as="li" [ui]="{ body: 'p-2 sm:p-3' }">
+          <ng-template uiSlot="header">
+            <app-anchor
+              [to]="{ path: urls.blogPostUrl(favourite.id, favourite.slug) }"
+              [text]="extractTranslated(favourite, 'title', i18n.locale())"
+            >
+              <ng-template uiSlot="default">
+                <app-img-with-fallback
+                  [src]="favourite.mainImagePath"
+                  [width]="370"
+                  [height]="370"
+                  fit="cover"
+                  [background]="'transparent'"
+                  [modifiers]="{ position: coverPosition() }"
+                  densities="x2"
+                  rootClass="rounded-lg"
+                  [rootAttrs]="{
+                    style: styleText({ objectFit: 'contain', contentVisibility: 'auto' }),
+                    alt: extractTranslated(favourite, 'title', i18n.locale())
+                  }"
+                />
+              </ng-template>
+            </app-anchor>
+          </ng-template>
+          <app-anchor
+            [to]="{ path: urls.blogPostUrl(favourite.id, favourite.slug) }"
+            [text]="extractTranslated(favourite, 'title', i18n.locale())"
+            rootClass="flex max-w-full truncate text-lg font-bold tracking-tight text-primary-950 md:h-14 dark:text-primary-50"
+          >
+            <ng-template uiSlot="default">{{ contentShorten(extractTranslated(favourite, 'title', i18n.locale()), 0, 20) }}</ng-template>
+          </app-anchor>
+          @if (favourite.level) {
+            <app-blog-level [level]="favourite.level" rootClass="text-sm text-muted" />
+          }
+        </ui-card>
+      }
+    </ul>
+  </div>
+}

@@ -1,0 +1,35 @@
+<!-- ``min-w-0`` is load-bearing, not cosmetic: this row renders inside
+     grid/flex parents (the cart summary is ``grid gap-4``), whose items
+     default to ``min-width: auto`` and therefore refuse to shrink below
+     their content's min-content width. The captions below use
+     ``truncate`` (``white-space: nowrap``), so that min-content is the
+     FULL untruncated string — the row measured 431px inside a 352px
+     track and pushed the whole summary column into overflow, clipping
+     the badge and every price. ``min-w-0`` lets
+     the row shrink to its track so the inner truncation can engage. -->
+<div class="flex w-full min-w-0 items-center gap-3 rounded-lg border border-success/25 bg-success/5 p-2">
+  <div class="relative size-12 shrink-0 overflow-hidden rounded-md bg-white dark:bg-primary-900">
+    @if (gift().productImagePath) {
+      <app-img-with-fallback
+        [width]="48"
+        [height]="48"
+        fit="contain"
+        [background]="'transparent'"
+        [src]="gift().productImagePath!"
+        densities="x1"
+        rootClass="size-full bg-transparent object-contain"
+        [rootAttrs]="{ loading: 'lazy', alt: productLabel() }"
+      />
+    }
+    @else {
+      <ui-icon [name]="'i-heroicons-gift'" rootClass="absolute inset-0 m-auto size-6 text-success" />
+    }
+  </div>
+  <div class="min-w-0 flex-1">
+    <p class="truncate text-sm font-semibold text-primary-950 dark:text-primary-50">{{ productLabel() }} @if ((gift().quantity ?? 1) > 1) {
+        <span class="font-normal text-muted">×{{ gift().quantity }}</span>
+      }</p>
+    <p class="truncate text-xs text-muted">{{ i18n.t('gift_reason', { name: gift().name }) }}</p>
+  </div>
+  <ui-badge color="success" variant="subtle" size="sm" icon="i-heroicons-gift" rootClass="shrink-0">{{ i18n.t('free') }}</ui-badge>
+</div>

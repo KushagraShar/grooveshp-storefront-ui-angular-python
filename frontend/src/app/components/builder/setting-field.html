@@ -1,0 +1,270 @@
+@let setting = field();
+@if (setting.kind === 'group') {
+  <fieldset class="flex flex-col gap-4 rounded-md border border-default p-3" [class]="cx(rootClass())">
+    <legend class="px-1 text-sm font-medium">{{ label() }}</legend>
+    @for (child of setting.fields; track child.path) {
+      <app-builder-setting-field
+        [blockType]="blockType()"
+        [field]="child"
+        [settings]="settings()"
+        [errors]="errors()"
+        [disabled]="disabled()"
+        [translation]="translation()"
+        (update)="update.emit($event)"
+      />
+    }
+  </fieldset>
+}
+@else if (setting.kind === 'style') {
+  <app-builder-style-field
+    [label]="label()"
+    [field]="setting"
+    [value]="style()"
+    [disabled]="locked()"
+    [rootClass]="rootClass()"
+    (update)="set($event)"
+  />
+}
+@else {
+  <ui-form-field
+    [label]="label()"
+    [help]="help()"
+    [error]="error()"
+    [required]="setting.required"
+    [name]="setting.path"
+    [rootClass]="rootClass()"
+  >
+    @if (translation()) {
+      <ng-template uiSlot="hint">
+        @if (untranslated()) {
+          <ui-badge color="warning" variant="subtle" size="sm" [label]="i18n.t('untranslated')" />
+        }
+        @else if (!translatable()) {
+          <span class="text-xs text-muted">{{ i18n.t('sameEverywhere') }}</span>
+        }
+      </ng-template>
+    }
+    @if (setting.kind === 'text' || setting.kind === 'url') {
+      <ui-input
+        [modelValue]="text()"
+        [type]="setting.kind === 'url' ? 'url' : 'text'"
+        [placeholder]="setting.kind === 'url' ? i18n.t('urlPlaceholder') : fallbackText()"
+        [disabled]="locked()"
+        rootClass="w-full"
+        [rootAttrs]="{ maxlength: setting.kind === 'text' ? setting.maxLength : undefined }"
+        (modelValueChange)="set($event)"
+      />
+    }
+    @else if (setting.kind === 'date' || setting.kind === 'time') {
+      <ui-input
+        [modelValue]="text()"
+        [type]="setting.kind"
+        [disabled]="locked()"
+        rootClass="w-full"
+        (input)="setMoment($event)"
+        (blurred)="showMoment($event)"
+      />
+    }
+    @else if (setting.kind === 'textarea') {
+      <ui-textarea
+        [modelValue]="text()"
+        [placeholder]="fallbackText()"
+        [disabled]="locked()"
+        [autoresize]="true"
+        [rows]="3"
+        rootClass="w-full"
+        [rootAttrs]="{ maxlength: setting.maxLength }"
+        (modelValueChange)="set($event)"
+      />
+    }
+    @else if (segmented()) {
+      <ui-radio-group
+        [modelValue]="choice()"
+        [items]="choiceItems()"
+        orientation="horizontal"
+        variant="table"
+        indicator="hidden"
+        size="sm"
+        [disabled]="locked()"
+        (modelValueChange)="setChoice($event)"
+      />
+    }
+    @else if (setting.kind === 'choice') {
+      <ui-select
+        [modelValue]="choice()"
+        [items]="choiceItems()"
+        [disabled]="locked()"
+        rootClass="w-full"
+        (modelValueChange)="setChoice($event)"
+      />
+    }
+    @else if (setting.kind === 'icon') {
+      <app-builder-icon-picker
+        [value]="text() || undefined"
+        [label]="label()"
+        [clearable]="!setting.required"
+        [disabled]="locked()"
+        (update)="set($event)"
+      />
+    }
+    @else if (setting.kind === 'boolean' && setting.required) {
+      <ui-switch [modelValue]="value() === true" [disabled]="locked()" (modelValueChange)="set($event)" />
+    }
+    @else if (setting.kind === 'boolean') {
+      <ui-radio-group
+        [modelValue]="toggle()"
+        [items]="toggleItems()"
+        orientation="horizontal"
+        variant="table"
+        indicator="hidden"
+        size="sm"
+        [disabled]="locked()"
+        (modelValueChange)="setToggle($event)"
+      />
+    }
+    @else if (recordKind()) {
+      <app-builder-record-picker
+        [kinds]="[recordKind()!]"
+        [value]="record()"
+        [label]="label()"
+        [clearable]="!setting.required"
+        [disabled]="locked()"
+        (update)="set($event?.id)"
+      />
+    }
+    @else if (setting.kind === 'media') {
+      <app-builder-media-field
+        [value]="value()"
+        [label]="label()"
+        [clearable]="!setting.required"
+        [disabled]="locked()"
+        (update)="set($event)"
+      />
+    }
+    @else if (setting.kind === 'query') {
+      <app-builder-query-field
+        [field]="setting"
+        [value]="value()"
+        [label]="label()"
+        [disabled]="locked()"
+        (update)="set($event)"
+      />
+    }
+    @else if (setting.kind === 'number') {
+      <app-builder-number-input
+        [value]="number()"
+        [min]="setting.min"
+        [max]="setting.max"
+        [step]="step()"
+        [integer]="setting.integer"
+        [disabled]="locked()"
+        (update)="set($event)"
+      />
+    }
+    @else if (setting.kind === 'color') {
+      <div class="flex items-center gap-2">
+        <ui-popover>
+          <ng-template uiSlot="content">
+            <ui-color-picker
+              [modelValue]="text() || undefined"
+              rootClass="p-2"
+              (modelValueChange)="set($event?.toUpperCase())"
+            />
+          </ng-template>
+          <ui-button
+            color="neutral"
+            variant="outline"
+            [disabled]="locked()"
+            [rootAttrs]="{ 'aria-label': i18n.t('pickColour', { name: label() }) }"
+          >
+            <span class="size-5 rounded-sm ring ring-default" [style]="{ backgroundColor: text() || undefined }"></span>
+          </ui-button>
+        </ui-popover>
+        <ui-input
+          [modelValue]="text()"
+          [placeholder]="i18n.t('hexPlaceholder')"
+          [disabled]="locked()"
+          rootClass="min-w-0 flex-1"
+          (modelValueChange)="set($event)"
+        />
+      </div>
+    }
+    @else if (setting.kind === 'link') {
+      <app-builder-link-field
+        [label]="label()"
+        [value]="value()"
+        [required]="setting.required"
+        [disabled]="locked()"
+        (update)="set($event)"
+      />
+    }
+    @else if (setting.kind === 'action') {
+      <app-builder-action-field
+        [label]="label()"
+        [value]="value()"
+        [link]="linkValue()"
+        [linkLabel]="link() === undefined ? undefined : builderLabels.settingLabel(blockType(), link()!)"
+        [disabled]="locked()"
+        (update)="set($event)"
+        (updateLink)="void (link() !== undefined && update.emit([link()!, $event]))"
+      />
+    }
+    @else if (setting.kind === 'list') {
+      <div class="flex flex-col gap-2">
+        @for (item of list(); track index; let index = $index) {
+          <div class="flex items-center gap-1">
+            <ui-input
+              [modelValue]="item"
+              [disabled]="locked()"
+              rootClass="min-w-0 flex-1"
+              [rootAttrs]="{ 'aria-label': i18n.t('item', { name: label(), number: index + 1 }) }"
+              (modelValueChange)="setListItem(index, $event)"
+            />
+            <ui-button
+              icon="i-lucide-arrow-up"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              [disabled]="locked() || index === 0"
+              [rootAttrs]="{ 'aria-label': i18n.t('itemUp', { number: index + 1 }) }"
+              (click)="moveListItem(index, -1)"
+            />
+            <ui-button
+              icon="i-lucide-arrow-down"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              [disabled]="locked() || index === list().length - 1"
+              [rootAttrs]="{ 'aria-label': i18n.t('itemDown', { number: index + 1 }) }"
+              (click)="moveListItem(index, 1)"
+            />
+            <ui-button
+              icon="i-lucide-x"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              [disabled]="locked()"
+              [rootAttrs]="{ 'aria-label': i18n.t('itemRemove', { number: index + 1 }) }"
+              (click)="set(list().filter((_, at) => at !== index))"
+            />
+          </div>
+        }
+        <ui-button
+          icon="i-lucide-plus"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          [label]="i18n.t('itemAdd')"
+          [disabled]="locked() || !hasRoom()"
+          rootClass="self-start"
+          (click)="set([...list(), ''])"
+        />
+      </div>
+    }
+    @else if (setting.kind === 'richText') {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-builder-rich-text-field [value]="text()" [label]="label()" [disabled]="locked()" (update)="set($event)" />
+      }
+    }
+  </ui-form-field>
+}

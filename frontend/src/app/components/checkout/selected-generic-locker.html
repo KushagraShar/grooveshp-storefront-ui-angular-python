@@ -1,0 +1,46 @@
+<div class="flex flex-col gap-3">
+  <!-- Selected card — visible after a pick -->
+  @if (hasLocker() && locker()) {
+    <div class="flex flex-col gap-3 rounded-2xl bg-default p-4 ring ring-default">
+      <div class="flex items-start gap-3">
+        <ui-icon [name]="'i-lucide-package-check'" rootClass="mt-0.5 size-5 shrink-0 text-highlighted" />
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5 wrap-break-word">
+          <span class="font-semibold text-highlighted">{{ locker()!.name }}</span>
+          <span class="text-sm text-toned">{{ locker()!.addressLine1 }}@if (locker()!.addressLine2) {
+              <span>, {{ locker()!.addressLine2 }}</span>
+            }</span>
+          <span class="text-xs text-toned">{{ locker()!.postalCode }} {{ locker()!.city }}</span>
+          @if (locker()!.workingHours) {
+            <span class="text-xs text-toned"><ui-icon [name]="'i-lucide-clock'" rootClass="-mt-0.5 size-3 align-middle" /> {{ locker()!.workingHours }}</span>
+          }
+          <span class="mt-1 font-mono text-xs text-toned">{{ i18n.t('shipping.locker_picker.id_label') }}: {{ locker()!.id }}</span>
+        </div>
+      </div>
+      <ui-button
+        size="sm"
+        variant="outline"
+        color="neutral"
+        icon="i-lucide-map"
+        rootClass="w-fit max-sm:min-h-11"
+        (click)="open.set(true)"
+      >{{ i18n.t('shipping.locker_picker.change') }}</ui-button>
+    </div>
+  }
+  @else {
+    <!-- Pick CTA — visible before the first pick -->
+    <ui-button [block]="true" size="lg" color="neutral" icon="i-lucide-map-pin" (click)="open.set(true)">{{ i18n.t('shipping.locker_picker.choose', { carrier: carrier().label }) }}</ui-button>
+  }
+  <!-- Picker modal — lazy so its bundle is split when not open -->
+  @defer (on immediate; hydrate on interaction; hydrate when true) {
+    <app-checkout-generic-locker-picker
+      [carrier]="carrier()"
+      [initialPostalCode]="initialPostalCode()"
+      [initialCity]="initialCity()"
+      [countryCode]="countryCode()"
+      [compartmentSize]="compartmentSize()"
+      [awaitingSize]="awaitingSize()"
+      [(open)]="open"
+      (selected)="onSelected($event)"
+    />
+  }
+</div>

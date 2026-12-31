@@ -1,0 +1,78 @@
+<ng-content select="[uiSlot]" />
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  @if (status() || slots()['status']) {
+    <div data-slot="status" [class]="styles().status({ class: ui()?.['status'] })" [style.--percent]="percent() + '%'">
+      @if (slots()['status']; as own) {
+        <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ percent: percent() }" />
+      } @else {
+        {{ percent() }}%
+      }
+    </div>
+  }
+
+  <div data-slot="base" [class]="styles().base({ class: ui()?.['base'] })">
+    @for (part of parts(); track $index) {
+      <div
+        data-slot="segment"
+        [class]="styles().segment({ class: [ui()?.['segment'], part.item.ui?.['segment']] })"
+        [style.width]="orientation() === 'vertical' ? null : part.percent + '%'"
+        [style.height]="orientation() === 'vertical' ? part.percent + '%' : null"
+        [uiAttrs]="part.barAttrs"
+      >
+        <div
+          data-slot="indicator"
+          [class]="styles().indicator({ color: part.color, class: [ui()?.['indicator'], part.item.ui?.['indicator']] })"
+          [style.background-color]="part.customColor"
+          [uiAttrs]="part.stateAttrs"
+        ></div>
+      </div>
+    }
+  </div>
+
+  @if (hasList()) {
+    <ul data-slot="list" [class]="styles().list({ class: ui()?.['list'] })">
+      @for (part of parts(); track $index) {
+        @let item = part.item;
+        @let scope = { item, index: $index, percent: part.percent };
+        <li data-slot="item" [class]="styles().item({ class: [ui()?.['item'], item.ui?.['item'], item.class] })">
+          @if (slots()[item.slot || 'item']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+          } @else {
+            @if (slots()[(item.slot || 'item') + '-leading']; as own) {
+              <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+            } @else if (item.icon) {
+              <ui-icon
+                [name]="item.icon"
+                [rootClass]="styles().itemLeadingIcon({ color: part.color, class: [ui()?.['itemLeadingIcon'], item.ui?.['itemLeadingIcon']] })"
+                [rootAttrs]="{ 'data-slot': 'itemLeadingIcon', style: part.customColor && 'color: ' + part.customColor }"
+              />
+            } @else {
+              <span
+                data-slot="itemLeadingDot"
+                [class]="styles().itemLeadingDot({ color: part.color, class: [ui()?.['itemLeadingDot'], item.ui?.['itemLeadingDot']] })"
+                [style.background-color]="part.customColor"
+              ></span>
+            }
+            @let label = slots()[(item.slot || 'item') + '-label'];
+            @if (item.label || label) {
+              <span data-slot="itemLabel" [class]="styles().itemLabel({ class: [ui()?.['itemLabel'], item.ui?.['itemLabel']] })">
+                @if (label) {
+                  <ng-container [ngTemplateOutlet]="label" [ngTemplateOutletContext]="scope" />
+                } @else {
+                  {{ item.label }}
+                }
+              </span>
+            }
+            <span data-slot="itemTrailing" [class]="styles().itemTrailing({ class: [ui()?.['itemTrailing'], item.ui?.['itemTrailing']] })">
+              @if (slots()[(item.slot || 'item') + '-trailing']; as own) {
+                <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+              } @else {
+                {{ round(part.percent) }}%
+              }
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</ui-primitive>

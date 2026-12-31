@@ -1,0 +1,41 @@
+<div class="space-y-4">
+  <p role="status" class="sr-only">{{ said() }}</p>
+  @if (opening()) {
+    <div class="flex flex-col items-center justify-center space-y-4 rounded-lg bg-primary-100 p-8 dark:bg-primary-900">
+      <ui-icon [name]="'i-heroicons-arrow-path'" rootClass="size-12 animate-spin text-primary" />
+      <div class="text-center">
+        <h3 class="mb-2 text-lg font-semibold">{{ i18n.t('redirecting_to_checkout') }}</h3>
+        <p class="text-sm text-primary-950 dark:text-primary-50">{{ i18n.t('please_wait') }}</p>
+      </div>
+    </div>
+  }
+  @if (failure() && !opening()) {
+    <ui-alert
+      color="error"
+      variant="soft"
+      icon="i-heroicons-exclamation-circle"
+      [title]="failure()!.title"
+      [description]="failure()!.description"
+    />
+  }
+  <!-- Not `disabled` or `loading` meanwhile: either drops the focus. A second press does nothing. -->
+  @if (failure()) {
+    <div class="mt-4">
+      <ui-button
+        [block]="true"
+        size="lg"
+        variant="subtle"
+        color="info"
+        icon="i-heroicons-arrow-path"
+        [rootAttrs]="{ 'aria-disabled': opening() }"
+        (click)="openPaymentPage()"
+      >{{ i18n.t('retry') }}</ui-button>
+    </div>
+  }
+  <div
+    class="flex items-start gap-2 rounded-lg bg-primary-100 p-3 text-xs text-primary-950 dark:bg-primary-900 dark:text-primary-50"
+  >
+    <ui-icon [name]="'i-heroicons-shield-check'" rootClass="size-4 shrink-0" />
+    <p>{{ i18n.t('secure_redirect_notice', { provider: PROVIDER_NAMES[provider()] }) }}</p>
+  </div>
+</div>

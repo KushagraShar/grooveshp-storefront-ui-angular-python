@@ -1,0 +1,38 @@
+<div class="relative size-full">
+  @if (mapLibre.state() === 'unavailable') {
+    <div role="status" class="flex size-full flex-col items-center justify-center gap-3 p-4 text-center">
+      <ui-icon [name]="'i-lucide-map-pin-off'" rootClass="size-10 text-muted" />
+      <p class="text-sm font-medium text-toned">{{ i18n.t('shipping.locker_picker.map_unavailable') }}</p>
+      <ui-button
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-list"
+        [label]="i18n.t('shipping.locker_picker.show_list')"
+        (click)="showList.emit()"
+      />
+    </div>
+  }
+  @else if (loading()) {
+    <ui-skeleton rootClass="size-full" />
+  }
+  @else if (lockersWithCoords().length === 0) {
+    <div role="status" class="flex size-full flex-col items-center justify-center gap-2 p-4 text-center">
+      <ui-icon [name]="'i-lucide-map-pin-off'" rootClass="size-10 text-muted" />
+      <p class="text-sm font-medium text-toned">{{ i18n.t('shipping.locker_picker.no_results_in_area') }}</p>
+    </div>
+  }
+  @else {
+    <!-- First in the tab order: the same lockers as a list, for a
+         shopper who would rather not use the map. -->
+    <ui-button
+      color="neutral"
+      variant="solid"
+      size="sm"
+      icon="i-lucide-list"
+      [label]="i18n.t('shipping.locker_picker.show_list')"
+      rootClass="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:z-10"
+      (click)="showList.emit()"
+    />
+    <div #containerRef class="size-full"></div>
+  }
+</div>

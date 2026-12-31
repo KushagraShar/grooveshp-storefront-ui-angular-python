@@ -1,0 +1,75 @@
+@if (banner()) {
+  <ui-primitive
+    [as]="framed() ? 'div' : 'aside'"
+    #copyRef
+    [rootClass]="framed() ? 'rounded-2xl bg-white p-3' : 'border-b border-neutral-200 bg-white'"
+    [rootAttrs]="{ 'aria-label': framed() ? undefined : i18n.t('label') }"
+  >
+    <div [class]="framed() ? '' : 'mx-auto w-full max-w-(--ui-container) px-4 py-2 sm:px-6 lg:px-8'">
+      <ng-template #bodyTemplate>
+        @if (banner()!.image) {
+          <app-img-with-fallback
+            [src]="banner()!.image"
+            [provider]="provider()"
+            [width]="width()"
+            densities="x1 x2"
+            format="webp"
+            quality="90"
+            fallback=""
+            rootClass="block h-auto"
+            [rootAttrs]="{
+              alt: banner()!.alt,
+              style: styleText({ width: `min(${width()}px, 100%)`, aspectRatio: aspectRatio() })
+            }"
+          />
+        }
+        @if (banner()!.label) {
+          <span class="inline-flex min-h-11 items-center text-[13.5px] font-semibold underline underline-offset-4">{{ banner()!.label }}</span>
+        }
+      </ng-template>
+      @let linkClass = cx(
+        'flex flex-wrap items-center gap-x-6 gap-y-1 rounded-sm text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800',
+        framed() ? 'justify-center' : 'justify-between'
+      );
+      @if (to(); as to) {
+        <a [uiLinkTo]="to" [class]="linkClass"><ng-container [ngTemplateOutlet]="bodyTemplate" /></a>
+      }
+      @else {
+        <div [class]="linkClass"><ng-container [ngTemplateOutlet]="bodyTemplate" /></div>
+      }
+    </div>
+  </ui-primitive>
+  @if (!framed() && fundingBannerVisibility.floating()) {
+    <div
+      #floatingStripRef
+      data-funding-floating
+      aria-hidden="true"
+      class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(0_0_0/25%)] sm:inset-x-auto sm:bottom-4 sm:left-4 sm:rounded-xl sm:border sm:p-2 sm:shadow-lg"
+    >
+      <ng-template #floatingBodyTemplate>
+        @if (banner()!.image) {
+          <app-img-with-fallback
+            [src]="banner()!.image"
+            [provider]="provider()"
+            [width]="FLOATING_WIDTH"
+            densities="x1 x2"
+            format="webp"
+            quality="90"
+            fallback=""
+            rootClass="block h-auto w-[min(420px,100%)] sm:w-[340px]"
+            [rootAttrs]="{ alt: '', style: styleText({ aspectRatio: aspectRatio() }) }"
+          />
+        }
+        @else {
+          <span class="text-[13.5px] font-semibold text-blue-800">{{ banner()!.label }}</span>
+        }
+      </ng-template>
+      @if (to(); as to) {
+        <a [uiLinkTo]="to" tabindex="-1" class="mx-auto block w-fit"><ng-container [ngTemplateOutlet]="floatingBodyTemplate" /></a>
+      }
+      @else {
+        <div class="mx-auto block w-fit"><ng-container [ngTemplateOutlet]="floatingBodyTemplate" /></div>
+      }
+    </div>
+  }
+}

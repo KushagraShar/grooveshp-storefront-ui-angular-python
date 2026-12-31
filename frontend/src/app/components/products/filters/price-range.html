@@ -1,0 +1,54 @@
+@if (hasValidStats()) {
+  <div class="flex flex-col gap-3.5">
+    <ui-slider
+      [modelValue]="currentPriceRange()"
+      [min]="productSearchData.priceStats().min"
+      [max]="productSearchData.priceStats().max"
+      [step]="1"
+      color="secondary"
+      [rootAttrs]="{ 'aria-label': i18n.t('price_range') }"
+      (modelValueChange)="onSliderChange($event)"
+      (changed)="onSliderCommit()"
+    />
+    <div class="grid grid-cols-2 gap-2.5">
+      <ui-input
+        [modelValue]="currentPriceRange()[0]"
+        type="number"
+        [placeholder]="productSearchData.priceStats().min.toString()"
+        [ui]="{ base: 'h-10 font-mono' }"
+        [rootAttrs]="{
+          min: productSearchData.priceStats().min,
+          max: currentPriceRange()[1],
+          'aria-label': i18n.t('price_min')
+        }"
+        (changed)="onMinChange($event)"
+      >
+        <ng-template uiSlot="trailing">
+          <span class="font-mono text-sm text-muted">{{ currencySymbol() }}</span>
+        </ng-template>
+      </ui-input>
+      <ui-input
+        [modelValue]="currentPriceRange()[1]"
+        type="number"
+        [placeholder]="productSearchData.priceStats().max.toString()"
+        [ui]="{ base: 'h-10 font-mono' }"
+        [rootAttrs]="{
+          min: currentPriceRange()[0],
+          max: productSearchData.priceStats().max,
+          'aria-label': i18n.t('price_max')
+        }"
+        (changed)="onMaxChange($event)"
+      >
+        <ng-template uiSlot="trailing">
+          <span class="font-mono text-sm text-muted">{{ currencySymbol() }}</span>
+        </ng-template>
+      </ui-input>
+    </div>
+  </div>
+}
+@else {
+  <!-- Loading state -->
+  <div class="flex items-center gap-2 py-4">
+    <ui-skeleton rootClass="h-2 w-full rounded-full" />
+  </div>
+}

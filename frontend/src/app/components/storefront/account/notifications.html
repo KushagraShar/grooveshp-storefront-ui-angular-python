@@ -1,0 +1,77 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-account-page-header [title]="vm.t('title')" />
+    <app-account-notifications-push-settings />
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <ui-tabs
+        [modelValue]="vm.filter()"
+        [items]="vm.filterItems()"
+        color="neutral"
+        variant="link"
+        [content]="false"
+        [ui]="{ root: 'w-auto', trigger: 'max-sm:min-w-min max-sm:px-1.5 max-sm:text-xs', label: 'whitespace-normal' }"
+        (modelValueChange)="vm.onFilterChosen($event)"
+      />
+      @if (vm.hasUnseenInView()) {
+        <ui-button
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          icon="i-lucide-check"
+          [loading]="vm.isMarkingAllSeen()"
+          [disabled]="vm.isMarkingAllSeen()"
+          (click)="vm.onMarkAllSeen()"
+        >{{ vm.t('mark_all.cta') }}</ui-button>
+      }
+    </div>
+    @if (vm.status() === 'pending') {
+      <div class="grid gap-3">
+        @for (i of countTo(vm.pageSize()); track i) {
+          <ui-skeleton rootClass="h-20 w-full rounded-[1.25rem]" />
+        }
+      </div>
+    }
+    @else if (vm.error()) {
+      <app-account-load-error [message]="vm.t('load_error')" (retry)="vm.refresh()" />
+    }
+    @else if (vm.rows().length) {
+      <ol class="grid gap-3">
+        @for (row of vm.rows(); track row.id) {
+          <li>
+            <app-account-notifications-item
+              [row]="row"
+              (opened)="vm.onRowClick(row)"
+              (toggled)="vm.onToggleSeen(row)"
+            />
+          </li>
+        }
+      </ol>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        @if (vm.pagination()) {
+          <app-pagination-page-number
+            [count]="vm.pagination()!.count"
+            [page]="vm.pagination()!.page"
+            [pageSize]="vm.pagination()!.pageSize"
+          />
+        }
+        <app-ordering [ordering]="vm.ordering()" [orderingOptions]="vm.orderingOptions().orderingOptionsArray()" />
+      </div>
+    }
+    @else {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-empty-state
+          [title]="vm.filter() === 'unseen' ? vm.t('empty.unseen_title') : vm.t('empty.title')"
+          [description]="vm.filter() === 'unseen' ? vm.t('empty.unseen_description') : vm.t('empty.description')"
+          rootClass="w-full"
+        >
+          <ng-template uiSlot="icon">
+            <ui-icon [name]="'i-lucide-bell'" size="xl" />
+          </ng-template>
+          <ng-template uiSlot="actions">
+            <ui-button [to]="vm.localePath('index')" color="neutral" variant="outline" size="sm">{{ vm.t('empty.cta') }}</ui-button>
+          </ng-template>
+        </app-empty-state>
+      }
+    }
+  </div>
+}

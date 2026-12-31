@@ -1,0 +1,10 @@
+<app-img-with-fallback
+  [width]="width()"
+  [height]="height()"
+  fit="contain"
+  [background]="'ffffff'"
+  [sizes]="sizes()"
+  [src]="image()?.mainImagePath"
+  [rootClass]="rootClass()"
+  [rootAttrs]="{ ...rootAttrs(), loading: imgLoading(), fetchpriority: fetchpriority(), alt: alt() }"
+/>

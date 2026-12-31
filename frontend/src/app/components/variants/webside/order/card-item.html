@@ -1,0 +1,13 @@
+<app-img-with-fallback
+  [width]="96"
+  [height]="96"
+  fit="contain"
+  [background]="'transparent'"
+  [src]="item().product.mainImagePath"
+  [rootClass]="cx('size-24 bg-primary-100', rootClass())"
+  [rootAttrs]="{
+    loading: 'lazy',
+    style: styleText({ objectFit: 'contain', contentVisibility: 'auto' }),
+    alt: item().productName
+  }"
+/>

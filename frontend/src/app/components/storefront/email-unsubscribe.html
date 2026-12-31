@@ -1,0 +1,77 @@
+<ui-container [rootClass]="cx('flex justify-center py-12 lg:py-20', rootClass())" [rootAttrs]="rootAttrs()">
+  <section
+    class="flex w-full max-w-xl flex-col items-start gap-5 rounded-[1.5rem] bg-default p-6 ring ring-default sm:p-10"
+  >
+    <!-- The tile is lime once the opt-out went through and neutral
+         otherwise, so the state reads before the words do. -->
+    <span
+      class="flex size-16 items-center justify-center rounded-2xl"
+      [class]="emailUnsubscribe.phase() === 'unsubscribed' ? 'bg-volt text-on-volt' : 'bg-elevated text-highlighted'"
+    >
+      <ui-icon
+        [name]="emailUnsubscribe.phase() === 'unsubscribed' ? 'i-lucide-mail-check' : emailUnsubscribe.phase() === 'invalid' ? 'i-lucide-mail-x' : 'i-lucide-mail-minus'"
+        rootClass="size-7"
+        [rootAttrs]="{ 'aria-hidden': 'true' }"
+      />
+    </span>
+    @if (emailUnsubscribe.phase() === 'unsubscribed') {
+      <div role="status" class="flex flex-col gap-3">
+        <h1
+          #headingRef
+          tabindex="-1"
+          class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted sm:text-[2.25rem]/[1.1]"
+        >{{ i18n.t(`unsubscribed.${emailUnsubscribe.scope()}.title`) }}</h1>
+        <p class="text-toned">{{ i18n.t(`unsubscribed.${emailUnsubscribe.scope()}.description`) }}</p>
+      </div>
+      <ui-button [to]="localePath('index')" color="neutral" size="lg" rootClass="rounded-full">{{ i18n.t('home') }}</ui-button>
+    }
+    @else if (emailUnsubscribe.phase() === 'invalid') {
+      <div role="alert" class="flex flex-col gap-3">
+        <h1
+          #headingRef
+          tabindex="-1"
+          class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted sm:text-[2.25rem]/[1.1]"
+        >{{ i18n.t('invalid.title') }}</h1>
+        <p class="text-toned">{{ i18n.t('invalid.description') }}</p>
+      </div>
+      <ui-button [to]="localePath('index')" color="neutral" size="lg" rootClass="rounded-full">{{ i18n.t('home') }}</ui-button>
+    }
+    @else {
+      <div class="flex flex-col gap-3">
+        <h1
+          #headingRef
+          tabindex="-1"
+          class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted sm:text-[2.25rem]/[1.1]"
+        >{{ i18n.t('title') }}</h1>
+        <p class="text-toned">{{ i18n.t('prompt') }}</p>
+        @if (emailUnsubscribe.phase() === 'failed') {
+          <p
+            #failureRef
+            tabindex="-1"
+            role="alert"
+            class="rounded-xl bg-(--ui-error-soft) px-4 py-3 text-sm text-highlighted"
+          >{{ i18n.t('failed') }}</p>
+        }
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <ui-button
+          color="neutral"
+          size="lg"
+          [loading]="emailUnsubscribe.pending() === 'type'"
+          [disabled]="emailUnsubscribe.pending() === 'all'"
+          rootClass="rounded-full"
+          (click)="unsubscribe('type')"
+        >{{ i18n.t('unsubscribeType') }}</ui-button>
+        <ui-button
+          color="neutral"
+          variant="outline"
+          size="lg"
+          [loading]="emailUnsubscribe.pending() === 'all'"
+          [disabled]="emailUnsubscribe.pending() === 'type'"
+          rootClass="rounded-full"
+          (click)="unsubscribe('all')"
+        >{{ i18n.t('unsubscribeAll') }}</ui-button>
+      </div>
+    }
+  </section>
+</ui-container>

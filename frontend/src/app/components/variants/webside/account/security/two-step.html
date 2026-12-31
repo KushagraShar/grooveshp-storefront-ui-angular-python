@@ -1,0 +1,97 @@
+<ul class="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
+  @if (accountSecurity.supports('totp')) {
+    <li class="flex flex-col gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+      <div class="flex items-start justify-between gap-2">
+        <ui-icon [name]="'i-heroicons-device-phone-mobile'" rootClass="size-6 text-primary" />
+        <ui-badge
+          [label]="accountSecurity.totpAuthenticator() ? i18n.t('on') : i18n.t('off')"
+          [color]="accountSecurity.totpAuthenticator() ? 'success' : 'neutral'"
+          variant="soft"
+          size="sm"
+        />
+      </div>
+      <div class="flex flex-1 flex-col gap-1">
+        <p class="font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('totp.title') }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-200">
+          @if (accountSecurity.totpAuthenticator()) {
+            <app-translated-text [i18n]="i18n" keypath="totp.since">
+              <ng-template uiSlot="date">
+                <app-shop-time
+                  [datetime]="epoch(accountSecurity.totpAuthenticator()!.created_at)"
+                  [locale]="i18n.locale()"
+                  month="short"
+                  year="numeric"
+                />
+              </ng-template>
+            </app-translated-text>
+          }
+          @else {{{ i18n.t('totp.off') }}}
+        </p>
+      </div>
+      <ui-button
+        [label]="accountSecurity.totpAuthenticator() ? i18n.t('totp.turn_off') : i18n.t('totp.set_up')"
+        [to]="localePath(
+          accountSecurity.totpAuthenticator() ? 'account-2fa-totp-deactivate' : 'account-2fa-totp-activate'
+        )"
+        color="neutral"
+        [variant]="accountSecurity.totpAuthenticator() ? 'outline' : 'solid'"
+        rootClass="self-start"
+      />
+    </li>
+  }
+  @if (accountSecurity.supports('webauthn')) {
+    <li class="flex flex-col gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+      <div class="flex items-start justify-between gap-2">
+        <ui-icon [name]="'i-heroicons-key'" rootClass="size-6 text-primary" />
+        <ui-badge
+          [label]="accountSecurity.passkeys().length ? i18n.t('on') : i18n.t('off')"
+          [color]="accountSecurity.passkeys().length ? 'success' : 'neutral'"
+          variant="soft"
+          size="sm"
+        />
+      </div>
+      <div class="flex flex-1 flex-col gap-1">
+        <p class="font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('webauthn.title') }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-200">{{ i18n.t('webauthn.count', accountSecurity.passkeys().length) }}</p>
+      </div>
+      <ui-button
+        [label]="accountSecurity.passkeys().length ? i18n.t('webauthn.manage') : i18n.t('webauthn.add')"
+        [to]="accountSecurity.passkeys().length ? localePath({ name: 'account-security', hash: '#passkeys' }) : localePath('account-2fa-webauthn-add')"
+        color="neutral"
+        variant="outline"
+        rootClass="self-start"
+      />
+    </li>
+  }
+  @if (accountSecurity.supports('recovery_codes') && accountSecurity.hasSecondFactor()) {
+    <li class="flex flex-col gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+      <div class="flex items-start justify-between gap-2">
+        <ui-icon [name]="'i-heroicons-ticket'" rootClass="size-6 text-primary" />
+        @if (accountSecurity.recoveryCodesAuthenticator()) {
+          <ui-badge
+            [label]="i18n.t(
+              'codes.left',
+              { count: accountSecurity.recoveryCodesAuthenticator()!.unused_code_count ?? 0 }
+            )"
+            [color]="recoveryCodesRunningLow(accountSecurity.recoveryCodesAuthenticator()!.unused_code_count ?? 0) ? 'warning' : 'neutral'"
+            variant="soft"
+            size="sm"
+          />
+        }
+      </div>
+      <div class="flex flex-1 flex-col gap-1">
+        <p class="font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('codes.title') }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-200">{{ accountSecurity.recoveryCodesAuthenticator() ? i18n.t('codes.unused', { unused: accountSecurity.recoveryCodesAuthenticator()!.unused_code_count ?? 0, total: accountSecurity.recoveryCodesAuthenticator()!.total_code_count ?? 0 }) : i18n.t('codes.none') }}</p>
+      </div>
+      <ui-button
+        [label]="accountSecurity.recoveryCodesAuthenticator() ? i18n.t('codes.view') : i18n.t('codes.generate')"
+        [to]="localePath(
+          accountSecurity.recoveryCodesAuthenticator() ? 'account-2fa-recovery-codes' : 'account-2fa-recovery-codes-generate'
+        )"
+        color="neutral"
+        variant="outline"
+        rootClass="self-start"
+      />
+    </li>
+  }
+</ul>

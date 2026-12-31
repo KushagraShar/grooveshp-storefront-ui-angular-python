@@ -1,0 +1,53 @@
+@if (state(); as vm) {
+  @if (vm.rows().length) {
+    <section
+      class="rounded-[1.125rem] border border-default bg-default px-4.5 py-1.5"
+      [attr.aria-label]="vm.t('title')"
+    >
+      <!-- The count beside the heading, not in it: the heading names the
+           card, and a number run into its text read as one word. -->
+      <div class="flex items-center justify-between gap-2 border-b border-default py-3">
+        <h2 class="flex items-center gap-2 text-sm font-bold text-highlighted"><ui-icon [name]="'i-lucide-ticket-percent'" rootClass="size-4.5" /> {{ vm.t('title') }}</h2>
+        <ui-badge [label]="String(vm.openCount())" color="neutral" variant="soft" />
+      </div>
+      @if (vm.specific().length) {
+        <ul class="list-none p-0">
+          @for (offer of vm.specific(); track offer.id) {
+            <app-product-offer-row
+              [offer]="offer"
+              [clipboardSupported]="vm.clipboardSupported()"
+              (copied)="vm.copyCode($event)"
+            />
+          }
+        </ul>
+      }
+      @if (vm.storeWide().length) {
+        <ui-collapsible [defaultOpen]="!vm.specific().length">
+          <ng-template uiSlot="content">
+            <ul class="list-none border-t border-default p-0">
+              @for (offer of vm.storeWide(); track offer.id) {
+                <app-product-offer-row
+                  [offer]="offer"
+                  [clipboardSupported]="vm.clipboardSupported()"
+                  (copied)="vm.copyCode($event)"
+                />
+              }
+            </ul>
+          </ng-template>
+          <ui-button
+            color="neutral"
+            variant="link"
+            [block]="true"
+            trailingIcon="i-lucide-chevron-down"
+            [ui]="{ trailingIcon: 'transition-transform group-data-[state=open]:rotate-180' }"
+            [label]="vm.t('store_wide', { count: vm.storeWide().length })"
+            [rootClass]="cx(
+              'group justify-between rounded-none px-0 py-3 text-accent',
+              vm.specific().length && 'border-t border-default'
+            )"
+          />
+        </ui-collapsible>
+      }
+    </section>
+  }
+}

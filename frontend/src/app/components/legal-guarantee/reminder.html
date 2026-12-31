@@ -1,0 +1,19 @@
+@if (cartEnabled()) {
+  <div>
+    <ui-button
+      color="neutral"
+      variant="link"
+      rootClass="gap-2 p-0 text-start text-sm text-default underline underline-offset-4 max-sm:min-h-11"
+      [rootAttrs]="{ 'aria-haspopup': 'dialog', 'data-testid': 'legal-guarantee-reminder' }"
+      (click)="openNotice()"
+    >
+      <ui-icon [name]="'i-lucide-shield-check'" rootClass="size-5 shrink-0" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+      <span>{{ i18n.t('line') }}</span>
+    </ui-button>
+    @if (dialog.mounted) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-legal-guarantee-dialog [(open)]="dialog.open" />
+      }
+    }
+  </div>
+}

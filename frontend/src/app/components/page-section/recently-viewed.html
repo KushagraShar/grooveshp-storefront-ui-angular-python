@@ -1,0 +1,12 @@
+@if (mounted()) {
+  @if (recentlyViewedEnabled() && recentlyViewed.items().length) {
+    <ng-container
+      [uiDynamic]="band().component"
+      [uiDynamicProps]="{
+        ...(band().props({ heading: heading(), label: heading() || i18n.t('heading') })),
+        class: rootClass(),
+        ...rootAttrs()
+      }"
+    />
+  }
+}

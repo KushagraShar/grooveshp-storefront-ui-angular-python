@@ -1,0 +1,10 @@
+@if (vm(); as vm) {
+  <ng-template #trailTemplate>
+    <ng-container [ngTemplateOutlet]="slots().trail" />
+  </ng-template>
+  <ng-container
+    [uiDynamic]="vm.frame()"
+    [uiDynamicProps]="{ sections: vm.drawn(), class: rootClass(), ...rootAttrs() }"
+    [uiDynamicSlots]="{ trail: trailTemplate }"
+  />
+}

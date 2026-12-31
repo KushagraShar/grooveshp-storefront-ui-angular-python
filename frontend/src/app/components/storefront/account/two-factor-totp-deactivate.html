@@ -1,0 +1,42 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-account-page-header [title]="vm.t('title')" />
+    <app-account-section [title]="vm.t('info.paragraph1')" [description]="vm.t('warning.description')">
+      <div class="flex flex-col gap-3">
+        <h3 class="text-sm font-medium text-highlighted">{{ vm.t('info.consequences_title') }}</h3>
+        <ul class="flex flex-col gap-2 text-sm text-toned">
+          @for (consequence of vm.consequences(); track consequence) {
+            <li class="flex items-start gap-2">
+              <ui-icon [name]="'i-lucide-x'" rootClass="mt-0.5 size-4 shrink-0" />
+              <span>{{ consequence }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+      <ui-checkbox
+        color="neutral"
+        [label]="vm.t('confirmation.checkbox')"
+        [ui]="{ label: 'text-sm font-medium' }"
+        [(modelValue)]="vm.showConfirmation"
+      />
+      <div class="flex flex-wrap items-center gap-3">
+        <ui-button
+          [label]="vm.t('deactivate')"
+          color="error"
+          size="lg"
+          [loading]="vm.loading()"
+          [disabled]="!vm.showConfirmation()"
+          (click)="vm.onConfirm()"
+        />
+        <ui-button
+          [label]="vm.t('cancel')"
+          color="neutral"
+          variant="ghost"
+          size="lg"
+          [disabled]="vm.loading()"
+          [to]="vm.localePath('account-security')"
+        />
+      </div>
+    </app-account-section>
+  </div>
+}

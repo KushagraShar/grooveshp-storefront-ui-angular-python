@@ -1,0 +1,114 @@
+<div class="flex items-center gap-1">
+  <ui-button
+    [icon]="value() ?? 'i-lucide-search'"
+    color="neutral"
+    variant="outline"
+    [block]="true"
+    [disabled]="disabled()"
+    rootClass="min-w-0 justify-start"
+    [rootAttrs]="{
+      'aria-label': chosen() ? i18n.t('changeOf', { name: label(), icon: chosen()!.label }) : i18n.t('chooseOf', { name: label() })
+    }"
+    (click)="show()"
+  >
+    <span class="truncate" [attr.lang]="chosen()?.lang">{{ chosen()?.label ?? i18n.t('choose') }}</span>
+  </ui-button>
+  @if (clearable() && !disabled() && value() !== undefined) {
+    <ui-tooltip [text]="i18n.t('clearOf', { name: label() })">
+      <ui-button
+        [icon]="appConfig.ui.icons.close"
+        color="neutral"
+        variant="ghost"
+        [rootAttrs]="{ 'aria-label': i18n.t('clearOf', { name: label() }) }"
+        (click)="choose(undefined)"
+      />
+    </ui-tooltip>
+  }
+  <ui-modal
+    [fullscreen]="device.isMobile()"
+    [title]="i18n.t('title')"
+    [description]="i18n.t('description')"
+    [ui]="{
+      content: device.isMobile() ? '' : 'h-[80dvh] sm:max-w-3xl',
+      header: 'pe-12',
+      body: 'flex min-h-0 flex-1 flex-col gap-3 overflow-hidden'
+    }"
+    [(open)]="open"
+  >
+    <ng-template uiSlot="body">
+      <ui-input
+        icon="i-lucide-search"
+        [placeholder]="i18n.t('search')"
+        [autofocus]="true"
+        rootClass="w-full"
+        [rootAttrs]="{ 'aria-label': i18n.t('search') }"
+        [(modelValue)]="query"
+        (keydown.arrowdown)="$event.preventDefault(); enterList()"
+      />
+      <p role="status" class="text-xs text-muted">
+        @if (failed()) {{{ i18n.t('failed') }}}
+        @else {{{ icons() ? i18n.t('count', { count: found().length }) : i18n.t('loading') }}}
+      </p>
+      @if (failed()) {
+        <ui-button
+          color="neutral"
+          variant="outline"
+          size="sm"
+          [label]="i18n.t('retry')"
+          rootClass="self-start"
+          (click)="load()"
+        />
+      }
+      @if (drawn().length > 0) {
+        <div
+          #listRef
+          role="listbox"
+          [attr.aria-label]="i18n.t('list')"
+          class="min-h-0 flex-1 overflow-y-auto p-1"
+          (keydown)="moveFocus($event)"
+          (scroll.passive)="drawMore()"
+        >
+          @for (group of groups(); track group.name) {
+            <div role="group" [attr.aria-label]="i18n.t(`groups.${group.name}`)" class="pb-4">
+              @if (group.name !== 'found') {
+                <p aria-hidden="true" class="pb-2 text-sm font-medium">{{ i18n.t(`groups.${group.name}`) }}</p>
+              }
+              <div class="grid grid-cols-3 gap-1 sm:grid-cols-6" role="presentation">
+                @for (choice of group.choices; track choice.icon) {
+                  <button
+                    type="button"
+                    role="option"
+                    [attr.aria-selected]="choice.icon === picked()"
+                    [attr.aria-setsize]="found().length"
+                    [attr.aria-posinset]="choice.place"
+                    [attr.tabindex]="choice.icon === stop() ? 0 : -1"
+                    class="flex flex-col items-center gap-1 rounded-md px-1 py-3 text-xs hover:bg-elevated focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                    [class]="choice.icon === picked() ? 'bg-elevated ring ring-accented' : ''"
+                    (focus)="current.set(choice.icon)"
+                    (click)="choose(choice.icon)"
+                  >
+                    @if (choice.body) {
+                      <svg viewBox="0 0 24 24" aria-hidden="true" class="size-6" [innerHTML]="trustedHtml(choice.body)"></svg>
+                    }
+                    @else {
+                      <ui-icon [name]="choice.icon" rootClass="size-6" />
+                    }
+                    <span class="line-clamp-2 max-w-full text-center wrap-anywhere" [attr.lang]="choice.lang">{{ choice.label }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+      @else if (icons()) {
+        <ui-empty
+          icon="i-lucide-search-x"
+          variant="naked"
+          [title]="i18n.t('none.title')"
+          [description]="i18n.t('none.description')"
+        />
+      }
+    </ng-template>
+  </ui-modal>
+</div>

@@ -1,0 +1,18 @@
+@if (vm(); as vm) {
+  <!-- As tall as the guest's line it takes the place of (`GuestLoyaltyCTA`), so what is under it stays where it was. -->
+  @if (vm.shouldFetch()) {
+    <div class="flex min-h-12 items-center gap-2">
+      <!-- Skeleton placeholder during loading -->
+      @if (vm.loading()) {
+        <ui-skeleton rootClass="h-8 w-32" />
+      }
+      @else if (vm.shouldShow() && vm.productPoints()) {
+        <!-- Badge content -->
+        <ui-badge color="secondary" size="lg" variant="soft" rootClass="flex items-center gap-1.5">
+          <ui-icon [name]="'i-heroicons-star'" rootClass="size-4" />
+          <span>{{ vm.t('earn_points', { points: vm.productPoints()!.potentialPoints }) }}</span>
+        </ui-badge>
+      }
+    </div>
+  }
+}

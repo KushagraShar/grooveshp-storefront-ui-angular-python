@@ -1,0 +1,65 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content><ng-content /></ng-template>
+<ng-template #inner>
+  @if (slots()['leading']; as leading) {
+    <ng-container [ngTemplateOutlet]="leading" [ngTemplateOutletContext]="{ ui: styles() }" />
+  } @else if (startIcon(); as name) {
+    <ui-icon [name]="name" [rootClass]="styles().leadingIcon({ class: ui()?.['leadingIcon'] })" [rootAttrs]="{ 'data-slot': 'leadingIcon' }" />
+  } @else if (avatar(); as avatar) {
+    <ng-container
+      [uiDynamic]="Avatar"
+      [uiDynamicProps]="{
+        size: ui()?.['leadingAvatarSize'] || styles().leadingAvatarSize(),
+        ...avatar,
+        'data-slot': 'leadingAvatar',
+        class: [avatar.class, styles().leadingAvatar({ class: ui()?.['leadingAvatar'] })],
+      }"
+    />
+  }
+  @if (defaultSlot(); as own) {
+    <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+  } @else if (label() !== undefined && label() !== null) {
+    <span data-slot="label" [class]="styles().label({ class: ui()?.['label'] })">{{ label() }}</span>
+  }
+  @if (slots()['trailing']; as trailing) {
+    <ng-container [ngTemplateOutlet]="trailing" [ngTemplateOutletContext]="{ ui: styles() }" />
+  } @else if (endIcon(); as name) {
+    <ui-icon [name]="name" [rootClass]="styles().trailingIcon({ class: ui()?.['trailingIcon'] })" [rootAttrs]="{ 'data-slot': 'trailingIcon' }" />
+  }
+</ng-template>
+
+@if (destination(); as to) {
+  <a
+    data-slot="base"
+    [uiLinkTo]="to"
+    [target]="target()"
+    [rel]="rel()"
+    [noRel]="noRel()"
+    [external]="external()"
+    [replace]="replace()"
+    [linkDisabled]="disabled() || isLoading()"
+    [ariaCurrentValue]="null"
+    [attr.aria-disabled]="disabled() || isLoading() || null"
+    [attr.role]="disabled() || isLoading() ? 'link' : null"
+    [attr.tabindex]="disabled() || isLoading() ? -1 : null"
+    [class]="classes()"
+    [uiAttrs]="rootAttrs()"
+    (click)="onPress($event)"
+    ><ng-container [ngTemplateOutlet]="inner"
+  /></a>
+} @else if (this.as() === 'button') {
+  <button
+    data-slot="base"
+    [attr.type]="type()"
+    [disabled]="disabled() || isLoading()"
+    [class]="classes()"
+    [uiAttrs]="rootAttrs()"
+    (click)="onPress($event)"
+  >
+    <ng-container [ngTemplateOutlet]="inner" />
+  </button>
+} @else {
+  <ui-primitive [as]="this.as()" [rootClass]="classes()" [rootAttrs]="{ 'data-slot': 'base', onClick: onPress, ...rootAttrs() }">
+    <ng-container [ngTemplateOutlet]="inner" />
+  </ui-primitive>
+}

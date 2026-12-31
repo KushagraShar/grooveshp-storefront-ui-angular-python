@@ -1,0 +1,239 @@
+<ng-template #titleTemplate>
+  <a [uiLinkTo]="localePath('index')" [attr.aria-label]="appTitle()" class="flex min-h-11 items-center">
+    <app-tenant-logo [width]="125" [height]="36" />
+    <span class="sr-only">{{ appTitle() }}</span>
+  </a>
+</ng-template>
+<ng-template #bodyTemplate>
+  <div class="flex min-h-full flex-col gap-6 p-4">
+    @if (mounted()) {
+      @if (userSession.loggedIn()) {
+        <div class="flex flex-col">
+          @if (userStore.account()) {
+            <a
+              [uiLinkTo]="localePath('account')"
+              class="flex min-h-11 items-center gap-3 rounded-lg border border-primary-200 bg-primary-50 p-3 transition-colors hover:bg-primary-100 motion-reduce:transition-none dark:border-primary-800 dark:bg-primary-950/40 dark:hover:bg-primary-900/60"
+            >
+              <div data-clarity-mask="true" class="contents">
+                <app-user-avatar [userAccount]="userStore.account()!" [showName]="false" size="lg" />
+                <div class="flex min-w-0 flex-col">
+                  <span class="truncate text-sm font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('hello_user', { name: greetingName() }) }}</span>
+                  <span class="truncate text-xs text-primary-700 dark:text-primary-300">{{ userSession.user()?.email }}</span>
+                </div>
+              </div>
+              <ui-icon
+                [name]="'i-heroicons-chevron-right'"
+                rootClass="ms-auto size-5 text-primary-400 dark:text-primary-500"
+              />
+            </a>
+          }
+          <ui-accordion
+            [items]="accountAccordionItems()"
+            type="single"
+            [collapsible]="true"
+            [ui]="{
+              item: 'border-0',
+              trigger: 'min-h-11 gap-3 px-1 py-3',
+              leadingIcon: 'size-5',
+              label: 'text-base font-semibold capitalize',
+              content: 'pb-0',
+              body: 'pb-0'
+            }"
+          >
+            <ng-template uiSlot="account-menu">
+              <ui-navigation-menu
+                orientation="vertical"
+                [items]="accountMenus.menus()"
+                [ui]="{
+                  link: 'min-h-11 gap-3 px-3 py-2 text-sm data-active:text-(--ui-secondary)',
+                  linkLeadingIcon: 'size-4',
+                  linkLabel: 'text-sm capitalize'
+                }"
+                [rootAttrs]="{ 'aria-label': i18n.t('account') }"
+              />
+            </ng-template>
+          </ui-accordion>
+        </div>
+      }
+      @else if (accountServing()) {
+        <div
+          class="flex flex-col gap-2.5 rounded-lg border border-primary-200 bg-primary-50 p-3.5 dark:border-primary-800 dark:bg-primary-950/40"
+        >
+          <p class="text-[0.9375rem] text-primary-700 dark:text-primary-200"><strong class="text-primary-950 dark:text-primary-50">{{ i18n.t('greeting') }}</strong> {{ i18n.t('sign_in_prompt') }}</p>
+          <div class="grid grid-cols-2 gap-2">
+            <ui-button
+              [label]="i18n.t('login')"
+              color="secondary"
+              variant="solid"
+              size="lg"
+              [block]="true"
+              [to]="loginTo()"
+              rootClass="min-h-11 cursor-pointer"
+            />
+            <ui-button
+              [label]="i18n.t('register')"
+              color="neutral"
+              variant="outline"
+              size="lg"
+              [block]="true"
+              [to]="signupTo()"
+              rootClass="min-h-11 cursor-pointer"
+            />
+          </div>
+        </div>
+      }
+    }
+    @else {
+      <span class="sr-only">{{ i18n.t('loading') }}</span>
+    }
+    @if (shopServing()) {
+      <nav [attr.aria-label]="i18n.t('shop')">
+        <p class="mb-1 text-xs font-bold tracking-wider text-muted uppercase">{{ i18n.t('shop') }}</p>
+        <ul class="divide-y divide-default">
+          <li>
+            <ui-link
+              [to]="localePath('products')"
+              rootClass="flex min-h-12 items-center gap-3 px-1 text-base font-semibold text-highlighted"
+            >{{ i18n.t('all_products') }}</ui-link>
+          </li>
+          @for (category of categoryMenu.categories(); track category.id) {
+            <li>
+              <ui-link
+                [to]="localePath(pathLocation(category.to))"
+                rootClass="flex min-h-15 items-center gap-3 px-1 text-base font-semibold text-highlighted"
+              >
+                @if (category.imagePath) {
+                  <app-webside-page-menu-picture [src]="category.imagePath" [size]="44" rootClass="size-11" />
+                }
+                <span class="min-w-0 flex-1 truncate">{{ category.label }}</span>
+                <span class="text-sm font-medium text-muted">{{ category.productCount }} <span class="sr-only">{{ i18n.t('products', category.productCount) }}</span></span>
+              </ui-link>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+    @if (blogServing()) {
+      <nav [attr.aria-label]="i18n.t('blog')">
+        <p class="mb-2 text-xs font-bold tracking-wider text-muted uppercase">{{ i18n.t('blog') }}</p>
+        <ul class="flex flex-wrap gap-2">
+          <li>
+            <ui-button
+              [to]="localePath('blog')"
+              [label]="i18n.t('all_articles')"
+              color="neutral"
+              variant="solid"
+              size="lg"
+              rootClass="min-h-11 rounded-full px-4"
+            />
+          </li>
+          @for (topic of blogCategoryMenu.blogCategories(); track topic.id) {
+            <li>
+              <ui-button
+                [to]="localePath(pathLocation(topic.to))"
+                [label]="topic.label"
+                color="neutral"
+                variant="outline"
+                size="lg"
+                rootClass="min-h-11 rounded-full px-4"
+              />
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+    @if (storeLinks().length) {
+      <div>
+        @if (tenantStore.storeName()) {
+          <p class="mb-1 text-xs font-bold tracking-wider text-muted uppercase">{{ tenantStore.storeName() }}</p>
+        }
+        <ui-navigation-menu
+          orientation="vertical"
+          [items]="storeLinks()"
+          [ui]="{
+            link: 'min-h-11 gap-3 border-0 px-1 py-3 before:rounded-none',
+            linkLeadingIcon: 'size-5',
+            linkLabel: 'text-base font-semibold capitalize',
+            linkTrailing: 'ms-auto'
+          }"
+          [rootAttrs]="{ 'aria-label': i18n.t('navigation') }"
+        >
+          @if (mark.onCanvas) {
+            <ng-template uiSlot="item-label" let-item="item">
+              <span [attr.data-builder-text]="mark.text('/label')">{{ item.label }}</span>
+            </ng-template>
+          }
+        </ui-navigation-menu>
+      </div>
+    }
+    <div>
+      <p class="mb-2 text-xs font-bold tracking-wider text-muted uppercase">{{ i18n.t('appearance') }}</p>
+      <ui-color-mode-select
+        color="neutral"
+        size="xl"
+        rootClass="min-h-11 w-full"
+        [rootAttrs]="{ 'aria-label': i18n.t('appearance') }"
+      />
+    </div>
+    <div class="mt-auto flex items-center justify-center">
+      <ui-button
+        [label]="i18n.t('cookie_settings')"
+        icon="i-unjs:cookie-es"
+        color="neutral"
+        variant="link"
+        size="sm"
+        rootClass="min-h-11 cursor-pointer"
+        (click)="onClickCookieSettings()"
+      />
+    </div>
+  </div>
+</ng-template>
+<ng-template #footerTemplate>
+  <ui-button
+    [label]="i18n.t('logout')"
+    icon="i-heroicons-arrow-left-on-rectangle"
+    color="neutral"
+    variant="soft"
+    size="lg"
+    [block]="true"
+    rootClass="min-h-11 cursor-pointer"
+    (click)="onClickLogout()"
+  />
+</ng-template>
+<ng-template #bodyTemplate2>
+  <ui-button
+    #menuButtonRef
+    icon="i-heroicons-bars-3"
+    color="neutral"
+    variant="ghost"
+    size="xl"
+    [ui]="{ base: 'cursor-pointer hover:bg-transparent', leadingIcon: 'size-7' }"
+    rootClass="size-11 justify-center p-0 lg:hidden"
+    [rootAttrs]="{ 'aria-label': i18n.t('menu'), title: i18n.t('menu') }"
+  />
+</ng-template>
+<ng-container
+  [uiDynamic]="UiSlideover"
+  [uiDynamicProps]="{
+    ...phoneMenuPanel.panel(),
+    unmountOnHide: !premount(),
+    side: 'left',
+    title: i18n.t('menu'),
+    close: { size: 'xl', class: 'size-11 justify-center', ...phoneMenuPanel.close() },
+    ui: {
+      content: 'w-[88vw] max-w-sm',
+      header: 'border-b border-primary-200 dark:border-primary-800',
+      title: 'flex items-center',
+      body: 'p-0',
+      footer: 'border-t border-primary-200 p-4 dark:border-primary-800'
+    },
+    open: open(),
+    'onUpdate:open': event => open.set(event)
+  }"
+  [uiDynamicSlots]="{
+    title: titleTemplate,
+    body: bodyTemplate,
+    footer: userSession.loggedIn() ? footerTemplate : undefined,
+    default: bodyTemplate2
+  }"
+/>

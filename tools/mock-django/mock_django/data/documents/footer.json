@@ -1,0 +1,219 @@
+{
+  "document": {
+    "sections": {
+      "footer_menu": {
+        "type": "footer_menu@1",
+        "settings": {},
+        "blocks": {
+          "footer_menu-shop": {
+            "type": "footer_column@3",
+            "settings": {
+              "label": "Κατάστημα"
+            },
+            "blocks": {
+              "footer_menu-shop-products": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Όλα τα προϊόντα",
+                  "to": {
+                    "route": "/products"
+                  }
+                }
+              },
+              "footer_menu-shop-offers": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Προσφορές",
+                  "to": {
+                    "route": "/offers"
+                  }
+                }
+              },
+              "footer_menu-shop-gifts": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Δωροκάρτες",
+                  "to": {
+                    "route": "/gift-cards"
+                  }
+                }
+              },
+              "footer_menu-shop-loyalty": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Πρόγραμμα πόντων",
+                  "to": {
+                    "route": "/loyalty-program"
+                  }
+                }
+              }
+            },
+            "blockOrder": [
+              "footer_menu-shop-products",
+              "footer_menu-shop-offers",
+              "footer_menu-shop-gifts",
+              "footer_menu-shop-loyalty"
+            ]
+          },
+          "footer_menu-help": {
+            "type": "footer_column@3",
+            "settings": {
+              "label": "Βοήθεια"
+            },
+            "blocks": {
+              "footer_menu-help-contact": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Επικοινωνία",
+                  "to": {
+                    "route": "/contact"
+                  }
+                }
+              },
+              "footer_menu-help-returns": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Επιστροφές",
+                  "to": {
+                    "ref": {
+                      "kind": "contentPage",
+                      "id": "return-policy"
+                    }
+                  }
+                }
+              },
+              "footer_menu-help-feedback": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Η γνώμη σου",
+                  "to": {
+                    "route": "/feedback"
+                  }
+                }
+              },
+              "footer_menu-help-sizes": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Οδηγός φόρτισης",
+                  "to": {
+                    "ref": {
+                      "kind": "contentPage",
+                      "id": "charging-guide"
+                    }
+                  }
+                }
+              }
+            },
+            "blockOrder": [
+              "footer_menu-help-contact",
+              "footer_menu-help-returns",
+              "footer_menu-help-feedback",
+              "footer_menu-help-sizes"
+            ]
+          },
+          "footer_menu-store": {
+            "type": "footer_column@3",
+            "settings": {
+              "label": "Το κατάστημα",
+              "showsMerchantIdentity": true
+            },
+            "blocks": {
+              "footer_menu-store-about": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Ποιοι είμαστε",
+                  "to": {
+                    "ref": {
+                      "kind": "page",
+                      "id": "about"
+                    }
+                  }
+                }
+              },
+              "footer_menu-store-vision": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Το όραμά μας",
+                  "to": {
+                    "ref": {
+                      "kind": "page",
+                      "id": "vision"
+                    }
+                  }
+                }
+              },
+              "footer_menu-store-blog": {
+                "type": "nav_link@3",
+                "settings": {
+                  "label": "Blog",
+                  "to": {
+                    "route": "/blog"
+                  }
+                }
+              }
+            },
+            "blockOrder": [
+              "footer_menu-store-about",
+              "footer_menu-store-vision",
+              "footer_menu-store-blog"
+            ]
+          }
+        },
+        "blockOrder": [
+          "footer_menu-shop",
+          "footer_menu-help",
+          "footer_menu-store"
+        ]
+      }
+    },
+    "order": [
+      "footer_menu"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "footer_menu-shop": {
+        "/label": "Shop"
+      },
+      "footer_menu-shop-products": {
+        "/label": "All products"
+      },
+      "footer_menu-shop-offers": {
+        "/label": "Offers"
+      },
+      "footer_menu-shop-gifts": {
+        "/label": "Gift cards"
+      },
+      "footer_menu-shop-loyalty": {
+        "/label": "Loyalty programme"
+      },
+      "footer_menu-help": {
+        "/label": "Help"
+      },
+      "footer_menu-help-contact": {
+        "/label": "Contact"
+      },
+      "footer_menu-help-returns": {
+        "/label": "Returns"
+      },
+      "footer_menu-help-feedback": {
+        "/label": "Your feedback"
+      },
+      "footer_menu-help-sizes": {
+        "/label": "Charging guide"
+      },
+      "footer_menu-store": {
+        "/label": "The store"
+      },
+      "footer_menu-store-about": {
+        "/label": "About us"
+      },
+      "footer_menu-store-vision": {
+        "/label": "Our vision"
+      },
+      "footer_menu-store-blog": {
+        "/label": "Blog"
+      }
+    }
+  }
+}

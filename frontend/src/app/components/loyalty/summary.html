@@ -1,0 +1,52 @@
+@if (loading()) {
+  <div class="grid gap-4 lg:grid-cols-2">
+    <ui-skeleton rootClass="h-44 rounded-[1.25rem]" />
+    <ui-skeleton rootClass="h-44 rounded-[1.25rem]" />
+  </div>
+}
+@else if (values.error()) {
+  <app-account-load-error [message]="i18n.t('error_loading')" (retry)="values.refresh()" />
+}
+@else if (values.data()) {
+  <div class="grid gap-4" [class]="ladder().length ? 'lg:grid-cols-[11fr_10fr]' : ''">
+    <section
+      [attr.aria-label]="i18n.t('balance')"
+      class="flex flex-col justify-between gap-6 rounded-[1.25rem] bg-volt p-6 text-on-volt"
+    >
+      <p class="text-xs font-semibold tracking-wider uppercase">{{ i18n.t('balance') }}</p>
+      <p class="font-mono text-[3.5rem]/none font-bold tracking-tight">{{ i18n.n(values.data()!.pointsBalance) }}</p>
+      @if (worth()) {
+        <p class="text-sm">{{ i18n.t('worth', { amount: worth()! }) }}</p>
+      }
+    </section>
+    @if (ladder().length) {
+      <section
+        [attr.aria-labelledby]="headingId"
+        class="flex flex-col gap-5 rounded-[1.25rem] bg-default p-6 ring ring-default"
+      >
+        <h2 [attr.id]="headingId" class="text-xs font-semibold tracking-wider text-muted uppercase">{{ i18n.t('tier_progress') }}</h2>
+        <ol class="grid gap-x-2" [style]="{ gridTemplateColumns: `repeat(${ladder().length}, minmax(0, 1fr))` }">
+          @for (tier of ladder(); track tier.id; let index = $index) {
+            <li [attr.aria-current]="index === currentRank() ? 'step' : undefined" class="flex min-w-0 flex-col gap-1">
+              <span class="mb-2 h-1.5 rounded-full" [class]="index <= currentRank() ? 'bg-secondary' : 'bg-accented'"></span>
+              <span class="truncate text-sm font-semibold text-highlighted">{{ tierName(tier) }} @if (index === currentRank()) {
+                  <span class="sr-only">({{ i18n.t('current') }})</span>
+                }</span>
+              @if (xpPerLevel() !== null) {
+                <span class="font-mono text-xs text-muted">{{ i18n.n(tierStartXp(tier, xpPerLevel()!)) }}</span>
+              }
+            </li>
+          }
+        </ol>
+        @if (nextTier() !== undefined) {
+          <p class="text-sm text-toned">
+            @if (nextTier() && nextMultiplier()) {{{ i18n.t('earn_more_multiplier', { points: i18n.n(toNext()), tier: tierName(nextTier()!), multiplier: i18n.n(nextMultiplier()!) }) }}}
+            @else if (nextTier()) {{{ i18n.t('earn_more', { points: i18n.n(toNext()), tier: tierName(nextTier()!) }) }}}
+            @else {{{ i18n.t('top_tier') }}}
+          </p>
+        }
+        <app-loyalty-tier-system />
+      </section>
+    }
+  </div>
+}

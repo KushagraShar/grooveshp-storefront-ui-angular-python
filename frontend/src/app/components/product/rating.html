@@ -1,0 +1,39 @@
+<!-- Quoted, it is one image named whole. As the link to the reviews it
+     is named by its text, so the name holds what is on screen (WCAG
+     2.5.3) and "out of 5" follows as text only a screen reader gets.
+     The link is as wide as what it shows (`w-fit`), never the width of
+     its column, and leaves its row's alignment to the row: `self-start`
+     held it to the top of a row whose 44px price-trend button sat
+     centred, 12px lower. -->
+@if (reviews() > 0) {
+  <ui-primitive
+    [as]="href() ? 'a' : 'div'"
+    [rootClass]="cx('flex items-center gap-1.5', href() ? 'w-fit' : undefined, rootClass())"
+    [rootAttrs]="{ href: href(), role: href() ? undefined : 'img', 'aria-label': href() ? undefined : label() }"
+  >
+    @if (single()) {
+      <ui-icon
+        [name]="'i-heroicons-star-solid'"
+        rootClass="size-3.5 shrink-0 text-(--ui-rating)"
+        [rootAttrs]="{ 'aria-hidden': 'true' }"
+      />
+    }
+    @else {
+      <app-product-reviews-stars [rate]="average() ?? 0" size="card" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+    }
+    @if (single()) {
+      <span [attr.aria-hidden]="href() ? undefined : 'true'" class="text-[0.8125rem] text-muted"><span class="font-semibold text-highlighted">{{ figure() }}</span>
+        {{ i18n.t('n_reviews_bracketed', { count: reviews() }, reviews()) }}</span>
+    }
+    @else {
+      <span
+        [attr.aria-hidden]="href() ? undefined : 'true'"
+        class="text-[0.8125rem] font-semibold text-muted"
+        [class]="href() ? 'underline-offset-2 hover:underline' : undefined"
+      >{{ figure() }} · {{ verbose() ? i18n.t('n_reviews', { count: reviews() }, reviews()) : reviews() }}</span>
+    }
+    @if (href()) {
+      <span class="sr-only">, {{ i18n.t('out_of_five') }}</span>
+    }
+  </ui-primitive>
+}

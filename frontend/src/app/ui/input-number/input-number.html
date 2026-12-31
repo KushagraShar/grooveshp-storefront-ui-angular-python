@@ -1,0 +1,43 @@
+<div
+  role="group"
+  data-slot="root"
+  [attr.data-disabled]="field.disabled() ? '' : null"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+>
+  <input
+    #control
+    type="text"
+    role="spinbutton"
+    tabindex="0"
+    autocomplete="off"
+    autocorrect="off"
+    spellcheck="false"
+    data-slot="base"
+    [attr.id]="field.id()"
+    [attr.inputmode]="text().hasDecimals ? 'decimal' : 'numeric'"
+    [attr.placeholder]="placeholder()"
+    [attr.aria-roledescription]="t('inputNumber.roledescription')"
+    [attr.aria-valuenow]="value()"
+    [attr.aria-valuemin]="min()"
+    [attr.aria-valuemax]="max()"
+    [attr.data-disabled]="field.disabled() ? '' : null"
+    [disabled]="field.disabled()"
+    [required]="required() ?? false"
+    [class]="styles().base({ class: ui()?.['base'] })"
+    [uiAttrs]="controlAttrs()"
+    [uiFieldValue]="written()"
+    (beforeinput)="onBeforeInput($event)"
+    (keydown)="onKeydown($event)"
+    (wheel)="onWheel($event)"
+    (blur)="onBlur()"
+    (focus)="field.emitFormFocus()"
+  />
+  @for (button of buttons(); track button.slot) {
+    <div [attr.data-slot]="button.slot" [class]="styles()[button.slot]({ class: ui()?.[button.slot] })">
+      <ng-container [uiDynamic]="Button" [uiDynamicProps]="button.props" />
+    </div>
+  }
+  @if (field.name(); as name) {
+    <input uiHiddenInput type="text" [name]="name" [value]="value() ?? ''" [disabled]="field.disabled()" [required]="required() ?? false" />
+  }
+</div>

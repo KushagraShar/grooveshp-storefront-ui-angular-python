@@ -1,0 +1,103 @@
+<ng-content select="[uiSlot]" />
+<ng-template #choice let-item let-off="off">
+  <div data-slot="container" [class]="styles().container({ class: [ui()?.['container'], item.ui?.container] })">
+    <button
+      type="button"
+      role="radio"
+      data-slot="base"
+      [id]="item.id"
+      [value]="item.value"
+      [attr.aria-checked]="item.value === picked()"
+      [attr.data-state]="item.value === picked() ? 'checked' : 'unchecked'"
+      [attr.data-disabled]="off ? '' : null"
+      [attr.tabindex]="item.value === tabStop() ? 0 : -1"
+      [disabled]="off"
+      [class]="styles().base({ class: [ui()?.['base'], item.ui?.base], disabled: off })"
+      (click)="pick($event, item)"
+      (keydown)="onKeydown($event)"
+    >
+      @if (item.value === picked()) {
+        <span
+          data-slot="indicator"
+          data-state="checked"
+          [attr.data-disabled]="off ? '' : null"
+          [class]="styles().indicator({ class: [ui()?.['indicator'], item.ui?.indicator] })"
+        ></span>
+      }
+    </button>
+  </div>
+
+  @let icon = indicator() === 'hidden' ? item.icon : undefined;
+  @let hasLabel = item.label || slots()['label'];
+  @let hasDescription = item.description || slots()['description'];
+  @if (icon || hasLabel || hasDescription) {
+    <div data-slot="wrapper" [class]="styles().wrapper({ class: [ui()?.['wrapper'], item.ui?.wrapper] })">
+      @if (icon) {
+        <ui-icon [name]="icon" [rootClass]="styles().icon({ class: [ui()?.['icon'], item.ui?.icon] })" [rootAttrs]="{ 'data-slot': 'icon' }" />
+      }
+      <ng-template #labelText>
+        @if (slots()['label']; as own) {
+          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ item, modelValue: modelValue() }" />
+        } @else {
+          {{ item.label }}
+        }
+      </ng-template>
+      @if (hasLabel) {
+        @let labelClass = styles().label({ class: [ui()?.['label'], item.ui?.label], disabled: off });
+        @if (variant() === 'list') {
+          <label uiLabel data-slot="label" [attr.for]="item.id" [class]="labelClass"><ng-container [ngTemplateOutlet]="labelText" /></label>
+        } @else {
+          <div data-slot="label" [class]="labelClass"><ng-container [ngTemplateOutlet]="labelText" /></div>
+        }
+      }
+      @if (hasDescription) {
+        <p data-slot="description" [class]="styles().description({ class: [ui()?.['description'], item.ui?.description], disabled: off })">
+          @if (slots()['description']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ item, modelValue: modelValue() }" />
+          } @else {
+            {{ item.description }}
+          }
+        </p>
+      }
+    </div>
+  }
+</ng-template>
+
+<div
+  data-slot="root"
+  role="radiogroup"
+  [id]="groupId()"
+  [attr.aria-orientation]="orientation()"
+  [attr.aria-required]="required() ?? false"
+  [attr.data-orientation]="orientation()"
+  [attr.data-disabled]="field.disabled() ? '' : null"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [uiAttrs]="rootAttrs()"
+>
+  <fieldset data-slot="fieldset" [class]="styles().fieldset({ class: ui()?.['fieldset'] })" [uiAttrs]="field.ariaAttrs()">
+    @if (legend() || slots()['legend']) {
+      <legend data-slot="legend" [class]="styles().legend({ class: ui()?.['legend'] })">
+        <!-- No white space around the text: the star of a required one stands right after it. -->
+        @if (slots()['legend']; as own) {
+          <ng-container [ngTemplateOutlet]="own" />
+        } @else {{{ legend() }}}
+      </legend>
+    }
+    @for (item of choices(); track item.value) {
+      @let off = isOff(item);
+      @let itemClass = styles().item({ class: [ui()?.['item'], item.ui?.['item'], item.class], disabled: off });
+      @if (variant() === 'list') {
+        <div data-slot="item" [class]="itemClass">
+          <ng-container [ngTemplateOutlet]="choice" [ngTemplateOutletContext]="{ $implicit: item, off }" />
+        </div>
+      } @else {
+        <label uiLabel data-slot="item" [class]="itemClass">
+          <ng-container [ngTemplateOutlet]="choice" [ngTemplateOutletContext]="{ $implicit: item, off }" />
+        </label>
+      }
+    }
+  </fieldset>
+  @if (field.name(); as name) {
+    <input uiHiddenInput [name]="name" [value]="picked() ?? ''" [disabled]="field.disabled()" [required]="required() ?? false" />
+  }
+</div>

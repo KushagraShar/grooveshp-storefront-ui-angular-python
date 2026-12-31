@@ -1,0 +1,77 @@
+<div class="space-y-4">
+  <!-- Loading state -->
+  @if (productSearchData.attributesStatus() === 'pending' || productSearchData.attributeValuesStatus() === 'pending') {
+    @for (i of countTo(3); track i) {
+      <ui-skeleton rootClass="h-12 rounded-lg" />
+    }
+  }
+  @else if (shownGroups().length > 0) {
+    <!-- Attribute groups -->
+    <ui-accordion
+      type="multiple"
+      [items]="shownGroups().map(g => ({ label: g.name, value: g.id.toString(), slot: `attribute-${g.id}` }))"
+      [ui]="{
+        item: 'border-b border-neutral-200 last:border-b-0 dark:border-neutral-700',
+        trigger: 'py-3 text-sm font-medium'
+      }"
+      [(modelValue)]="openGroups"
+    >
+      @for (group of shownGroups(); track group.id) {
+        <ng-template [uiSlot]="`attribute-${group.id}`">
+          <ui-scroll-area rootClass="max-h-48">
+            <div class="space-y-1 pr-2 pb-2">
+              @for (value of group.values; track value.id) {
+                <button
+                  type="button"
+                  class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                  [class]="cx(
+                    {
+                      'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300': selectedAttributeValues().includes(value.id.toString()),
+                      'hover:bg-neutral-100 dark:hover:bg-neutral-800': !isValueDisabled(value.id.toString()),
+                      'cursor-not-allowed opacity-40': isValueDisabled(value.id.toString())
+                    }
+                  )"
+                  [disabled]="isValueDisabled(value.id.toString())"
+                  [attr.aria-pressed]="selectedAttributeValues().includes(value.id.toString())"
+                  (click)="toggleAttributeValue(value.id.toString())"
+                >
+                  <span class="flex min-w-0 flex-1 items-center gap-2">
+                    <span
+                      class="flex size-5 items-center justify-center rounded-[0.25rem] border transition-colors duration-150"
+                      [class]="cx(
+                        {
+                          'border-primary-500 bg-primary-500': selectedAttributeValues().includes(value.id.toString()),
+                          'border-neutral-300 dark:border-neutral-600': !selectedAttributeValues().includes(value.id.toString())
+                        }
+                      )"
+                    >
+                      @if (selectedAttributeValues().includes(value.id.toString())) {
+                        <ui-icon [name]="'i-heroicons-check'" rootClass="size-3 text-(--ui-on-primary-500)" />
+                      }
+                    </span>
+                    <span class="truncate">{{ value.label }}</span>
+                  </span>
+                  <ui-badge
+                    [label]="value.count.toString()"
+                    color="neutral"
+                    variant="soft"
+                    [rootClass]="cx({ 'opacity-50': value.count === 0 })"
+                  />
+                  <!-- The button's name is its visible text (WCAG 2.5.3); the unit rides along, unseen. -->
+                  <span class="sr-only">{{ i18n.t('products') }}</span>
+                </button>
+              }
+            </div>
+          </ui-scroll-area>
+        </ng-template>
+      }
+    </ui-accordion>
+  }
+  @else {
+    <!-- Empty state -->
+    <div class="py-8 text-center">
+      <ui-icon [name]="'i-heroicons-tag'" rootClass="mx-auto size-10 text-neutral-300 dark:text-neutral-600" />
+      <p class="mt-2 text-sm text-neutral-700 dark:text-neutral-300">{{ i18n.t('no_attributes') }}</p>
+    </div>
+  }
+</div>

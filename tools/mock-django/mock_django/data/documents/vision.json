@@ -1,0 +1,76 @@
+{
+  "document": {
+    "sections": {
+      "hero": {
+        "type": "hero_banner@5",
+        "settings": {
+          "layout": "split",
+          "eyebrow": "Το όραμά μας",
+          "heading": "Λιγότερα, που κρατούν περισσότερο",
+          "subheading": "Θέλουμε κάθε συσκευή να ζει διπλάσια."
+        },
+        "blocks": {
+          "hero-primaryButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Δες τα προϊόντα",
+              "to": {
+                "route": "/products"
+              }
+            }
+          },
+          "hero-secondaryButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Επικοινωνία",
+              "to": {
+                "route": "/contact"
+              }
+            }
+          },
+          "hero-image": {
+            "type": "image@1",
+            "settings": {
+              "image": 3
+            }
+          }
+        },
+        "blockOrder": [
+          "hero-primaryButton",
+          "hero-secondaryButton",
+          "hero-image"
+        ]
+      },
+      "text": {
+        "type": "rich_text@1",
+        "settings": {
+          "title": "Τι αλλάζουμε",
+          "content": "<p>Δίνουμε <strong>ανταλλακτικά</strong> για ό,τι πουλάμε και <a href=\"/blog\">γράφουμε</a> πώς αλλάζει κανείς μπαταρία.</p><ul><li>Χωρίς πλαστικές συσκευασίες</li><li>Επιστροφή παλιών συσκευών</li></ul>"
+        }
+      }
+    },
+    "order": [
+      "hero",
+      "text"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "hero": {
+        "/eyebrow": "Our vision",
+        "/heading": "Fewer things that last longer",
+        "/subheading": "We want every device to live twice as long."
+      },
+      "hero-primaryButton": {
+        "/label": "See the products"
+      },
+      "hero-secondaryButton": {
+        "/label": "Contact"
+      },
+      "text": {
+        "/title": "What we change",
+        "/content": "<p>We stock <strong>spare parts</strong> for what we sell and <a href=\"/blog\">write</a> how to change a battery.</p><ul><li>No plastic packaging</li><li>We take old devices back</li></ul>"
+      }
+    }
+  }
+}

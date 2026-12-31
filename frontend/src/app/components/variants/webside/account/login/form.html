@@ -1,0 +1,148 @@
+<section class="relative grid" [class]="cx(rootClass())">
+  <!-- The phone's hero is an <img>, not a CSS background set from a
+       computed URL: the browser finds it in the server's HTML, so it can
+       be the LCP at high priority (it was undiscoverable until JS ran). -->
+  @if (device.isMobileOrTablet()) {
+    <div class="absolute -top-px z-0 h-64 w-full overflow-hidden">
+      <ui-image
+        src="/img/login-background.png"
+        alt=""
+        [width]="400"
+        [height]="256"
+        fit="contain"
+        loading="eager"
+        fetchpriority="high"
+        [preload]="{ fetchPriority: 'high' }"
+        rootClass="size-full object-cover object-center"
+      />
+    </div>
+  }
+  <ui-form
+    [id]="'loginForm'"
+    [schema]="login.schema"
+    [state]="login.state"
+    [handleSubmit]="event => login.onSubmit(event)"
+    rootClass="z-10 container mx-auto px-4 pt-12! pb-6! md:p-0!"
+    (errored)="scrollToFirstFormError($event)"
+  >
+    <div class="h-full flex-wrap items-center justify-center rounded-lg p-0">
+      <div class="relative grid w-full gap-4">
+        <div
+          class="grid gap-6 rounded-lg bg-primary-100 px-4 py-8 shadow-lg md:bg-transparent md:p-0! md:shadow-none dark:bg-primary-900 dark:md:bg-transparent"
+        >
+          <div class="grid content-evenly items-center justify-center gap-1">
+            <!-- The platform's auth mark is SQUARE (1000x1000).
+                 Feeding it through TenantLogo, whose default asset is
+                 the 580x120 wordmark, letterboxed a wide image inside
+                 a square box (objectFit: contain) — so keep the square
+                 asset for the platform and give tenants their own
+                 logo at its natural wordmark aspect. -->
+            @if (isPlatform()) {
+              <ui-image
+                [src]="'/img/logo-border.png'"
+                [width]="device.isMobileOrTablet() ? 100 : 140"
+                [height]="device.isMobileOrTablet() ? 100 : 140"
+                [alt]="''"
+                quality="90"
+              />
+            }
+            @else {
+              <app-tenant-logo
+                [width]="device.isMobileOrTablet() ? 160 : 220"
+                [height]="device.isMobileOrTablet() ? 88 : 110"
+                imgClass="object-center"
+              />
+            }
+            <span class="sr-only">{{ i18n.t('logo_alt', { appTitle: tenantStore.storeName() || config.public.appTitle }) }}</span>
+          </div>
+          <ui-form-field [label]="i18n.t('email.label')" [name]="'email'" [required]="true" size="xl">
+            <ui-input
+              type="email"
+              autocomplete="email"
+              icon="i-heroicons-envelope"
+              size="xl"
+              rootClass="w-full"
+              [rootAttrs]="{ inputmode: 'email' }"
+              [(modelValue)]="login.state.email"
+            />
+          </ui-form-field>
+          <ui-form-field [label]="i18n.t('password.label')" [name]="'password'" [required]="true" size="xl">
+            <app-webside-form-password-input
+              autocomplete="current-password"
+              icon="i-heroicons-lock-closed"
+              size="xl"
+              [(modelValue)]="login.state.password"
+            />
+          </ui-form-field>
+          <app-auth-sign-in-refused [refused]="login.refused()" />
+          <ui-button
+            [label]="i18n.t('submit')"
+            [loading]="login.isSubmitting()"
+            [block]="true"
+            size="xl"
+            type="submit"
+            variant="solid"
+            color="secondary"
+          />
+        </div>
+        <div class="grid gap-4">
+          @if (authStore.status().config === 'success') {
+            <div
+              class="flex items-center before:mt-0.5 before:flex-1 before:border-t before:border-neutral-300 after:mt-0.5 after:flex-1 after:border-t after:border-neutral-300"
+            >
+              <p class="mx-4 text-center font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('or') }}</p>
+            </div>
+            <app-webside-web-authn-login-button />
+            <div class="flex flex-col items-center gap-2 py-4 sm:flex-col">
+              <ui-button
+                [label]="i18n.t('use.code')"
+                [to]="localePath(authLinks.authLink('account-login-code'))"
+                color="secondary"
+                size="md"
+                type="button"
+                variant="link"
+                rootClass="p-0 font-semibold"
+              />
+              <ui-button
+                [label]="i18n.t('forgot.password.reset')"
+                [to]="localePath(authLinks.authLink('account-password-reset'))"
+                size="md"
+                color="secondary"
+                type="button"
+                variant="link"
+                rootClass="p-0 font-semibold"
+              />
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold">{{ i18n.t('no.account') }}</span>
+                <ui-button
+                  [label]="i18n.t('register')"
+                  [to]="localePath(authLinks.authLink('account-signup'))"
+                  size="lg"
+                  color="secondary"
+                  type="button"
+                  variant="link"
+                  rootClass="p-0 font-semibold underline"
+                />
+              </div>
+            </div>
+            @if (socialProviders.hasProviders()) {
+              <div class="grid items-center justify-center gap-4">
+                <p class="text-sm font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('social.title') }}</p>
+                <div class="flex items-center justify-center gap-4">
+                  <app-webside-account-provider-list />
+                </div>
+              </div>
+            }
+          }
+          @else if (authStore.status().config === 'pending') {
+            <div class="grid gap-4">
+              <ui-skeleton rootClass="h-6 w-full" />
+              <ui-skeleton rootClass="h-9 w-full" />
+              <ui-skeleton rootClass="h-20 w-full" />
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </ui-form>
+</section>

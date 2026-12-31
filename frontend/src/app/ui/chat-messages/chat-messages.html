@@ -1,0 +1,69 @@
+<div
+  #log
+  role="log"
+  data-slot="root"
+  [attr.aria-busy]="isAnswering() || null"
+  [attr.data-status]="status()"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [style.--last-message-height]="scroll.answerHeight() + 'px'"
+  [uiAttrs]="rootAttrs()"
+>
+  @for (item of shown(); track item.message.id) {
+    <ui-chat-message
+      [id]="item.message.id"
+      [role]="item.message.role"
+      [parts]="item.message.parts"
+      [metadata]="item.message.metadata"
+      [icon]="item.look.icon"
+      [avatar]="item.look.avatar"
+      [side]="item.look.side"
+      [variant]="item.look.variant"
+      [color]="item.look.color"
+      [ui]="item.look.ui"
+      [compact]="isCompact()"
+      [slotTemplates]="messageSlots()"
+      [slotContext]="item.context"
+    />
+  }
+
+  @if (showsIndicator()) {
+    @let look = indicatorLook();
+    <ui-chat-message
+      [id]="'indicator'"
+      [role]="'assistant'"
+      [icon]="look.icon"
+      [avatar]="look.avatar"
+      [side]="look.side"
+      [variant]="look.variant"
+      [color]="look.color"
+      [ui]="look.ui"
+      [compact]="isCompact()"
+    >
+      <ng-template uiSlot="content">
+        @if (slots()['indicator']; as indicator) {
+          <ng-container [ngTemplateOutlet]="indicator" [ngTemplateOutletContext]="{ ui: styles() }" />
+        } @else {
+          <div data-slot="indicator" [class]="styles().indicator({ class: ui()?.['indicator'] })"><span></span><span></span><span></span></div>
+        }
+      </ng-template>
+    </ui-chat-message>
+  }
+
+  @if (wayBack.present()) {
+    <div
+      data-slot="viewport"
+      [attr.data-state]="scroll.farFromEnd() ? 'open' : 'closed'"
+      [class]="styles().viewport({ class: ui()?.['viewport'] })"
+      [uiPresence]="wayBack"
+    >
+      <ui-button
+        [icon]="icons['arrowDown']"
+        color="neutral"
+        variant="outline"
+        [rootClass]="styles().autoScroll({ class: ui()?.['autoScroll'] })"
+        [rootAttrs]="{ 'aria-label': t('chatMessages.autoScroll'), 'data-slot': 'autoScroll' }"
+        (click)="scroll.glideToEnd()"
+      />
+    </div>
+  }
+</div>

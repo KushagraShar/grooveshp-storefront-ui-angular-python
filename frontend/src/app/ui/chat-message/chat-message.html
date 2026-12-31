@@ -1,0 +1,37 @@
+<article #article data-slot="root" [attr.data-role]="role()" [class]="styles().root({ class: [ui()?.['root'], rootClass()] })" [uiAttrs]="rootAttrs()">
+  <div data-slot="container" [class]="styles().container({ class: ui()?.['container'] })">
+    @if (hasLeading()) {
+      <div data-slot="leading" [class]="styles().leading({ class: ui()?.['leading'] })">
+        @if (slots()['leading']; as leading) {
+          <ng-container [ngTemplateOutlet]="leading" [ngTemplateOutletContext]="{ avatar: avatar(), ...context() }" />
+        } @else if (icon(); as name) {
+          <ui-icon [name]="name" [rootClass]="styles().leadingIcon({ class: ui()?.['leadingIcon'] })" [rootAttrs]="{ 'data-slot': 'leadingIcon' }" />
+        } @else {
+          <ng-container [uiDynamic]="avatarComponent" [uiDynamicProps]="avatarProps()" />
+        }
+      </div>
+    }
+    @if (hasContent() || slots()['actions']) {
+      <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })">
+        @if (hasContent()) {
+          <div data-slot="content" [class]="styles().content({ class: ui()?.['content'] })">
+            @if (slots()['content']; as body) {
+              <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ content: content(), ...context() }" />
+            } @else if (content()) {
+              {{ content() }}
+            } @else {
+              @for (part of textParts(); track $index) {
+                <span data-slot="text" [class]="styles().text({ class: ui()?.['text'] })">{{ part.text }}</span>
+              }
+            }
+          </div>
+        }
+        @if (slots()['actions']; as actions) {
+          <div data-slot="actions" [class]="styles().actions({ class: ui()?.['actions'] })">
+            <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="context()" />
+          </div>
+        }
+      </div>
+    }
+  </div>
+</article>

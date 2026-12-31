@@ -1,0 +1,38 @@
+<ui-form
+  [schema]="signUpByPasskeyState.schema"
+  [state]="signUpByPasskeyState.state"
+  [handleSubmit]="event => signUpByPasskeyState.onSubmit(event)"
+  rootClass="flex flex-col gap-4"
+  (errored)="scrollToFirstFormError($event)"
+>
+  <ui-form-field [label]="i18n.t('email.title')" [name]="'email'" [required]="true">
+    <ui-input
+      type="email"
+      autocomplete="email webauthn"
+      icon="i-lucide-mail"
+      rootClass="w-full"
+      [rootAttrs]="{ inputmode: 'email' }"
+      [(modelValue)]="signUpByPasskeyState.state.email"
+    />
+  </ui-form-field>
+  <app-marketing-opt-out [(modelValue)]="signUpByPasskeyState.marketingOptOut" />
+  @if (signUpByPasskeyState.hasError()) {
+    <ui-alert
+      color="error"
+      variant="soft"
+      icon="i-lucide-circle-alert"
+      [title]="i18n.t('error.title')"
+      [description]="i18n.t('error.description')"
+    />
+  }
+  <ui-button
+    [label]="i18n.t('submit')"
+    [loading]="signUpByPasskeyState.loading()"
+    icon="i-lucide-key-round"
+    size="lg"
+    [block]="true"
+    type="submit"
+  />
+  <p class="text-center text-sm text-muted">{{ i18n.t('prefer_password') }}
+    <ui-link [to]="localePath(authLinks.authLink('account-signup'))" rootClass="font-semibold text-accent">{{ i18n.t('using_password') }}</ui-link></p>
+</ui-form>

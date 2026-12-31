@@ -1,0 +1,29 @@
+<div class="relative container mx-auto">
+  <app-chrome-skip-link />
+  <div class="mt-8 grid items-center justify-center md:mt-12">
+    <app-anchor
+      to="index"
+      rootClass="flex items-center gap-2 overflow-hidden text-base font-bold md:w-auto"
+      [rootAttrs]="{ 'aria-label': appTitle() }"
+    >
+      <ng-template uiSlot="default">
+        <app-tenant-logo [width]="145" [height]="40" imgClass="object-center" />
+        <span class="sr-only">{{ appTitle() }}</span>
+      </ng-template>
+    </app-anchor>
+  </div>
+  <main id="main-content">
+    <section class="flex w-full flex-1 flex-col">
+      <app-storefront-auth-page>
+        <ng-container [ngTemplateOutlet]="slotTemplates().default" />
+      </app-storefront-auth-page>
+    </section>
+  </main>
+  <!-- No site footer here: the cookie settings, which the banner says are
+       at the bottom of every page, come after the form and the store's sections. -->
+  <footer class="flex justify-center">
+    <app-cookie-settings-button
+      rootClass="my-6 flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-default"
+    />
+  </footer>
+</div>

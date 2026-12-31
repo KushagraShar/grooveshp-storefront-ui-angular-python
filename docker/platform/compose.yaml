@@ -1,0 +1,135 @@
+# The services behind the storefront, as their author publishes them, with the data of the live demo store
+# (demo.grooveshop.space): its products, pictures, reviews, blog, pages and offers.
+#
+#   docker compose -f docker/platform/compose.yaml up -d      the first start fills the store and takes some minutes
+#   docker compose -f docker/platform/compose.yaml logs -f seed
+#   docker compose -f docker/platform/compose.yaml down       `down -v` deletes the data too
+#
+# The storefront must run while the store is filled, with the settings of `storefront.env`. `start.mjs` starts both.
+# For this machine only: every password in here is public.
+name: grooveshop-platform
+
+x-django: &django
+  image: gro0ve/grooveshop-django-api:v3.392.4
+  environment: &django-environment
+    SYSTEM_ENV: dev
+    DEBUG: "True"
+    SECRET_KEY: local-demo-secret-key-that-protects-nothing
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_NAME: postgres
+    DB_USER: postgres
+    DB_PASSWORD: postgres
+    REDIS_HOST: redis
+    CELERY_BROKER_URL: amqp://guest:guest@rabbitmq:5672//
+    MEILI_HOST: meilisearch
+    MEILI_MASTER_KEY: local-demo-search-key
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: "1025"
+    EMAIL_USE_TLS: "False"
+    APP_BASE_URL: http://localhost:8000
+    API_BASE_URL: http://localhost:8000
+    STATIC_BASE_URL: http://localhost:8000
+    NUXT_BASE_URL: http://demo.localhost:3000
+    MEDIA_STREAM_BASE_URL: http://localhost:3003
+    MEDIA_STREAM_INTERNAL_URL: http://media:3003
+    # Where the storefront's page cache is emptied after a change in the admin; the same secret as CACHE_PURGE_TOKEN there.
+    NUXT_INTERNAL_BASE_URL: http://host.docker.internal:3000
+    NUXT_CACHE_PURGE_TOKEN: local-demo-purge-token
+    WEB_CONCURRENCY: "2"
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  volumes:
+    - media:/home/app/mediafiles
+
+services:
+  db:
+    image: postgres:18.7-alpine3.25
+    command: postgres -c max_locks_per_transaction=256
+    shm_size: 1g
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U postgres
+      interval: 3s
+      retries: 40
+
+  redis:
+    image: redis:8-alpine
+
+  rabbitmq:
+    image: rabbitmq:4.4.2-alpine
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.60.2
+    environment:
+      MEILI_MASTER_KEY: local-demo-search-key
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - search:/meili_data
+
+  # Every e-mail of the shop ends here instead of being sent: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      # Django always signs in. This takes any name and password.
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  # Creates the store on the first start, and brings the database up to date on later ones.
+  seed:
+    <<: *django
+    command: sh /platform/seed.sh
+    volumes:
+      - media:/home/app/mediafiles
+      - ./seed.sh:/platform/seed.sh:ro
+      - ./demo_store.py:/platform/demo_store.py:ro
+    depends_on:
+      db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      redis: { condition: service_started }
+      meilisearch: { condition: service_started }
+
+  django:
+    <<: *django
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      seed: { condition: service_completed_successfully }
+
+  # Sends the e-mails and keeps the search up to date.
+  worker:
+    <<: *django
+    command: .venv/bin/celery -A core worker --queues celery,meilisearch --concurrency 1 --loglevel warning
+    depends_on:
+      seed: { condition: service_completed_successfully }
+
+  media:
+    image: gro0ve/grooveshop-media-stream:v3.16.6
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      BACKEND_URL: http://django:8000
+      REDIS_HOST: redis
+      REDIS_DB: "2"
+      RATE_LIMIT_ENABLED: "false"
+      VALIDATION_ALLOWED_DOMAINS: localhost,127.0.0.1,django
+    ports:
+      - "127.0.0.1:3003:3003"
+    depends_on:
+      - django
+      - redis
+
+volumes:
+  database:
+  search:
+  media:

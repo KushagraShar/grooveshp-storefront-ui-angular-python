@@ -1,0 +1,11 @@
+<span role="status" class="sr-only">{{ taken() ? `${i18n.t('title')}. ${i18n.t('description')}` : '' }}</span>
+@if (taken()) {
+  <ui-alert
+    color="error"
+    variant="soft"
+    icon="i-lucide-circle-alert"
+    [title]="i18n.t('title')"
+    [description]="i18n.t('description')"
+    [actions]="[{ ...action(), color: 'neutral', variant: 'outline' }]"
+  />
+}

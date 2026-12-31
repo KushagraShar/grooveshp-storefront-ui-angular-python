@@ -1,0 +1,207 @@
+@if (state(); as vm) {
+  @if (vm.blogPost()) {
+    @if (vm.above().length) {
+      <div class="bg-(--fy-ground) py-[clamp(48px,6vw,80px)] text-(--fy-text)">
+        <app-page-section-stack [sections]="vm.above()" placement="top" rootClass="mx-auto max-w-[1280px] px-6" />
+      </div>
+    }
+    <app-page-section-anchor-mark [section]="vm.anchor()">
+      <ng-template uiSlot="default">
+        <article class="bg-(--fy-ground) text-(--fy-text)">
+          <header
+            class="mx-auto grid w-full max-w-[1280px] grid-cols-[repeat(auto-fit,minmax(min(460px,100%),1fr))] items-center gap-x-18 gap-y-10 px-6 pt-[clamp(40px,5vw,72px)] pb-[clamp(40px,5vw,64px)]"
+          >
+            <div class="flex min-w-0 flex-col items-start gap-[22px]">
+              <app-page-trail>
+                <ng-template uiSlot="default">
+                  <app-variants-ekfyseosfyteias-blog-breadcrumb [items]="vm.breadcrumb()" />
+                </ng-template>
+              </app-page-trail>
+              <p class="flex flex-wrap items-center gap-2.5">@if (vm.blogPostCategoryName()) {
+                  <span
+                    class="rounded-full bg-(--fy-raised) px-3 py-[5px] text-[13px] font-semibold text-(--fy-eyebrow)"
+                  >{{ vm.blogPostCategoryName() }}</span>
+                }<!-- A real space: the page's Markdown copy reads text, not the
+                     flex gap, and glued the category to the date. --> {{ ' ' }}@if (vm.blogPost()!.publishedAt; as publishedAt) {
+                  <app-shop-time
+                    rootClass="text-sm font-semibold text-(--fy-accent-text)"
+                    [datetime]="publishedAt"
+                    [locale]="vm.locale()"
+                    day="numeric"
+                    month="long"
+                    year="numeric"
+                  />
+                }@if (vm.blogPost()!.level; as level) {{{ ' ' }}<app-blog-level
+                  [level]="level"
+                  rootClass="rounded-full border border-(--fy-text-muted) px-3 py-1 text-[13px] font-semibold text-(--fy-text)"
+                />}</p>
+              <!-- min-w-0 + wrap-anywhere: a long Greek word may break rather than run under the photograph. -->
+              <h1
+                #articleTitleRef
+                [attr.tabindex]="vm.readingAids() ? -1 : undefined"
+                class="min-w-0 font-display text-[clamp(40px,4.4vw,64px)] leading-[0.98] font-extrabold tracking-tight text-balance wrap-anywhere hyphens-auto"
+              >{{ vm.blogPostTitle() }}</h1>
+              @if (vm.blogPostSubtitle()) {
+                <p class="max-w-[30em] text-[clamp(19px,1.6vw,22px)] leading-[1.6] text-pretty">{{ vm.blogPostSubtitle() }}</p>
+              }
+              @if (vm.blogPostSeries()) {
+                <app-blog-series-place [series]="vm.blogPostSeries()!" />
+              }
+              @if (mounted()) {
+                @if (vm.isSupported()) {
+                  <ui-button
+                    size="md"
+                    icon="i-lucide-share-2"
+                    [square]="true"
+                    color="neutral"
+                    variant="outline"
+                    [rootAttrs]="{ title: vm.t('share'), 'aria-label': vm.t('share') }"
+                    (click)="vm.startShare()"
+                  />
+                }
+                @else {
+                  <app-share-links
+                    [title]="vm.shareOptions().title"
+                    [url]="vm.shareOptions().url"
+                    size="md"
+                    variant="outline"
+                  />
+                }
+              }
+              @else {
+                <ui-skeleton rootClass="size-9 rounded-md" />
+              }
+              @if (vm.listen()) {
+                @defer (on immediate; hydrate on interaction; hydrate when true) {
+                  <app-blog-listen [title]="articleTitle()" [body]="articleBody()" [language]="vm.blogPostLanguage()" />
+                }
+              }
+            </div>
+            @if (vm.blogPost()!.mainImagePath) {
+              <app-img-with-fallback
+                [src]="vm.blogPost()!.mainImagePath"
+                [width]="800"
+                [height]="1000"
+                sizes="xs:100vw sm:100vw md:100vw lg:640px"
+                fit="cover"
+                [modifiers]="{ position: vm.coverPosition() }"
+                densities="x1 x2"
+                [preload]="true"
+                rootClass="block aspect-4/5 max-h-[640px] w-full rounded-[28px] object-cover"
+                [rootAttrs]="{ alt: vm.blogPostTitle(), loading: 'eager', fetchpriority: 'high' }"
+              />
+            }
+          </header>
+          <div class="mx-auto w-full max-w-[1280px] px-6">
+            <div
+              #articleBodyRef
+              [attr.data-reading-body]="vm.readingAids() ? '' : undefined"
+              class="mx-auto max-w-[700px] border-t-[1.5px] border-dashed border-(--fy-rule) py-[clamp(32px,4vw,48px)]"
+            >
+              <!-- Static HTML: hydrated never. -->
+              @defer (on immediate; hydrate never) {
+                <app-variants-ekfyseosfyteias-blog-prose
+                  [html]="vm.split()?.before ?? vm.blogPostBody()"
+                  [embeddedVideos]="vm.blogPost()!.embeddedVideos"
+                  [openFirstFaq]="true"
+                />
+              }
+              @if (vm.split()) {
+                <app-page-section-stack
+                  [sections]="vm.middleSections()"
+                  placement="below-content"
+                  [rootAttrs]="{ 'data-listen-skip': vm.listen() ? '' : undefined }"
+                />
+                @defer (on immediate; hydrate never) {
+                  <app-variants-ekfyseosfyteias-blog-prose
+                    [html]="vm.split()!.after"
+                    [embeddedVideos]="vm.blogPost()!.embeddedVideos"
+                    [openFirstFaq]="!hasFaqAccordion(vm.split()!.before)"
+                  />
+                }
+              }
+              <div #articleEndRef aria-hidden="true"></div>
+              <!-- After the text, so Tab from its last link reaches the button. -->
+              @if (vm.readingAids()) {
+                @defer (on immediate; hydrate on interaction; hydrate when true) {
+                  <app-blog-reading-aids [title]="articleTitle()" />
+                }
+              }
+            </div>
+            <!-- Live a screen before it is reached: a press on it before that is lost. -->
+            @if (vm.blogPostQuiz().length) {
+              @defer (on immediate; hydrate on viewport({ rootMargin: '600px' })) {
+                <app-blog-quiz
+                  [postId]="vm.blogPost()!.id"
+                  [questions]="vm.blogPostQuiz()"
+                  rootClass="mx-auto mb-[clamp(32px,4vw,48px)] max-w-[700px] rounded-[28px] bg-(--fy-surface) p-6"
+                  [(signInOpen)]="vm.quizSignInOpen"
+                />
+              }
+            }
+            @if (vm.quizSignInOpen()) {
+              @defer (on immediate; hydrate on interaction; hydrate when true) {
+                <app-account-login-form-modal [(modelValue)]="vm.quizSignInOpen" />
+              }
+            }
+            @if (vm.blogPostSeries()?.next) {
+              <app-blog-series-next
+                [series]="vm.blogPostSeries()!"
+                [next]="vm.blogPostSeries()!.next!"
+                rootClass="mx-auto mb-[clamp(32px,4vw,48px)] max-w-[700px] rounded-[28px] bg-(--fy-raised)"
+              />
+            }
+          </div>
+          <nav [attr.aria-label]="vm.t('more_label')" class="bg-(--fy-raised)">
+            <div
+              class="mx-auto grid w-full max-w-[1280px] grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))] items-stretch gap-5 px-6 py-[clamp(48px,6vw,80px)]"
+            >
+              <a
+                [uiLinkTo]="vm.localePath('blog')"
+                class="flex flex-col justify-center gap-2 rounded-3xl border-2 border-dashed border-(--fy-text) p-7 text-(--fy-text) hover:bg-(--fy-surface)"
+                [class]="CARD_FOCUS"
+              >
+                <span class="text-[13px] font-bold tracking-[0.14em] text-(--fy-eyebrow) uppercase">{{ vm.t('back') }}</span>
+                <span class="font-display text-[28px] leading-[1.1] font-bold">{{ vm.t('all_activities') }}</span>
+              </a>
+              @if (vm.related()) {
+                <a
+                  [uiLinkTo]="vm.related()!.url"
+                  class="flex items-center gap-5 rounded-3xl bg-(--fy-surface) p-4 text-(--fy-text)"
+                  [class]="CARD_FOCUS"
+                >
+                  @if (vm.related()!.image) {
+                    <app-img-with-fallback
+                      [src]="vm.related()!.image"
+                      [width]="240"
+                      [height]="240"
+                      sizes="120px"
+                      fit="cover"
+                      [modifiers]="{ position: vm.coverPosition() }"
+                      densities="x1 x2"
+                      rootClass="block size-[120px] shrink-0 rounded-2xl object-cover"
+                      [rootAttrs]="{ alt: '', loading: 'lazy' }"
+                    />
+                  }
+                  <span class="flex min-w-0 flex-col gap-1.5">
+                    <span class="text-[13px] font-bold tracking-[0.14em] text-(--fy-eyebrow) uppercase">{{ vm.t('related') }}</span>
+                    <span class="font-display text-[22px] leading-[1.15] font-bold wrap-anywhere">{{ vm.related()!.title }}</span>
+                  </span>
+                </a>
+              }
+            </div>
+          </nav>
+        </article>
+      </ng-template>
+    </app-page-section-anchor-mark>
+    @if (vm.below().length) {
+      <div class="bg-(--fy-ground) py-[clamp(48px,6vw,80px)] text-(--fy-text)">
+        <app-page-section-stack
+          [sections]="vm.below()"
+          placement="below-content"
+          rootClass="mx-auto max-w-[1280px] px-6"
+        />
+      </div>
+    }
+  }
+}

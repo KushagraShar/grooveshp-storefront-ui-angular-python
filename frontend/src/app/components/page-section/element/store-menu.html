@@ -1,0 +1,36 @@
+@if (part() && groups().length) {
+  <nav
+    [attr.aria-label]="i18n.t(footer() ? 'elements.footer_menu' : 'elements.header_menu')"
+    [class]="cx('flex w-full flex-wrap gap-x-10 gap-y-6 text-start', upright() && 'flex-col', rootClass())"
+    [uiAttrs]="{ ...mark(part()), ...rootAttrs() }"
+  >
+    @for (group of groups(); track at; let at = $index) {
+      <div class="max-w-full">
+        @if (group.label) {
+          <p [attr.id]="`${part()!.nodeId}-${at}`" class="mb-2 text-sm font-semibold wrap-anywhere text-highlighted">{{ group.label }}</p>
+        }
+        <ul
+          [attr.aria-labelledby]="group.label ? `${part()!.nodeId}-${at}` : undefined"
+          [class]="footer() || upright() ? 'flex flex-col gap-1' : 'flex flex-wrap gap-x-6 gap-y-1'"
+        >
+          @for (link of group.children; track index; let index = $index) {
+            <li>
+              <a
+                [uiLinkTo]="addressOf(link)"
+                [target]="link.href ? '_blank' : undefined"
+                class="inline-flex max-w-full items-center gap-1.5 py-1 text-sm wrap-anywhere text-toned hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary aria-[current=page]:font-semibold aria-[current=page]:text-highlighted"
+              >@if (link.icon) {
+                  <ui-icon [name]="link.icon" rootClass="size-4 shrink-0" />
+                } {{ link.label }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </nav>
+}
+@else if (part() && onCanvas) {
+  @defer (on immediate; hydrate on interaction; hydrate when true) {
+    <app-page-section-element-empty-note [rootClass]="rootClass()" [rootAttrs]="{ ...mark(part()), ...rootAttrs() }">{{ i18n.t('builder_canvas.no_store_menu') }}</app-page-section-element-empty-note>
+  }
+}

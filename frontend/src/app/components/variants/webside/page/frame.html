@@ -1,0 +1,17 @@
+<app-webside-page-sections-shell [sections]="sections()" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+  <ng-template uiSlot="title">
+    @if (slots().trail) {
+      <ng-container [ngTemplateOutlet]="slots().trail" />
+    }
+    @else {
+      <app-page-trail [rootClass]="overBand() && 'mt-2 md:mt-4'">
+        <ng-template uiSlot="default">
+          <app-webside-page-breadcrumb />
+        </ng-template>
+      </app-page-trail>
+    }
+    @if (heading()) {
+      <app-webside-page-title [text]="heading()!" />
+    }
+  </ng-template>
+</app-webside-page-sections-shell>

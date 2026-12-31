@@ -1,0 +1,151 @@
+@if (look() === 'magazine' && items()?.length) {
+  <app-page-section-features-grid-magazine
+    [eyebrow]="eyebrow()"
+    [heading]="heading() || title()"
+    [body]="body()"
+    [items]="cards()"
+    [columns]="columns()!"
+    [uneven]="uneven()"
+    [marker]="marker()"
+    [phoneLayout]="phoneLayout()"
+    [prompt]="prompt()"
+    [surface]="surface()"
+    [button]="button()"
+    [promptAction]="promptAction()"
+    [promptTo]="promptTo()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  />
+}
+@else if (items()?.length) {
+  <app-page-section-band
+    [eyebrow]="eyebrow()"
+    [heading]="heading() || title()"
+    [subheading]="body()"
+    [texts]="{ ...BAND_TEXTS, subheading: '/body' }"
+    [button]="button()"
+    [surface]="surface()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <app-page-section-phone-row [row]="row()" [label]="heading() || title()">
+        <ng-template uiSlot="default">
+          <ng-template #cardsTemplate>
+            @for (item of cards(); track idx; let idx = $index) {
+              <ng-template #headerTemplate>
+                <app-page-section-card-picture
+                  [image]="item.image"
+                  [decorative]="item.imageDecorative"
+                  [whole]="uneven()"
+                  [columns]="{ sm: uneven() && columns()! === 1 ? 1 : 2, lg: columns()!, xl: columns()! }"
+                  [row]="row()"
+                  rootClass="rounded-lg"
+                />
+              </ng-template>
+              <ng-template #leadingTemplate>
+                <app-page-section-seal [marker]="marker()!" [title]="item.title" [index]="idx" />
+              </ng-template>
+              <ng-template #titleTemplate>
+                @if (mark.onCanvas && !item.to) {
+                  <span [attr.data-builder-text]="mark.text('/title')">{{ item.title }}</span>
+                }
+                @else {
+                  <app-page-section-card-title
+                    [title]="item.title"
+                    [to]="item.to"
+                    rootClass="underline-offset-4 after:rounded-xl hover:underline"
+                    [rootAttrs]="{ 'data-builder-text': mark.text('/title') }"
+                  />
+                }
+              </ng-template>
+              <ng-template #descriptionTemplate>
+                <span [attr.data-builder-text]="mark.text('/text')">{{ item.text }}</span>
+              </ng-template>
+              <ng-template #footerTemplate>
+                <app-page-section-card-elements [elements]="item.elements" />
+              </ng-template>
+              <ng-container
+                [uiDynamic]="UiPageCard"
+                [uiDynamicProps]="{
+                  ...mark(item),
+                  as: { title: 'h3' },
+                  icon: marker() ? undefined : item.icon,
+                  description: item.text,
+                  ui: {
+                    root: ['isolate', framed() ? 'rounded-sm ring-0' : 'rounded-xl'],
+                    container: 'p-6',
+                    header: 'self-stretch',
+                    title: 'font-display text-base font-semibold text-highlighted',
+                    description: 'text-sm text-muted',
+                    leadingIcon: decor()! === 'gradient_tiles' ? 'text-(--ui-on-secondary)' : 'text-secondary',
+                    leading: decor()! === 'gradient_tiles' && !marker() ? 'mb-4 flex size-11 items-center justify-center rounded-lg bg-secondary' : 'mb-4'
+                  },
+                  class: row() && PHONE_ROW_ITEM
+                }"
+                [uiDynamicSlots]="{
+                  header: readyImage(item.image) ? headerTemplate : undefined,
+                  leading: marker() ? leadingTemplate : undefined,
+                  title: titleTemplate,
+                  description: (mark.onCanvas && item.text) ? descriptionTemplate : undefined,
+                  footer: (drawnElements({ elements: item.elements }).length) ? footerTemplate : undefined
+                }"
+              />
+            }
+            @if (prompt()) {
+              <ui-page-card
+                [as]="{ title: 'h3' }"
+                [title]="prompt()!.title"
+                [description]="prompt()!.text"
+                [to]="promptTo()"
+                variant="soft"
+                [ui]="{
+                  root: framed() ? 'rounded-none' : undefined,
+                  title: 'font-display text-base font-semibold',
+                  description: 'text-sm'
+                }"
+                [rootClass]="row() && PHONE_ROW_ITEM"
+              >
+                @if (mark.onCanvas) {
+                  <ng-template uiSlot="title">
+                    <span [attr.data-builder-text]="mark.text('/prompt/title')">{{ prompt()!.title }}</span>
+                  </ng-template>
+                }
+                @if (mark.onCanvas && prompt()!.text) {
+                  <ng-template uiSlot="description">
+                    <span [attr.data-builder-text]="mark.text('/prompt/text')">{{ prompt()!.text! }}</span>
+                  </ng-template>
+                }
+                @if (promptAction()) {
+                  <ng-template uiSlot="footer">
+                    <app-page-section-button
+                      [button]="promptAction()!"
+                      [rootClass]="promptAction()!.ownLook && 'p-0'"
+                      [trailingIcon]="promptAction()!.arrow ? 'i-heroicons-arrow-right' : undefined"
+                    />
+                  </ng-template>
+                }
+              </ui-page-card>
+            }
+          </ng-template>
+          @if (uneven()) {
+            <ui-page-columns [rootClass]="unevenColumnsClass(columns()!, row())">
+              <ng-container [ngTemplateOutlet]="cardsTemplate" />
+            </ui-page-columns>
+          }
+          @else {
+            <div
+              [class]="cx(
+                row() ? 'flex sm:grid sm:grid-cols-2' : 'grid grid-cols-1 sm:grid-cols-2',
+                columnsClass(),
+                framed() ? ['gap-px rounded-xl bg-accented ring ring-default', row() ? 'max-sm:w-max sm:overflow-hidden' : 'overflow-hidden'] : 'gap-5'
+              )"
+            >
+              <ng-container [ngTemplateOutlet]="cardsTemplate" />
+            </div>
+          }
+        </ng-template>
+      </app-page-section-phone-row>
+    </ng-template>
+  </app-page-section-band>
+}

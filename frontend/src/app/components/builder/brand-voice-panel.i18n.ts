@@ -1,0 +1,178 @@
+export const MESSAGES = {
+  el: {
+    loading: 'Φόρτωση του οδηγού επωνυμίας…',
+    error: {
+      title: 'Ο οδηγός επωνυμίας δεν φορτώθηκε',
+      description: 'Δεν ήταν δυνατή η σύνδεση με το κατάστημα.',
+      retry: 'Δοκιμάστε ξανά',
+    },
+    readOnly: {
+      title: 'Μόνο προβολή',
+      description: 'Μόνο οι διαχειριστές και ο ιδιοκτήτης του καταστήματος μπορούν να αλλάξουν τον οδηγό επωνυμίας.',
+    },
+    count: '{count}/{max}',
+    formOfAddress: {
+      label: 'Προσφώνηση',
+      description: 'Πώς απευθύνονται στους πελάτες τα ελληνικά κείμενα που γράφει η τεχνητή νοημοσύνη.',
+      formal: {
+        label: 'Πληθυντικός (εσείς)',
+        description: 'Ευγενικός και επαγγελματικός τόνος.',
+      },
+      informal: {
+        label: 'Ενικός (εσύ)',
+        description: 'Πιο άμεσος και φιλικός τόνος.',
+      },
+    },
+    neverTranslate: {
+      label: 'Όροι που δεν μεταφράζονται',
+      description: 'Επωνυμίες, σειρές προϊόντων ή εκφράσεις που μένουν αυτούσιες σε κάθε γλώσσα.',
+      placeholder: 'Προσθέστε έναν όρο και πατήστε Enter…',
+    },
+    languages: 'Οδηγίες ανά γλώσσα',
+    fields: {
+      about: {
+        label: 'Σχετικά με το κατάστημα',
+        description: 'Τι προσφέρει το κατάστημα και σε ποιον απευθύνεται.',
+      },
+      tone: {
+        label: 'Ύφος γραφής',
+        description: 'Πώς θέλετε να ακούγονται τα κείμενά σας.',
+      },
+      avoid: {
+        label: 'Τι να αποφεύγεται',
+        description: 'Λέξεις, υπερβολές ή εκφράσεις που δεν ταιριάζουν στο κατάστημα.',
+      },
+      examples: {
+        label: 'Παραδείγματα κειμένων',
+        description: 'Σύντομες φράσεις που δείχνουν τη φωνή του καταστήματος.',
+        item: 'Παράδειγμα {index}',
+        remove: 'Αφαίρεση παραδείγματος {index}',
+        add: 'Προσθήκη παραδείγματος',
+      },
+    },
+    save: 'Αποθήκευση',
+    unsaved: 'Μη αποθηκευμένες αλλαγές',
+    saved: 'Ο οδηγός επωνυμίας αποθηκεύτηκε',
+    saveFailed: 'Η αποθήκευση απέτυχε',
+    cancel: 'Ακύρωση',
+    close: 'Κλείσιμο',
+    conflict: {
+      someone: 'Κάποιος άλλος',
+      title: 'Αποθηκεύτηκε στο μεταξύ από: {name}',
+      description: 'Οι αλλαγές σας δεν αποθηκεύτηκαν επειδή ο οδηγός επωνυμίας άλλαξε όσο τον επεξεργαζόσασταν.',
+      savedAt: 'Αποθηκεύτηκε:',
+      loadTheirs: 'Φόρτωση του αποθηκευμένου',
+    },
+    history: {
+      title: 'Ιστορικό αλλαγών',
+      loading: 'Φόρτωση ιστορικού…',
+      empty: 'Δεν υπάρχουν αποθηκευμένες εκδόσεις ακόμη.',
+      error: {
+        title: 'Το ιστορικό δεν φορτώθηκε',
+      },
+      revision: 'Έκδοση {revision}',
+      view: 'Προβολή',
+      viewOf: 'Προβολή έκδοσης {revision}',
+      previewTitle: 'Έκδοση {revision}',
+      readFailed: 'Η έκδοση δεν άνοιξε',
+      more: 'Παλαιότερες εκδόσεις',
+      restored: 'Επαναφέρθηκε η έκδοση {revision}',
+      restoreFailed: 'Η επαναφορά απέτυχε',
+      restore: {
+        action: 'Επαναφορά',
+        of: 'Επαναφορά έκδοσης {revision}',
+        title: 'Επαναφορά έκδοσης {revision}',
+        description: 'Δημιουργείται νέα έκδοση με το περιεχόμενο αυτής της παλαιότερης έκδοσης.',
+        confirm: 'Επαναφορά',
+      },
+    },
+  },
+  en: {
+    loading: 'Loading brand voice…',
+    error: {
+      title: "Brand voice didn't load",
+      description: "The store couldn't be reached.",
+      retry: 'Try again',
+    },
+    readOnly: {
+      title: 'Read-only',
+      description: 'Only store admins and the owner can change the brand voice.',
+    },
+    count: '{count}/{max}',
+    formOfAddress: {
+      label: 'Form of address',
+      description: 'How the Greek copy the AI writes addresses your customers.',
+      formal: {
+        label: 'Formal (εσείς)',
+        description: 'Polite and professional tone.',
+      },
+      informal: {
+        label: 'Informal (εσύ)',
+        description: 'Direct and friendly tone.',
+      },
+    },
+    neverTranslate: {
+      label: 'Never translate',
+      description: 'Brand names, product lines or terms kept verbatim across every language.',
+      placeholder: 'Add a term and press Enter…',
+    },
+    languages: 'Rules by language',
+    fields: {
+      about: {
+        label: 'About the store',
+        description: 'What the store offers and who it speaks to.',
+      },
+      tone: {
+        label: 'Tone of voice',
+        description: 'How you want your copy to sound.',
+      },
+      avoid: {
+        label: 'What to avoid',
+        description: "Words, hype or phrasing that don't fit the store.",
+      },
+      examples: {
+        label: 'Copy examples',
+        description: "Short phrases that show the store's voice.",
+        item: 'Example {index}',
+        remove: 'Remove example {index}',
+        add: 'Add example',
+      },
+    },
+    save: 'Save',
+    unsaved: 'Unsaved changes',
+    saved: 'Brand voice saved',
+    saveFailed: 'Saving failed',
+    cancel: 'Cancel',
+    close: 'Close',
+    conflict: {
+      someone: 'Someone else',
+      title: '{name} saved brand voice in the meantime',
+      description: "Your changes weren't saved because the brand voice was updated while you were editing.",
+      savedAt: 'Saved:',
+      loadTheirs: 'Load the saved one',
+    },
+    history: {
+      title: 'History',
+      loading: 'Loading history…',
+      empty: 'No saved revisions yet.',
+      error: {
+        title: "History didn't load",
+      },
+      revision: 'Revision {revision}',
+      view: 'View',
+      viewOf: 'View revision {revision}',
+      previewTitle: 'Revision {revision}',
+      readFailed: "The revision didn't open",
+      more: 'Older revisions',
+      restored: 'Restored revision {revision}',
+      restoreFailed: 'Restoring failed',
+      restore: {
+        action: 'Restore',
+        of: 'Restore revision {revision}',
+        title: 'Restore revision {revision}',
+        description: 'Saves a new revision with the contents of this earlier revision.',
+        confirm: 'Restore',
+      },
+    },
+  },
+};

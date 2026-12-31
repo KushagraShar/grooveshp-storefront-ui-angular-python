@@ -1,0 +1,19 @@
+@if (vm(); as vm) {
+  <ui-button
+    [icon]="vm.liked() ? 'i-heroicons-hand-thumb-up-solid' : 'i-heroicons-hand-thumb-up'"
+    [size]="size()"
+    [color]="vm.getColor()"
+    [variant]="variant()"
+    [square]="true"
+    [label]="String(likesCount())"
+    [ui]="vm.mergedUI()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="{ ...rootAttrs(), 'aria-label': vm.buttonAreaLabel(), title: vm.buttonAreaLabel() }"
+    (click)="vm.toggleFavourite()"
+  />
+  @if (vm.signInOpen()) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-account-login-form-modal [(modelValue)]="vm.signInOpen" />
+    }
+  }
+}

@@ -1,0 +1,17 @@
+@if (state(); as vm) {
+  @if (vm.state()) {
+    <ui-alert [title]="vm.title()" [icon]="vm.icon()" [color]="vm.color()" variant="soft">
+      @if (progress()) {
+        <ng-template uiSlot="description">
+          <ui-progress
+            [modelValue]="progress()!.progress"
+            [max]="1"
+            [color]="vm.color()"
+            size="md"
+            [getValueLabel]="() => vm!.t('meter')"
+          />
+        </ng-template>
+      }
+    </ui-alert>
+  }
+}

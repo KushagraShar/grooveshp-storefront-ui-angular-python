@@ -1,0 +1,37 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="blog"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [contained]="true"
+    [rootClass]="cx('mt-2 mb-6 md:mt-4 md:mb-12', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <!-- Every page owns exactly one h1. This one is visually hidden
+                 because the design has no heading slot here. -->
+      @if (!sectionsProvideHeading(vm.sections())) {
+        <app-webside-page-title [text]="vm.t('title')" rootClass="sr-only" />
+      }
+      <app-page-trail>
+        <ng-template uiSlot="default">
+          <ui-breadcrumb
+            [items]="vm.items()"
+            [ui]="{ item: 'text-primary-950 dark:text-primary-50', root: 'text-xs md:text-base' }"
+            rootClass="mb-5"
+          />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default" let-above="above" let-below="below">
+      <!-- Room between it and a section of the store above or below it. -->
+      <ui-container [rootClass]="cx('flex flex-col', above && 'pt-4 md:pt-8', below && 'pb-4 md:pb-8')">
+        <app-webside-blog-posts-list>
+          <ng-template uiSlot="sidebar">
+            <app-webside-blog-tags-list />
+          </ng-template>
+        </app-webside-blog-posts-list>
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

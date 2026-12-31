@@ -1,0 +1,24 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="products"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <a
+        href="#product-results"
+        class="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-inverted focus:px-4 focus:py-2 focus:font-medium focus:text-inverted"
+      >{{ vm.t('skip_to_content') }}</a>
+      <app-page-trail [contained]="true" rootClass="pt-5 lg:pt-9">
+        <ng-template uiSlot="default">
+          <app-page-breadcrumb />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default">
+      <app-storefront-product-listing />
+    </ng-template>
+  </app-storefront-anchored-page>
+}

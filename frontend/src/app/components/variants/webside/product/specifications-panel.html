@@ -1,0 +1,17 @@
+<div class="py-4">
+  @if (specifications().length > 0) {
+    <dl class="space-y-3">
+      @for (spec of specifications(); track spec.label) {
+        <div class="flex items-center justify-between rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+          <dt class="flex items-center">
+            <span class="font-medium">{{ spec.label }}</span>
+          </dt>
+          <dd class="text-gray-600 dark:text-gray-200">{{ spec.value }}</dd>
+        </div>
+      }
+    </dl>
+  }
+  @else {
+    <p class="text-gray-500 dark:text-gray-200">{{ i18n.t('no_specifications_available') }}</p>
+  }
+</div>

@@ -1,0 +1,61 @@
+@if (announcementBar.bar()) {
+  <!-- The bar's full height and 44px wide on a phone: nothing is above the
+       bar and the sticky header paints over what reached below it, so the
+       target is the button itself. -->
+  <ui-banner
+    [id]="announcementBar.bannerId()"
+    [icon]="announcementBar.bar()!.icon"
+    [title]="announcementBar.text()"
+    [color]="announcementBar.bar()!.color"
+    [close]="announcementBar.bar()!.dismissible !== false"
+    [ui]="{
+      root: ['z-40', tinted() && 'bg-(--ds-accent-tint)'],
+      container: 'h-10 justify-center max-sm:pe-0',
+      center: 'justify-center gap-3',
+      icon: ['size-4', tinted() && 'text-highlighted'],
+      close: ['h-10 min-w-11 justify-center sm:min-w-10', tinted() && 'text-highlighted hover:bg-(--ds-accent-tint)'],
+      title: [
+        'flex min-w-0 items-center gap-3 text-sm/5 font-normal max-sm:text-[0.8125rem]',
+        tinted() && 'text-highlighted'
+      ]
+    }"
+  >
+    <ng-template uiSlot="title">
+      <span class="min-w-0 truncate" [class]="announcementBar.shortText() ? 'max-sm:hidden' : ''">
+        @if (announcementBar.lead()) {<strong class="font-bold">{{ announcementBar.lead()!.text }}</strong>{{ announcementBar.lead()!.rest }}}
+        @else {{{ announcementBar.text() }}}
+      </span>
+      @if (announcementBar.shortText()) {
+        <!-- The phone's wording is the link on a phone, where «Details» is not drawn. -->
+        @if (link(); as to) {
+          <a [uiLinkTo]="to" class="min-w-0 truncate leading-10 font-bold sm:hidden">{{ announcementBar.shortText() }}</a>
+        }
+        @else {
+          <span class="min-w-0 truncate leading-10 font-bold sm:hidden">{{ announcementBar.shortText() }}</span>
+        }
+      }
+      @if (link()) {
+        <a
+          [uiLinkTo]="link()!"
+          class="inline-flex min-h-10 shrink-0 items-center font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-secondary"
+          [class]="cx(
+            announcementBar.shortText() && 'max-sm:hidden',
+            tinted() ? 'text-accent' : 'underline underline-offset-2'
+          )"
+        >{{ i18n.t('details') }}</a>
+      }
+      <!-- A light chip on the bar's fill: readable on either ground and
+           in both colour modes. -->
+      @if (announcementBar.bar()!.code) {
+        <span
+          class="shrink-0 rounded-md bg-default px-1.5 py-0.5 font-mono text-xs font-bold tracking-[0.04em] text-highlighted"
+        >{{ announcementBar.bar()!.code }}</span>
+      }
+    </ng-template>
+    <!-- `title` stays the plain sentence: it is the banner's name, which
+         a pair of width-toggled spans would double. Each link is the bar's
+         full 40px tall (WCAG 2.5.8): nothing is above the bar, and the sticky
+         header paints over anything that reached below it, so a larger hit
+         area would be one nobody can tap. -->
+  </ui-banner>
+}

@@ -1,0 +1,109 @@
+<ng-template #filtersTemplate>
+  @if (searchOffered()) {
+    <ui-input
+      icon="i-lucide-search"
+      [placeholder]="i18n.t('search_placeholder')"
+      [ui]="{ trailing: 'pe-1' }"
+      rootClass="mb-2"
+      [rootAttrs]="{ 'aria-label': i18n.t('search_label') }"
+      [(modelValue)]="query"
+    >
+      @if (query().length) {
+        <ng-template uiSlot="trailing">
+          <ui-button
+            color="neutral"
+            variant="link"
+            size="sm"
+            icon="i-lucide-circle-x"
+            [rootAttrs]="{ 'aria-label': i18n.t('search_clear') }"
+            (click)="query.set('')"
+          />
+        </ng-template>
+      }
+    </ui-input>
+  }
+  @if (!searching()) {
+    <div class="flex justify-end">
+      <ui-button
+        color="neutral"
+        variant="link"
+        size="sm"
+        [icon]="allOpen() ? 'i-lucide-chevrons-down-up' : 'i-lucide-chevrons-up-down'"
+        [label]="allOpen() ? i18n.t('collapse_all') : i18n.t('expand_all')"
+        [rootAttrs]="{ 'aria-label': allOpen() ? i18n.t('collapse_all_label') : i18n.t('expand_all_label') }"
+        (click)="toggleAll()"
+      />
+    </div>
+  }
+  @if (searching() && !shownSections().length) {
+    <p role="status" class="py-6 text-center text-sm text-muted">{{ i18n.t('no_match', { query: query().trim() }) }}</p>
+  }
+  @else {
+    <ui-accordion type="multiple" [items]="shownSections()" [ui]="accordionUi" [(modelValue)]="openSections">
+      <ng-template uiSlot="category">
+        <app-products-filters-category-tree />
+      </ng-template>
+      <ng-template uiSlot="price">
+        <app-products-filters-price-range />
+      </ng-template>
+      <ng-template uiSlot="brand" let-item="item">
+        <app-products-filters-brand-values [options]="item.options" />
+      </ng-template>
+      <ng-template uiSlot="attribute" let-item="item">
+        <app-products-filters-attribute-values [group]="item.group" />
+      </ng-template>
+      <ng-template uiSlot="availability">
+        <app-products-filters-availability />
+      </ng-template>
+    </ui-accordion>
+  }
+</ng-template>
+<!-- Wide screens: a column that follows the grid down the page. -->
+<aside
+  [attr.aria-label]="i18n.t('title')"
+  class="hidden lg:sticky lg:top-[calc(var(--ui-header-height)+1.5rem)] lg:block lg:max-h-[calc(100dvh-var(--ui-header-height)-3rem)] lg:scrollbar-gutter-stable lg:overflow-y-auto lg:ps-2 lg:pe-3"
+  [class]="cx(rootClass())"
+  [uiAttrs]="rootAttrs()"
+>
+  <ng-container [ngTemplateOutlet]="filtersTemplate" />
+</aside>
+<!-- Narrow screens: a drawer over the grid, opened from the toolbar.
+     Rendered at every width and hidden by CSS, so it exists wherever
+     the toolbar's filter button does. -->
+<ui-drawer
+  [title]="i18n.t('title')"
+  [description]="i18n.t('description')"
+  [handle]="false"
+  [close]="true"
+  [ui]="{
+    content: 'max-h-[96dvh]',
+    container: 'min-h-0 gap-0 overflow-y-hidden p-0',
+    header: 'border-b border-default py-3 ps-4 pe-2',
+    title: 'font-display text-[1.375rem] font-bold',
+    description: 'sr-only',
+    body: 'min-h-0 overflow-y-auto px-4',
+    footer: 'grid grid-cols-[1fr_1.6fr] gap-2 border-t border-default px-4 py-3'
+  }"
+  rootClass="lg:hidden"
+  [(open)]="drawerOpen"
+>
+  <ng-template uiSlot="body">
+    <ng-container [ngTemplateOutlet]="filtersTemplate" />
+  </ng-template>
+  <ng-template uiSlot="footer">
+    <ui-button
+      color="neutral"
+      variant="outline"
+      [label]="i18n.t('clear')"
+      [disabled]="!hasFilters()"
+      rootClass="justify-center"
+      (click)="productFilters.updateFilters(CLEARED_FILTERS)"
+    />
+    <ui-button
+      color="primary"
+      [label]="i18n.t('show_results', totalResults(), { named: { count: totalResults() } })"
+      rootClass="justify-center"
+      (click)="drawerOpen.set(false)"
+    />
+  </ng-template>
+</ui-drawer>

@@ -1,0 +1,374 @@
+<!-- `data-action-bar` tells the footer to keep its last line clear of
+     the sticky buy bar (`ChromeFooter`). -->
+@if (productPage.product()) {
+  <div
+    [attr.data-action-bar]="stickyAddToCartEnabled() ? '' : undefined"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <!-- The two columns of a product page: what it looks like, and
+         everything needed to decide. -->
+    <ui-container rootClass="pb-14 sm:pt-6 lg:pb-22">
+      <div class="grid gap-5 lg:grid-cols-[7fr_5fr] lg:gap-16">
+        <app-product-images [product]="productPage.product()!" [productName]="productPage.productName()" />
+        <!-- min-w-0: below lg this is a grid item in an implicit `auto`
+             track, whose min-width:auto otherwise inflates the track to
+             the min-content of its widest row and blows the page out
+             sideways on a phone. -->
+        <div class="flex min-w-0 flex-col gap-5.5 lg:sticky lg:top-24 lg:self-start">
+          <div class="flex flex-col gap-2.5">
+            @if (productPage.product()!.brandName) {
+              <p class="text-xs font-bold tracking-[0.08em] text-muted uppercase">{{ productPage.product()!.brandName }}</p>
+            }
+            <h1
+              class="font-display text-[1.875rem]/[1.08] font-bold tracking-[-0.02em] text-balance text-highlighted lg:text-[2.5rem]/[1.08]"
+            >{{ productPage.productName() }}</h1>
+            @if (productPage.productReviewsEnabled() || priceHistoryEnabled()) {
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                @if (productPage.productReviewsEnabled()) {
+                  <app-product-rating
+                    [average]="productPage.product()!.reviewAverage"
+                    [count]="productPage.product()!.reviewCount"
+                    [href]="productPage.reviewsShown() ? '#reviews' : undefined"
+                    [verbose]="true"
+                  />
+                }
+                @if (priceHistoryEnabled()) {
+                  <ui-button
+                    [label]="i18n.t('price_trend')"
+                    icon="i-lucide-chart-line"
+                    color="neutral"
+                    variant="link"
+                    size="sm"
+                    rootClass="p-0 max-sm:min-h-11"
+                    [rootAttrs]="{ 'aria-haspopup': 'dialog' }"
+                    (click)="openPriceTrend()"
+                  />
+                }
+                @if (productPage.productReviewsEnabled() && !productPage.reviewsShown() && productPage.product()!.reviewCount > 0) {
+                  <app-product-reviews-origin rootClass="basis-full" />
+                }
+              </div>
+            }
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap items-baseline gap-x-2">
+                <span class="font-mono text-[1.875rem] font-bold text-highlighted tabular-nums lg:text-4xl">{{ formatProductPrice(productPage.displayFinalPrice()) }}</span>
+                @if (productPage.announcement()) {
+                  <app-product-prior-price
+                    [price]="productPage.announcement()!.priorPrice"
+                    rootClass="font-mono text-[1.4375rem] text-muted tabular-nums lg:text-[1.6875rem]"
+                  />
+                }
+                @else if (productPage.wasPrice()) {
+                  <s class="font-mono text-[1.4375rem] text-muted tabular-nums lg:text-[1.6875rem]">{{ formatProductPrice(productPage.wasPrice()!) }}</s>
+                }
+                @if (productPage.perUnit()) {
+                  <app-product-price-per-unit
+                    [amount]="productPage.perUnit()!.amount"
+                    [priorAmount]="productPage.perUnit()!.priorAmount"
+                    [per]="productPage.perUnit()!.per"
+                    priorClass="text-[1.4375rem] text-muted lg:text-[1.6875rem]"
+                    rootClass="basis-full font-mono text-[1.875rem] text-highlighted tabular-nums lg:text-4xl"
+                  />
+                }
+              </div>
+              @if (saving() > 0) {
+                <ui-badge
+                  [label]="i18n.t('save', { amount: formatProductPrice(saving()) })"
+                  color="neutral"
+                  rootClass="bg-volt text-on-volt"
+                />
+              }
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[0.8125rem] text-muted">{{ i18n.t('vat_included') }}</span>
+              <app-loyalty-points-badge
+                [productId]="productPage.product()!.id"
+                [potentialPoints]="productPage.product()!.potentialPoints"
+              />
+            </div>
+          </div>
+          <!-- Colour / length / capacity. Renders nothing unless the
+               product belongs to a variant group. -->
+          <app-product-variant-selector [product]="productPage.product()!" />
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p class="flex items-center gap-2 text-sm font-bold text-default"><span class="size-2 rounded-full" [class]="stockLine().dot"></span> {{ stockLine().label }}</p>
+            @if (dispatchCutoff()) {
+              <p class="text-sm text-toned">{{ i18n.t('dispatch_before', { time: dispatchCutoff()! }) }}</p>
+            }
+            <!-- Out of stock is a dead end; the restock alert is offered
+                 where the shopper learns the news. -->
+            @if (productAlertsEnabled() && productPage.productStock() === 0) {
+              <ui-button
+                [label]="i18n.t('notify_me')"
+                icon="i-lucide-bell"
+                color="neutral"
+                variant="outline"
+                size="sm"
+                rootClass="max-sm:min-h-11"
+                (click)="openNotify('restock')"
+              />
+            }
+          </div>
+          <div #buyRowRef class="flex flex-wrap items-stretch gap-2.5">
+            @if (cartEnabled()) {
+              <!-- No quantity for a product that cannot be bought. -->
+              @if (productPage.productStock() > 0) {
+                <label class="sr-only" for="quantity">{{ i18n.t('qty') }}</label>
+                <ui-input-number
+                  [id]="'quantity'"
+                  [min]="1"
+                  [max]="productPage.product()!.stock"
+                  [increment]="{
+                    color: 'neutral',
+                    variant: 'ghost',
+                    size: 'md',
+                    class: 'max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center'
+                  }"
+                  [decrement]="{
+                    color: 'neutral',
+                    variant: 'ghost',
+                    size: 'md',
+                    class: 'max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center'
+                  }"
+                  [ui]="{ root: 'w-32 shrink-0', base: 'h-13 rounded-full bg-default text-center font-mono font-bold' }"
+                  [(modelValue)]="selectorQuantity"
+                />
+              }
+              <!-- On a phone the stepper (128px) and the favourite leave this
+                   button about 144px, which «Στο καλάθι» and its icon do not
+                   fit on one line: it takes a row of its own under them. -->
+              <app-button-product-add-to-cart
+                [product]="productPage.product()!"
+                [quantity]="selectorQuantity() || 1"
+                [text]="i18n.t('add_to_cart')"
+                size="lg"
+                [rootClass]="cx(
+                  'min-h-13 min-w-0 flex-1',
+                  productPage.productStock() > 0 && 'max-sm:order-last max-sm:basis-full'
+                )"
+              />
+            }
+            <app-button-product-add-to-favourite
+              [favouriteId]="productPage.favouriteId()"
+              [productId]="productPage.product()!.id"
+              [productName]="productPage.productName() ?? ''"
+              [userId]="userSession.user()?.id"
+              size="lg"
+              rootClass="max-sm:min-h-11 max-sm:min-w-11"
+              variant="outline"
+              [square]="true"
+            />
+          </div>
+          <app-legal-guarantee-reminder />
+          <app-product-assurances [rows]="productPage.assurances.rows()" [label]="productPage.assurances.label()" />
+          @if (extras()) {
+            <app-page-section-open-slot [group]="extras()!" />
+          }
+          <!-- The cart is per visitor and this page is cached: the server
+               says what a visitor without a cart has to go, and the cart's
+               own distance takes its place. The assurances box says both in
+               its shipping line, so it stands in for this notice. -->
+          @if (cartEnabled() && !productPage.assurances.coversFreeShipping()) {
+            <app-shipping-free-shipping-notice [keepRoom]="true" />
+          }
+          <!-- Promotions that apply to THIS product, resolved by Django
+               against the same rules the cart engine uses. BELOW the buy
+               controls: nothing in the panel is worth the primary action
+               of the page. -->
+          <app-product-offers [productId]="productPage.product()!.id" />
+          <div class="flex flex-wrap gap-2">
+            @if (mounted()) {
+              @if (share.isSupported()) {
+                <ui-button
+                  [label]="i18n.t('share')"
+                  icon="i-lucide-share-2"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  rootClass="max-sm:min-h-11"
+                  (click)="startShare()"
+                />
+              }
+              @else {
+                <app-share-links [title]="shareOptions.title" [url]="shareOptions.url" size="sm" variant="ghost" />
+              }
+            }
+            <!-- Price-drop alerts are opt-in per product: the merchant
+                 chooses which products can promise one. -->
+            @if (priceDropOffered()) {
+              <ui-button
+                [label]="i18n.t('price_drop_alert')"
+                icon="i-lucide-bell"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                rootClass="max-sm:min-h-11"
+                (click)="openNotify('price_drop')"
+              />
+            }
+          </div>
+        </div>
+      </div>
+    </ui-container>
+    <!-- Desk: tabs on a white band, the description beside the
+         specifications. Phone: the same as an accordion on the ground. -->
+    @if (!device.isMobileOrTablet()) {
+      <app-page-section-band>
+        <ng-template uiSlot="default">
+          <ui-tabs
+            [items]="productTabs()"
+            defaultValue="description"
+            color="neutral"
+            variant="link"
+            [unmountOnHide]="false"
+            [ui]="{ list: 'gap-7 p-0', trigger: 'h-10 px-1 py-0 text-[0.9375rem] font-semibold', indicator: 'h-0.5' }"
+            rootClass="w-full gap-8"
+          >
+            <ng-template uiSlot="description">
+              <div
+                class="grid gap-16"
+                [class]="productPage.productSpecifications().length ? 'grid-cols-[1.2fr_1fr]' : undefined"
+              >
+                <app-product-description-panel
+                  [html]="productPage.sanitizedDescription()"
+                  [embeddedVideos]="productPage.product()?.embeddedVideos ?? []"
+                />
+                @if (productPage.productSpecifications().length) {
+                  <app-product-specifications-panel [specifications]="productPage.productSpecifications()" />
+                }
+              </div>
+            </ng-template>
+            <ng-template uiSlot="specifications">
+              <div class="max-w-3xl">
+                <app-product-specifications-panel [specifications]="productPage.productSpecifications()" />
+              </div>
+            </ng-template>
+          </ui-tabs>
+        </ng-template>
+      </app-page-section-band>
+    }
+    @else {
+      <ui-container rootClass="pt-8">
+        <ui-accordion
+          [items]="productAccordionItems()"
+          defaultValue="description"
+          type="single"
+          [unmountOnHide]="false"
+          [ui]="{
+            root: 'border-t border-default',
+            item: 'border-b border-default',
+            trigger: 'py-4.5 text-base font-bold text-highlighted',
+            body: 'pb-4.5'
+          }"
+        >
+          <ng-template uiSlot="body" let-item="item">
+            @if (item.value === 'description') {
+              <app-product-description-panel
+                [html]="productPage.sanitizedDescription()"
+                [embeddedVideos]="productPage.product()?.embeddedVideos ?? []"
+              />
+            }
+            @else if (item.value === 'specifications') {
+              <app-product-specifications-panel [specifications]="productPage.productSpecifications()" />
+            }
+          </ng-template>
+        </ui-accordion>
+      </ui-container>
+    }
+    <!-- Who makes it and its warnings (EU 2023/988 art. 19): on its own,
+         open, below the description's tabs or accordion. -->
+    @if (productPage.product()!.productSafety) {
+      <ui-container rootClass="pt-10 pb-8 lg:pb-12">
+        <app-product-safety
+          [safety]="productPage.product()!.productSafety!"
+          [embeddedVideos]="productPage.product()!.embeddedVideos"
+          rootClass="max-w-3xl"
+        />
+      </ui-container>
+    }
+    @if (priceTrend.mounted) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-product-price-trend-dialog
+          [productId]="productPage.product()!.id"
+          [productName]="productPage.productName()"
+          [(open)]="priceTrend.open"
+        />
+      }
+    }
+    @if (notify.mounted) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-product-notify-me
+          [productId]="productPage.product()!.id"
+          [productName]="productPage.productName()"
+          [productImage]="productPage.product()!.mainImagePath"
+          [soldOut]="productPage.productStock() === 0"
+          [priceDrop]="priceDropOffered()"
+          [currentPrice]="productPage.displayFinalPrice() ?? null"
+          [(open)]="notify.open"
+          [(kind)]="notify.kind"
+        />
+      }
+    }
+    <!-- The buy bar that follows the shopper once the buy row has
+         scrolled away: a floating card above the phone's tab bar, centred
+         at the foot of a desktop. Client-only: it depends on the scroll
+         position, which no cached anonymous render can know. -->
+    @if (mounted()) {
+      <ui-transition
+        enterActiveClass="transition duration-200"
+        enterFromClass="translate-y-[calc(100%+1.5rem)] opacity-0"
+        leaveActiveClass="transition duration-150"
+        leaveToClass="translate-y-[calc(100%+1.5rem)] opacity-0"
+      >
+        @if (stickyAddToCartEnabled() && showStickyAddToCart()) {
+          <div
+            data-dock="bar"
+            class="fixed inset-x-3 bottom-[calc(var(--dock-base)+var(--dock-tabbar))] z-40 flex h-(--dock-bar-height) items-center gap-3 rounded-[1.125rem] border border-default bg-default ps-4 pe-2.5 shadow-(--ui-overlay-shadow) lg:inset-x-0 lg:mx-auto lg:w-xl"
+          >
+            <span class="hidden size-11 shrink-0 overflow-hidden rounded-[0.625rem] bg-elevated lg:block">
+              @if (productPage.productImages()?.[0]) {
+                <app-product-image
+                  [image]="productPage.productImages()![0]"
+                  alt=""
+                  [width]="44"
+                  [height]="44"
+                  rootClass="size-full object-cover"
+                />
+              }
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col">
+              <!-- The bar's height is fixed: with a price per unit, its three
+                   lines stand closer, and smaller on a phone. -->
+              <p
+                class="truncate text-[0.8125rem] font-semibold text-highlighted"
+                [class]="productPage.perUnit() ? 'leading-tight' : ''"
+              >{{ productPage.productName() }}</p>
+              <p
+                class="font-mono text-base font-bold text-highlighted tabular-nums"
+                [class]="productPage.perUnit() ? 'leading-tight max-sm:text-sm/tight' : ''"
+              >{{ formatProductPrice(productPage.displayFinalPrice()) }}</p>
+              @if (productPage.perUnit()) {
+                <app-product-price-per-unit
+                  [amount]="productPage.perUnit()!.amount"
+                  [per]="productPage.perUnit()!.per"
+                  rootClass="font-mono text-base/none text-highlighted tabular-nums max-sm:text-sm/none"
+                />
+              }
+            </div>
+            <app-button-product-add-to-cart
+              [product]="productPage.product()!"
+              [quantity]="selectorQuantity() || 1"
+              [text]="i18n.t('add_to_cart')"
+              size="md"
+              [block]="false"
+              rootClass="shrink-0 max-sm:min-h-11"
+            />
+          </div>
+        }
+      </ui-transition>
+    }
+  </div>
+}

@@ -1,0 +1,38 @@
+@if (businessHours.hasData()) {
+  <app-page-section-band [surface]="surface()" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+    <ng-template uiSlot="header">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2
+          [attr.data-builder-text]="mark.text('/title')"
+          class="font-display text-2xl font-semibold tracking-tight text-highlighted md:text-3xl"
+        >{{ title() || i18n.t('title') }}</h2>
+        @if (businessHours.isOpen() !== null) {
+          <ui-badge [color]="businessHours.isOpen()! ? 'success' : 'error'" variant="subtle" size="lg"><span aria-hidden="true" class="size-2 animate-pulse rounded-full bg-current"></span>
+            {{ businessHours.isOpen()! ? i18n.t('open_now') : i18n.t('closed_now') }}</ui-badge>
+        }
+      </div>
+    </ng-template>
+    <ng-template uiSlot="default">
+      <ul class="grid max-w-xl gap-1">
+        @for (row of rows(); track row.day) {
+          <li
+            class="flex items-center justify-between rounded-md px-3 py-2"
+            [class]="row.isToday ? 'bg-elevated font-semibold text-highlighted' : ''"
+          >
+            <span>{{ row.label }}</span>
+            @if (row.entry) {
+              <span class="font-mono tabular-nums">{{ row.entry.opens }}–{{ row.entry.closes }}</span>
+            }
+            @else {
+              <!-- `toned`, not `muted`: today's row is `bg-elevated`, and the
+                   muted token is calibrated against `bg-default` — on the
+                   elevated surface it measured 4.39:1, which is a fail on the
+                   one row a visitor looks at first. Toned is 7:1 on both. -->
+              <span class="text-toned">{{ i18n.t('closed') }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </ng-template>
+  </app-page-section-band>
+}

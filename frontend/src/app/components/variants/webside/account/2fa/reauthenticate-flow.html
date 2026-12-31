@@ -1,0 +1,39 @@
+<div class="space-y-6">
+  <ng-content />
+  @if (methods().length > 0) {
+    <div class="space-y-4">
+      <ui-separator [label]="i18n.t('alternative_options')" />
+      <div class="space-y-2">
+        @for (method of methods(); track method.id) {
+          <ui-link
+            [disabled]="method.current"
+            [to]="localePath({ name: method.path, query: { next: mfaReauthenticationMethods.next } })"
+            [rootClass]="cx(
+              'flex items-center gap-3 rounded-lg border p-4 transition-colors',
+              method.current ? 'border-primary bg-primary/5' : 'border-default hover:bg-elevated'
+            )"
+          >
+            <div
+              [class]="cx(
+                'flex size-10 shrink-0 items-center justify-center rounded-full',
+                method.current ? 'bg-primary/20' : 'bg-primary/10'
+              )"
+            >
+              <ui-icon [name]="method.icon" [rootClass]="cx('size-5', method.iconColor)" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-medium text-default">{{ method.label }}</p>
+                @if (method.current) {
+                  <ui-badge [label]="i18n.t('current_method')" color="info" variant="subtle" size="sm" />
+                }
+              </div>
+              <p class="truncate text-xs text-muted">{{ method.description }}</p>
+            </div>
+            <ui-icon [name]="'i-heroicons-chevron-right'" rootClass="size-5 shrink-0 text-muted" />
+          </ui-link>
+        }
+      </div>
+    </div>
+  }
+</div>

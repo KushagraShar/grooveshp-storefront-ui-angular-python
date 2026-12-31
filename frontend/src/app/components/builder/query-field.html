@@ -1,0 +1,118 @@
+<div class="flex flex-col gap-3">
+  @if (modeItems().length) {
+    <ui-radio-group
+      [modelValue]="mode()"
+      [items]="modeItems()"
+      orientation="horizontal"
+      variant="table"
+      indicator="hidden"
+      size="sm"
+      [disabled]="disabled()"
+      [rootAttrs]="{ 'aria-label': label() }"
+      (modelValueChange)="setMode($event)"
+    />
+  }
+  @if (!descriptor() && modes().length) {
+    <p class="text-xs text-muted">{{ i18n.t('unset') }}</p>
+  }
+  <!-- A hand-picked list: the merchant's own records, in the merchant's order. -->
+  @if (mode() === 'picked') {
+    <ui-form-field [label]="i18n.t('picked')" [help]="i18n.t('pickedHelp')">
+      <app-builder-record-list
+        [kind]="field().source === 'product' ? 'product' : 'blogPost'"
+        [ids]="pickedIds()"
+        [max]="DATA_LIMITS.maxPickedIds"
+        [ordered]="true"
+        [label]="i18n.t('picked')"
+        [disabled]="disabled()"
+        (update)="patch({ ids: $event })"
+      />
+    </ui-form-field>
+  }
+  @else if (mode() === 'filter') {
+    <!-- A rule: the records that match it now, whichever they are. -->
+    @if (field().source === 'product') {
+      <ui-form-field [label]="i18n.t('categories')" [help]="i18n.t('categoriesHelp')">
+        <app-builder-record-list
+          kind="category"
+          [ids]="categories()"
+          [max]="DATA_LIMITS.maxFilterIds"
+          [ordered]="false"
+          [label]="i18n.t('categories')"
+          [disabled]="disabled()"
+          (update)="setCategories($event)"
+        />
+      </ui-form-field>
+    }
+    @else {
+      <ui-form-field [label]="i18n.t('blogCategory')">
+        <app-builder-record-picker
+          [kinds]="['blogCategory']"
+          [value]="blogCategory()"
+          [label]="i18n.t('blogCategory')"
+          [clearable]="true"
+          [disabled]="disabled()"
+          (update)="patch({ category: $event?.id })"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="i18n.t('featured.label')">
+        <ui-radio-group
+          [modelValue]="featured()"
+          [items]="featuredItems()"
+          orientation="horizontal"
+          variant="table"
+          indicator="hidden"
+          size="sm"
+          [disabled]="disabled()"
+          (modelValueChange)="setFeatured($event)"
+        />
+      </ui-form-field>
+    }
+    <ui-form-field [label]="i18n.t('ordering.label')">
+      <ui-select
+        [modelValue]="ordering()"
+        [items]="orderingItems()"
+        [disabled]="disabled()"
+        rootClass="w-full"
+        (modelValueChange)="setOrdering($event)"
+      />
+    </ui-form-field>
+    @if (field().source === 'product') {
+      <ui-form-field [label]="i18n.t('stock.label')">
+        <ui-select
+          [modelValue]="stock()"
+          [items]="stockItems()"
+          [disabled]="disabled()"
+          rootClass="w-full"
+          (modelValueChange)="setStock($event)"
+        />
+      </ui-form-field>
+    }
+  }
+  @else if (mode() === 'children') {
+    <!-- The children of one category. -->
+    <ui-form-field [label]="i18n.t('parent')">
+      <app-builder-record-picker
+        [kinds]="['category']"
+        [value]="parent()"
+        [label]="i18n.t('parent')"
+        [clearable]="false"
+        [disabled]="disabled()"
+        (update)="patch({ parent: $event?.id })"
+      />
+    </ui-form-field>
+  }
+  @if (mode() !== 'picked' && (descriptor() || !modes().length)) {
+    <ui-form-field [label]="i18n.t('limit')" [help]="i18n.t('limitHelp', { max: field().maxLimit })">
+      <app-builder-number-input
+        [value]="limit()"
+        [min]="1"
+        [max]="field().maxLimit"
+        [step]="1"
+        [integer]="true"
+        [disabled]="disabled()"
+        (update)="patch({ limit: $event })"
+      />
+    </ui-form-field>
+  }
+</div>

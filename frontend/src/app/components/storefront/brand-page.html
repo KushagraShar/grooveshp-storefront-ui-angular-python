@@ -1,0 +1,11 @@
+@if (state(); as vm) {
+  <ng-container
+    [uiDynamic]="vm.frame()"
+    [uiDynamicProps]="{
+      sections: vm.sections(),
+      heading: vm.showTitle() ? vm.pageTitle() : undefined,
+      class: rootClass(),
+      ...rootAttrs()
+    }"
+  />
+}

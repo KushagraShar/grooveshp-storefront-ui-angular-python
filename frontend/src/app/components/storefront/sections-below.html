@@ -1,0 +1,10 @@
+<div #placeRef [class]="keptPlace.attrs().class" [style]="keptPlace.attrs().style">
+  @if (!awaited() && mounted()) {
+    @if (apart()) {
+      <ng-container [ngTemplateOutlet]="slots()['default'] ?? null" />
+    }
+    @else {
+      <ui-suspense [slotTemplates]="slots()" (resolve)="onTogether()" />
+    }
+  }
+</div>

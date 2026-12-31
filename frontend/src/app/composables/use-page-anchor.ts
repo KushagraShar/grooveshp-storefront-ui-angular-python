@@ -1,0 +1,105 @@
+import { computed } from '@angular/core';
+import type { Signal } from '@angular/core';
+import { injectContext, provideContext } from '@core/context';
+import type { ContextKey } from '@core/context';
+import { anchorHeading } from '@shared/page-sections';
+import type { BuilderSection } from '@shared/types/builder';
+import { withPageAnchor } from '@shared/utils/page-anchor';
+import { layoutAccepts, PAGE_ANCHORS, staticLayoutPath } from '@shared/utils/static-layout-routes';
+import type { AnchoredPageType } from '@shared/utils/static-layout-routes';
+import { provideRecordHeading } from './use-page-section-placement';
+import { useTrackingSection } from './use-promotion-tracking';
+
+/**
+ * What a page tells its anchor (the section that is its working part): the
+ * page's sections, the anchor among them, where it stands, and the heading it
+ * draws (`anchorHeading`; none under a hero, which has the page's; always the
+ * h1 on a page with no address of its own: a record's, whose name it is, a
+ * message's, whose news it is). The anchor
+ * gives way to a band with the opening hours too.
+ */
+interface PageAnchorPlace {
+  pageType: AnchoredPageType | undefined;
+  sections: Signal<BuilderSection[]>;
+  position: Signal<number>;
+  heading: Signal<'h1' | 'h2' | undefined>;
+}
+
+const PAGE_ANCHOR: ContextKey<PageAnchorPlace> = Symbol('page-anchor');
+
+/** The sections of the page `pageType` that it takes (`layoutAccepts`) with its anchor among them (`withPageAnchor`), handed to the anchor. */
+export function providePageAnchor(
+  sections: () => readonly BuilderSection[],
+  pageType: AnchoredPageType,
+): Signal<BuilderSection[]> {
+  const anchor = PAGE_ANCHORS[pageType];
+  const ownsHeading = staticLayoutPath(pageType) === undefined;
+  if (ownsHeading) provideRecordHeading();
+  const accepts = layoutAccepts(pageType);
+  const drawn = computed(() =>
+    withPageAnchor(
+      sections().filter(({ componentType }) => componentType === anchor || accepts?.includes(componentType) !== false),
+      anchor,
+    ),
+  );
+  const position = computed(() => drawn().findIndex(({ componentType }) => componentType === anchor));
+  provideContext(PAGE_ANCHOR, {
+    pageType,
+    sections: drawn,
+    position,
+    heading: computed(() => (ownsHeading ? 'h1' : anchorHeading(drawn(), position()))),
+  });
+  return drawn;
+}
+
+/**
+ * The store's sections above and below an anchor the page draws in its own
+ * markup, between them (a blog post's article, whose bands stand inside the
+ * article's own frame), and the section that stands for the anchor.
+ */
+export function useSectionsAroundAnchor(sections: () => readonly BuilderSection[], pageType: AnchoredPageType) {
+  const drawn = providePageAnchor(sections, pageType);
+  const position = computed(() => drawn().findIndex(({ componentType }) => componentType === PAGE_ANCHORS[pageType]));
+  return {
+    above: computed(() => drawn().slice(0, position())),
+    anchor: computed(() => drawn()[position()]!),
+    below: computed(() => drawn().slice(position() + 1)),
+  };
+}
+
+const isAnchorOf = (place: PageAnchorPlace, section: BuilderSection) =>
+  place.sections()[place.position()]?.id === section.id;
+
+/** The page type a section is drawn on, when that page has an anchor. */
+export function useAnchoredPageType(): AnchoredPageType | undefined {
+  return injectContext(PAGE_ANCHOR, undefined)?.pageType;
+}
+
+/** Whether a section is the anchor of the page it is drawn on, and not another page's. */
+export function useIsPageAnchor(section: () => BuilderSection): Signal<boolean> {
+  const place = injectContext(PAGE_ANCHOR, undefined);
+  return computed(() => place !== undefined && isAnchorOf(place, section()));
+}
+
+/**
+ * The place of the anchor that asks: alone on its page when no page says
+ * otherwise. Another page's anchor has none and fails, before it takes this
+ * page's title and draws a second h1.
+ */
+export function usePageAnchor(): PageAnchorPlace {
+  const place = injectContext(
+    PAGE_ANCHOR,
+    () => ({
+      pageType: undefined,
+      sections: computed(() => []),
+      position: computed(() => 0),
+      heading: computed(() => 'h1' as const),
+    }),
+    true,
+  );
+  const drawn = useTrackingSection()?.().section;
+  if (drawn && place.sections().length > 0 && !isAnchorOf(place, drawn)) {
+    throw new Error(`${drawn.componentType} was drawn on a page whose working part it is not`);
+  }
+  return place;
+}

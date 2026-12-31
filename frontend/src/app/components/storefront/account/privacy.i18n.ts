@@ -1,0 +1,98 @@
+export const MESSAGES = {
+  el: {
+    title: 'Τα δεδομένα σου',
+    lead: 'Κατέβασε ό,τι κρατάμε για εσένα ή κλείσε τον λογαριασμό σου.',
+    export: {
+      title: 'Εξαγωγή των δεδομένων σου',
+      description:
+        'Ζήτα ένα αντίγραφο σε JSON με όλα όσα έχουμε συνδεδεμένα με τον λογαριασμό σου — προφίλ, παραγγελίες, αγαπημένα, κριτικές, σχόλια, αγορές πόντων, ειδοποιήσεις και εγγραφές. Ο σύνδεσμος λήψης ισχύει 7 ημέρες.',
+      request: 'Ζήτα εξαγωγή',
+      request_again: 'Ζήτα νέα εξαγωγή',
+      download: 'Λήψη αρχείου',
+      requested_title: 'Η εξαγωγή προστέθηκε στην ουρά',
+      requested_description: 'Θα σου στείλουμε email όταν είναι έτοιμη.',
+      requested_at: 'Αίτημα:',
+      expires_at: 'Λήγει:',
+      error_title: 'Δεν ήταν δυνατή η αίτηση εξαγωγής.',
+      download_error_title: 'Δεν ήταν δυνατή η λήψη του αρχείου.',
+      download_expired: 'Η εξαγωγή έχει λήξει. Ζήτησε μια νέα.',
+      failed_description: 'Κάτι πήγε στραβά κατά τη δημιουργία του αρχείου. Μπορείς να το ξαναδοκιμάσεις.',
+      status: {
+        pending: 'Σε αναμονή',
+        processing: 'Σε επεξεργασία',
+        ready: 'Έτοιμο',
+        failed: 'Απέτυχε',
+        expired: 'Έληξε',
+      },
+    },
+    delete: {
+      title: 'Διαγραφή λογαριασμού',
+      description:
+        'Διαγράφονται οριστικά το προφίλ, οι διευθύνσεις, οι κριτικές, τα αγαπημένα, τα σχόλια, οι πόντοι πιστότητας και οι εγγραφές σου. Οι παραγγελίες διατηρούνται ανώνυμες για λόγους φορολογικής τεκμηρίωσης. Η ενέργεια δεν αναιρείται και θα αποσυνδεθείς άμεσα από όλες τις συσκευές.',
+      lost_points:
+        'Έχεις {points} πόντο, που χάνεται όταν διαγραφεί ο λογαριασμός | Έχεις {points} πόντους, που χάνονται όταν διαγραφεί ο λογαριασμός',
+      lost_balance: 'Έχεις υπόλοιπο {balance} σε δωροκάρτες, το οποίο χάνεται όταν διαγραφεί ο λογαριασμός',
+      lost_both:
+        'Έχεις {points} πόντο και υπόλοιπο {balance} σε δωροκάρτες, που χάνονται και τα δύο όταν διαγραφεί ο λογαριασμός | Έχεις {points} πόντους και υπόλοιπο {balance} σε δωροκάρτες, που χάνονται και τα δύο όταν διαγραφεί ο λογαριασμός',
+      open_modal: 'Διαγραφή του λογαριασμού μου',
+      modal_title: 'Επιβεβαίωση οριστικής διαγραφής',
+      modal_description: 'Για την προστασία του λογαριασμού σου, πληκτρολόγησε DELETE παρακάτω για να επιβεβαιώσεις.',
+      modal_alert_title: 'Οριστική ενέργεια',
+      modal_alert_description: 'Μετά την επιβεβαίωση δεν μπορούμε να ανακτήσουμε τα δεδομένα σου.',
+      confirm_label: 'Πληκτρολόγησε "DELETE" για επιβεβαίωση',
+      cancel: 'Άκυρο',
+      confirm_button: 'Διαγραφή οριστικά',
+      scheduled_title: 'Ο λογαριασμός σου διαγράφεται',
+      scheduled_description: 'Αποσυνδέθηκες — τα δεδομένα σου θα διαγραφούν σε λίγα δευτερόλεπτα.',
+      error_title: 'Δεν ήταν δυνατή η διαγραφή',
+    },
+  },
+  en: {
+    title: 'Your data',
+    lead: 'Download everything we hold about you, or close your account.',
+    export: {
+      title: 'Export your data',
+      description:
+        'Ask for a JSON copy of everything we hold against your account — profile, orders, favourites, reviews, comments, points purchases, notifications and subscriptions. The download link is valid for 7 days.',
+      request: 'Request an export',
+      request_again: 'Request a new export',
+      download: 'Download file',
+      requested_title: 'Your export is queued',
+      requested_description: 'We will email you when it is ready.',
+      requested_at: 'Requested:',
+      expires_at: 'Expires:',
+      error_title: 'The export could not be requested.',
+      download_error_title: 'The file could not be downloaded.',
+      download_expired: 'This export has expired. Request a new one.',
+      failed_description: 'Something went wrong while building the file. You can try again.',
+      status: {
+        pending: 'Pending',
+        processing: 'Processing',
+        ready: 'Ready',
+        failed: 'Failed',
+        expired: 'Expired',
+      },
+    },
+    delete: {
+      title: 'Delete account',
+      description:
+        'Your profile, addresses, reviews, favourites, comments, loyalty points and subscriptions are deleted for good. Orders are kept in anonymised form for tax records. This cannot be undone, and you are signed out of every device immediately.',
+      lost_points:
+        'You have {points} point, which is lost when the account is deleted | You have {points} points, which are lost when the account is deleted',
+      lost_balance: 'You have a {balance} gift card balance, which is lost when the account is deleted',
+      lost_both:
+        'You have {points} point and a {balance} gift card balance, both lost when the account is deleted | You have {points} points and a {balance} gift card balance, both lost when the account is deleted',
+      open_modal: 'Delete my account',
+      modal_title: 'Confirm permanent deletion',
+      modal_description: 'To protect your account, type DELETE below to confirm.',
+      modal_alert_title: 'This is permanent',
+      modal_alert_description: 'Once you confirm we cannot recover your data.',
+      confirm_label: 'Type "DELETE" to confirm',
+      cancel: 'Cancel',
+      confirm_button: 'Delete permanently',
+      scheduled_title: 'Your account is being deleted',
+      scheduled_description: 'You have been signed out — your data will be gone in a few seconds.',
+      error_title: 'The account could not be deleted',
+    },
+  },
+};

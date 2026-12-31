@@ -1,0 +1,27 @@
+@if (vm(); as vm) {
+  @if (vm.favouritesEnabled()) {
+    <ui-button
+      [size]="size()"
+      [icon]="vm.drawnFavouriteId() ? 'i-heroicons-heart-solid' : 'i-heroicons-heart'"
+      [color]="vm.drawnFavouriteId() ? 'error' : 'neutral'"
+      [variant]="variant()"
+      [square]="square()"
+      [loading]="vm.isLoading()"
+      [disabled]="vm.isLoading()"
+      [ui]="{ base: 'cursor-pointer hover:bg-transparent' }"
+      [rootClass]="rootClass()"
+      [rootAttrs]="{
+        'aria-label': vm.name(),
+        'aria-pressed': vm.drawnFavouriteId() ? 'true' : 'false',
+        title: vm.action(),
+        ...rootAttrs()
+      }"
+      (click)="vm.toggleFavourite()"
+    />
+  }
+  @if (vm.signInOpen()) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-account-login-form-modal [(modelValue)]="vm.signInOpen" />
+    }
+  }
+}

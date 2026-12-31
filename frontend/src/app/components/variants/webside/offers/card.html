@@ -1,0 +1,109 @@
+<article class="flex flex-col gap-3 overflow-hidden rounded-xl border border-default bg-elevated/40 p-5">
+  <div class="flex items-start justify-between gap-3">
+    <ui-badge
+      [color]="promotionOffer.color(offer())"
+      [icon]="promotionOffer.icon(offer())"
+      variant="subtle"
+      size="lg"
+      rootClass="font-bold"
+    >{{ promotionOffer.headline(offer()) }}</ui-badge>
+    <!-- Urgency, not trivia: "Λήγει σε 3 ημέρες" is a reason to act
+         where a bare date is something to ignore. -->
+    @if (promotionOffer.expiry(offer().endsAt)) {
+      <span class="flex shrink-0 items-center gap-1 text-xs font-medium text-warning-700 dark:text-warning-300"><ui-icon [name]="'i-heroicons-clock'" rootClass="size-3.5" /> {{ promotionOffer.expiry(offer().endsAt) }}</span>
+    }
+  </div>
+  <div class="space-y-1">
+    <h2 class="text-lg leading-tight font-bold wrap-anywhere">{{ offer().name }}</h2>
+    @if (offer().description) {
+      <p class="text-sm text-muted">{{ offer().description }}</p>
+    }
+  </div>
+  <!-- The gift or the discounted units: leading with the actual
+       product makes the offer concrete rather than a slogan. -->
+  @if (offer().rewardProducts.length) {
+    <div class="space-y-1.5">
+      <p class="text-xs font-medium text-muted">{{ i18n.t('reward') }}</p>
+      <div class="flex flex-wrap gap-2">
+        @for (product of offer().rewardProducts; track product.id) {
+          <app-webside-offers-product-chip [product]="product" />
+        }
+      </div>
+    </div>
+  }
+  <!-- What the offer applies to. Named, not just pictured: a card in
+       a three-up grid has room for a few, and the rest becomes a
+       count rather than a wall of thumbnails. -->
+  @if (offer().eligibleProducts.length) {
+    <div class="space-y-1.5">
+      <p class="text-xs font-medium text-muted">{{ i18n.t('applies_to') }}</p>
+      <div class="flex flex-wrap items-center gap-2">
+        @for (product of visibleEligibleProducts(); track product.id) {
+          <app-webside-offers-product-chip [product]="product" />
+        }
+        <!-- Counted against the TOTAL, not the serializer's capped
+             preview, so "+12 ακόμη" stays true on a catalogue-wide
+             campaign. -->
+        @if (hiddenEligibleCount() > 0) {
+          <span class="text-xs text-muted">{{ i18n.t('more_products', { count: hiddenEligibleCount() }) }}</span>
+        }
+      </div>
+    </div>
+  }
+  @if (offer().eligibleCategories.length) {
+    <div class="flex flex-wrap gap-2">
+      @for (category of offer().eligibleCategories; track category.id) {
+        <ui-button
+          size="xs"
+          variant="soft"
+          color="neutral"
+          trailingIcon="i-heroicons-arrow-right"
+          [to]="localePath({ name: 'products-category-id-slug', params: { id: category.id, slug: category.slug } })"
+          [label]="category.name"
+        />
+      }
+    </div>
+  }
+  @if (promotionOffer.conditions(offer()).length) {
+    <ul class="list-none space-y-1 p-0 text-xs text-muted">
+      @for (condition of promotionOffer.conditions(offer()); track condition) {
+        <li class="flex items-start gap-1.5">
+          <ui-icon [name]="'i-heroicons-information-circle'" rootClass="mt-0.5 size-3.5 shrink-0" />
+          <span>{{ condition }}</span>
+        </li>
+      }
+    </ul>
+  }
+  <!-- Claim row, pinned to the bottom so cards of different heights
+       line their call-to-action up. An AUTOMATIC promotion has no
+       code: saying so beats an empty slot, because the shopper needs
+       to know there is nothing to enter. -->
+  <div class="mt-auto border-t border-default pt-3">
+    @if (offer().code) {
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="shrink-0 text-xs text-muted">{{ i18n.t('promotion.code_label') }}</span>
+          <code class="truncate rounded-md border border-dashed border-default px-2 py-1 font-mono text-sm font-bold">{{ offer().code! }}</code>
+        </div>
+        <!-- In the browser only, not just where it is supported: the server cannot know whether the
+             browser can copy, and would send a page without the button that then appears. -->
+        @if (mounted()) {
+          @if (clipboardSupported()) {
+            <ui-button
+              color="neutral"
+              variant="subtle"
+              size="xs"
+              icon="i-heroicons-clipboard-document"
+              [label]="i18n.t('promotion.copy_code')"
+              rootClass="shrink-0"
+              (click)="copied.emit(offer().code!)"
+            />
+          }
+        }
+      </div>
+    }
+    @else {
+      <p class="flex items-center gap-1.5 text-xs text-success-700 dark:text-success-400"><ui-icon [name]="'i-heroicons-sparkles'" rootClass="size-3.5 shrink-0" /> {{ i18n.t('promotion.automatic') }}</p>
+    }
+  </div>
+</article>

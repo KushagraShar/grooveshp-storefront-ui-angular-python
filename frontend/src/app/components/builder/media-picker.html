@@ -1,0 +1,141 @@
+<ui-modal
+  [title]="i18n.t('title')"
+  [description]="i18n.t('description')"
+  [ui]="{ content: 'sm:max-w-3xl' }"
+  [(open)]="open"
+>
+  <ng-template uiSlot="body">
+    <div class="flex flex-col gap-4">
+      <ui-file-upload
+        accept="image/*"
+        [label]="i18n.t('upload')"
+        [description]="i18n.t('uploadHelp')"
+        [modelValue]="null"
+        [disabled]="busy()"
+        [reset]="true"
+        (modelValueChange)="upload($event)"
+      />
+      <ui-input
+        type="search"
+        icon="i-lucide-search"
+        [placeholder]="i18n.t('search')"
+        rootClass="w-full"
+        [rootAttrs]="{ 'aria-label': i18n.t('search') }"
+        [(modelValue)]="searchTerm"
+      />
+      @if (lazyApi.status() === 'pending' && !lazyApi.data()) {
+        <ui-empty [loading]="true" variant="naked" [title]="i18n.t('loading')" />
+      }
+      @else if (lazyApi.status() === 'error') {
+        <ui-empty
+          icon="i-lucide-cloud-off"
+          variant="naked"
+          [title]="i18n.t('error')"
+          [actions]="[
+            { label: i18n.t('retry'), color: 'neutral', variant: 'outline', onClick: () => lazyApi.refresh() }
+          ]"
+        />
+      }
+      @else if (!lazyApi.data()?.results.length) {
+        <p class="text-sm text-toned">{{ search() ? i18n.t('noResults') : i18n.t('empty') }}</p>
+      }
+      @else {
+        <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+          @for (asset of lazyApi.data()!.results; track asset.id) {
+            <li>
+              <button
+                type="button"
+                class="relative block aspect-square w-full overflow-hidden rounded-md bg-elevated ring focus-visible:outline-2 focus-visible:outline-primary"
+                [class]="current()?.id === asset.id ? 'ring-2 ring-primary' : 'ring-default'"
+                [attr.aria-label]="builderMediaName(asset.path)"
+                [attr.aria-pressed]="current()?.id === asset.id"
+                [disabled]="busy()"
+                (click)="current.set(asset)"
+              >
+                <app-img-with-fallback
+                  [src]="asset.path"
+                  [width]="120"
+                  [height]="120"
+                  fit="cover"
+                  rootClass="size-full object-cover"
+                  [rootAttrs]="{ alt: '' }"
+                />
+                @if (asset.id === selected()) {
+                  <ui-icon
+                    [name]="'i-lucide-circle-check'"
+                    rootClass="absolute inset-e-1 top-1 size-5 rounded-full bg-default text-primary"
+                  />
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @if (lazyApi.data() && lazyApi.data()!.count > BUILDER_MEDIA_PAGE_SIZE) {
+        <ui-pagination
+          [total]="lazyApi.data()!.count"
+          [itemsPerPage]="BUILDER_MEDIA_PAGE_SIZE"
+          rootClass="self-center"
+          [(page)]="page"
+        />
+      }
+      @if (current()) {
+        <form
+          class="flex flex-col gap-3 rounded-md border border-default p-3"
+          (submit)="$event.preventDefault(); saveAlt()"
+        >
+          <p class="text-sm font-medium wrap-break-word">{{ builderMediaName(current()!.path) }}
+            <span class="font-normal text-muted"> · {{ i18n.t('size', { width: current()!.width, height: current()!.height }) }}</span></p>
+          @if (current()!.usedBy.length) {
+            <p class="text-xs text-muted">{{ i18n.t('usedBy', { pages: current()!.usedBy.map(builderLabels.documentLabel).join(', ') }) }}</p>
+          }
+          @for (language of languages(); track language.code) {
+            <ui-form-field
+              [label]="i18n.t('alt', { language: language.name })"
+              [help]="language.code === DEFAULT_LOCALE ? i18n.t('altHelp') : undefined"
+            >
+              <ui-input [disabled]="busy()" rootClass="w-full" [(modelValue)]="alt()[language.code]" />
+            </ui-form-field>
+          }
+          <div class="flex flex-wrap items-center gap-2">
+            <ui-button
+              type="submit"
+              color="neutral"
+              variant="outline"
+              icon="i-lucide-save"
+              [label]="i18n.t('saveAlt')"
+              [disabled]="!altChanged()"
+              [loading]="busy()"
+            />
+            @if (!confirmingDelete()) {
+              <ui-button
+                color="error"
+                variant="ghost"
+                icon="i-lucide-trash-2"
+                [label]="i18n.t('delete')"
+                [disabled]="busy()"
+                (click)="confirmingDelete.set(true)"
+              />
+            }
+            @else {
+              <ui-button
+                color="error"
+                icon="i-lucide-trash-2"
+                [label]="i18n.t('confirmDelete')"
+                [loading]="busy()"
+                (click)="removeNow()"
+              />
+            }
+            <ui-button
+              icon="i-lucide-check"
+              [label]="i18n.t('use')"
+              [disabled]="busy() || altChanged()"
+              rootClass="ms-auto"
+              (click)="use()"
+            />
+          </div>
+        </form>
+      }
+    </div>
+  </ng-template>
+</ui-modal>

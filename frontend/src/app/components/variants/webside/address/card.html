@@ -1,0 +1,85 @@
+@if (vm(); as vm) {
+  @if (address()) {
+    <ui-card as="li" variant="soft" [ui]="{ body: 'p-2 sm:p-4' }" rootClass="relative h-full">
+      @if (address().isMain) {
+        <ui-badge color="info" variant="soft" rootClass="absolute top-4 right-4">
+          <div class="flex items-center gap-1">
+            <ui-icon [name]="'i-heroicons-star-solid'" rootClass="size-3" />
+            <span class="text-xs font-medium">{{ vm.t('main_address') }}</span>
+          </div>
+        </ui-badge>
+      }
+      <div class="mb-4 flex items-start justify-between gap-2">
+        <h3 class="text-lg font-bold wrap-anywhere text-gray-900 dark:text-gray-100">{{ vm.contentShorten(address().title, 0, 25) }}</h3>
+      </div>
+      <ui-separator rootClass="mb-4" />
+      <!-- Kept from before the store stopped delivering there (its
+           shipping zones): checkout lists it but cannot use it. -->
+      @if (!address().shippable) {
+        <ui-alert
+          [title]="vm.t('not_served')"
+          icon="i-lucide-map-pin-off"
+          color="neutral"
+          variant="subtle"
+          rootClass="mb-4"
+        />
+      }
+      <div class="mb-4 space-y-3">
+        @for (detail of vm.addressDetails(); track detail.text) {
+          <div class="flex items-start gap-2">
+            <ui-icon [name]="detail.icon" rootClass="mt-0.5 size-4 shrink-0 text-gray-400 dark:text-gray-500" />
+            <span class="text-sm text-gray-700 dark:text-gray-300">{{ detail.text }}</span>
+          </div>
+        }
+        @if (address().floor) {
+          <div class="flex items-start gap-2">
+            <ui-icon
+              [name]="'i-heroicons-building-office'"
+              rootClass="mt-0.5 size-4 shrink-0 text-gray-400 dark:text-gray-500"
+            />
+            <span class="text-sm text-gray-700 dark:text-gray-300">{{ vm.t('floor') }}: {{ address().floor }}</span>
+          </div>
+        }
+        @if (address().locationType) {
+          <div class="flex items-start gap-2">
+            <ui-icon [name]="'i-heroicons-home'" rootClass="mt-0.5 size-4 shrink-0 text-gray-400 dark:text-gray-500" />
+            <span class="text-sm text-gray-700 dark:text-gray-300">{{ address().locationType }}</span>
+          </div>
+        }
+        @if (address().notes) {
+          <div class="flex items-start gap-2">
+            <ui-icon
+              [name]="'i-heroicons-document-text'"
+              rootClass="mt-0.5 size-4 shrink-0 text-gray-400 dark:text-gray-500"
+            />
+            <span class="text-sm text-gray-600 italic dark:text-gray-200">{{ vm.contentShorten(address().notes, 0, 50) }}</span>
+          </div>
+        }
+      </div>
+      <ui-separator rootClass="mb-4" />
+      <div class="flex items-center gap-2">
+        <ui-button
+          icon="i-heroicons-pencil"
+          [to]="vm.localePath({ name: 'account-addresses-id-edit', params: { id: address().id } })"
+          color="neutral"
+          variant="soft"
+          [label]="vm.t('edit')"
+          rootClass="flex-1"
+        />
+        <ui-button
+          icon="i-heroicons-trash"
+          color="error"
+          variant="soft"
+          [loading]="vm.isDeleting()"
+          [disabled]="vm.isDeleting()"
+          rootClass="text-error-700 dark:text-error-400"
+          (click)="vm.submit()"
+        >
+          @if (!vm.isDeleting()) {
+            <span>{{ vm.t('delete') }}</span>
+          }
+        </ui-button>
+      </div>
+    </ui-card>
+  }
+}

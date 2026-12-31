@@ -1,0 +1,115 @@
+@if (vm(); as vm) {
+  <ng-template #place let-item let-closed="closed">
+    <div
+      [appFindable]="vm.hasPanels()"
+      [attr.hidden]="closed ? '' : null"
+      [attr.data-held]="type() === 'stepper' ? '' : null"
+      [class]="closed ? undefined : 'flex w-full flex-col gap-4'"
+      [uiAttrs]="mark(item.source)"
+    >
+      @if (item.held.text) {
+        <p
+          class="whitespace-pre-line"
+          [attr.data-builder-text]="mark.text(vm.main() === 'description' ? '/description' : '/content')"
+        >{{ item.held.text }}</p>
+      }
+      @if (item.held.elements.length) {
+        <div class="text-base text-default">
+          <app-page-section-elements [elements]="item.held.elements" [gap]="gap()" />
+        </div>
+      }
+      @if (item.held.lacking) {
+        @defer (on immediate; hydrate on interaction; hydrate when true) {
+          <app-page-section-element-empty-note />
+        }
+      }
+    </div>
+  </ng-template>
+  <ng-template #heldTemplate let-item="item">
+    @if (type() === 'stepper') {
+      <!-- The steps are drawn all, so what the closed ones hold is in the page too. -->
+      @for (step of vm.items(); track step.value) {
+        <ng-container
+          [ngTemplateOutlet]="place"
+          [ngTemplateOutletContext]="{ $implicit: step, closed: step.value !== vm.at() }"
+        />
+      }
+    } @else if (item) {
+      <ng-container [ngTemplateOutlet]="place" [ngTemplateOutletContext]="{ $implicit: item, closed: false }" />
+    }
+  </ng-template>
+
+  <ng-template #labelTemplate let-item="item">
+    <span [attr.data-builder-text]="mark.text('/label')">{{ item.label }}</span>
+  </ng-template>
+  <!-- On the editor's preview the name of a tab or a step takes the press for all of it. -->
+  <ng-template #nameTemplate let-item="item">
+    @if (onCanvas) {
+      <span
+        class="after:absolute after:inset-0"
+        [attr.data-builder-text]="mark.text(vm.namePointer())"
+        [uiAttrs]="mark(item.source)"
+      >{{ item[vm.name()] }}</span>
+    } @else {
+      <span>{{ item[vm.name()] }}</span>
+    }
+  </ng-template>
+  <!-- The number in the circle of a step is part of what its button is called. -->
+  <ng-template #stepNameTemplate let-item="item">
+    @if (!item.icon) {
+      <span class="sr-only">{{ numberOf(item) }}. </span>
+    }
+    <ng-container [ngTemplateOutlet]="nameTemplate" [ngTemplateOutletContext]="{ item }" />
+  </ng-template>
+  <ng-template #stepDescriptionTemplate let-item="item">
+    @if (item.description) {
+      <span [uiAttrs]="mark.textOf(item.source, '/description')">{{ item.description }}</span>
+    }
+  </ng-template>
+
+  <!-- The moment a timeline is at says so to a screen reader too. -->
+  <ng-template #said let-item="item" let-words="words" let-pointer="pointer" let-current="current">
+    @if (words && (mark.onCanvas || current)) {
+      <span
+        [attr.data-builder-text]="mark.text(pointer)"
+        [attr.aria-current]="current ? 'true' : null"
+      >{{ words }}</span>
+    } @else {
+      {{ words }}
+    }
+  </ng-template>
+  <ng-template #titleTemplate let-item="item">
+    <ng-container
+      [ngTemplateOutlet]="said"
+      [ngTemplateOutletContext]="{
+        words: item.title,
+        pointer: '/title',
+        current: vm.saidBy() === 'title' && item.value === vm.at()
+      }"
+    />
+  </ng-template>
+  <ng-template #dateTemplate let-item="item">
+    <ng-container
+      [ngTemplateOutlet]="said"
+      [ngTemplateOutletContext]="{
+        words: item.date,
+        pointer: '/date',
+        current: vm.saidBy() === 'date' && item.value === vm.at()
+      }"
+    />
+  </ng-template>
+  <ng-template #descriptionTemplate let-item="item">
+    <ng-container
+      [ngTemplateOutlet]="said"
+      [ngTemplateOutletContext]="{ words: item.description, pointer: '/description', current: false }"
+    />
+  </ng-template>
+
+  <!-- What stands across changes with the room it has, not with the screen: a row of steps in a narrow card is a column. -->
+  <div class="@container" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <ng-container [uiDynamic]="component()" [uiDynamicProps]="props()" [uiDynamicSlots]="slots()" />
+    @if (vm.status(); as status) {
+      <p role="status" class="sr-only">{{ status }}</p>
+    }
+  </div>
+}

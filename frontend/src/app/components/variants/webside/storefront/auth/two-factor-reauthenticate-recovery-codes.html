@@ -1,0 +1,67 @@
+@if (state(); as vm) {
+  <div
+    class="flex min-h-[60vh] items-center justify-center px-4 py-12"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ui-card [ui]="{ body: 'space-y-6' }" rootClass="w-full max-w-lg">
+      <ng-template uiSlot="header">
+        <div class="space-y-2 text-center">
+          <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-warning/10">
+            <ui-icon [name]="'i-heroicons-key'" rootClass="size-6 text-warning" />
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight">{{ vm.t('title') }}</h2>
+          <p class="text-sm text-muted">{{ vm.t('description') }}</p>
+        </div>
+      </ng-template>
+      <ng-template uiSlot="footer">
+        <div class="space-y-3">
+          <ui-alert
+            color="warning"
+            variant="soft"
+            icon="i-heroicons-exclamation-triangle"
+            [title]="vm.t('warning.title')"
+            [description]="vm.t('warning.description')"
+          />
+          <ui-alert
+            color="info"
+            variant="soft"
+            icon="i-heroicons-information-circle"
+            [description]="vm.t('info.description')"
+          />
+        </div>
+      </ng-template>
+      <app-webside-account2-fa-reauthenticate-flow [flow]="Flows.MFA_REAUTHENTICATE">
+        <form class="space-y-4" (submit)="$event.preventDefault(); vm.onSubmit()">
+          <ui-form-field
+            [label]="vm.t('code.label')"
+            [help]="vm.t('code.help')"
+            [name]="'recoveryCode'"
+            [required]="true"
+          >
+            <ui-input
+              #codeInputRef
+              type="text"
+              [placeholder]="vm.t('code.placeholder')"
+              size="xl"
+              icon="i-heroicons-key"
+              autocomplete="off"
+              [ui]="{ root: 'w-full', trailing: 'pe-1' }"
+              rootClass="font-mono"
+              [(modelValue)]="vm.recoveryCode"
+            />
+          </ui-form-field>
+          <ui-button
+            type="submit"
+            color="neutral"
+            size="lg"
+            [block]="true"
+            [disabled]="!vm.recoveryCode()"
+            icon="i-heroicons-arrow-right"
+            [trailing]="true"
+          >{{ vm.t('submit') }}</ui-button>
+        </form>
+      </app-webside-account2-fa-reauthenticate-flow>
+    </ui-card>
+  </div>
+}

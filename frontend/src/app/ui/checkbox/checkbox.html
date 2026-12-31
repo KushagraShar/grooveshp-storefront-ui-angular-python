@@ -1,0 +1,66 @@
+<ng-content select="[uiSlot]" />
+<div [attr.data-slot]="rootSlot()" [class]="styles().root({ class: [ui()?.['root'], rootClass()] })">
+  <div data-slot="container" [class]="styles().container({ class: ui()?.['container'] })">
+    <button
+      type="button"
+      role="checkbox"
+      data-slot="base"
+      [id]="buttonId()"
+      [attr.aria-checked]="checked()"
+      [attr.aria-required]="required() ?? false"
+      [attr.aria-disabled]="field.disabled() || blocked() || null"
+      [attr.data-state]="state()"
+      [attr.data-disabled]="field.disabled() ? '' : null"
+      [disabled]="field.disabled()"
+      [class]="styles().base({ class: ui()?.['base'] })"
+      [uiAttrs]="buttonAttrs()"
+      (click)="toggle()"
+      (keydown.enter)="$event.preventDefault()"
+    >
+      @if (checked()) {
+        <span
+          data-slot="indicator"
+          style="pointer-events: none"
+          [attr.data-state]="state()"
+          [attr.data-disabled]="field.disabled() ? '' : null"
+          [class]="styles().indicator({ class: ui()?.['indicator'] })"
+        >
+          <ui-icon [name]="checkIcon()" [rootClass]="styles().icon({ class: ui()?.['icon'] })" [rootAttrs]="{ 'data-slot': 'icon' }" />
+        </span>
+      }
+    </button>
+    @if (field.name(); as name) {
+      <input
+        uiHiddenInput
+        type="checkbox"
+        [name]="name"
+        [value]="value()"
+        [checked]="checked()"
+        [disabled]="field.disabled()"
+        [required]="required() ?? false"
+      />
+    }
+  </div>
+
+  @if (label() || slots()['label'] || description() || slots()['description']) {
+    <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+      @if (label() || slots()['label']) {
+        <label uiLabel data-slot="label" [attr.for]="buttonId()" [class]="styles().label({ class: ui()?.['label'] })">
+          <!-- No white space around the text: the star of a required one stands right after it. -->
+          @if (slots()['label']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ label: label() }" />
+          } @else {{{ label() }}}
+        </label>
+      }
+      @if (description() || slots()['description']) {
+        <p data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+          @if (slots()['description']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ description: description() }" />
+          } @else {
+            {{ description() }}
+          }
+        </p>
+      }
+    </div>
+  }
+</div>

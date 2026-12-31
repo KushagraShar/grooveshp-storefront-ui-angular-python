@@ -1,0 +1,266 @@
+@if (state(); as vm) {
+  @if (vm.blogPost()) {
+    <ui-container
+      [rootClass]="cx('flex flex-col gap-8 pt-6 pb-14 lg:gap-10 lg:pb-22', rootClass())"
+      [rootAttrs]="rootAttrs()"
+    >
+      <app-page-trail>
+        <ng-template uiSlot="default">
+          <app-page-breadcrumb [items]="vm.breadcrumb()" />
+        </ng-template>
+      </app-page-trail>
+      @if (vm.above().length) {
+        <app-page-section-stack [sections]="vm.above()" placement="top" />
+      }
+      <app-page-section-anchor-mark [section]="vm.anchor()">
+        <ng-template uiSlot="default">
+          <header class="flex flex-col gap-5">
+            <h1
+              #articleTitleRef
+              [attr.tabindex]="vm.readingAids() ? -1 : undefined"
+              class="max-w-4xl font-display text-[2rem]/[1.08] font-bold tracking-[-0.02em] text-balance wrap-anywhere text-highlighted lg:text-[3rem]/[1.05]"
+            >{{ vm.blogPostTitle() }}</h1>
+            <!-- On its own line: the level belongs to the post, whether or not
+                 it shows an author or a publication date. -->
+            @if (vm.blogPost()!.level) {
+              <ui-badge color="neutral" variant="soft" size="sm" rootClass="self-start">
+                <app-blog-level [level]="vm.blogPost()!.level!" />
+              </ui-badge>
+            }
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+              @if (vm.blogAuthorFullName()) {
+                <div class="flex items-center gap-3">
+                  @if (vm.blogPostAuthor()?.user) {
+                    <app-user-avatar [userAccount]="vm.blogPostAuthor()!.user" [showName]="false" size="lg" />
+                  }
+                  <div class="flex flex-col text-sm">
+                    @if (vm.blogPostAuthor()?.id) {
+                      <app-anchor
+                        [to]="{ path: vm.blogAuthorUrl(vm.blogPostAuthor()!.id) }"
+                        rootClass="font-semibold text-highlighted underline-offset-4 hover:underline"
+                        [rootAttrs]="{ title: vm.blogAuthorFullName() }"
+                      >
+                        <ng-template uiSlot="default">{{ vm.blogAuthorFullName() }}</ng-template>
+                      </app-anchor>
+                    }
+                    @else {
+                      <span class="font-semibold text-highlighted">{{ vm.blogAuthorFullName() }}</span>
+                    }
+                    <!-- `updatedAt` is the post's own last-modified stamp: it is
+                         set by `Model.save()` only, which view counts (a queryset
+                         update) and likes (an m2m) never call. Shown only when the
+                         post really changed after going live. -->
+                    <!-- A block of its own, with real spaces around the dots: the
+                         page's Markdown copy reads text, not the flex gap, and ran
+                         the author's name and every part of this line together.
+                         Flex drops the spaces, so the look is the same. -->
+                    @if (vm.blogPost()!.isPublished && vm.blogPost()!.publishedAt) {
+                      <p class="flex flex-wrap items-center gap-x-2 text-toned">
+                        <app-shop-time
+                          [locale]="vm.locale()"
+                          dateStyle="medium"
+                          [datetime]="vm.blogPost()!.publishedAt!"
+                        />
+                        @if (vm.blogPost()!.readingTime) {{{ ' ' }}<span aria-hidden="true">·</span>{{ ' ' }}
+                        <span>{{ vm.t('reading_time', { minutes: vm.blogPost()!.readingTime }, vm.blogPost()!.readingTime) }}</span>}
+                        @if (vm.hasBeenUpdatedSincePublish()) {{{ ' ' }}<span aria-hidden="true">·</span>{{ ' ' }} <span>{{ vm.t('updated') }} <app-shop-time
+                          [locale]="vm.locale()"
+                          dateStyle="medium"
+                          [datetime]="vm.blogPost()!.updatedAt!"
+                        /></span>}
+                      </p>
+                    }
+                  </div>
+                </div>
+              }
+              <div class="flex items-center gap-2">
+                <app-button-blog-post-like
+                  [blogPostId]="vm.blogPost()!.id"
+                  [likesCount]="vm.blogPost()!.likesCount"
+                  size="md"
+                  color="neutral"
+                  variant="outline"
+                  [ui]="{ base: 'flex-row gap-1.5 px-3' }"
+                  (update)="vm.likeClicked($event)"
+                />
+                @if (vm.blogCommentsEnabled()) {
+                  <ng-container
+                    [uiDynamic]="UiButton"
+                    [uiDynamicProps]="{
+                      ...(blogCommentCount(vm.blogPost()!.commentsCount, vm.t)),
+                      size: 'md',
+                      icon: 'i-lucide-message-circle',
+                      color: 'neutral',
+                      variant: 'outline',
+                      onClick: () => vm!.scrollToComments()
+                    }"
+                  />
+                }
+                @if (mounted()) {
+                  @if (vm.isSupported()) {
+                    <ui-button
+                      size="md"
+                      icon="i-lucide-share-2"
+                      [square]="true"
+                      color="neutral"
+                      variant="outline"
+                      [rootAttrs]="{ title: vm.t('share'), 'aria-label': vm.t('share') }"
+                      (click)="vm.startShare()"
+                    />
+                  }
+                  @else {
+                    <app-share-links
+                      [title]="vm.shareOptions().title"
+                      [url]="vm.shareOptions().url"
+                      size="md"
+                      variant="outline"
+                    />
+                  }
+                }
+                @else {
+                  <ui-skeleton rootClass="size-9 rounded-md" />
+                }
+              </div>
+            </div>
+            @if (vm.blogPostSeries()) {
+              <app-blog-series-place [series]="vm.blogPostSeries()!" />
+            }
+            @if (vm.listen()) {
+              @defer (on immediate; hydrate on interaction; hydrate when true) {
+                <app-blog-listen [title]="articleTitle()" [body]="articleBody()" [language]="vm.blogPostLanguage()" />
+              }
+            }
+          </header>
+          <div class="aspect-4/3 overflow-hidden rounded-[1.25rem] bg-elevated sm:aspect-21/9">
+            <app-img-with-fallback
+              [sources]="vm.coverSources()"
+              pictureClass="block size-full"
+              background="transparent"
+              fit="cover"
+              [height]="vm.PHONE_CUT.frame.height"
+              [src]="vm.blogPost()!.mainImagePath"
+              [width]="vm.PHONE_CUT.frame.width"
+              [modifiers]="{ position: vm.coverPosition() }"
+              rootClass="size-full object-cover"
+              [rootAttrs]="{ id: 'blog-post-image', alt: vm.blogPostTitle(), loading: 'eager', fetchpriority: 'high' }"
+              (errored)="vm.coverFailed.set(true)"
+            />
+          </div>
+          <div
+            class="grid gap-x-14 gap-y-10 lg:items-start"
+            [class]="vm.article().links.length ? 'lg:grid-cols-[13rem_minmax(0,44rem)]' : 'lg:grid-cols-[minmax(0,44rem)]'"
+          >
+            @if (vm.article().links.length) {
+              <aside class="hidden lg:sticky lg:top-28 lg:block">
+                <ui-content-toc
+                  [links]="vm.article().links"
+                  [title]="vm.t('toc')"
+                  color="neutral"
+                  [highlight]="true"
+                  highlightColor="secondary"
+                />
+              </aside>
+            }
+            <div class="flex min-w-0 flex-col gap-10">
+              <article #articleBodyRef [attr.data-reading-body]="vm.readingAids() ? '' : undefined">
+                <!-- Static HTML: hydrated never. -->
+                @defer (on immediate; hydrate never) {
+                  <app-blog-article
+                    [html]="vm.split()?.before ?? vm.article().html"
+                    [embeddedVideos]="vm.blogPost()!.embeddedVideos"
+                    [openFirstFaq]="true"
+                  />
+                }
+                @if (vm.split()) {
+                  <app-page-section-stack
+                    [sections]="vm.middleSections()"
+                    placement="below-content"
+                    [rootAttrs]="{ 'data-listen-skip': vm.listen() ? '' : undefined }"
+                  />
+                  @defer (on immediate; hydrate never) {
+                    <app-blog-article
+                      [html]="vm.split()!.after"
+                      [embeddedVideos]="vm.blogPost()!.embeddedVideos"
+                      [openFirstFaq]="!hasFaqAccordion(vm.split()!.before)"
+                    />
+                  }
+                }
+                <div #articleEndRef aria-hidden="true"></div>
+                <!-- After the text, so Tab from its last link reaches the button. -->
+                @if (vm.readingAids()) {
+                  @defer (on immediate; hydrate on interaction; hydrate when true) {
+                    <app-blog-reading-aids [title]="articleTitle()" />
+                  }
+                }
+              </article>
+              <!-- Live a screen before it is reached: a press on it before that is lost. -->
+              @if (vm.blogPostQuiz().length) {
+                @defer (on immediate; hydrate on viewport({ rootMargin: '600px' })) {
+                  <app-blog-quiz
+                    [postId]="vm.blogPost()!.id"
+                    [questions]="vm.blogPostQuiz()"
+                    rootClass="rounded-[1.25rem] border border-default p-5"
+                    [(signInOpen)]="vm.quizSignInOpen"
+                  />
+                }
+              }
+              @if (vm.quizSignInOpen()) {
+                @defer (on immediate; hydrate on interaction; hydrate when true) {
+                  <app-account-login-form-modal [(modelValue)]="vm.quizSignInOpen" />
+                }
+              }
+              @if (vm.blogPostSeries()?.next) {
+                <app-blog-series-next
+                  [series]="vm.blogPostSeries()!"
+                  [next]="vm.blogPostSeries()!.next!"
+                  rootClass="rounded-[1.25rem] bg-elevated text-highlighted"
+                />
+              }
+              @defer (on immediate; hydrate on viewport) {
+                <app-blog-post-comments
+                  [blogPostId]="String(vm.blogPost()!.id)"
+                  [commentsCount]="vm.blogPost()!.commentsCount"
+                  displayImageOf="user"
+                />
+              }
+            </div>
+          </div>
+          @if (vm.relatedPostsStatus() === 'pending' || vm.relatedPosts()?.length) {
+            <section class="flex flex-col gap-6" [attr.aria-label]="vm.t('related.title')">
+              <div class="flex items-end justify-between gap-4">
+                <h2
+                  class="font-display text-[1.5rem]/[1.15] font-bold tracking-[-0.02em] text-highlighted sm:text-[2rem]/[1.15]"
+                >{{ vm.t('related.title') }}</h2>
+                <ui-button
+                  [to]="vm.localePath('blog')"
+                  [label]="vm.t('related.all')"
+                  trailingIcon="i-lucide-arrow-right"
+                  color="neutral"
+                  variant="outline"
+                  size="sm"
+                />
+              </div>
+              @if (vm.relatedPostsStatus() === 'pending') {
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  @for (index of countTo(3); track index) {
+                    <ui-skeleton rootClass="h-72 rounded-[1.25rem]" />
+                  }
+                </div>
+              }
+              @else {
+                <ul class="grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                  @for (post of vm.relatedPosts()?.slice(0, 3); track post.id) {
+                    <app-blog-post-card [post]="post" headingLevel="h3" [showShareButton]="false" />
+                  }
+                </ul>
+              }
+            </section>
+          }
+        </ng-template>
+      </app-page-section-anchor-mark>
+      @if (vm.below().length) {
+        <app-page-section-stack [sections]="vm.below()" placement="below-content" rootClass="mt-12" />
+      }
+    </ui-container>
+  }
+}

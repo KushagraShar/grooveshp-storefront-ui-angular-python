@@ -1,0 +1,70 @@
+<ng-content select="[uiSlot]" />
+@if (state(); as vm) {
+  @if (layout() === 'feature' && posts().items.length) {
+    <app-page-section-blog-posts-feature
+      [eyebrow]="eyebrow()"
+      [heading]="heading() || title() || vm.t('heading')"
+      [subheading]="subheading()"
+      [icon]="icon()"
+      [button]="vm.seeAll()"
+      [colorScheme]="colorScheme()"
+      [posts]="posts().items"
+      [phoneLimit]="phoneLimit()"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    />
+  }
+  @else if (posts().items.length) {
+    <app-page-section-band
+      [eyebrow]="eyebrow()"
+      [heading]="heading() || title() || vm.t('heading')"
+      [subheading]="subheading()"
+      [button]="vm.seeAll()"
+      [phoneCtaText]="seeAllButton()?.label ? undefined : vm.t('all_short')"
+      [surface]="surface()"
+      [colorScheme]="colorScheme()"
+      [look]="look()"
+      [texts]="BAND_TEXTS"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    >
+      <ng-template uiSlot="default">
+        @if (slots().posts; as postsSlot) {
+          <ng-container
+            [ngTemplateOutlet]="postsSlot"
+            [ngTemplateOutletContext]="{ posts: vm.items(), categoryName: vm.categoryName, stacked: loadMore() }"
+          />
+        }
+        @else {
+          @let railLook = look();
+          @if (railLook === 'magazine') {
+            <app-blog-rail-magazine
+              [posts]="vm.items()"
+              [stacked]="loadMore()"
+              [phoneLayout]="phoneLayout()"
+              [phoneLimit]="phoneLimit()"
+            />
+          }
+          @else {
+            <app-blog-rail
+              [posts]="vm.items()"
+              [categoryName]="vm.categoryName"
+              [stacked]="loadMore()"
+              [phoneLayout]="phoneLayout()"
+              [phoneLimit]="phoneLimit()"
+              [look]="railLook"
+            />
+          }
+        }
+        @if (loadMore()) {
+          <app-page-section-blog-posts-load-more
+            [hasMore]="vm.hasMore()"
+            [loading]="vm.loading()"
+            [added]="vm.added()"
+            (loaded)="vm.loadNext()"
+          />
+        }
+      </ng-template>
+    </app-page-section-band>
+  }
+}

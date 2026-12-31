@@ -1,0 +1,215 @@
+@if (vm(); as vm) {
+  <ui-modal
+    [title]="vm.t('productImage', { product: productName() })"
+    [description]="vm.currentImagePosition()"
+    [fullscreen]="true"
+    [ui]="{ content: 'bg-default' }"
+    [(open)]="modelValue"
+  >
+    <ng-template uiSlot="content">
+      <div class="flex h-dvh flex-col md:h-full">
+        <div class="absolute top-2 right-2 z-10 mb-2 flex items-center justify-between gap-3 sm:mb-4">
+          @if (vm.hasMultipleImages()) {
+            <ui-badge
+              [label]="vm.currentImagePosition()"
+              color="neutral"
+              variant="soft"
+              size="lg"
+              rootClass="backdrop-blur-sm"
+            />
+          }
+          @if (!vm.isMobileOrTablet() && vm.hasMultipleImages()) {
+            <div
+              class="hidden items-center gap-2 rounded-lg bg-default/80 px-3 py-2 text-xs text-toned backdrop-blur-sm md:flex"
+            >
+              <span>{{ vm.t('navigate') }}:</span>
+              <div class="flex items-center gap-1">
+                <ui-kbd value="←" size="sm" />
+                <ui-kbd value="→" size="sm" />
+              </div>
+              <span>|</span>
+              <span>{{ vm.t('jump') }}:</span>
+              <div class="flex items-center gap-1">
+                <ui-kbd [value]="vm.t('first')" size="sm" />
+                <ui-kbd [value]="vm.t('last')" size="sm" />
+              </div>
+            </div>
+          }
+          <ui-button
+            color="error"
+            variant="subtle"
+            icon="i-heroicons-x-mark"
+            size="lg"
+            rootClass="rounded-full backdrop-blur-sm"
+            [rootAttrs]="{ 'aria-label': vm.t('close') }"
+            (click)="vm.closeModal()"
+          />
+        </div>
+        <div class="flex flex-1 flex-col gap-2 overflow-hidden sm:gap-4 md:flex-row">
+          <div class="relative order-1 flex flex-1 items-center justify-center md:order-2">
+            @if (vm.hasMultipleImages()) {
+              <ui-carousel
+                #carouselRef
+                [items]="images()"
+                [startIndex]="vm.startIndex"
+                [arrows]="true"
+                [prev]="{
+                  color: 'neutral',
+                  variant: 'subtle',
+                  size: vm.isMobileOrTablet() ? 'md' : 'lg',
+                  square: true,
+                  onClick: vm.onClickPrev,
+                  disabled: index() === 0
+                }"
+                [next]="{
+                  color: 'neutral',
+                  variant: 'subtle',
+                  size: vm.isMobileOrTablet() ? 'md' : 'lg',
+                  square: true,
+                  onClick: vm.onClickNext,
+                  disabled: index() === images().length - 1
+                }"
+                [ui]="{ root: 'flex size-full items-center', prev: 'left-2 sm:left-4', next: 'right-2 sm:right-4' }"
+                rootClass="size-full"
+                (selected)="vm.onSelect($event)"
+              >
+                <ng-template uiSlot="default" let-item="item" let-slide="index">
+                  <div class="flex h-full max-h-full items-center justify-center">
+                    @if (slide === index()) {
+                      <div
+                        #imageContainerRefRef
+                        class="relative overflow-hidden"
+                        [style]="{
+                          cursor: !vm.isMobileOrTablet() ? (vm.showMagnifier() ? 'zoom-out' : 'zoom-in') : 'default'
+                        }"
+                        (click)="vm.onImageClick()"
+                      >
+                        <app-img-with-fallback
+                          width="1000"
+                          height="1000"
+                          fit="contain"
+                          [src]="item?.mainImagePath"
+                          rootClass="max-h-full w-auto touch-pinch-zoom rounded-lg bg-white object-contain select-none"
+                          [rootAttrs]="{ loading: 'eager', alt: vm.altOf(item) }"
+                          (dragstart)="$event.preventDefault()"
+                        />
+                        @if (!vm.isMobileOrTablet() && vm.showMagnifier()) {
+                          <div
+                            id="magnifier"
+                            class="pointer-events-none absolute z-50 rounded-full border-4 border-white shadow-2xl backdrop-blur-none"
+                            [style]="{
+                              ...vm.magnifierStyle(),
+                              backgroundImage: `url(${vm.getImage(item?.mainImagePath)})`,
+                              backgroundRepeat: 'no-repeat'
+                            }"
+                          ></div>
+                        }
+                      </div>
+                    }
+                    @else {
+                      <div class="relative overflow-hidden">
+                        <app-img-with-fallback
+                          width="1000"
+                          height="1000"
+                          fit="contain"
+                          [src]="item?.mainImagePath"
+                          rootClass="max-h-full w-auto touch-pinch-zoom rounded-lg bg-white object-contain select-none"
+                          [rootAttrs]="{ loading: 'eager', alt: vm.altOf(item) }"
+                          (dragstart)="$event.preventDefault()"
+                        />
+                      </div>
+                    }
+                  </div>
+                </ng-template>
+              </ui-carousel>
+            }
+            @else {
+              <div class="flex h-full max-h-full items-center justify-center">
+                <div
+                  #imageContainerRefRef
+                  class="relative overflow-hidden"
+                  [style]="{
+                    cursor: !vm.isMobileOrTablet() ? (vm.showMagnifier() ? 'zoom-out' : 'zoom-in') : 'default'
+                  }"
+                  (click)="vm.onImageClick()"
+                >
+                  <app-img-with-fallback
+                    width="1000"
+                    height="1000"
+                    fit="contain"
+                    [src]="images()[0]?.mainImagePath"
+                    rootClass="max-h-[90vh] w-auto touch-pinch-zoom rounded-lg bg-white object-contain select-none"
+                    [rootAttrs]="{ loading: 'eager', alt: vm.altOf(images()[0]) }"
+                    (dragstart)="$event.preventDefault()"
+                  />
+                  @if (!vm.isMobileOrTablet() && vm.showMagnifier() && images()[0]?.mainImagePath) {
+                    <div
+                      id="magnifier"
+                      class="pointer-events-none absolute z-50 rounded-full border-4 border-white shadow-2xl backdrop-blur-none"
+                      [style]="{
+                        ...vm.magnifierStyle(),
+                        backgroundImage: `url(${vm.getImage(images()[0].mainImagePath)})`,
+                        backgroundRepeat: 'no-repeat'
+                      }"
+                    ></div>
+                  }
+                </div>
+              </div>
+            }
+            @if (!vm.isMobileOrTablet() && vm.hasMultipleImages()) {
+              @if (index() > 0) {
+                <ui-tooltip [text]="vm.t('previous')" [kbds]="['←']" rootClass="absolute left-2 sm:left-4">
+                  <div class="pointer-events-none size-10 sm:size-12"></div>
+                </ui-tooltip>
+              }
+              @if (index() < images().length - 1) {
+                <ui-tooltip [text]="vm.t('next')" [kbds]="['→']" rootClass="absolute right-2 sm:right-4">
+                  <div class="pointer-events-none size-10 sm:size-12"></div>
+                </ui-tooltip>
+              }
+            }
+          </div>
+          @if (vm.hasMultipleImages()) {
+            <div
+              class="order-2 flex flex-row gap-4 overflow-x-auto px-4 py-2 pb-2 sm:gap-3 sm:px-6 md:order-1 md:my-4 md:w-20 md:flex-col md:gap-4 md:overflow-x-visible md:overflow-y-auto md:px-6 md:py-2 lg:w-32"
+            >
+              @for (image of images(); track image.id; let place = $index) {
+                <ui-button
+                  variant="ghost"
+                  color="neutral"
+                  [ui]="{ base: 'relative shrink-0 bg-transparent p-0 hover:bg-transparent' }"
+                  [rootAttrs]="{ 'aria-label': vm.t('viewImage', { number: place + 1 }) }"
+                  (click)="vm.selectImage(place)"
+                >
+                  <app-webside-product-image
+                    [image]="image"
+                    [alt]="vm.altOf(image)"
+                    [width]="136"
+                    [height]="136"
+                    imgLoading="lazy"
+                    [rootClass]="cx(
+                      'aspect-square rounded-lg object-cover',
+                      vm.isMobileOrTablet() ? 'size-16 sm:size-20' : 'w-full'
+                    )"
+                  />
+                  @if (index() === place) {
+                    <span
+                      class="absolute inset-0 flex aspect-square items-center justify-center rounded-lg bg-primary-500/20 ring-2 ring-primary-500"
+                    ></span>
+                  }
+                </ui-button>
+              }
+            </div>
+          }
+        </div>
+        <div class="mt-2 flex items-center justify-center gap-2 text-xs text-toned">
+          <ui-icon
+            [name]="vm.isMobileOrTablet() ? 'i-heroicons-arrows-pointing-in' : 'i-heroicons-magnifying-glass-plus'"
+            rootClass="size-4"
+          />
+          <span>{{ vm.isMobileOrTablet() ? vm.t('swipeHint') : vm.t('hoverToMagnify') }}</span>
+        </div>
+      </div>
+    </ng-template>
+  </ui-modal>
+}

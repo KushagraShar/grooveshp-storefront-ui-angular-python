@@ -1,0 +1,20 @@
+<nav [attr.aria-label]="i18n.t('label')" class="text-sm font-semibold">
+  <ol class="flex flex-wrap items-center">
+    @for (item of items(); track index; let index = $index) {
+      <li class="flex items-center">
+        @if (item.to && index < items().length - 1) {
+          <a
+            [uiLinkTo]="localePath(item.to)"
+            class="inline-flex min-h-11 items-center rounded-sm text-(--fy-text) underline underline-offset-3 hover:text-(--fy-eyebrow) focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-(--fy-focus)"
+          >{{ item.label }}</a>
+        }
+        @else {
+          <span aria-current="page" class="text-(--fy-text)">{{ item.label }}</span>
+        }
+        @if (index < items().length - 1) {
+          <span aria-hidden="true" class="mx-2 text-(--fy-text-muted)">/</span>
+        }
+      </li>
+    }
+  </ol>
+</nav>

@@ -1,0 +1,33 @@
+import { computed } from '@angular/core';
+import { toValue } from '@core/reactivity';
+import type { MaybeSignal } from '@core/reactivity';
+import { useRoute } from '@core/routing/router';
+import { pageOfQuery } from '@app/utils/page-link';
+import { useApi } from './use-api';
+
+/**
+ * The signed-in shopper's saved addresses, a page at a time, in the order
+ * the page asks for. Every drawing of the account's addresses page reads
+ * them here, so they ask the same way; the page is the
+ * route's `?page=`.
+ *
+ * `ordering` is Django's (`-isMain,-createdAt`: the default first, the
+ * order checkout offers them in). A drawing that lets the shopper sort
+ * passes a getter, and the list reloads as it changes.
+ *
+ * Returns the request itself: a page that renders only once the list is
+ * in `await`s it, one that shows its own loading state does not.
+ */
+export function useAccountAddresses(options: { pageSize: number; ordering: MaybeSignal<string> }) {
+  const route = useRoute();
+  const page = computed(() => pageOfQuery(route.query));
+
+  return useApi('/api/user/addresses', {
+    method: 'GET',
+    query: {
+      page,
+      pageSize: options.pageSize,
+      ordering: computed(() => toValue(options.ordering)),
+    },
+  });
+}

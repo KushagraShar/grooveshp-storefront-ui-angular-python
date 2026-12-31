@@ -1,0 +1,32 @@
+@if (state(); as vm) {
+  <app-auth-panel
+    icon="i-lucide-shield-check"
+    [title]="vm.t('title')"
+    [lead]="vm.t('lead')"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-account2-fa-reauthenticate-flow>
+      <form class="flex flex-col gap-6" (submit)="$event.preventDefault(); vm.onSubmit()">
+        <ui-pin-input
+          #codeInputRef
+          [name]="'code'"
+          [length]="6"
+          type="text"
+          [otp]="true"
+          size="xl"
+          [rootAttrs]="{ 'aria-label': vm.t('code') }"
+          [(modelValue)]="vm.code"
+        />
+        <ui-button
+          [label]="vm.t('submit')"
+          [loading]="vm.submitting()"
+          [disabled]="vm.code().join('').length !== 6"
+          size="lg"
+          [block]="true"
+          type="submit"
+        />
+      </form>
+    </app-account2-fa-reauthenticate-flow>
+  </app-auth-panel>
+}

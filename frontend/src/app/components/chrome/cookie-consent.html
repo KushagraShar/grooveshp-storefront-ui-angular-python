@@ -1,0 +1,78 @@
+<div [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+  <!-- Client-only: the decision lives in the visitor's cookie, but the
+       cached routes are rendered once, anonymously, for everyone — a
+       server-rendered banner flashed on every returning visit until
+       hydration read the cookie and removed it. -->
+  @if (mounted()) {
+    <!-- One grid for both layouts. On a phone its wrapper is `contents`,
+         so the title, the text and the disclosure button are rows of
+         the card; from `lg` the wrapper is the text block and the
+         disclosure button follows the text inline. The card scrolls
+         when a short screen cannot hold it, so every answer stays
+         reachable. -->
+    @if (tenantStore.hasOptionalServices() && !cookieControl.isConsentGiven() && !cookieControl.isModalActive()) {
+      <section
+        aria-labelledby="cookie-consent-title"
+        class="fixed inset-x-3 bottom-(--dock-stack) z-60 grid max-h-[calc(100dvh-var(--dock-stack)-var(--dock-gap))] grid-cols-2 gap-x-3 gap-y-1.5 overflow-y-auto rounded-xl bg-default p-3.5 shadow-xl ring ring-default sm:inset-x-auto sm:inset-s-8 sm:w-115 lg:inset-x-[calc(var(--dock-fab-size)+2*var(--dock-gap))] lg:mx-auto lg:w-auto lg:max-w-304 lg:grid-cols-[1fr_auto_auto_auto] lg:items-center lg:gap-x-3 lg:px-5 lg:py-4.5 short:gap-y-2 short:p-3"
+      >
+        <div class="contents lg:col-start-1 lg:row-start-1 lg:block lg:min-w-0">
+          <div class="col-span-2 flex items-center gap-2 lg:mb-1.5">
+            <ui-icon [name]="'i-lucide-cookie'" rootClass="size-5 shrink-0 text-accent" />
+            <h2 id="cookie-consent-title" class="text-[0.9375rem]/5 font-bold text-highlighted">{{ i18n.t('title') }}</h2>
+          </div>
+          <p class="col-span-2 text-sm/5 text-toned lg:inline">{{ i18n.t('summary') }}</p>
+          <ui-button
+            color="neutral"
+            variant="link"
+            size="sm"
+            trailingIcon="i-lucide-chevron-down"
+            [label]="i18n.t('providers')"
+            [ui]="{ trailingIcon: detailsOpen() ? 'rotate-180' : '' }"
+            rootClass="-my-2 min-h-11 justify-self-start px-0 font-semibold text-highlighted lg:m-0 lg:ms-1 lg:inline-flex lg:min-h-0 lg:align-baseline"
+            [rootAttrs]="{ 'aria-expanded': detailsOpen(), 'aria-controls': detailsId }"
+            (click)="detailsOpen.set(!detailsOpen())"
+          />
+        </div>
+        <ui-button
+          #settingsButtonRef
+          color="neutral"
+          variant="link"
+          size="sm"
+          [label]="i18n.t('settings')"
+          rootClass="-my-2 min-h-11 justify-self-end px-0 font-semibold text-highlighted underline lg:col-start-2 lg:row-start-1 lg:my-0 lg:px-3.5"
+          (click)="openPreferences()"
+        />
+        <ui-button
+          color="secondary"
+          size="md"
+          [label]="i18n.t('reject')"
+          rootClass="order-2 min-h-11 justify-center lg:order-0 lg:col-start-3 lg:row-start-1 lg:w-35"
+          (click)="cookieConsent.necessaryOnly()"
+        />
+        <ui-button
+          color="secondary"
+          size="md"
+          [label]="i18n.t('accept')"
+          rootClass="order-2 min-h-11 justify-center lg:order-0 lg:col-start-4 lg:row-start-1 lg:w-35"
+          (click)="cookieConsent.acceptAll()"
+        />
+        <!-- Last in the DOM, so Tab follows what a wide screen draws (below the
+             answers); a phone draws it above them (`order-1`). -->
+        @if (detailsOpen()) {
+          <div
+            [attr.id]="detailsId"
+            class="order-1 col-span-2 flex flex-col gap-1.5 rounded-lg bg-muted px-3 py-2.5 text-[0.8125rem]/[1.1875rem] text-toned lg:order-0 lg:col-span-4 lg:row-start-2 lg:mt-3"
+          >
+            <p>{{ i18n.t('details', { services: tenantStore.optionalServices().join(', ') }) }}</p>
+            <ui-link [to]="localePath('cookies-policy')" rootClass="font-semibold text-accent hover:underline">{{ i18n.t('policy') }}</ui-link>
+          </div>
+        }
+      </section>
+    }
+  }
+  @if (cookieControl.isModalActive()) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-cookie-preferences />
+    }
+  }
+</div>

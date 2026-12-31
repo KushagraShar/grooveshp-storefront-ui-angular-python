@@ -1,0 +1,20 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="search"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail [contained]="true" rootClass="pt-5 lg:pt-10">
+        <ng-template uiSlot="default">
+          <app-page-breadcrumb [items]="[{ label: vm.t('title') }]" />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default">
+      <app-storefront-search />
+    </ng-template>
+  </app-storefront-anchored-page>
+}

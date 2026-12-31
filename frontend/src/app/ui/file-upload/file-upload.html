@@ -1,0 +1,51 @@
+<ng-content select="[uiSlot]" />
+<div [attr.data-slot]="rootAttrs()?.['data-slot'] ?? 'root'" [class]="styles().root({ class: [ui()?.['root'], rootClass()] })">
+  @if (slots()['default']; as own) {
+    <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ open, ui: styles() }" />
+  } @else {
+    <div
+      role="button"
+      data-slot="base"
+      [attr.tabindex]="canPress() ? 0 : -1"
+      [attr.aria-disabled]="field.disabled() || null"
+      [attr.data-dragging]="isDragging()"
+      [class]="styles().base({ class: ui()?.['base'] })"
+      (click)="press()"
+      (keydown.space)="$event.preventDefault()"
+      (keyup.enter)="press()"
+      (keyup.space)="press()"
+      (dragenter)="onDrag($event, 1)"
+      (dragover)="onDrag($event, 0)"
+      (dragleave)="onDrag($event, -1)"
+      (drop)="onDrop($event)"
+    >
+      <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+        <ui-avatar
+          [icon]="icon() ?? icons['upload']"
+          [size]="field.size()"
+          [rootClass]="styles().avatar({ class: ui()?.['avatar'] })"
+          [rootAttrs]="{ 'data-slot': 'avatar' }"
+        />
+        @if (label(); as text) {
+          <div data-slot="label" [class]="styles().label({ class: ui()?.['label'] })">{{ text }}</div>
+        }
+        @if (description(); as text) {
+          <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">{{ text }}</div>
+        }
+      </div>
+    </div>
+  }
+  <input
+    #control
+    uiHiddenInput
+    type="file"
+    [attr.id]="field.id()"
+    [attr.name]="field.name()"
+    [accept]="accept()"
+    [multiple]="multiple() ?? false"
+    [required]="required() ?? false"
+    [disabled]="field.disabled()"
+    [uiAttrs]="controlAttrs()"
+    (change)="take($event)"
+  />
+</div>

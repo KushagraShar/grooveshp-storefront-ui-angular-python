@@ -1,0 +1,18 @@
+<div #rootRef tabindex="-1" class="outline-none">
+  @if (hasMore()) {
+    <div class="mt-8 flex justify-center">
+      <ui-button
+        type="button"
+        color="neutral"
+        variant="outline"
+        size="lg"
+        [label]="i18n.t('button')"
+        [icon]="loading() ? 'i-lucide-refresh-cw' : 'i-lucide-chevron-down'"
+        [ui]="{ leadingIcon: loading() ? 'motion-safe:animate-spin' : '' }"
+        [rootAttrs]="{ 'aria-busy': loading() }"
+        (click)="loaded.emit()"
+      />
+    </div>
+  }
+  <p role="status" class="sr-only">{{ announcement() }}</p>
+</div>

@@ -1,0 +1,19 @@
+<div
+  class="group/moving flex w-full flex-col gap-2"
+  [class]="cx(rootClass())"
+  [attr.data-paused]="paused() || undefined"
+  (focusin)="show($event)"
+  (focusout)="goBack($event)"
+  [uiAttrs]="rootAttrs()"
+>
+  <ng-content />
+  <ui-button
+    [icon]="paused() ? 'i-lucide-play' : 'i-lucide-pause'"
+    [label]="paused() ? i18n.t('elements.resume') : i18n.t('elements.pause')"
+    color="neutral"
+    variant="ghost"
+    size="sm"
+    rootClass="self-end motion-reduce:hidden"
+    (click)="paused.set(!paused())"
+  />
+</div>

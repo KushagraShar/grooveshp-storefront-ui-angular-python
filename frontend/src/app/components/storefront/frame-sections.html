@@ -1,0 +1,17 @@
+@if (state(); as vm) {
+  @if (vm.drawn().length) {
+    <app-storefront-sections-below [awaited]="awaited()">
+      <ng-template uiSlot="default">
+        <!-- Lazy, as the bands' frame is: a page no store saved loads nothing of the sections. -->
+        @if (bands()) {
+          <app-storefront-section-bands [sections]="vm.drawn()" />
+        }
+        @else {
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-page-section-stack [sections]="vm.drawn()" placement="below-content" />
+          }
+        }
+      </ng-template>
+    </app-storefront-sections-below>
+  }
+}

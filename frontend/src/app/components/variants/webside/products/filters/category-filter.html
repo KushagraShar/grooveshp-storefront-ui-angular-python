@@ -1,0 +1,91 @@
+<div class="space-y-4">
+  <!-- Search within categories -->
+  <ui-input
+    icon="i-heroicons-magnifying-glass"
+    [placeholder]="i18n.t('search_categories')"
+    size="sm"
+    [ui]="{ root: 'w-full' }"
+    [rootAttrs]="{ 'aria-label': i18n.t('search_categories') }"
+    [(modelValue)]="searchQuery"
+  >
+    @if (searchQuery()) {
+      <ng-template uiSlot="trailing">
+        <ui-button
+          icon="i-heroicons-x-mark"
+          variant="ghost"
+          size="sm"
+          [rootAttrs]="{ 'aria-label': i18n.t('clear_search') }"
+          (click)="searchQuery.set('')"
+        />
+      </ng-template>
+    }
+  </ui-input>
+  <!-- Category list -->
+  <ui-scroll-area rootClass="max-h-64">
+    <div class="space-y-1 pr-2">
+      <!-- Loading state -->
+      @if (productSearchData.categoriesStatus() === 'pending') {
+        @for (i of countTo(6); track i) {
+          <ui-skeleton rootClass="h-9 rounded-lg" />
+        }
+      }
+      @else if (filteredCategories()?.length) {
+        <!-- Category items -->
+        @for (category of filteredCategories()!; track category.id) {
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            [class]="cx(
+              {
+                'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300': selectedCategories().includes(category.id.toString()),
+                'hover:bg-neutral-100 dark:hover:bg-neutral-800': !isCategoryDisabled(category.id.toString()),
+                'cursor-not-allowed opacity-40': isCategoryDisabled(category.id.toString())
+              }
+            )"
+            [disabled]="isCategoryDisabled(category.id.toString())"
+            [attr.aria-pressed]="selectedCategories().includes(category.id.toString())"
+            (click)="toggleCategory(category.id.toString())"
+          >
+            <span class="flex min-w-0 flex-1 items-center gap-2">
+              <span
+                class="flex size-5 items-center justify-center rounded-[0.25rem] border transition-colors duration-150"
+                [class]="cx(
+                  {
+                    'border-primary-500 bg-primary-500': selectedCategories().includes(category.id.toString()),
+                    'border-neutral-300 dark:border-neutral-600': !selectedCategories().includes(category.id.toString())
+                  }
+                )"
+              >
+                @if (selectedCategories().includes(category.id.toString())) {
+                  <ui-icon [name]="'i-heroicons-check'" rootClass="size-5 text-(--ui-on-primary-500)" />
+                }
+              </span>
+              <span class="truncate">{{ extractTranslated(category, 'name', i18n.locale()) }}</span>
+            </span>
+            @if (productSearchData.categoryFacets()[category.id] !== undefined) {
+              <ui-badge
+                [label]="(productSearchData.categoryFacets()[category.id] ?? 0).toString()"
+                color="neutral"
+                variant="soft"
+                [rootClass]="cx({ 'opacity-50': productSearchData.categoryFacets()[category.id] === 0 })"
+              />
+            }
+            <!-- The button's name is its visible text (WCAG 2.5.3); the unit rides
+                 along, unseen, and a category missing from the facets says its zero. -->
+            <span class="sr-only">{{ productSearchData.categoryFacets()[category.id] === undefined ? '0 ' : '' }}{{ i18n.t('products') }}</span>
+          </button>
+        }
+      }
+      @else {
+        <!-- Empty state -->
+        <div class="py-8 text-center">
+          <ui-icon
+            [name]="'i-heroicons-folder-open'"
+            rootClass="mx-auto size-10 text-neutral-300 dark:text-neutral-600"
+          />
+          <p class="mt-2 text-sm text-neutral-700 dark:text-neutral-300">{{ i18n.t('no_categories') }}</p>
+        </div>
+      }
+    </div>
+  </ui-scroll-area>
+</div>

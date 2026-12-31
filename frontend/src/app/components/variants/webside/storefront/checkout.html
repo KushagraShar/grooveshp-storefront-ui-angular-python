@@ -1,0 +1,241 @@
+@if (state(); as vm) {
+  <!-- Not drawn: the steps are what the eye reads. -->
+  <app-webside-page-title [text]="vm.t('title')" rootClass="sr-only" />
+  @if (vm.deliveryUnavailable()) {
+    <div class="my-6 flex flex-col gap-6">
+      <app-order-awaiting-payment-reminder />
+      <app-checkout-no-delivery />
+    </div>
+  }
+  @else {
+    <div class="flex flex-col gap-8 pt-2 md:pt-4 lg:flex-row">
+      <!-- Main Content -->
+      <div class="flex-1">
+        <app-order-awaiting-payment-reminder rootClass="mb-6" />
+        <!-- Stock Error Alert -->
+        <app-checkout-submit-error
+          [error]="vm.submitError()"
+          [retryWait]="vm.retryWait()"
+          [canRetry]="vm.canRetryOrder()"
+          rootClass="mb-6"
+          (retry)="vm.submitStep()"
+        />
+        @if (vm.stockError()?.show) {
+          <app-webside-checkout-stock-error-alert
+            [stockError]="vm.stockError()!"
+            [canRetry]="vm.canRetryOrder()"
+            (dismiss)="vm.stockError.set(null)"
+            (retry)="vm.submitStep()"
+          />
+        }
+        <!-- Stepper. Header clicks go through ``onStepSelect`` so
+             the per-step Zod schema gates forward jumps the same way
+             the sidebar "Συνέχεια" / "Ολοκλήρωση Παραγγελίας" CTA
+             does, while backward jumps are free. ``[linear]="false"``
+             is required: the linear mode silently swallows clicks
+             on future steps in ``mousedown.left`` before our handler
+             runs, so we keep all the gating server-side. -->
+        <div #stepperRef class="mb-6">
+          <app-steps
+            [modelValue]="vm.currentStep()"
+            [items]="[
+              { title: vm.t('steps.details'), icon: 'i-heroicons-user-circle' },
+              { title: vm.t('steps.delivery'), icon: 'i-heroicons-truck' },
+              { title: vm.t('steps.payment'), icon: 'i-heroicons-credit-card' }
+            ]"
+            [linear]="false"
+            (modelValueChange)="vm.onStepSelect($event)"
+          />
+        </div>
+        <!-- Every order passes the first step: the store's delivery limits
+             and pay ways are stated above its form. -->
+        @if (vm.currentStep() === 0 && !vm.awaitsOnlinePayment()) {
+          <app-checkout-delivery-and-payment rootClass="mb-6" />
+        }
+        <app-error-boundary (errored)="vm.onBoundaryError($event)">
+          <ng-template uiSlot="error" let-error="error" let-clearError="clearError">
+            <ui-alert
+              [title]="vm.t('payment_error_title')"
+              [description]="vm.t('payment_error_description')"
+              color="error"
+              variant="subtle"
+              icon="i-heroicons-exclamation-triangle"
+              [actions]="[
+                {
+                  label: vm.t('retry'),
+                  color: 'neutral',
+                  variant: 'outline',
+                  onClick: () => vm!.handleBoundaryRetry(error, clearError)
+                }
+              ]"
+              rootClass="mb-4"
+            />
+          </ng-template>
+          <ng-template uiSlot="default">
+            <app-chunk-failure-boundary>
+              <!-- Online Payment View (Stripe or Viva Wallet) -->
+              @if (vm.awaitsOnlinePayment() && vm.createdOrder() && vm.paymentProvider()) {
+                <app-webside-checkout-online-payment-view
+                  [order]="vm.createdOrder()!"
+                  [provider]="vm.paymentProvider()!"
+                  (paymentError)="vm.onPaymentError($event)"
+                  (backToForm)="vm.backToForm()"
+                />
+              }
+              @else if (vm.currentStep() === 0) {
+                <!-- Step 0: Personal Info -->
+                <app-webside-checkout-step-personal-info
+                  [schema]="vm.step1Schema"
+                  [countryOptions]="vm.countryOptions()"
+                  [serverErrors]="vm.stepErrors()[CHECKOUT_STEP.details]"
+                  [savedAddresses]="vm.savedAddresses()"
+                  [selectedSavedAddressId]="vm.selectedSavedAddressId()"
+                  [mode]="vm.addressEntryMode()"
+                  [(formState)]="vm.formState"
+                  (next)="vm.nextStep(CHECKOUT_STEP.details)"
+                  (selectSavedAddress)="vm.selectSavedAddress($event)"
+                  (useNewAddress)="vm.useNewAddress()"
+                  (editAddress)="vm.editSelectedAddress()"
+                />
+              }
+              @else if (vm.currentStep() === 1) {
+                <!-- Step 1: Delivery: the method, the point or the address -->
+                <app-webside-checkout-step-shipping
+                  [schema]="vm.step2Schema"
+                  [apiOptions]="vm.shippingOptions()"
+                  [quotedOptions]="vm.quote()?.shippingOptions ?? null"
+                  [quotePending]="vm.quotePending()"
+                  [optionsError]="vm.shippingOptionsError()"
+                  [overWeight]="vm.shippingOverWeight()"
+                  [regionOptions]="vm.regionOptions()"
+                  [retryRegions]="vm.retryRegions()"
+                  [postcodeExample]="vm.postcodeExample()"
+                  [selectedCountry]="vm.selectedCountry()"
+                  [acsEnabled]="vm.acsEnabled()"
+                  [b2bInvoicingEnabled]="vm.b2bInvoicingEnabled()"
+                  [mode]="vm.addressEntryMode()"
+                  [selectedSavedAddressId]="vm.selectedSavedAddressId()"
+                  [serverErrors]="vm.stepErrors()[CHECKOUT_STEP.delivery]"
+                  [(formState)]="vm.formState"
+                  (next)="vm.nextStep(CHECKOUT_STEP.delivery)"
+                  (back)="vm.prevStep()"
+                  (retryOptions)="vm.retryShippingOptions()"
+                />
+              }
+              @else if (vm.currentStep() === 2) {
+                <!-- Step 2: Payment -->
+                <app-webside-checkout-step-payment
+                  [schema]="vm.step3Schema"
+                  [payWayOptions]="vm.quotedPayWayOptions()"
+                  [(formState)]="vm.formState"
+                  (submitted)="vm.onSubmit()"
+                  (back)="vm.prevStep()"
+                />
+              }
+            </app-chunk-failure-boundary>
+          </ng-template>
+        </app-error-boundary>
+      </div>
+      <!-- Sidebar -->
+      <div class="w-full lg:w-[400px]">
+        <div class="lg:sticky lg:top-4">
+          <app-webside-checkout-sidebar
+            [quote]="vm.quote()"
+            [quotedFor]="vm.quotedFor()"
+            [quoteRefusal]="vm.quoteRefusal()"
+            [includeShipping]="vm.currentStep() >= 1"
+            [shippingCountry]="vm.formState.country"
+            [shippingSummary]="vm.shippingSummary()"
+            (retryQuote)="vm.retryQuote()"
+          >
+            <ng-template uiSlot="items">
+              <app-webside-checkout-items />
+            </ng-template>
+            <ng-template uiSlot="offer">
+              <app-checkout-offer
+                [offer]="vm.offer()"
+                [currency]="vm.quote()?.currency"
+                [busy]="vm.offerBusy()"
+                [add]="vm.addOffer"
+              />
+            </ng-template>
+            <ng-template uiSlot="coupon">
+              <app-webside-checkout-coupon-input />
+            </ng-template>
+            <ng-template uiSlot="gift-card">
+              <app-webside-checkout-gift-card-input
+                [appliedCards]="vm.giftCards()"
+                (applied)="vm.onGiftCardApplied($event)"
+                (removed)="vm.onGiftCardRemoved($event)"
+              />
+            </ng-template>
+            <ng-template uiSlot="loyalty">
+              <!-- Loyalty Points Redemption (logged in) -->
+              @if (vm.loggedIn()) {
+                <app-loyalty-redemption
+                  [currency]="vm.cart()?.currency ?? 'EUR'"
+                  [maxDiscountAmount]="vm.quote()?.freeThresholdValue ?? null"
+                  (redeemed)="vm.onLoyaltyRedeemed($event)"
+                  (cleared)="vm.onLoyaltyCleared()"
+                />
+              }
+              @else {
+                <!-- Guest CTA to sign up and earn points -->
+                <app-webside-checkout-guest-loyalty-cta />
+              }
+            </ng-template>
+            <ng-template uiSlot="points-earned">
+              <!-- Loyalty Points Earned Preview -->
+              <app-webside-checkout-points-earned />
+            </ng-template>
+            <ng-template uiSlot="button">
+              @if (vm.showSidebarCta() && vm.currentStep() === 2 && vm.newsletter.available()) {
+                <app-checkout-consent-opt-in
+                  [name]="'newsletter'"
+                  [consent]="vm.newsletter.consent()"
+                  [(modelValue)]="vm.newsletter.wants"
+                />
+              }
+              @if (vm.showSidebarCta() && vm.currentStep() === 2) {
+                <app-legal-guarantee-reminder />
+              }
+              @if (vm.showSidebarCta() && vm.currentStep() === 2) {
+                <app-webside-checkout-terms-notice purchase="order" [changed]="vm.legalTextsChanged()" />
+              }
+              @if (vm.showSidebarCta()) {
+                <ng-template #bodyTemplate>{{ vm.sidebarCtaLabel() }}</ng-template>
+                <ng-container
+                  [uiDynamic]="UiButton"
+                  [uiDynamicProps]="{
+                    ...vm.submitButton(),
+                    size: 'lg',
+                    color: 'success',
+                    block: true,
+                    trailing: true,
+                    icon: vm.sidebarCtaIcon(),
+                    ui: { trailingIcon: ['ms-0', vm.sidebarCtaBusy() && 'animate-spin'] },
+                    'aria-disabled': vm.sidebarCtaHeld(),
+                    'aria-busy': vm.sidebarCtaBusy(),
+                    'aria-describedby': vm.currentStep() === 2 && vm.retryWait() > 0 ? 'checkout-cta-wait' : undefined,
+                    'data-testid': 'checkout-sidebar-cta'
+                  }"
+                  [uiDynamicSlots]="{ default: bodyTemplate }"
+                />
+              }
+              <!-- Place order waits for the earlier order's payment. No live
+                   region: the alert says the wait once, this counts it. -->
+              @if (vm.showSidebarCta() && vm.currentStep() === 2 && vm.retryWait() > 0) {
+                <p id="checkout-cta-wait" data-testid="checkout-cta-wait" class="text-sm text-warning tabular-nums">{{ vm.t('form.submit.error.payment_in_progress_wait', { time: formatCountdown(vm.retryWait()) }) }}</p>
+              }
+              <!-- Why Place order waits; a refusal is said beside the
+                   total above. -->
+              @if (vm.showSidebarCta() && vm.quoteMissing() && !vm.quoteRefusal()) {
+                <p role="status" data-testid="checkout-sidebar-cta-reason" class="text-sm text-warning">{{ vm.t('form.submit.error.quote_unavailable_cta') }}</p>
+              }
+            </ng-template>
+          </app-webside-checkout-sidebar>
+        </div>
+      </div>
+    </div>
+  }
+}

@@ -1,0 +1,15 @@
+<!-- A plain header of its own, with no mobile menu: one that mounts a
+     menu would put the drawer's script in every page's first load. The
+     data-slot attributes are the UI library's, kept so any styling hooks
+     match. -->
+<header
+  data-slot="root"
+  [attr.data-scrolls-away]="scrollsAway() ? '' : undefined"
+  [class]="cx(scrollsAway() ? 'relative' : 'sticky top-0', BAR)"
+>
+  <div data-slot="container" class="mx-auto flex size-full max-w-full items-center justify-between gap-3 px-0">
+    <div data-slot="center" class="flex w-full">
+      <ng-content />
+    </div>
+  </div>
+</header>

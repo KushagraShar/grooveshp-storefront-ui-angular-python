@@ -1,0 +1,15 @@
+<div class="space-y-4">
+  <dl class="space-y-1 text-sm">
+    <div class="flex justify-between gap-4">
+      <dt class="text-muted">{{ i18n.t('amount') }}</dt>
+      <dd class="font-semibold">{{ nuxtApp.$i18n.n(amount(), 'currency') }}</dd>
+    </div>
+    @if (recipientEmail()) {
+      <div class="flex justify-between gap-4">
+        <dt class="text-muted">{{ i18n.t('recipient') }}</dt>
+        <dd class="min-w-0 text-end wrap-anywhere">{{ recipientEmail() }}</dd>
+      </div>
+    }
+  </dl>
+  <app-webside-checkout-terms-notice purchase="gift_card" [changed]="changed()" />
+</div>

@@ -1,0 +1,36 @@
+<ng-content select="[uiSlot]" />
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  @if (percent() !== undefined && (status() || slots()['status'])) {
+    <div data-slot="status" [class]="styles().status({ class: ui()?.['status'] })" [style.--percent]="percent() + '%'">
+      @if (slots()['status']; as own) {
+        <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ percent: percent() }" />
+      } @else {
+        {{ percent() }}%
+      }
+    </div>
+  }
+
+  <div data-slot="base" [class]="styles().base({ class: ui()?.['base'] })" style="transform: translateZ(0)" [uiAttrs]="barAttrs()">
+    <div
+      data-slot="indicator"
+      [class]="styles().indicator({ class: ui()?.['indicator'] })"
+      [style.transform]="shift()"
+      [style.background-color]="customColor()"
+      [uiAttrs]="indicatorAttrs()"
+    ></div>
+  </div>
+
+  @if (steps(); as steps) {
+    <div data-slot="steps" [class]="styles().steps({ class: ui()?.['steps'] })" [style.color]="customColor()">
+      @for (step of steps; track $index) {
+        <div data-slot="step" [class]="styles().step({ class: ui()?.['step'], step: stepVariant($index) })">
+          @if (slots()['step-' + $index]; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ step }" />
+          } @else {
+            {{ step }}
+          }
+        </div>
+      }
+    </div>
+  }
+</ui-primitive>

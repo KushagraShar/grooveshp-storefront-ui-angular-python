@@ -1,0 +1,25 @@
+<nav [attr.aria-label]="i18n.t('label', { series: series().name })" class="relative text-sm" [class]="cx(rootClass())">
+  <p class="font-semibold wrap-anywhere">{{ i18n.t('part', { position: series().position, total: series().total, series: series().name }) }}</p>
+  <ul class="flex flex-wrap gap-x-5">
+    @if (series().previous) {
+      <li>
+        <a [uiLinkTo]="series().previous!.to" [class]="LINK">
+          <ui-icon [name]="'i-lucide-arrow-left'" rootClass="size-4 shrink-0" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+          <span>{{ i18n.t('previous') }}<span class="sr-only">: {{ series().previous!.title }}</span></span>
+        </a>
+      </li>
+    }
+    @if (series().next) {
+      <li>
+        <a [uiLinkTo]="series().next!.to" [class]="LINK">
+          <span>{{ i18n.t('next') }}<span class="sr-only">: {{ series().next!.title }}</span></span>
+          <ui-icon
+            [name]="'i-lucide-arrow-right'"
+            rootClass="size-4 shrink-0"
+            [rootAttrs]="{ 'aria-hidden': 'true' }"
+          />
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

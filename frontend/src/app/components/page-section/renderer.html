@@ -1,0 +1,34 @@
+@if (vm(); as vm) {
+  <!-- No wrapper element: the section component owns its own root.
+       A <section> here always rendered once the component RESOLVED,
+       whether or not that component rendered anything — so an empty
+       band (recently_viewed with no history, i.e. every first-time
+       visitor) became a real grid item on the homepage and contributed
+       a full gap of blank space. Components that render nothing produce
+       a comment node instead, which is what the pre-builder pages did.
+       The wrapper carried no classes and nothing styles it. The canvas
+       wrapper below is `display: contents` and exists only there. -->
+  @if (vm.component() && vm.onCanvas) {
+    <div [uiAttrs]="vm.canvasMark" class="contents">
+      <app-page-section-boundary [component]="vm.component()!" [section]="section()">
+        <ng-template uiSlot="error">
+          <app-page-section-failed-note />
+        </ng-template>
+      </app-page-section-boundary>
+    </div>
+  }
+  @else if (vm.component() && vm.target()) {
+    <div [attr.id]="vm.target()!" #boxRef class="scroll-mt-24 empty:hidden">
+      <ng-container
+        [uiDynamic]="vm.anchor() ? vm.Body : vm.Boundary"
+        [uiDynamicProps]="{ component: vm.component()!, section: section() }"
+      />
+    </div>
+  }
+  @else if (vm.component() && vm.anchor()) {
+    <app-page-section-body [component]="vm.component()!" [section]="section()" />
+  }
+  @else if (vm.component()) {
+    <app-page-section-boundary [component]="vm.component()!" [section]="section()" />
+  }
+}

@@ -1,0 +1,8 @@
+[
+  "app.ts",
+  "error.ts",
+  "error.html",
+  "plugins/ssr-width.ts",
+  "composables/use-device.ts",
+  "composables/use-store-i18n.ts"
+]

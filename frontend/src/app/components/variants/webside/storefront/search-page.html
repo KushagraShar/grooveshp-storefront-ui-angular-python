@@ -1,0 +1,13 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="search"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <app-webside-storefront-search />
+    </ng-template>
+  </app-storefront-anchored-page>
+}

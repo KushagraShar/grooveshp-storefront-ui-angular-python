@@ -1,0 +1,55 @@
+@if (contactMethods.hasAny()) {
+  <section [attr.aria-label]="i18n.t('title')" class="rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6">
+    <ul class="flex flex-col gap-4">
+      @if (contactMethods.phone()) {
+        <li class="flex items-center gap-4">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-elevated">
+            <ui-icon
+              [name]="'i-lucide-smartphone'"
+              rootClass="size-5 text-highlighted"
+              [rootAttrs]="{ 'aria-hidden': 'true' }"
+            />
+          </span>
+          <div class="flex min-w-0 flex-col">
+            <a [attr.href]="`tel:${contactMethods.phone()}`" class="font-semibold text-highlighted hover:underline">{{ contactMethods.phone() }}</a>
+            @if (contactMethods.todayHours()) {
+              <span class="text-sm text-toned">{{ i18n.t('today', { opens: contactMethods.todayHours()!.opens, closes: contactMethods.todayHours()!.closes }) }}</span>
+            }
+          </div>
+        </li>
+      }
+      @if (contactMethods.email()) {
+        <li class="flex items-center gap-4">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-elevated">
+            <ui-icon
+              [name]="'i-lucide-mail'"
+              rootClass="size-5 text-highlighted"
+              [rootAttrs]="{ 'aria-hidden': 'true' }"
+            />
+          </span>
+          <a
+            [attr.href]="`mailto:${contactMethods.email()}`"
+            class="min-w-0 font-semibold break-all text-highlighted hover:underline"
+          >{{ contactMethods.email() }}</a>
+        </li>
+      }
+      @for (place of contactMethods.places(); track place.key) {
+        <li class="flex items-center gap-4">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-elevated">
+            <ui-icon
+              [name]="'i-lucide-map-pin'"
+              rootClass="size-5 text-highlighted"
+              [rootAttrs]="{ 'aria-hidden': 'true' }"
+            />
+          </span>
+          <div class="flex min-w-0 flex-col">
+            <span class="font-semibold text-highlighted">{{ place.title }}</span>
+            @if (place.detail) {
+              <span class="text-sm text-toned">{{ place.detail }}</span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

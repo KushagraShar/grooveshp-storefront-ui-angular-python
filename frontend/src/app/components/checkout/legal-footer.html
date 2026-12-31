@@ -1,0 +1,30 @@
+<footer class="border-t border-default">
+  <ui-container>
+    <ul class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 py-5 text-sm text-toned">
+      @for (link of links(); track link.to) {
+        <li>
+          <ui-link [to]="link.to" rootClass="hover:text-highlighted">{{ link.label }}</ui-link>
+        </li>
+      }
+      <li>
+        <app-withdrawal-link rootClass="hover:text-highlighted" target="_blank" />
+      </li>
+      @if (tenantStore.hasOptionalServices()) {
+        <li>
+          <app-cookie-settings-button rootClass="hover:text-highlighted" />
+        </li>
+      }
+      @if (phone()) {
+        <li>
+          <ui-link [to]="`tel:${phone()!.replace(/\s+/g, '')}`" rootClass="hover:text-highlighted">{{ i18n.t('help', { phone: phone()! }) }}</ui-link>
+        </li>
+      }
+      @if (email()) {
+        <li>
+          <ui-link [to]="`mailto:${email()!}`" rootClass="hover:text-highlighted">{{ email()! }}</ui-link>
+        </li>
+      }
+    </ul>
+    <app-merchant-identity rootClass="pb-5 text-center text-xs text-muted *:[strong]:justify-center" />
+  </ui-container>
+</footer>

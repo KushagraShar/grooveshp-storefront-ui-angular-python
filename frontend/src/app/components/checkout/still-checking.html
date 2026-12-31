@@ -1,0 +1,18 @@
+<app-checkout-notice
+  icon="i-lucide-clock"
+  [title]="i18n.t('title')"
+  [lead]="i18n.t('lead')"
+  [rootClass]="rootClass()"
+  [rootAttrs]="rootAttrs()"
+>
+  @if (again()) {
+    <ui-button
+      [label]="i18n.t('again')"
+      [to]="again()!"
+      [external]="true"
+      icon="i-lucide-refresh-cw"
+      color="neutral"
+      size="lg"
+    />
+  }
+</app-checkout-notice>

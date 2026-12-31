@@ -1,0 +1,48 @@
+<li
+  class="flex gap-3 border-t border-default py-3 first:border-t-0"
+  [class]="offer().price === null ? 'items-center' : 'items-start'"
+>
+  @if (offer().code) {
+    <ui-badge [label]="i18n.t('code')" color="neutral" rootClass="shrink-0 bg-volt text-on-volt" />
+  }
+  @else {
+    <ui-badge [label]="i18n.t('automatic')" color="success" variant="soft" rootClass="shrink-0" />
+  }
+  <div class="flex min-w-0 flex-1 flex-col">
+    @if (offer().code) {
+      <code class="font-mono text-[0.8125rem] font-bold text-highlighted">{{ title() }}</code>
+    }
+    @else {
+      <span class="text-[0.8125rem] font-bold text-highlighted">{{ title() }}</span>
+    }
+    @if (detail()) {
+      <span class="text-[0.8125rem] text-muted">{{ detail() }}</span>
+    }
+    @if (offer().price !== null) {
+      <app-product-offer-price
+        [offer]="offer()"
+        [price]="offer().price!"
+        rootClass="font-mono text-base tabular-nums"
+      />
+    }
+  </div>
+  <!-- Once mounted, not just when `isSupported`: that is FALSE during
+       SSR and true the moment the browser evaluates it, so the button
+       appeared out of nowhere during hydration on every page carrying
+       a coupon code. -->
+  @if (offer().code) {
+    @if (mounted()) {
+      @if (clipboardSupported()) {
+        <ui-button
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          [square]="true"
+          icon="i-lucide-copy"
+          [rootAttrs]="{ 'aria-label': i18n.t('copy', { code: offer().code! }) }"
+          (click)="copied.emit(offer().code!)"
+        />
+      }
+    }
+  }
+</li>

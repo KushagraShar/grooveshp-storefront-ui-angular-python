@@ -1,0 +1,37 @@
+@if (chips().length) {
+  <nav [attr.aria-label]="i18n.t('label')">
+    <!-- One row that scrolls sideways on a phone, bleeding to the screen
+         edge; wrapped lines on a wide screen. -->
+    <ul
+      class="-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+    >
+      @if (back()) {
+        <li class="shrink-0">
+          <ui-button
+            [to]="localePath(pathLocation(back()!.to))"
+            color="neutral"
+            variant="subtle"
+            icon="i-lucide-arrow-left"
+            size="sm"
+            rootClass="max-sm:min-h-11"
+            [rootAttrs]="{ 'aria-label': i18n.t('back_to', { name: back()!.label }) }"
+          >{{ back()!.label }}</ui-button>
+        </li>
+      }
+      @for (chip of chips(); track chip.key) {
+        <li class="shrink-0">
+          <ui-button
+            [to]="localePath(pathLocation(chip.to))"
+            [color]="chip.current ? 'primary' : 'neutral'"
+            [variant]="chip.current ? 'solid' : 'outline'"
+            size="sm"
+            rootClass="max-sm:min-h-11"
+            [rootAttrs]="{ 'aria-current': chip.current ? 'page' : undefined }"
+          >{{ chip.label }} @if (chip.count !== null) {
+              <span class="font-mono text-xs opacity-70">{{ chip.count }}</span>
+            }</ui-button>
+        </li>
+      }
+    </ul>
+  </nav>
+}

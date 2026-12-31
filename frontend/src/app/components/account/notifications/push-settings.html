@@ -1,0 +1,90 @@
+@if (webPush.state() !== 'unavailable') {
+  <ui-card as="section" [rootAttrs]="{ 'aria-labelledby': titleId }">
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1">
+        <h2 [attr.id]="titleId" class="font-semibold text-highlighted">{{ i18n.t('title') }}</h2>
+        <p class="text-sm text-toned">{{ i18n.t('lead') }}</p>
+      </div>
+      @if (switchable()) {
+        <ui-switch
+          [modelValue]="webPush.state() === 'on'"
+          [loading]="webPush.state() === 'busy'"
+          [disabled]="webPush.state() === 'busy'"
+          [label]="i18n.t('switch')"
+          color="neutral"
+          (modelValueChange)="toggle($event)"
+        />
+      }
+      @else if (webPush.state() === 'homeScreen') {
+        <div class="flex flex-col gap-2 text-sm">
+          <p>{{ i18n.t('home_screen.lead') }}</p>
+          <ol class="list-decimal ps-5">
+            <li>{{ i18n.t('home_screen.share') }}</li>
+            <li>{{ i18n.t('home_screen.add') }}</li>
+            <li>{{ i18n.t('home_screen.open') }}</li>
+          </ol>
+        </div>
+      }
+      @else {
+        <p class="text-sm">{{ i18n.t('refused') }}</p>
+      }
+      @if (webPush.devices()?.length) {
+        <div class="flex flex-col gap-2 border-t border-default pt-4">
+          <h3 class="text-sm font-semibold text-highlighted">{{ i18n.t('devices.title') }}</h3>
+          <ul class="flex flex-col divide-y divide-default">
+            @for (device of webPush.devices()!; track device.id) {
+              <li class="flex items-center justify-between gap-3 py-2">
+                <div class="min-w-0 text-sm">
+                  <p class="flex flex-wrap items-center gap-2 text-highlighted">
+                    <span>{{ nameOf(device) }}</span>
+                    @if (device.current) {
+                      <ui-badge [label]="i18n.t('devices.current')" color="neutral" variant="subtle" size="sm" />
+                    }
+                  </p>
+                  <p class="text-muted">
+                    @if (device.lastDelivered) {{{ i18n.t('devices.last') }} <app-shop-time
+                      [datetime]="device.lastDelivered"
+                      [locale]="i18n.locale()"
+                      day="numeric"
+                      month="short"
+                      hour="2-digit"
+                      minute="2-digit"
+                    />}
+                    @else {{{ i18n.t('devices.never') }}}
+                  </p>
+                </div>
+                <ui-button
+                  [label]="i18n.t('devices.remove')"
+                  [loading]="removing() === device.id"
+                  [disabled]="removing() !== null"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  [rootAttrs]="{
+                    'aria-label': i18n.t(
+                      device.current ? 'devices.remove_current' : 'devices.remove_named',
+                      { device: nameOf(device) }
+                    )
+                  }"
+                  (click)="removeDevice(device)"
+                />
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      @else if (webPush.devicesFailed()) {
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <p>{{ i18n.t('devices.failed') }}</p>
+          <ui-button
+            [label]="i18n.t('devices.retry')"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            (click)="webPush.loadDevices()"
+          />
+        </div>
+      }
+    </div>
+  </ui-card>
+}

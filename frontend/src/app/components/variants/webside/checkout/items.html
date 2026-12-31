@@ -1,0 +1,57 @@
+@if (cartStore.getCartItems()?.length) {
+  <div class="max-h-48 space-y-2 overflow-auto pr-1">
+    <div class="sr-only items-center justify-center">
+      <h3 class="text-base font-bold text-primary-950 dark:text-primary-50">{{ i18n.t('items') }}</h3>
+    </div>
+    @for (item of cartStore.getCartItems(); track item.id) {
+      <div class="flex items-center gap-3">
+        <app-anchor
+          [to]="{ path: urls.productUrl(item.product.id, item.product.slug) }"
+          rootClass="shrink-0 basis-12"
+          [rootAttrs]="{ title: extractTranslated(item.product, 'name', i18n.locale()) }"
+        >
+          <ng-template uiSlot="default">
+            <div class="relative size-12 overflow-hidden rounded-md bg-white dark:bg-primary-900">
+              <app-img-with-fallback
+                [width]="48"
+                [height]="48"
+                fit="contain"
+                [background]="'transparent'"
+                [src]="item.product.mainImagePath"
+                densities="x1"
+                rootClass="size-full bg-transparent object-contain"
+                [rootAttrs]="{ loading: 'lazy', alt: extractTranslated(item.product, 'name', i18n.locale()) }"
+              />
+              <span
+                class="absolute right-0 bottom-0 rounded-tl-md bg-primary-950/80 px-1 text-[10px] font-semibold text-white"
+              >×{{ item.quantity }}</span>
+            </div>
+          </ng-template>
+        </app-anchor>
+        <div class="min-w-0 flex-1">
+          <app-anchor
+            [to]="{ path: urls.productUrl(item.product.id, item.product.slug) }"
+            [rootAttrs]="{ title: extractTranslated(item.product, 'name', i18n.locale()) }"
+          >
+            <ng-template uiSlot="default">
+              <span class="line-clamp-2 text-sm font-semibold text-primary-950 dark:text-primary-50">{{ extractTranslated(item.product, 'name', i18n.locale()) }}</span>
+            </ng-template>
+          </app-anchor>
+          @if (item.finalPrice) {
+            <p class="text-xs text-muted">{{ item.quantity }} × {{ nuxtApp.$i18n.n(item.finalPrice, 'currency') }}</p>
+          }
+          @if (item.pricePerUnit) {
+            <app-product-price-per-unit
+              [amount]="item.pricePerUnit.amount"
+              [per]="item.pricePerUnit.per"
+              rootClass="text-sm text-primary-950 dark:text-primary-50"
+            />
+          }
+        </div>
+        @if (item.finalPrice) {
+          <span class="shrink-0 text-sm font-semibold text-primary-950 dark:text-primary-50">{{ nuxtApp.$i18n.n(item.finalPrice * (item.quantity || 1), 'currency') }}</span>
+        }
+      </div>
+    }
+  </div>
+}

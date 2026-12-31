@@ -1,0 +1,30 @@
+<app-form-picker
+  [label]="label()"
+  [items]="items()"
+  [placeholder]="placeholder()"
+  [disabled]="disabled() || !!retry()"
+  name=""
+  [icon]="icon()"
+  [size]="size()"
+  [color]="color()"
+  [rootClass]="rootClass()"
+  [rootAttrs]="rootAttrs()"
+  [(modelValue)]="modelValue"
+/>
+<!-- SelectMenu's search input cannot receive address autofill. Keep one
+     named native control bound to the same alpha for the browser. -->
+<app-region-picker-autofill [items]="items()" [disabled]="disabled() || !!retry()" [(modelValue)]="modelValue" />
+@if (retry()) {
+  <div role="alert" class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+    <span class="text-error">{{ i18n.t('failed') }}</span>
+    <ui-button
+      [label]="i18n.t('retry')"
+      icon="i-lucide-refresh-cw"
+      color="neutral"
+      variant="outline"
+      size="sm"
+      [loadingAuto]="true"
+      (click)="retry()!()"
+    />
+  </div>
+}

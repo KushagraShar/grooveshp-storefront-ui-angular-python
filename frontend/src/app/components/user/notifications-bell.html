@@ -1,0 +1,88 @@
+<!-- The unread dot is the accent, ringed in the header's ground so it
+     reads as cut out of the bell. -->
+<ui-chip
+  size="lg"
+  color="secondary"
+  [show]="notificationsBell.show()"
+  [inset]="true"
+  [ui]="{ base: 'top-2.5 right-2.5 ring-2 ring-(--ui-bg-muted)' }"
+  [rootClass]="rootClass()"
+>
+  <ui-popover [content]="{ align: 'end', sideOffset: 8 }" [ui]="POPOVER_UI" [(open)]="open">
+    <ng-template uiSlot="content">
+      <div class="flex flex-col">
+        <div class="flex items-center justify-between gap-3 border-b border-default px-4 py-3">
+          <h2 class="font-semibold text-highlighted">{{ i18n.t('title') }}</h2>
+          @if (notificationsBell.show()) {
+            <ui-button
+              [label]="i18n.t('mark_all_read')"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              (click)="notificationsBell.onMarkAllRead()"
+            />
+          }
+        </div>
+        @if (!notificationsBell.pending() && notificationsBell.userNotifications().length) {
+          <ul class="max-h-[min(60vh,26rem)] overflow-y-auto overscroll-contain">
+            @for (row of notificationsBell.userNotifications(); track row.id) {
+              <li class="border-b border-default last:border-b-0">
+                <button
+                  [attr.id]="String(row.id)"
+                  type="button"
+                  class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-elevated"
+                  [class]="row.seen ? '' : 'bg-(--ui-secondary-soft)'"
+                  (click)="notificationsBell.onNotificationClick(row.id, row.notification?.link)"
+                >
+                  <span
+                    class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-elevated text-highlighted"
+                  >
+                    <ui-icon
+                      [name]="notificationCategoryIcon(row.notification?.category)"
+                      rootClass="size-5"
+                      [rootAttrs]="{ 'aria-hidden': 'true' }"
+                    />
+                  </span>
+                  <span class="grid min-w-0 flex-1 gap-0.5">
+                    <span class="truncate text-sm font-semibold text-highlighted">{{ extractTranslated(row.notification, 'title', i18n.locale()) }}</span>
+                    <app-shop-time
+                      [datetime]="row.createdAt"
+                      [locale]="i18n.locale()"
+                      [relative]="true"
+                      numeric="auto"
+                      rootClass="text-xs text-toned"
+                    />
+                  </span>
+                  @if (!row.seen) {
+                    <span class="size-2 shrink-0 rounded-full bg-secondary">
+                      <span class="sr-only">{{ i18n.t('unread') }}</span>
+                    </span>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        @else if (!notificationsBell.pending()) {
+          <div class="grid justify-items-center gap-2 px-4 py-8">
+            <ui-icon [name]="'i-lucide-bell-off'" rootClass="size-8 text-muted" />
+            <p class="text-center text-sm text-toned">{{ i18n.t('no_notifications') }}</p>
+          </div>
+        }
+        <a
+          [uiLinkTo]="localePath('account-notifications')"
+          class="block border-t border-default px-4 py-3 text-center text-sm font-medium text-accent hover:bg-elevated"
+          (click)="open.set(false)"
+        >{{ i18n.t('view_all') }}</a>
+      </div>
+    </ng-template>
+    <ui-button
+      color="neutral"
+      type="button"
+      variant="ghost"
+      [square]="true"
+      icon="i-lucide-bell"
+      [rootAttrs]="{ 'aria-label': i18n.t('title'), title: i18n.t('title') }"
+    />
+  </ui-popover>
+</ui-chip>

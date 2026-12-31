@@ -1,0 +1,118 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-account-page-header [title]="vm.t('title')">
+      @if (vm.reviews()?.count) {
+        <ng-template uiSlot="actions">
+          <ui-select
+            [items]="vm.orderingItems()"
+            size="lg"
+            rootClass="h-11 w-full sm:w-48"
+            [rootAttrs]="{ 'aria-label': vm.t('ordering.label') }"
+            [(modelValue)]="vm.orderingModel"
+          />
+        </ng-template>
+      }
+    </app-account-page-header>
+    @if (vm.status() === 'pending' && !vm.reviews()) {
+      <div class="flex flex-col gap-3" aria-hidden="true">
+        @for (index of countTo(3); track index) {
+          <ui-skeleton rootClass="h-24 w-full rounded-md" />
+        }
+      </div>
+    }
+    @else if (vm.status() === 'error') {
+      <app-account-load-error [message]="vm.t('list_error')" (retry)="vm.refresh()" />
+    }
+    @else if (vm.reviews()?.results.length) {
+      <ul class="flex flex-col gap-3">
+        @for (review of vm.reviews()!.results; track review.id) {
+          <li class="flex flex-wrap gap-3 rounded-md bg-default p-4 ring ring-default sm:gap-4 sm:p-5">
+            <span class="size-14 shrink-0 overflow-hidden rounded-sm bg-elevated">
+              <app-img-with-fallback
+                [src]="review.product.mainImagePath"
+                [width]="112"
+                [height]="112"
+                fit="cover"
+                rootClass="size-full object-cover"
+                [rootAttrs]="{ alt: '', loading: 'lazy' }"
+              />
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+              <ui-link
+                [to]="vm.productUrl(review.product.id, review.product.slug)"
+                rootClass="font-semibold text-highlighted hover:underline"
+              >{{ vm.productName(review) }}</ui-link>
+              <div class="flex flex-wrap items-center gap-2">
+                <app-product-reviews-stars [rate]="review.rate" />
+                <app-product-reviews-status-badge [status]="review.status" />
+              </div>
+              <p class="text-sm wrap-anywhere text-toned">{{ extractTranslated(review, 'comment', vm.locale()) }}</p>
+            </div>
+            <!-- Busy, never disabled: a disabled button loses the focus, and the
+                 sheet gives it back to what had it as it opened. -->
+            <ui-button
+              [icon]="vm.loadingEdit() === review.id ? 'i-lucide-loader-circle' : 'i-lucide-pencil'"
+              [ui]="{ leadingIcon: vm.loadingEdit() === review.id ? 'animate-spin' : '' }"
+              color="neutral"
+              variant="outline"
+              [square]="true"
+              rootClass="size-11 shrink-0 justify-center self-start"
+              [rootAttrs]="{
+                'aria-label': vm.t('edit_named', { name: vm.productName(review) }),
+                'aria-busy': vm.loadingEdit() === review.id
+              }"
+              (click)="vm.edit(review)"
+            />
+            <!-- A line of its own: beside the picture and the button a phone
+                 leaves it half the card. From `sm` up it starts where the
+                 comment does. -->
+            @if (review.answer) {
+              <div class="w-full sm:ps-18">
+                <app-product-reviews-answer [answer]="review.answer" />
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @else {
+      <div class="flex flex-col items-start gap-2 rounded-md bg-default p-6 ring ring-default">
+        <p class="font-semibold text-highlighted">{{ vm.t('empty.title') }}</p>
+        <p class="text-toned">{{ vm.t('empty.description') }}</p>
+        <ui-button
+          [label]="vm.t('empty.browse')"
+          [to]="vm.localePath('products')"
+          color="neutral"
+          variant="outline"
+          rootClass="mt-2 min-h-11"
+        />
+      </div>
+    }
+    @if (vm.reviews() && vm.reviews()!.count > PAGE_SIZE) {
+      <ui-pagination
+        [page]="vm.page()"
+        [total]="vm.reviews()!.count"
+        [itemsPerPage]="PAGE_SIZE"
+        [to]="vm.pageLink"
+        rootClass="self-center"
+      />
+    }
+    <!-- A sheet per review: one kept for the next would open on the stars
+         and the words of the last. -->
+    @if (vm.editing()) {
+      @for (key of [vm.editing()!.id]; track key) {
+        @defer (on immediate; hydrate on interaction; hydrate when true) {
+          <app-product-review
+            [userProductReview]="vm.editing()!"
+            [userHadReviewed]="true"
+            [product]="vm.editing()!.product"
+            [productName]="extractTranslated(vm.editing()!.product, 'name', vm.locale()) ?? ''"
+            [(open)]="vm.editOpen"
+            (updateExistingReview)="vm.onChanged()"
+            (deleteExistingReview)="vm.onChanged()"
+          />
+        }
+      }
+    }
+  </div>
+}

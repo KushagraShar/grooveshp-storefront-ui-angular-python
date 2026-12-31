@@ -1,0 +1,8 @@
+::ng-deep .builder-drag-slot {
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-bg-accented);
+}
+
+::ng-deep .builder-drag-slot > * {
+  visibility: hidden;
+}

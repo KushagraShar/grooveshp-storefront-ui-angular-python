@@ -1,0 +1,178 @@
+<div class="flex min-h-[calc(100dvh-200px)] flex-col" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+  <div class="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-elevated/50">
+    <ui-container rootClass="py-4 lg:py-8">
+      <app-page-trail>
+        <ng-template uiSlot="default">
+          <app-webside-storefront-search-trail rootClass="mb-6" />
+        </ng-template>
+      </app-page-trail>
+      <div class="mb-6">
+        @if (pageAnchor.heading()) {
+          <ui-primitive
+            [as]="pageAnchor.heading()!"
+            rootClass="mb-4 text-4xl font-bold text-gray-900 dark:text-gray-100"
+          >{{ i18n.t('page.title') }}</ui-primitive>
+        }
+        <div class="relative">
+          <ui-input
+            #fieldRef
+            icon="i-heroicons-magnifying-glass"
+            size="xl"
+            [placeholder]="i18n.t('page.search_placeholder')"
+            [autofocus]="true"
+            [ui]="{ root: 'w-full' }"
+            rootClass="w-full"
+            [(modelValue)]="searchPage.draft"
+            (modelValueChange)="searchPage.commitDraft()"
+          >
+            <ng-template uiSlot="trailing">
+              <div class="flex items-center gap-2">
+                @if (!searchPage.draft()) {
+                  <ui-kbd value="/" size="sm" />
+                }
+                @else {
+                  <ui-button
+                    icon="i-heroicons-x-mark"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    [rootAttrs]="{ 'aria-label': i18n.t('page.shortcuts.clear_search') }"
+                    (click)="searchPage.search('')"
+                  />
+                }
+              </div>
+            </ng-template>
+          </ui-input>
+        </div>
+      </div>
+      @if (searchPage.hasQuery()) {
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-200">
+            <ui-icon [name]="'i-heroicons-information-circle'" rootClass="size-4 text-info" />
+            <span>{{ i18n.t('page.results_count', { count: searchPage.openCount(), query: searchPage.query() }) }}</span>
+            @if (searchPage.relaxedQuery()) {
+              <span class="text-warning" role="status">{{ i18n.t('page.relaxed_notice', { query: searchPage.relaxedQuery()! }) }}</span>
+            }
+          </div>
+          <div class="flex items-center gap-4">
+            <ui-tabs
+              [modelValue]="searchPage.tab()"
+              [items]="tabItems()"
+              color="neutral"
+              (modelValueChange)="searchPage.selectTab($event)"
+            >
+              <ng-template uiSlot="default" let-item="item">
+                <div class="flex cursor-pointer items-center gap-2">
+                  <span>{{ item.label }}</span>
+                </div>
+              </ng-template>
+            </ui-tabs>
+          </div>
+        </div>
+      }
+    </ui-container>
+  </div>
+  <ui-container rootClass="flex-1 py-8">
+    @if (searchPage.pending() && searchPage.openResults().length === 0) {
+      <div class="space-y-4">
+        @for (i of countTo(6); track i) {
+          <ui-card rootClass="overflow-hidden">
+            <div class="flex gap-4">
+              <ui-skeleton rootClass="size-32 shrink-0 rounded-lg" />
+              <div class="flex-1 space-y-3">
+                <ui-skeleton rootClass="h-7 w-3/4" />
+                <ui-skeleton rootClass="h-4 w-full" />
+                <ui-skeleton rootClass="h-4 w-5/6" />
+                <div class="flex items-center gap-2">
+                  <ui-skeleton rootClass="h-5 w-20" />
+                  <ui-skeleton rootClass="h-5 w-24" />
+                </div>
+              </div>
+            </div>
+          </ui-card>
+        }
+      </div>
+    }
+    @else if (!searchPage.hasQuery()) {
+      <div class="flex min-h-[400px] flex-col items-center justify-center py-16 text-center">
+        <div class="mb-6 flex size-24 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+          <ui-icon [name]="'i-heroicons-magnifying-glass'" rootClass="size-12 text-gray-400 dark:text-gray-600" />
+        </div>
+        <h2 class="mb-2 text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ i18n.t('page.empty.title') }}</h2>
+        <p class="mb-6 max-w-md text-gray-600 dark:text-gray-200">{{ i18n.t('page.empty.description') }}</p>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          @for (shortcut of shortcuts(); track shortcut.key) {
+            <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-500">
+              <ui-kbd [value]="shortcut.key" />
+              <span>{{ shortcut.description }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+    @else if (searchPage.emptyTab()) {
+      <!-- The open tab has nothing but the other has: say which, and open it. -->
+      <div class="flex flex-col items-center justify-center gap-4 py-16 text-center">
+        <h2 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ searchPage.tab() === 'products' ? i18n.t('page.open_empty.products') : i18n.t('page.open_empty.guides') }}</h2>
+        <ui-button
+          color="neutral"
+          trailingIcon="i-heroicons-arrow-right"
+          (click)="searchPage.selectTab(searchPage.otherTab())"
+        >{{ searchPage.otherTab() === 'guides' ? i18n.t('page.open_empty.show_guides', { count: searchPage.guideCount() }, searchPage.guideCount()) : i18n.t('page.open_empty.show_products', { count: searchPage.productCount() }, searchPage.productCount()) }}</ui-button>
+      </div>
+    }
+    @else if (searchPage.emptyPage()) {
+      <!-- The open tab has results, none on this page (an old or edited link). -->
+      <div class="flex flex-col items-center justify-center gap-4 py-16 text-center">
+        <h2 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ i18n.t('page.empty_page.title') }}</h2>
+        <ui-button color="neutral" icon="i-heroicons-arrow-left" [to]="searchPage.pageLink(1)">{{ i18n.t('page.empty_page.first') }}</ui-button>
+      </div>
+    }
+    @else if (searchPage.noResults() && !searchPage.pending()) {
+      <div class="flex min-h-[400px] flex-col items-center justify-center py-16 text-center">
+        <div class="mb-6 flex size-24 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/20">
+          <ui-icon [name]="'i-heroicons-magnifying-glass-minus'" rootClass="size-12 text-red-400 dark:text-red-600" />
+        </div>
+        <h2 class="mb-2 text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ i18n.t('page.no_results.title') }}</h2>
+        <p class="mb-6 max-w-md text-gray-600 dark:text-gray-200">{{ i18n.t('page.no_results.description', { query: searchPage.query() }) }}</p>
+        <ui-button icon="i-heroicons-arrow-path" color="neutral" (click)="searchPage.search('')">{{ i18n.t('page.no_results.clear_search') }}</ui-button>
+      </div>
+    }
+    @else {
+      <div class="space-y-6">
+        <div #listElementRef class="space-y-4">
+          @for (result of searchPage.openResults(); track `${result.contentType}-${result.id}`; let index = $index) {
+            <ui-card
+              [ui]="{ body: 'p-2 sm:p-4 dark:bg-elevated/50' }"
+              rootClass="cursor-pointer overflow-hidden transition-all hover:shadow-lg hover:ring-2 hover:ring-primary-500 dark:hover:ring-primary-400"
+            >
+              <app-webside-search-result [result]="result" (clicked)="onResultClick(index)" />
+            </ui-card>
+          }
+        </div>
+        @if (totalPages() > 1) {
+          <div class="flex justify-center pt-6">
+            <ui-pagination
+              [page]="searchPage.page()"
+              [to]="searchPage.pageLink"
+              [total]="searchPage.openCount()"
+              [itemsPerPage]="searchPage.limit()"
+              [showEdges]="true"
+              [ui]="{ root: 'flex items-center gap-1' }"
+            />
+          </div>
+        }
+        <div class="flex items-center justify-center gap-2 text-sm">
+          <span class="text-gray-600 dark:text-gray-200">{{ i18n.t('page.per_page') }}</span>
+          <ui-select-menu
+            [modelValue]="searchPage.limit()"
+            [items]="[12, 24, 48, 96]"
+            size="sm"
+            rootClass="w-20"
+            (modelValueChange)="searchPage.changeLimit($event)"
+          />
+        </div>
+      </div>
+    }
+  </ui-container>
+</div>

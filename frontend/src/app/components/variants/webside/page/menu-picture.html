@@ -1,0 +1,30 @@
+@if (icon()) {
+  <span class="grid shrink-0 place-items-center rounded-lg bg-secondary" [class]="cx(rootClass())">
+    <ui-icon [name]="icon()!" rootClass="size-3/5 text-(--ui-on-secondary)" />
+  </span>
+}
+@else if (isIcon()) {
+  <span class="grid shrink-0 place-items-center rounded-lg bg-secondary" [class]="cx(rootClass())">
+    <app-img-with-fallback
+      [src]="src()"
+      [width]="glyphSize()"
+      [height]="glyphSize()"
+      fit="contain"
+      background="transparent"
+      densities="x1 x2"
+      rootClass="size-3/5 object-contain"
+      [rootAttrs]="{ alt: '', loading: 'lazy' }"
+    />
+  </span>
+}
+@else {
+  <app-img-with-fallback
+    [src]="src()"
+    [width]="size()"
+    [height]="size()"
+    fit="cover"
+    densities="x1 x2"
+    [rootClass]="cx('shrink-0 rounded-lg bg-elevated object-cover', rootClass())"
+    [rootAttrs]="{ alt: '', loading: 'lazy' }"
+  />
+}

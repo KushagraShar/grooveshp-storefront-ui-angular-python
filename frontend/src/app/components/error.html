@@ -1,0 +1,11 @@
+<ui-card
+  [rootClass]="cx('relative grid w-full place-content-center place-items-center place-self-center', rootClass())"
+  [rootAttrs]="rootAttrs()"
+>
+  <div class="flex items-center gap-2">
+    <span class="text-lg font-semibold text-neutral-700 dark:text-neutral-200">{{ i18n.t('error') }} @if (authPreviewMode.enabled()) {
+        <span>({{ error()?.statusText }})</span>
+      }</span>
+    <ui-icon [name]="'i-heroicons-exclamation-circle'" rootClass="size-6 text-red-500" />
+  </div>
+</ui-card>

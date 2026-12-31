@@ -1,0 +1,35 @@
+<ui-table [columns]="drawn()" [data]="data()" [loading]="loading()" [ui]="ui()" rootClass="@container" [rootAttrs]="rootAttrs()">
+  @for (name of headers(); track name) {
+    <ng-template [uiSlot]="name">
+      <ng-container [ngTemplateOutlet]="slots()[name]" />
+    </ng-template>
+  }
+  @for (name of otherCells(); track name) {
+    <ng-template [uiSlot]="name" let-row="row">
+      <ng-container [ngTemplateOutlet]="slots()[name]" [ngTemplateOutletContext]="{ row, stacked: false }" />
+    </ng-template>
+  }
+  <ng-template [uiSlot]="`${main()}-cell`" let-row="row">
+    @if (slots()[`${main()}-cell`]; as slot) {
+      <ng-container [ngTemplateOutlet]="slot" [ngTemplateOutletContext]="{ row, stacked: false }" />
+    }
+    @else {
+      <!-- A value with no space in it, an address, breaks anywhere. -->
+      <span class="wrap-anywhere">{{ row.original[main()] }}</span>
+    }
+    <span
+      data-slot="under"
+      class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
+      [class]="HIDDEN_WHEN_WIDE[stackBelow()]"
+    >
+      @for (id of under(); track id) {
+        <ng-container [ngTemplateOutlet]="slots()[`${id}-cell`]" [ngTemplateOutletContext]="{ row, stacked: true }" />
+      }
+    </span>
+  </ng-template>
+  @if (slots()['empty']) {
+    <ng-template uiSlot="empty">
+      <ng-container [ngTemplateOutlet]="slots()['empty']" />
+    </ng-template>
+  }
+</ui-table>

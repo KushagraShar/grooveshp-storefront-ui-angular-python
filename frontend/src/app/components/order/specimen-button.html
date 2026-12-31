@@ -1,0 +1,10 @@
+<ui-button
+  [label]="i18n.t('cta')"
+  [loading]="fetching()"
+  icon="i-lucide-file-down"
+  color="neutral"
+  [variant]="variant() ?? 'outline'"
+  [size]="size() ?? 'sm'"
+  [rootAttrs]="{ 'aria-label': i18n.t('cta') }"
+  (click)="download()"
+/>

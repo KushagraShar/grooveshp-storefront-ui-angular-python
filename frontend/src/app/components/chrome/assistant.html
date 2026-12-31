@@ -1,0 +1,57 @@
+@if (chatEnabled()) {
+  <div [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <ui-button
+      color="neutral"
+      [icon]="shopChat.open() ? 'i-lucide-x' : 'i-lucide-zap'"
+      [ui]="{ leadingIcon: 'size-6' }"
+      rootClass="fixed right-4 bottom-[calc(var(--dock-base)+var(--dock-tabbar)+var(--dock-bar)+var(--dock-fab))] z-40 size-14 justify-center rounded-full bg-inverted text-(--ui-volt-on-inverted) shadow-lg transition hover:bg-inverted motion-safe:hover:scale-105 motion-safe:active:scale-95 md:right-6"
+      [rootAttrs]="{
+        'aria-label': shopChat.open() ? i18n.t('close') : i18n.t('open'),
+        'aria-expanded': shopChat.open()
+      }"
+      (click)="shopChat.open.set(!shopChat.open())"
+    />
+    <!-- Phones get the native bottom-sheet pattern; the panel carries its
+         own header, so the drawer chrome stays hidden. -->
+    @if (device.isMobile() && overlayMounted()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <ui-drawer
+          [title]="i18n.t('title')"
+          [description]="i18n.t('description')"
+          [ui]="{ content: 'max-h-[92dvh]', container: 'overflow-hidden p-0' }"
+          [(open)]="shopChat.open"
+        >
+          <ng-template uiSlot="content">
+            <div class="h-[88dvh]">
+              @defer (on immediate; hydrate on interaction; hydrate when true) {
+                <app-chrome-assistant-panel (closed)="shopChat.open.set(false)" />
+              }
+            </div>
+          </ng-template>
+        </ui-drawer>
+      }
+    }
+    @else if (overlayMounted()) {
+      <!-- Larger screens: a panel in the bottom-right corner over a scrim.
+           A modal, so focus stays inside, Escape and a click on the scrim
+           close it. -->
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <ui-modal
+          [title]="i18n.t('title')"
+          [description]="i18n.t('description')"
+          [ui]="{
+            overlay: 'bg-inverted/50',
+            content: 'top-auto right-8 bottom-8 left-auto h-[min(40rem,calc(100dvh-4rem))] w-105 max-w-none translate-0 overflow-hidden rounded-[1.5rem] shadow-2xl'
+          }"
+          [(open)]="shopChat.open"
+        >
+          <ng-template uiSlot="content">
+            @defer (on immediate; hydrate on interaction; hydrate when true) {
+              <app-chrome-assistant-panel [autofocusPrompt]="true" (closed)="shopChat.open.set(false)" />
+            }
+          </ng-template>
+        </ui-modal>
+      }
+    }
+  </div>
+}

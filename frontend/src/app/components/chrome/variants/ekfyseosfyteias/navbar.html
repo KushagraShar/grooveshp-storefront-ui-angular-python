@@ -1,0 +1,104 @@
+<header class="border-b-[1.5px] border-dashed border-(--fy-rule) bg-(--fy-ground) text-(--fy-text)">
+  <div
+    class="mx-auto flex w-full max-w-(--ui-container) flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-2.5 sm:px-6 md:py-3.5 lg:px-8"
+  >
+    <a
+      [uiLinkTo]="localePath('index')"
+      class="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-(--fy-focus) sm:gap-3.5"
+    >
+      @if (tenantBranding.logoLightUrl()) {
+        <span class="flex shrink-0 [&>img]:size-[clamp(36px,9vw,54px)]!">
+          <app-tenant-logo [width]="54" [height]="54" imgClass="object-center" />
+        </span>
+      }
+      <span class="flex min-w-0 flex-col gap-0.5 sm:gap-[3px]">
+        <span class="font-display text-[19px] leading-none font-extrabold tracking-[-0.01em] sm:text-2xl">{{ tenantStore.storeName() }}</span>
+        <span class="text-[11.5px] font-medium text-(--fy-text-muted) sm:text-[12.5px] sm:tracking-[0.02em]">
+          <span class="sm:hidden">{{ i18n.t('taglineShort') }}</span>
+          <span class="max-sm:hidden">{{ i18n.t('tagline') }}</span>
+        </span>
+      </span>
+    </a>
+    <div class="flex items-center gap-x-5 max-xl:hidden">
+      @if (links().length) {
+        <nav [attr.aria-label]="i18n.t('navigation')">
+          <ul class="flex flex-wrap items-center gap-1">
+            @for (item of links(); track item.label) {
+              <li [uiAttrs]="mark(item)">
+                <a
+                  [uiLinkTo]="localePath((item.to ?? '/'))"
+                  [attr.data-builder-text]="mark.text('/label')"
+                  class="inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[15.5px] font-semibold hover:bg-(--fy-chip) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-focus)"
+                  [class]="isActive(item.to) ? 'bg-(--fy-chip)' : ''"
+                  [current]="currentMark(isActive(item.to), item.to, splitLocale(route.path).route)"
+                >@if (isActive(item.to)) {
+                    <span aria-hidden="true" class="size-2 rounded-full bg-(--fy-accent)"></span>
+                  }@if (item.icon) {
+                    <ui-icon
+                      [name]="item.icon"
+                      rootClass="size-[18px] shrink-0"
+                      [rootAttrs]="{ 'aria-hidden': 'true' }"
+                    />
+                  } {{ item.label }}</a>
+              </li>
+            }
+          </ul>
+        </nav>
+      }
+      <app-chrome-variants-ekfyseosfyteias-language-switch />
+      <app-chrome-variants-ekfyseosfyteias-color-mode-toggle />
+      @if (phone()) {
+        <a
+          [attr.href]="telHref()"
+          class="inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-(--fy-ink-band) px-5 text-[15px] font-semibold tracking-[0.01em] text-(--fy-on-ink) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-focus) dark:ring-1 dark:ring-(--fy-rule-on-ink)"
+        ><ui-icon [name]="'i-lucide:phone'" rootClass="size-[18px]" [rootAttrs]="{ 'aria-hidden': 'true' }" /> {{ phone() }}</a>
+      }
+    </div>
+    <button
+      #menuButtonRef
+      type="button"
+      class="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-(--fy-text) focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-(--fy-focus) xl:hidden"
+      [attr.aria-label]="i18n.t('menu')"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="MENU_ID"
+      (click)="open.set(!open())"
+    >
+      <ui-icon
+        [name]="open() ? 'i-lucide:x' : 'i-lucide:menu'"
+        rootClass="size-[22px]"
+        [rootAttrs]="{ 'aria-hidden': 'true' }"
+      />
+    </button>
+  </div>
+  <nav
+    [style.display]="open() ? null : 'none'"
+    [attr.id]="MENU_ID"
+    [attr.data-builder-node]="phoneMenuPanel.node()"
+    [attr.aria-label]="i18n.t('navigation')"
+    class="mx-auto flex w-full max-w-(--ui-container) flex-col gap-1 border-t-[1.5px] border-dashed border-(--fy-rule) px-4 pt-2 pb-6 sm:px-6 xl:hidden"
+  >
+    @for (item of mobileNavLinks(); track item.label) {
+      <a
+        [uiLinkTo]="localePath((item.to ?? '/'))"
+        [uiAttrs]="mark(item)"
+        [attr.data-builder-text]="mark.text('/label')"
+        class="flex min-h-[52px] items-center gap-3 rounded-sm font-display text-[26px] font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-focus)"
+        [current]="currentMark(isActive(item.to), item.to, splitLocale(route.path).route)"
+      >@if (isActive(item.to)) {
+          <span aria-hidden="true" class="size-2.5 rounded-full bg-(--fy-accent)"></span>
+        }@if (item.icon) {
+          <ui-icon [name]="item.icon" rootClass="size-6 shrink-0" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+        } {{ item.label }}</a>
+    }
+    @if (phone()) {
+      <a
+        [attr.href]="telHref()"
+        class="mt-3 flex min-h-[54px] items-center justify-center rounded-full bg-(--fy-ink-band) text-base font-semibold text-(--fy-on-ink) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-focus) dark:ring-1 dark:ring-(--fy-rule-on-ink)"
+      >{{ i18n.t('call', { phone: phone() }) }}</a>
+    }
+    <div class="mt-3 flex items-center gap-3">
+      <app-chrome-variants-ekfyseosfyteias-language-switch />
+      <app-chrome-variants-ekfyseosfyteias-color-mode-toggle />
+    </div>
+  </nav>
+</header>

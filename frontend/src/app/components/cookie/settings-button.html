@@ -1,0 +1,10 @@
+@if (tenantStore.hasOptionalServices()) {
+  @if (mounted()) {
+    <button
+      type="button"
+      (click)="cookieControl.isModalActive.set(true)"
+      [class]="cx(rootClass())"
+      [uiAttrs]="rootAttrs()"
+    >{{ i18n.t('label') }}</button>
+  }
+}

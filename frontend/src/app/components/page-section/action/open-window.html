@@ -1,0 +1,41 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (vm(); as vm) {
+  @if (vm.target()) {
+    <ng-container
+      [ngTemplateOutlet]="defaultSlot()"
+      [ngTemplateOutletInjector]="injector"
+      [ngTemplateOutletContext]="{
+        label: label() || vm.title()!,
+        control: {
+          'onClick': vm.ask,
+          loading: vm.loading(),
+          'aria-haspopup': 'dialog',
+          'aria-expanded': vm.opened() ? 'true' : 'false'
+        }
+      }"
+    />
+  }
+  @else if (vm.onCanvas) {
+    <ng-container
+      [ngTemplateOutlet]="defaultSlot()"
+      [ngTemplateOutletInjector]="injector"
+      [ngTemplateOutletContext]="{
+        label: [label(), vm.t('lost')].filter(Boolean).join(': '),
+        control: LOST_CONTROL
+      }"
+    />
+  }
+  @if (vm.target() && vm.asked()) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-page-section-window
+        [type]="vm.target()!.type"
+        [part]="vm.target()!.part"
+        [opener]="vm.opener()"
+        [(open)]="vm.opened"
+      />
+    }
+  }
+}

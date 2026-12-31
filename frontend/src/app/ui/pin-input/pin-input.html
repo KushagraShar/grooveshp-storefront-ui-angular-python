@@ -1,0 +1,44 @@
+<div
+  data-slot="root"
+  [attr.data-complete]="isComplete() ? '' : null"
+  [attr.data-disabled]="field.disabled() ? '' : null"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [uiAttrs]="attrs()"
+  (focusin)="onFocusMove($event, 'focus')"
+  (focusout)="onFocusMove($event, 'blur')"
+>
+  @for (index of indexes(); track index) {
+    <input
+      #box
+      type="text"
+      autocapitalize="none"
+      data-slot="base"
+      [attr.autocomplete]="otp() ? 'one-time-code' : 'false'"
+      [attr.inputmode]="isNumeric() ? 'numeric' : 'text'"
+      [attr.pattern]="isNumeric() ? '[0-9]*' : null"
+      [attr.placeholder]="focused() === index && isEmpty(index) ? '' : placeholder()"
+      [attr.aria-label]="t('pinInput.input', { index: index + 1, length: length() })"
+      [attr.data-disabled]="field.disabled() ? '' : null"
+      [attr.data-complete]="isComplete() ? '' : null"
+      [disabled]="field.disabled()"
+      [class]="styles().base({ class: ui()?.['base'] })"
+      [uiFieldValue]="modelValue()[index]"
+      (input)="onInput($event, index)"
+      (compositionend)="onComposed($event, index)"
+      (keydown)="onKeydown($event, index)"
+      (paste)="onPaste($event, index)"
+      (mousedown)="onMousedown($event, index)"
+      (focus)="onFocus($event, index)"
+      (blur)="focused.set(undefined)"
+    />
+  }
+  <!-- What the label points at, and what a form filler finds. -->
+  <input
+    uiHiddenInput
+    [attr.id]="field.id()"
+    [name]="field.name() ?? ''"
+    [value]="modelValue().join('')"
+    [disabled]="field.disabled()"
+    (focus)="inputsRef()[0]?.focus()"
+  />
+</div>

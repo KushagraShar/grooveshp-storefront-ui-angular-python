@@ -1,0 +1,13 @@
+<section [attr.aria-labelledby]="headingId" class="rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6">
+  <h2 [attr.id]="headingId" class="text-xs font-semibold tracking-wider text-toned uppercase">{{ categoryLabel() }}</h2>
+  <div class="mt-1 divide-y divide-default">
+    @for (topic of topics(); track topic.id) {
+      <app-account-subscriptions-subscription-topic-card
+        [topic]="topic"
+        [isSubscribed]="isTopicSubscribed(topic.id)"
+        (subscribe)="handleSubscribe(topic.id)"
+        (unsubscribe)="handleUnsubscribe(topic.id)"
+      />
+    }
+  </div>
+</section>

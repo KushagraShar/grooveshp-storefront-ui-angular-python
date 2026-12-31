@@ -1,0 +1,94 @@
+@if (document() && fields().length) {
+  <form class="flex flex-col gap-4" novalidate (submit)="$event.preventDefault()">
+    @for (field of fields(); track field.key) {
+      <ui-form-field
+        [label]="builderLabels.documentSettingLabel(field.key)"
+        [help]="builderLabels.documentSettingHelp(field.key)"
+        [error]="errors().get(field.key)"
+        [name]="field.key"
+      >
+        @if (field.maxLength !== undefined) {
+          <ng-template uiSlot="hint">
+            <span class="text-xs text-muted tabular-nums">{{ valueOf(field.key).length }}/{{ field.maxLength }}</span>
+          </ng-template>
+        }
+        @if (field.maxLength !== undefined && field.maxLength >= BUILDER_TEXTAREA_MIN_LENGTH) {
+          <ui-textarea
+            [modelValue]="valueOf(field.key)"
+            [placeholder]="fallbackOf(field.key)"
+            [disabled]="!store.canEdit()"
+            [autoresize]="true"
+            [rows]="3"
+            rootClass="w-full"
+            [rootAttrs]="{ maxlength: field.maxLength }"
+            (modelValueChange)="update(field.key, $event)"
+          />
+        }
+        @else {
+          <ui-input
+            [modelValue]="valueOf(field.key)"
+            [placeholder]="fallbackOf(field.key)"
+            [disabled]="!store.canEdit()"
+            rootClass="w-full"
+            [rootAttrs]="{ maxlength: field.maxLength }"
+            (modelValueChange)="update(field.key, $event)"
+          />
+        }
+      </ui-form-field>
+    }
+  </form>
+}
+@else if (!standard() && !holds().trail) {
+  <p class="text-sm text-muted">{{ i18n.t('none') }}</p>
+}
+@if (document() && holds().trail) {
+  <ui-form-field
+    [name]="'hideTrail'"
+    [label]="builderLabels.documentSettingLabel('hideTrail')"
+    [help]="builderLabels.documentSettingHelp('hideTrail')"
+    [rootClass]="holds().texts && 'mt-4'"
+  >
+    <ui-switch [modelValue]="trailHidden()" [disabled]="!store.canEdit()" (modelValueChange)="hideTrail($event)" />
+  </ui-form-field>
+}
+@if (standard()) {
+  <div class="flex flex-col gap-2" [class]="(holds().texts || holds().trail) ? 'mt-6 border-t border-default pt-4' : ''">
+    <ui-modal
+      [title]="i18n.t('startAgain.title')"
+      [description]="holds().texts ? i18n.t('startAgain.description') : i18n.t('startAgain.descriptionWithoutTexts')"
+      [content]="{ onCloseAutoFocus: onStartAgainClosed }"
+      [(open)]="startingAgain"
+    >
+      <ng-template uiSlot="footer" let-close="close">
+        <ui-button [label]="i18n.t('startAgain.cancel')" color="neutral" variant="ghost" (click)="close()" />
+        <ui-button [label]="i18n.t('startAgain.confirm')" (click)="startAgain()" />
+      </ng-template>
+      <ui-button
+        icon="i-lucide-rotate-ccw"
+        [label]="i18n.t('startAgain.action')"
+        color="neutral"
+        variant="outline"
+        [disabled]="isStandard()"
+        rootClass="self-start"
+      />
+    </ui-modal>
+    <p #startAgainStateRef tabindex="-1" class="text-xs text-muted">{{ isStandard() ? i18n.t('startAgain.already') : i18n.t('startAgain.help') }}</p>
+  </div>
+}
+@if (deletable()) {
+  <div class="mt-6 flex flex-col gap-2 border-t border-default pt-4">
+    <ui-modal [title]="i18n.t('delete.title')" [description]="i18n.t('delete.description')" [(open)]="confirming">
+      <ng-template uiSlot="footer" let-close="close">
+        <ui-button [label]="i18n.t('delete.cancel')" color="neutral" variant="ghost" (click)="close()" />
+        <ui-button [label]="i18n.t('delete.confirm')" color="error" [loading]="deleting()" (click)="remove()" />
+      </ng-template>
+      <ui-button
+        icon="i-lucide-trash-2"
+        [label]="i18n.t('delete.action')"
+        color="error"
+        variant="soft"
+        rootClass="self-start"
+      />
+    </ui-modal>
+  </div>
+}

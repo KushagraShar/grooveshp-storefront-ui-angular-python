@@ -1,0 +1,33 @@
+<ui-form
+  [schema]="addWebAuthnKey.schema"
+  [state]="state"
+  [handleSubmit]="event => onSubmit(event)"
+  rootClass="flex max-w-md flex-col gap-4"
+>
+  <ui-form-field [label]="i18n.t('name')" [description]="i18n.t('name_help')" [name]="'name'" [required]="true">
+    <ui-input
+      [placeholder]="i18n.t('name_placeholder')"
+      autocomplete="off"
+      rootClass="w-full"
+      [(modelValue)]="state.name"
+    />
+  </ui-form-field>
+  @if (addWebAuthnKey.passkeyLogin()) {
+    <ui-form-field [name]="'passwordless'">
+      <ui-switch
+        [label]="i18n.t('passwordless')"
+        [description]="i18n.t('passwordless_help')"
+        [(modelValue)]="state.passwordless"
+      />
+    </ui-form-field>
+  }
+  <div class="flex flex-wrap items-center gap-2 pt-2">
+    <ui-button [label]="i18n.t('submit')" [loading]="addWebAuthnKey.loading()" type="submit" color="neutral" />
+    <ui-button
+      [label]="i18n.t('cancel')"
+      [to]="localePath({ name: 'account-security', hash: '#passkeys' })"
+      color="neutral"
+      variant="ghost"
+    />
+  </div>
+</ui-form>

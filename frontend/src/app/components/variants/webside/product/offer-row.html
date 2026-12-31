@@ -1,0 +1,59 @@
+<li class="flex items-start gap-3 px-4 py-3">
+  @if (says().claim) {
+    <ui-badge
+      [color]="promotionOffer.color(offer())"
+      [icon]="promotionOffer.icon(offer())"
+      variant="subtle"
+      size="md"
+      rootClass="shrink-0 font-semibold"
+    >{{ says().claim }}</ui-badge>
+  }
+  <div class="min-w-0 flex-1 space-y-1">
+    @if (says().name) {
+      <p class="text-sm leading-tight font-medium">{{ says().name }}</p>
+    }
+    @if (offer().price !== null) {
+      <app-product-offer-price [offer]="offer()" [price]="offer().price!" rootClass="text-base" />
+    }
+    <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      <span>{{ i18n.t(`promotion.relation.${offer().relation}`) }}</span>
+      @if (promotionOffer.expiry(offer().endsAt)) {
+        <span class="flex items-center gap-1 text-toned"><ui-icon [name]="'i-heroicons-clock'" rootClass="size-3.5 text-warning" /> {{ promotionOffer.expiry(offer().endsAt) }}</span>
+      }
+    </p>
+    @if (says().outdone) {
+      <p class="text-xs text-muted">{{ says().outdone }}</p>
+    }
+    @if (says().conditions.length) {
+      <p class="text-xs text-muted">{{ says().conditions.join(' · ') }}</p>
+    }
+    <!-- An AUTOMATIC promotion has no code, and saying so beats an
+         empty slot: the shopper needs to know there is nothing to
+         enter. -->
+    @if (offer().code) {
+      <div class="flex items-center gap-1.5 pt-0.5">
+        <code class="rounded-md border border-dashed border-default px-2 py-0.5 font-mono text-xs font-bold">{{ offer().code! }}</code>
+        <!-- ``subtle``, not ``ghost``: an icon-only ghost button beside
+             a dashed code box reads as decoration on a dark card, and
+             copying the code is the whole point of showing it. -->
+        <!-- In the browser only, not just where it is supported: the server cannot know whether the
+             browser can copy, and would send a page without the button that then appears. -->
+        @if (mounted()) {
+          @if (clipboardSupported()) {
+            <ui-button
+              color="neutral"
+              variant="subtle"
+              size="xs"
+              icon="i-heroicons-clipboard-document"
+              [rootAttrs]="{ 'aria-label': i18n.t('promotion.copy_code') }"
+              (click)="copied.emit(offer().code!)"
+            />
+          }
+        }
+      </div>
+    }
+    @else {
+      <p class="pt-0.5 text-xs text-muted">{{ i18n.t('promotion.automatic') }}</p>
+    }
+  </div>
+</li>

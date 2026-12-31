@@ -1,0 +1,97 @@
+@if (vm(); as vm) {
+  <article class="relative flex overflow-hidden rounded-xl border border-default bg-muted" [class]="cx(rootClass())">
+    <div class="w-34 shrink-0 bg-(--ui-color-neutral-100) sm:w-42">
+      <!-- Not a link of its own: the name's stretched link covers the
+           whole card, and a second one here would be a second tab stop
+           to the same page. -->
+      <app-img-with-fallback
+        [src]="product().mainImagePath"
+        [width]="336"
+        [height]="336"
+        fit="cover"
+        densities="x1 x2"
+        sizes="xs:136px sm:168px"
+        [rootClass]="cx('size-full object-cover', vm.soldOut() && 'opacity-60 grayscale')"
+        [rootAttrs]="{ alt: vm.name(), loading: 'lazy' }"
+      />
+    </div>
+    <div class="flex min-w-0 flex-1 flex-col gap-1 px-3.5 py-3 sm:gap-1.5 sm:px-5 sm:py-4.5">
+      <h2 class="line-clamp-2 text-[0.9375rem]/[1.3] font-bold text-pretty wrap-break-word sm:text-[1.1875rem]/[1.3]">
+        <a
+          [uiLinkTo]="vm.to()"
+          class="text-highlighted after:absolute after:inset-0 hover:text-accent focus-visible:outline-2 focus-visible:outline-secondary"
+        >{{ vm.name() }}</a>
+      </h2>
+      <!-- The state as words in its status colour, on the card's dark or
+           light ground alike (the tokens follow the band's scheme). -->
+      <div class="flex flex-wrap items-center gap-1 text-xs sm:text-[0.8125rem]">
+        @if (vm.productReviewsEnabled() && product().reviewCount) {
+          <app-product-rating
+            [average]="product().reviewAverage"
+            [count]="product().reviewCount"
+            [single]="true"
+            rootClass="max-sm:hidden"
+          />
+          <span aria-hidden="true" class="text-muted max-sm:hidden">·</span>
+        }
+        <p
+          class="font-semibold"
+          [class]="vm.soldOut() ? 'text-muted' : vm.lowStockCount() ? 'text-warning' : 'text-success'"
+        >
+          @if (vm.soldOut()) {{{ vm.t('sold_out') }}}
+          @else if (vm.lowStockCount()) {{{ vm.t('only_n_left', { count: vm.lowStockCount()! }, vm.lowStockCount()!) }}}
+          @else {{{ vm.t('in_stock') }}}
+        </p>
+      </div>
+      <!-- The button stays at the right, beside the price, whenever the
+           price itself fits: the price block's basis is its longest single
+           line (`w-min`, then `grow`), so a prior price goes under the price
+           first. Only a price too long for the row with the button
+           (12.345,67 € at 320px) sends the button to a line of its own,
+           still at the right (`ml-auto`). -->
+      <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1.5 sm:gap-3 sm:pt-2.5">
+        <div class="flex w-min min-w-0 grow flex-wrap items-baseline gap-x-2">
+          <span class="text-xl font-extrabold text-highlighted tabular-nums sm:text-[1.625rem]">{{ vm.$i18n.n(vm.displayFinalPrice(), 'currency') }}</span>
+          @if (vm.announcement()) {
+            <app-product-prior-price
+              [price]="vm.announcement()!.priorPrice"
+              rootClass="text-sm text-muted tabular-nums"
+            />
+          }
+          @else if (vm.wasPrice()) {
+            <s class="text-sm text-muted tabular-nums">{{ vm.$i18n.n(vm.wasPrice()!, 'currency') }}</s>
+          }
+          @if (vm.perUnit()) {
+            <app-product-price-per-unit
+              [amount]="vm.perUnit()!.amount"
+              [priorAmount]="vm.perUnit()!.priorAmount"
+              [per]="vm.perUnit()!.per"
+              priorClass="text-sm text-muted"
+              rootClass="basis-full text-xl font-extrabold text-highlighted tabular-nums sm:text-[1.625rem]"
+            />
+          }
+        </div>
+        <!-- Above the stretched link, so it stays clickable. -->
+        @if (vm.buy() && !vm.soldOut()) {
+          <div class="relative z-10 ml-auto shrink-0">
+            <ng-container
+              [uiDynamic]="vm.buy()!.component"
+              [uiDynamicProps]="{
+                ...vm.buy()!.props(vm.buyInput()),
+                class: 'min-h-12 w-auto max-sm:size-12 max-sm:justify-center max-sm:p-0 max-sm:*:data-[slot=label]:sr-only sm:px-4.5 sm:text-[0.9375rem] sm:font-semibold'
+              }"
+            />
+          </div>
+        }
+      </div>
+      <!-- A design's restock control can be a full-width button, or the
+           alert a signed-in shopper already set with its cancel action: it
+           takes a row of its own under the price. -->
+      @if (vm.buy() && vm.soldOut()) {
+        <div class="relative z-10 w-full pt-1">
+          <ng-container [uiDynamic]="vm.buy()!.component" [uiDynamicProps]="vm.buy()!.props(vm.buyInput())" />
+        </div>
+      }
+    </div>
+  </article>
+}

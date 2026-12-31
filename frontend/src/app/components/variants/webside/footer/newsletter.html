@@ -1,0 +1,89 @@
+@if (state(); as vm) {
+  <!-- `data-footer-newsletter`: not drawn on a page whose newsletter band
+       already offers the form (`main.css`, "One newsletter form a page"). -->
+  @if (vm.available()) {
+    <div
+      data-footer-newsletter
+      class="grid gap-x-8 gap-y-4 md:grid-cols-2 md:items-start"
+      [class]="cx(rootClass())"
+      [uiAttrs]="rootAttrs()"
+    >
+      <div class="flex flex-col gap-2">
+        <h2 class="text-sm font-semibold">{{ vm.t('heading') }}</h2>
+        <p [attr.id]="vm.pitchId" class="text-sm text-muted">{{ vm.t('description') }}</p>
+      </div>
+      @if (vm.outcome() === 'pending_confirmation') {
+        <div role="status" class="flex flex-col gap-1">
+          <p class="text-sm font-semibold">{{ vm.t('sent.title') }}</p>
+          <p class="text-sm text-muted">{{ vm.t('sent.description') }}</p>
+        </div>
+      }
+      @else if (vm.outcome() === 'already_subscribed') {
+        <div role="status" class="flex flex-col items-start gap-1">
+          <p class="text-sm font-semibold">{{ vm.t('already.title') }}</p>
+          <p class="text-sm text-muted">{{ vm.t('already.description') }}</p>
+          <ui-button
+            [label]="vm.t('already.manage')"
+            [to]="vm.localePath('account-subscriptions')"
+            color="secondary"
+            variant="link"
+            size="xs"
+            [ui]="{ base: 'p-0' }"
+          />
+        </div>
+      }
+      @else {
+        <ui-form
+          [schema]="vm.schema"
+          [state]="vm.state"
+          [handleSubmit]="vm.onSubmit"
+          rootClass="flex flex-col gap-3"
+        >
+          <ui-form-field [name]="'email'" [label]="vm.t('email_label')" [ui]="HIDDEN_LABEL_FIELD_UI">
+            <div class="flex gap-2">
+              <ui-input
+                type="email"
+                autocomplete="email"
+                [placeholder]="vm.t('placeholder')"
+                size="lg"
+                rootClass="flex-1"
+                [rootAttrs]="{ 'aria-describedby': vm.pitchId }"
+                [(modelValue)]="vm.state.email"
+              />
+              <ui-button
+                type="submit"
+                [label]="vm.t('submit')"
+                [loading]="vm.submitting()"
+                color="secondary"
+                size="lg"
+                rootClass="shrink-0"
+              />
+            </div>
+          </ui-form-field>
+          <ui-form-field [name]="'consent'">
+            <ui-checkbox
+              icon="i-heroicons-check"
+              color="info"
+              [ui]="{ label: 'text-xs/relaxed font-medium text-muted' }"
+              [(modelValue)]="vm.state.consent"
+            >
+              <ng-template uiSlot="label">{{ vm.consent().before }}<ui-button
+                  [label]="vm.consent().privacy"
+                  [to]="vm.localePath('privacy-policy')"
+                  color="secondary"
+                  type="button"
+                  variant="link"
+                  target="_blank"
+                  size="xs"
+                  [ui]="{ base: 'p-0' }"
+                />{{ vm.consent().after }}</ng-template>
+            </ui-checkbox>
+          </ui-form-field>
+          @if (vm.errorMessage()) {
+            <p role="alert" class="text-sm whitespace-pre-line text-error">{{ vm.errorMessage() }}</p>
+          }
+        </ui-form>
+      }
+    </div>
+  }
+}

@@ -1,0 +1,176 @@
+@if (look() === 'magazine' && (heading() || body() || shown())) {
+  <app-page-section-media-text-magazine
+    [eyebrow]="eyebrow()"
+    [heading]="heading()"
+    [body]="body()"
+    [emphasis]="emphasis()"
+    [note]="note()"
+    [bullets]="bullets()"
+    [specs]="specs()"
+    [image]="image()"
+    [imagePosition]="imagePosition()"
+    [imageBelow]="imageBelow()"
+    [imageFit]="imageFit()"
+    [primaryButton]="primaryButton()"
+    [buttons]="buttons()"
+    [surface]="surface()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  />
+}
+@else if (heading() || body() || shown()) {
+  <app-page-section-band [surface]="surface()" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+    <ng-template uiSlot="default">
+      <!-- `overflow-hidden` is load-bearing, not tidiness: the decor
+           below is an absolutely-positioned circle that hangs past this
+           box on purpose, and with nothing clipping it the DOCUMENT gets
+           wider. It scrolled a 390px phone sideways to 454px. -->
+      <div
+        class="relative grid items-center gap-8 overflow-hidden md:gap-12"
+        [class]="cx(!imageBelow() && 'md:grid-cols-2')"
+      >
+        @if (decor() === 'orbs') {
+          <div
+            aria-hidden="true"
+            class="absolute -top-20 -right-20 -z-10 size-64 rounded-full bg-secondary/15 blur-3xl"
+          ></div>
+        }
+        @else if (decor() === 'gradient') {
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 -z-10 rounded-xl bg-linear-to-b from-primary/10 to-transparent"
+          ></div>
+        }
+        @if (shown()) {
+          <ng-container
+            [uiDynamic]="ImgWithFallback"
+            [uiDynamicProps]="{
+              ...(
+                {
+                  ...picture()?.mark,
+                  ...(pictureBox(shown()!, whole(), imageBelow()) ?? { width: 720, height: 540, fit: 'cover' })
+                }
+              ),
+              src: shown()!.path,
+              alt: alt(),
+              loading: 'lazy',
+              class: cx(
+                'rounded-xl',
+                whole() ? 'mx-auto h-auto max-w-full' : ['w-full bg-elevated object-cover', imageBelow() ? 'aspect-video h-auto' : 'h-64 md:h-96'],
+                imageBelow() ? 'order-last' : imageFirst() ? '' : 'md:order-2'
+              )
+            }"
+          />
+        }
+        <div
+          class="flex min-w-0 flex-col gap-4"
+          [class]="imageBelow() ? 'mx-auto max-w-3xl items-center text-center' : imageFirst() ? '' : 'md:order-1'"
+        >
+          @if (eyebrow()) {
+            <p
+              [attr.data-builder-text]="mark.text('/eyebrow')"
+              class="text-xs font-medium tracking-wide text-muted uppercase"
+            >{{ eyebrow()! }}</p>
+          }
+          @if (heading()) {
+            <h2
+              [attr.data-builder-text]="mark.text('/heading')"
+              class="font-display text-2xl font-semibold tracking-tight text-balance text-highlighted md:text-3xl"
+            >{{ heading()! }}</h2>
+          }
+          @if (body()) {
+            <p [attr.data-builder-text]="mark.text('/body')" class="text-pretty whitespace-pre-line text-muted">
+              @for (part of bodyParts(); track idx; let idx = $index) {
+                @if (part.strong) {
+                  <strong class="font-semibold text-highlighted">{{ part.text }}</strong>
+                }
+                @else {{{ part.text }}}
+              }
+            </p>
+          }
+          @if (bullets()?.length) {
+            <ul class="flex flex-col gap-2" [class]="cx(imageBelow() && 'text-start')">
+              @for (bullet of bullets()!; track idx; let idx = $index) {
+                <li [uiAttrs]="mark(bullet)" class="flex items-start gap-2 text-sm text-default">
+                  <ui-icon
+                    [name]="bullet.icon || 'i-heroicons-check-circle'"
+                    rootClass="mt-0.5 size-5 shrink-0 text-secondary"
+                  />
+                  <span [attr.data-builder-text]="mark.text('/text')" class="min-w-0">@if (bullet.title) {
+                      <strong
+                        [attr.data-builder-text]="mark.text('/title')"
+                        class="block font-semibold text-highlighted"
+                      >{{ bullet.title }}</strong>
+                    } {{ bullet.text }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (specs()?.length) {
+            <div class="grid gap-4 sm:grid-cols-2" [class]="cx(imageBelow() && 'w-full text-start')">
+              @for (spec of specs()!; track idx; let idx = $index) {
+                <ng-template #bodyTemplate>
+                  @if (spec.label) {
+                    <ui-badge
+                      [label]="spec.label"
+                      color="secondary"
+                      variant="subtle"
+                      size="sm"
+                      [ui]="{ label: 'wrap-anywhere whitespace-normal' }"
+                      rootClass="h-auto max-w-full self-start"
+                    >
+                      @if (mark.onCanvas) {
+                        <ng-template uiSlot="default" let-ui="ui">
+                          <span
+                            [attr.data-builder-text]="mark.text('/label')"
+                            data-slot="label"
+                            [class]="ui.label({ class: 'wrap-anywhere whitespace-normal' })"
+                          >{{ spec.label }}</span>
+                        </ng-template>
+                      }
+                    </ui-badge>
+                  }
+                  <p [attr.data-builder-text]="mark.text('/name')" class="font-display font-semibold text-highlighted">{{ spec.name }}</p>
+                  @if (spec.subtitle) {
+                    <p [attr.data-builder-text]="mark.text('/subtitle')" class="text-sm text-muted">{{ spec.subtitle }}</p>
+                  }
+                  @if (spec.rows?.length) {
+                    <dl class="flex flex-col gap-1 text-sm">
+                      @for (row of spec.rows; track rowIdx; let rowIdx = $index) {
+                        <div [uiAttrs]="mark(row)" class="flex justify-between gap-3 border-t border-default pt-1">
+                          <dt [attr.data-builder-text]="mark.text('/label')" class="min-w-0 text-muted">{{ row.label }}</dt>
+                          <dd
+                            [attr.data-builder-text]="mark.text('/value')"
+                            class="min-w-0 font-mono text-highlighted tabular-nums"
+                          >{{ row.value }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  }
+                </ng-template>
+                <ng-container
+                  [uiDynamic]="UiCard"
+                  [uiDynamicProps]="{ ...mark(spec), variant: 'subtle', ui: { body: 'flex flex-col gap-2' } }"
+                  [uiDynamicSlots]="{ default: bodyTemplate }"
+                />
+              }
+            </div>
+          }
+          @if (note()) {
+            <p [attr.data-builder-text]="mark.text('/note')" class="text-xs text-muted">{{ note()! }}</p>
+          }
+          @if (primary() || more().length) {
+            <div class="mt-1 flex flex-wrap items-center gap-3" [class]="cx(imageBelow() && 'justify-center')">
+              @if (primary()) {
+                <app-page-section-button [button]="primary()!" />
+              }
+              @for (button of more(); track idx; let idx = $index) {
+                <app-page-section-button [button]="button" />
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </ng-template>
+  </app-page-section-band>
+}

@@ -1,0 +1,64 @@
+@if (state(); as vm) {
+  <div class="flex w-full flex-col gap-8" [class]="cx(rootClass())">
+    @if (vm.status() !== 'pending' && vm.categories()?.count) {
+      <ol class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        @for (category of vm.categories()!.results; track category.id) {
+          <li class="group relative flex flex-col overflow-hidden rounded-[1.25rem] bg-default ring ring-default">
+            <!-- A category's icon on the accent tint the category tiles draw
+                 it on; without one, its picture. -->
+            @if (category.icon) {
+              <div class="grid aspect-4/3 place-items-center bg-secondary/10">
+                <ui-icon [name]="category.icon" rootClass="size-1/3 text-accent" />
+              </div>
+            }
+            @else {
+              <div class="aspect-4/3 overflow-hidden bg-elevated">
+                <app-img-with-fallback
+                  [src]="category.mainImagePath"
+                  [width]="640"
+                  [height]="480"
+                  fit="cover"
+                  [modifiers]="{ position: vm.coverPosition() }"
+                  rootClass="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  [rootAttrs]="{ alt: extractTranslated(category, 'name', vm.locale()) ?? '' }"
+                />
+              </div>
+            }
+            <div class="flex flex-col gap-1 p-5">
+              <h2 class="font-display text-xl font-bold text-highlighted">
+                @if (category.slug) {
+                  <a
+                    [uiLinkTo]="vm.localePath({ path: vm.blogCategoryUrl(category) })"
+                    class="after:absolute after:inset-0 after:rounded-[1.25rem] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-secondary"
+                  >{{ extractTranslated(category, 'name', vm.locale()) }}</a>
+                }
+                @else {{{ extractTranslated(category, 'name', vm.locale()) }}}
+              </h2>
+              <p class="text-sm text-toned">{{ vm.t('discover.more', category.postCount || 0) }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    }
+    @if (vm.status() === 'pending') {
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        @for (i of countTo(6); track i) {
+          <ui-skeleton rootClass="h-64 w-full rounded-[1.25rem]" />
+        }
+      </div>
+    }
+    @if (vm.pagination()) {
+      <div class="flex justify-center">
+        <app-pagination
+          [loading]="vm.status() === 'pending'"
+          [paginationType]="paginationType()"
+          [count]="vm.pagination()!.count"
+          [links]="vm.pagination()!.links"
+          [page]="vm.pagination()!.page"
+          [pageSize]="vm.pagination()!.pageSize"
+          [totalPages]="vm.pagination()!.totalPages"
+        />
+      </div>
+    }
+  </div>
+}

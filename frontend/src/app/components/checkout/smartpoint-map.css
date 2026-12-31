@@ -1,0 +1,14 @@
+.locker-popup .maplibregl-popup-content {
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  border-radius: var(--ui-radius);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+}
+
+.locker-popup .maplibregl-popup-tip {
+  display: none;
+}
+
+.locker-popup .maplibregl-popup-close-button {
+  color: var(--ui-text-muted);
+}

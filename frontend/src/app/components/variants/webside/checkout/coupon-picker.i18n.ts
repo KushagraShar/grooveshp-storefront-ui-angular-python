@@ -1,0 +1,26 @@
+export const MESSAGES = {
+  el: {
+    trigger: 'Διαθέσιμα κουπόνια ({count})',
+    trigger_none: 'Δες τα κουπόνια του καταστήματος',
+    title: 'Διαθέσιμα κουπόνια',
+    description: 'Τα κουπόνια που μπορείς να χρησιμοποιήσεις σε αυτή την παραγγελία.',
+    apply: 'Εφαρμογή',
+    applied: 'Εφαρμοσμένο',
+    applied_title: 'Το κουπόνι εφαρμόστηκε',
+    apply_failed: 'Το κουπόνι δεν εφαρμόστηκε',
+    no_saving: 'Δεν μειώνει το σύνολο αυτή τη στιγμή',
+    free_shipping: 'Δωρεάν αποστολή',
+  },
+  en: {
+    trigger: 'Available coupons ({count})',
+    trigger_none: "See the store's coupons",
+    title: 'Available coupons',
+    description: 'The coupons you can use on this order.',
+    apply: 'Apply',
+    applied: 'Applied',
+    applied_title: 'Coupon applied',
+    apply_failed: 'The coupon was not applied',
+    no_saving: 'Does not reduce your total right now',
+    free_shipping: 'Free shipping',
+  },
+};

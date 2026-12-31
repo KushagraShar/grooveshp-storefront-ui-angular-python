@@ -1,0 +1,95 @@
+@if (vm(); as vm) {
+  @if (look() === 'magazine' && vm.drawn()) {
+    <ng-template #bodyTemplate>
+      <div
+        class="grid items-center gap-x-14 gap-y-7 rounded-[32px] border-2 border-dashed border-current p-[clamp(28px,4vw,56px)]"
+        [class]="vm.button() ? 'grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))]' : 'grid-cols-1'"
+      >
+        <div class="flex min-w-0 flex-col gap-3">
+          @if (heading()) {
+            <h2
+              [attr.data-builder-text]="vm.mark.text('/heading')"
+              class="font-display text-[clamp(30px,3vw,44px)] leading-[1.08] font-extrabold text-balance wrap-break-word"
+              [class]="cx(!backgroundColor() && 'text-highlighted')"
+            >{{ heading()! }}</h2>
+          }
+          @if (description()) {
+            <p
+              [attr.data-builder-text]="vm.mark.text('/description')"
+              class="text-lg/relaxed text-pretty"
+              [class]="cx(!backgroundColor() && 'text-muted')"
+            >{{ description()! }}</p>
+          }
+          <app-page-section-element-group [group]="extras()" [rootClass]="cx(vm.extrasScheme())" />
+        </div>
+        @if (vm.button()) {
+          <app-page-section-button
+            [button]="vm.button()!"
+            [rootClass]="cx(
+              'justify-self-start',
+              vm.button()!.ownLook && (vm.isDarkBackground() ? 'bg-white text-neutral-950 hover:bg-white/90' : BAND_ACCENT_BUTTON)
+            )"
+            [trailingIcon]="vm.button()!.arrow ? 'i-lucide:arrow-right' : undefined"
+          />
+        }
+      </div>
+    </ng-template>
+    <ng-container
+      [uiDynamic]="PageSectionBandMagazine"
+      [uiDynamicProps]="{
+        ...vm.promotion(),
+        surface: surface(),
+        closeUp: true,
+        ownColour: !!backgroundColor(),
+        style: styleText(vm.bandStyle()),
+        class: rootClass(),
+        ...rootAttrs()
+      }"
+      [uiDynamicSlots]="{ default: bodyTemplate }"
+    />
+  }
+  @else if (vm.drawn()) {
+    <ng-template #headerTemplate>
+      <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
+        <div class="flex max-w-2xl min-w-0 flex-col gap-2">
+          @if (heading()) {
+            <h2
+              [attr.data-builder-text]="vm.mark.text('/heading')"
+              [class]="cx(
+                'font-display text-2xl font-semibold tracking-tight text-balance md:text-3xl',
+                !backgroundColor() && 'text-highlighted'
+              )"
+            >{{ heading()! }}</h2>
+          }
+          @if (description()) {
+            <p
+              [attr.data-builder-text]="vm.mark.text('/description')"
+              [class]="cx('text-base text-pretty md:text-lg', !backgroundColor() && 'text-muted')"
+            >{{ description()! }}</p>
+          }
+          <app-page-section-element-group [group]="extras()" [rootClass]="cx('mt-2', vm.extrasScheme())" />
+        </div>
+        @if (vm.button()) {
+          <app-page-section-button
+            [button]="vm.button()!"
+            [rootClass]="cx(
+              'shrink-0 self-start md:self-auto',
+              vm.isDarkBackground() && vm.button()!.ownLook && 'bg-white text-neutral-950 hover:bg-white/90'
+            )"
+          />
+        }
+      </div>
+    </ng-template>
+    <ng-container
+      [uiDynamic]="PageSectionBand"
+      [uiDynamicProps]="{
+        ...vm.promotion(),
+        surface: surface(),
+        style: styleText(vm.bandStyle()),
+        class: rootClass(),
+        ...rootAttrs()
+      }"
+      [uiDynamicSlots]="{ header: headerTemplate }"
+    />
+  }
+}

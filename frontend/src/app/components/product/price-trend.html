@@ -1,0 +1,74 @@
+@if (vm(); as vm) {
+  @if (vm.trend()) {
+    <div class="@container flex flex-col gap-5">
+      <div class="flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:justify-between">
+        <p class="text-sm text-muted">{{ vm.t('since', { date: vm.fullDateFormat().format(vm.trend()!.currentSince), price: vm.formatPrice(vm.trend()!.current) }) }}</p>
+        @if (vm.rangeItems().length > 1) {
+          <ui-tabs
+            [items]="vm.rangeItems()"
+            [content]="false"
+            variant="pill"
+            size="sm"
+            color="neutral"
+            rootClass="w-full @xl:w-auto"
+            [rootAttrs]="{ 'aria-label': vm.t('range_label') }"
+            [(modelValue)]="vm.range"
+          />
+        }
+      </div>
+      <dl class="grid grid-cols-3 gap-2 @2xl:gap-3">
+        <div class="rounded-lg bg-elevated/60 px-3 py-2.5 @2xl:px-4 @2xl:py-3">
+          <dt class="text-xs font-medium text-muted">{{ vm.t('stats.change') }}</dt>
+          <dd class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span class="text-base font-semibold text-highlighted tabular-nums @2xl:text-lg">{{ vm.trend()!.change === 0 ? vm.formatPrice(0) : `${vm.trend()!.change > 0 ? '+' : '−'}${vm.formatPrice(Math.abs(vm.trend()!.change))}` }}</span>
+            <ui-badge
+              [color]="vm.changeColor()"
+              variant="subtle"
+              size="sm"
+              [label]="vm.percentFormat().format(vm.trend()!.changeRatio)"
+              rootClass="tabular-nums"
+            />
+          </dd>
+        </div>
+        @for (stat of vm.stats(); track stat.key) {
+          <div class="rounded-lg bg-elevated/60 px-3 py-2.5 @2xl:px-4 @2xl:py-3">
+            <dt class="text-xs font-medium text-muted">{{ stat.label }}</dt>
+            <dd class="mt-1 text-base font-semibold text-highlighted tabular-nums @2xl:text-lg">{{ stat.value }}</dd>
+          </div>
+        }
+      </dl>
+      @if (vm.definition()) {
+        <ui-chart
+          [definition]="vm.definition()!"
+          [aspectRatio]="vm.isMobile() ? ASPECT_RATIO.phone : ASPECT_RATIO.wide"
+          [ariaLabel]="vm.t('aria_label', { product: productName() })"
+          [ariaDescription]="vm.ariaDescription()"
+        >
+          <ng-template uiSlot="tooltip" let-points="points">
+            @if (vm.pointOf(points)) {
+              <p class="font-medium text-highlighted">{{ vm.fullDateFormat().format(vm.pointOf(points)!.time) }}</p>
+              <p class="text-highlighted tabular-nums">{{ vm.formatPrice(vm.pointOf(points)!.price) }}</p>
+            }
+          </ng-template>
+        </ui-chart>
+      }
+    </div>
+  }
+  @else if (vm.status() === 'error') {
+    <div class="flex flex-col items-start gap-3">
+      <p class="text-sm text-default">{{ vm.t('failed') }}</p>
+      <ui-button [label]="vm.t('retry')" color="neutral" variant="outline" size="sm" (click)="vm.refresh()" />
+    </div>
+  }
+  @else {
+    <div class="flex flex-col gap-5" [attr.aria-busy]="true">
+      <ui-skeleton rootClass="h-5 w-48" />
+      <div class="grid grid-cols-3 gap-2">
+        @for (tile of countTo(3); track tile) {
+          <ui-skeleton rootClass="h-16 rounded-lg" />
+        }
+      </div>
+      <ui-skeleton [rootClass]="cx('w-full rounded-lg', vm.isMobile() ? 'aspect-3/2' : 'aspect-11/5')" />
+    </div>
+  }
+}

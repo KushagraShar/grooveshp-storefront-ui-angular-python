@@ -1,0 +1,52 @@
+<div class="flex flex-col gap-2">
+  <ui-select
+    [modelValue]="mode()"
+    [items]="modes()"
+    [disabled]="disabled()"
+    rootClass="w-full"
+    [rootAttrs]="{ 'aria-label': label() }"
+    (modelValueChange)="setMode($event)"
+  />
+  @if (mode() === 'link') {
+    <app-builder-link-field
+      [label]="linkLabel() ?? ''"
+      [value]="link()"
+      [required]="false"
+      [disabled]="disabled()"
+      (update)="updateLink.emit($event)"
+    />
+  }
+  @else if (mode() === 'copyCode') {
+    <app-builder-offer-picker [value]="target()" [disabled]="disabled()" (update)="setTarget($event)" />
+  }
+  @else if (mode() === 'openWindow' && windows().length) {
+    <ui-select
+      [modelValue]="opens()?.value"
+      [items]="windows()"
+      [placeholder]="i18n.t('pickWindow')"
+      [disabled]="disabled()"
+      rootClass="w-full"
+      [rootAttrs]="{ 'aria-label': i18n.t('pickWindow') }"
+      (modelValueChange)="setWindow($event)"
+    />
+  }
+  @else if (mode() !== 'openWindow') {
+    <app-builder-record-picker
+      [kinds]="['product']"
+      [value]="target() === undefined ? undefined : { kind: 'product', id: target()! }"
+      [label]="i18n.t('pickProduct')"
+      [clearable]="false"
+      [disabled]="disabled()"
+      (update)="setProduct($event)"
+    />
+  }
+  @if (refused()) {
+    <p class="text-xs text-muted">{{ i18n.t('refused') }}</p>
+  }
+  @else if (mode() === 'openWindow' && windowNote()) {
+    <p class="text-xs text-muted">{{ windowNote()! }}</p>
+  }
+  @else if (mode() !== 'link' && mode() !== 'openWindow' && target() === undefined) {
+    <p class="text-xs text-muted">{{ i18n.t(mode() === 'copyCode' ? 'untilOffer' : 'untilProduct') }}</p>
+  }
+</div>

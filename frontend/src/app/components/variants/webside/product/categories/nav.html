@@ -1,0 +1,18 @@
+@if (state(); as vm) {
+  @if (vm.items().length) {
+    <nav [attr.aria-label]="vm.t('label')" class="mb-5 w-full">
+      <ul class="flex flex-wrap gap-2">
+        @for (category of vm.items(); track category.id) {
+          <li>
+            <a
+              [uiLinkTo]="vm.localePath(
+                { name: 'products-category-id-slug', params: { id: category.id, slug: category.slug } }
+              )"
+              class="inline-flex items-center rounded-full bg-primary-100 px-4 py-1.5 text-sm font-medium text-primary-950 transition-colors hover:bg-primary-200 dark:bg-primary-900 dark:text-primary-50 dark:hover:bg-primary-800"
+            >{{ extractTranslated(category, 'name', vm.locale()) }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+  }
+}

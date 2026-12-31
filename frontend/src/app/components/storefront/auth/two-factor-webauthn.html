@@ -1,0 +1,34 @@
+@if (state(); as vm) {
+  <app-auth-panel
+    icon="i-lucide-key-round"
+    [title]="vm.t('title')"
+    [lead]="vm.t('lead')"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-account2-fa-authenticate-flow [authenticatorType]="AuthenticatorType.WEBAUTHN">
+      @if (vm.loading()) {
+        <div class="flex items-center gap-3 rounded-[1.125rem] border border-default bg-default p-4" role="status">
+          <ui-icon [name]="'i-lucide-loader-circle'" rootClass="size-5 animate-spin text-muted" />
+          <strong class="text-sm text-highlighted">{{ vm.t('waiting') }}</strong>
+        </div>
+      }
+      @else if (vm.hasError()) {
+        <ui-alert
+          color="error"
+          variant="soft"
+          icon="i-lucide-circle-alert"
+          [title]="vm.t('error.title')"
+          [description]="vm.t('error.description')"
+        />
+      }
+      <ui-button
+        [label]="vm.hasError() ? vm.t('retry') : vm.t('start')"
+        [loading]="vm.loading()"
+        size="lg"
+        [block]="true"
+        (click)="vm.onSubmit()"
+      />
+    </app-account2-fa-authenticate-flow>
+  </app-auth-panel>
+}

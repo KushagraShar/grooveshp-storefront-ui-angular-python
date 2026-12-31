@@ -1,0 +1,22 @@
+<div class="flex shrink-0 items-center">
+  @for (item of shown(); track item.id; let index = $index) {
+    <span
+      class="size-14 overflow-hidden rounded-[0.875rem] bg-elevated ring-2 ring-(--ui-bg)"
+      [class]="index > 0 ? '-ms-4' : ''"
+    >
+      <app-img-with-fallback
+        [src]="item.product.mainImagePath"
+        [width]="112"
+        [height]="112"
+        fit="cover"
+        rootClass="size-full object-cover"
+        [rootAttrs]="{ alt: '', loading: 'lazy' }"
+      />
+    </span>
+  }
+  @if (rest()) {
+    <span
+      class="-ms-4 flex size-14 items-center justify-center rounded-[0.875rem] bg-elevated text-sm font-semibold text-toned ring-2 ring-(--ui-bg)"
+    >+{{ rest() }}</span>
+  }
+</div>

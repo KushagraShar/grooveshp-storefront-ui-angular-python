@@ -1,0 +1,68 @@
+<ng-template #content><ng-content /></ng-template>
+<section
+  class="w-full"
+  [class]="cx(
+    colorSchemeClass(colorScheme()),
+    bandGroundClass(surface()!),
+    padding()! === 'sm' ? 'py-[clamp(36px,4.5vw,64px)]' : 'py-[clamp(64px,8vw,112px)]',
+    rootClass()
+  )"
+  [attr.data-band-ground]="named()"
+  [attr.data-close-up]="closeUp() ? '' : undefined"
+  [uiAttrs]="rootAttrs()"
+>
+  <div
+    class="mx-auto flex w-full max-w-7xl flex-col px-(--band-gutter) [--band-gutter:--spacing(6)]"
+    [class]="padding()! === 'sm' ? 'gap-8' : 'gap-10'"
+  >
+    @if (eyebrow() || heading() || aside()) {
+      <div
+        class="grid items-end gap-x-16 gap-y-6"
+        [class]="aside() ? 'grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))]' : 'grid-cols-1'"
+      >
+        <div class="flex flex-col gap-3.5">
+          @if (eyebrow()) {
+            <app-page-section-eyebrow
+              [text]="eyebrow()!"
+              [rootClass]="cx(lineColour())"
+              [rootAttrs]="{ 'data-builder-text': mark.text(texts()?.eyebrow) }"
+            />
+          }
+          @if (heading()) {
+            <app-page-section-headline
+              [text]="heading()!"
+              [rootAttrs]="{ 'data-builder-text': mark.text(texts()?.heading) }"
+            />
+          }
+        </div>
+        @if (aside()) {
+          <div class="flex flex-col items-start gap-4">
+            @if (subheading()) {
+              <p
+                [attr.data-builder-text]="mark.text(texts()?.subheading)"
+                class="text-lg/relaxed text-pretty"
+                [class]="cx(lineColour())"
+              >{{ subheading()! }}</p>
+            }
+            @if (button() && textLink()) {
+              <a
+                [uiLinkTo]="button()!.to"
+                [uiAttrs]="button()!.mark"
+                [attr.data-builder-text]="mark.text('/label')"
+                class="inline-flex min-h-11 max-w-full items-center gap-2.5 text-base font-bold wrap-anywhere text-highlighted underline underline-offset-4 hover:decoration-2 focus-visible:outline-3 focus-visible:outline-offset-3"
+              >{{ button()!.label }} <ui-icon [name]="'i-lucide:arrow-right'" rootClass="size-4.5 shrink-0" /></a>
+            }
+            @else if (button()) {
+              <app-page-section-button
+                [button]="button()!"
+                rootClass="min-h-11"
+                [trailingIcon]="button()!.arrow ? 'i-lucide:arrow-right' : undefined"
+              />
+            }
+          </div>
+        }
+      </div>
+    }
+    <ng-container [ngTemplateOutlet]="slotTemplates()?.['default'] ?? content" />
+  </div>
+</section>

@@ -1,0 +1,51 @@
+<div
+  [attr.data-slot]="rootAttrs()?.['data-slot'] ?? 'root'"
+  [attr.data-disabled]="field.disabled() ? '' : null"
+  [class]="styles().root({ class: [styles().base({ class: ui()?.['base'] }), ui()?.['root'], rootClass()] })"
+>
+  @for (tag of tags(); track $index) {
+    @let textId = tagId + '-' + $index;
+    @let isSelected = $index === selected();
+    <div
+      data-slot="item"
+      [attr.aria-labelledby]="textId"
+      [attr.aria-current]="isSelected"
+      [attr.data-state]="isSelected ? 'active' : 'inactive'"
+      [attr.data-disabled]="field.disabled() ? '' : null"
+      [class]="styles().item({ class: ui()?.['item'] })"
+    >
+      <span data-slot="itemText" [id]="textId" [class]="styles().itemText({ class: ui()?.['itemText'] })">{{ tag }}</span>
+      <button
+        type="button"
+        tabindex="-1"
+        data-slot="itemDelete"
+        [attr.aria-labelledby]="textId"
+        [attr.aria-current]="isSelected"
+        [attr.data-state]="isSelected ? 'active' : 'inactive'"
+        [disabled]="field.disabled()"
+        [class]="styles().itemDelete({ class: ui()?.['itemDelete'] })"
+        (click)="remove($index)"
+      >
+        <ui-icon [name]="closeIcon" [rootClass]="styles().itemDeleteIcon({ class: ui()?.['itemDeleteIcon'] })" [rootAttrs]="{ 'data-slot': 'itemDeleteIcon' }" />
+      </button>
+    </div>
+  }
+  <input
+    type="text"
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="off"
+    data-slot="input"
+    [attr.id]="field.id()"
+    [attr.maxlength]="maxLength()"
+    [attr.placeholder]="placeholder()"
+    [disabled]="field.disabled()"
+    [class]="styles().input({ class: ui()?.['input'] })"
+    [uiAttrs]="inputAttrs()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+    (paste)="onPaste($event)"
+    (focus)="field.emitFormFocus()"
+    (blur)="onBlur()"
+  />
+</div>

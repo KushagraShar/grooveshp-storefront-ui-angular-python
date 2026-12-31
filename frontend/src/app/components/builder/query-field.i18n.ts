@@ -1,0 +1,96 @@
+export const MESSAGES = {
+  el: {
+    unset: 'Επιλέξτε πώς θα βρίσκονται τα στοιχεία.',
+    mode: {
+      product: {
+        filter: 'Με κανόνα',
+        picked: 'Επιλεγμένα',
+      },
+      blogPost: {
+        filter: 'Με κανόνα',
+        picked: 'Επιλεγμένα',
+      },
+      category: {
+        roots: 'Κύριες κατηγορίες',
+        children: 'Υποκατηγορίες',
+      },
+    },
+    picked: 'Στοιχεία',
+    pickedHelp: 'Εμφανίζονται με τη σειρά που τα βάζετε.',
+    categories: 'Κατηγορίες',
+    categoriesHelp: 'Όλες αν δεν επιλέξετε καμία· οι υποκατηγορίες περιλαμβάνονται.',
+    blogCategory: 'Κατηγορία',
+    parent: 'Μητρική κατηγορία',
+    featured: {
+      label: 'Προτεινόμενα',
+      any: 'Όλα',
+      only: 'Μόνο προτεινόμενα',
+      not: 'Χωρίς προτεινόμενα',
+    },
+    ordering: {
+      label: 'Σειρά',
+      newest: 'Τα νεότερα',
+      mostViewed: 'Τα πιο δημοφιλή',
+      mostLiked: 'Τα πιο αγαπημένα',
+      topRated: 'Τα πιο καλά αξιολογημένα',
+      discounted: 'Με τη μεγαλύτερη έκπτωση',
+      priceAsc: 'Τιμή, από τη χαμηλότερη',
+      priceDesc: 'Τιμή, από την υψηλότερη',
+    },
+    stock: {
+      label: 'Απόθεμα',
+      any: 'Όπως έρχονται',
+      inStockFirst: 'Πρώτα τα διαθέσιμα',
+      inStockOnly: 'Μόνο τα διαθέσιμα',
+    },
+    limit: 'Πόσα',
+    limitHelp: 'Έως {max}.',
+  },
+  en: {
+    unset: 'Choose how the items are found.',
+    mode: {
+      product: {
+        filter: 'By a rule',
+        picked: 'Hand-picked',
+      },
+      blogPost: {
+        filter: 'By a rule',
+        picked: 'Hand-picked',
+      },
+      category: {
+        roots: 'Main categories',
+        children: 'Subcategories',
+      },
+    },
+    picked: 'Items',
+    pickedHelp: 'They are shown in the order you put them.',
+    categories: 'Categories',
+    categoriesHelp: 'All of them if you choose none; subcategories are included.',
+    blogCategory: 'Category',
+    parent: 'Parent category',
+    featured: {
+      label: 'Featured',
+      any: 'All',
+      only: 'Featured only',
+      not: 'Not featured',
+    },
+    ordering: {
+      label: 'Order',
+      newest: 'Newest',
+      mostViewed: 'Most viewed',
+      mostLiked: 'Most liked',
+      topRated: 'Best rated',
+      discounted: 'Biggest discount',
+      priceAsc: 'Price, lowest first',
+      priceDesc: 'Price, highest first',
+    },
+    stock: {
+      label: 'Stock',
+      any: 'As they come',
+      inStockFirst: 'In stock first',
+      inStockOnly: 'In stock only',
+    },
+    limit: 'How many',
+    limitHelp: 'Up to {max}.',
+  },
+};

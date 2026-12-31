@@ -1,0 +1,11 @@
+<div class="max-w-none pt-2 md:py-4">
+  <!-- The blog body's reading size (`.article-lg`), over the
+       accordion body's `text-sm`; the specifications panel beside it
+       stays compact. -->
+  @if (hasHtml()) {
+    <div class="article article-lg" [innerHTML]="trustedHtml(sanitizedHtml())"></div>
+  }
+  @else {
+    <p class="text-gray-500 dark:text-gray-200">{{ i18n.t('no_description_available') }}</p>
+  }
+</div>

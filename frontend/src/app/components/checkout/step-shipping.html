@@ -1,0 +1,193 @@
+@if (vm(); as vm) {
+  <!-- Live options failed to load — there is no local price to fall
+       back to, so retry is the only path forward: there is no form for
+       the page's CTA to submit. -->
+  @if (optionsError()) {
+    <section [attr.aria-labelledby]="vm.headingId" [class]="CARD">
+      <h2 [attr.id]="vm.headingId" [class]="HEADING">{{ vm.t('shipping.method.title') }}</h2>
+      <ui-alert
+        color="error"
+        variant="subtle"
+        icon="i-lucide-triangle-alert"
+        [title]="vm.t('shipping.method.options_error_title')"
+        [description]="vm.t('shipping.method.options_error_description')"
+        [actions]="[
+          { label: vm.t('retry'), color: 'neutral', variant: 'outline', onClick: () => retryOptions.emit() },
+          { label: vm.t('back'), color: 'neutral', variant: 'ghost', onClick: () => back.emit() }
+        ]"
+      />
+    </section>
+  }
+  @else {
+    <!-- The page's CTA submits this form. A missing locker also opens the
+         picker (``useCheckoutShippingStep``): the schema only marks the
+         field. -->
+    <ui-form
+      #formRefRef
+      [id]="CHECKOUT_STEP_FORM_ID[CHECKOUT_STEP.delivery]"
+      [state]="formState()"
+      [schema]="schema()"
+      [handleSubmit]="event => vm.onFormSubmit()"
+      rootClass="flex flex-col gap-6"
+      (errored)="vm.onFormError($event)"
+    >
+      <section [attr.aria-labelledby]="vm.headingId" [class]="CARD">
+        <h2 [attr.id]="vm.headingId" [class]="HEADING">{{ vm.t('shipping.method.title') }}</h2>
+        <!-- No method can carry the cart (Django would refuse the order):
+             each card names its own limit, this says what to do about it.
+             Advancing is already blocked — every card is disabled. -->
+        @if (overWeight()) {
+          <ui-alert
+            color="error"
+            variant="subtle"
+            icon="i-lucide-scale"
+            [title]="vm.t('shipping.method.over_weight_title')"
+            [description]="vm.t('shipping.method.over_weight_description', overWeight()!)"
+            [actions]="[
+              {
+                label: vm.t('shipping.method.over_weight_contact'),
+                color: 'neutral',
+                variant: 'outline',
+                to: vm.localePath('contact'),
+                target: '_blank'
+              }
+            ]"
+            [rootAttrs]="{ 'data-testid': 'step-shipping-over-weight' }"
+          />
+        }
+        <!-- Shipping method radio group -->
+        <ui-radio-group
+          [items]="vm.shippingOptions()"
+          variant="card"
+          size="xl"
+          [ui]="{
+            item: 'flex cursor-pointer items-center gap-2 p-3 sm:gap-3 sm:p-4',
+            wrapper: 'ms-0 w-full min-w-0 sm:ms-3'
+          }"
+          rootClass="w-full"
+          [(modelValue)]="formState().shippingMethod"
+        >
+          <ng-template uiSlot="label" let-item="item">
+            <!-- A phone puts the logo, name and price on one line and the rest
+                 across the card; from ``sm`` the logo and price flank one
+                 text column. -->
+            <div
+              class="grid flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 sm:gap-x-3 sm:gap-y-0.5"
+            >
+              <div
+                class="flex h-8 w-10 items-center justify-center rounded-lg bg-white p-0.5 ring ring-default sm:row-span-2 sm:h-11 sm:w-20 sm:p-1"
+              >
+                <app-img-with-fallback
+                  [src]="item.logo"
+                  width="96"
+                  height="66"
+                  fit="contain"
+                  format="webp"
+                  [modifiers]="{ background: 'transparent' }"
+                  rootClass="size-full object-contain"
+                  [rootAttrs]="{ alt: '' }"
+                />
+              </div>
+              <!-- ``flex-wrap`` lets the tagline badge break to a second
+                   line on narrow viewports instead of overflowing.
+                   ``min-w-0 + break-words`` lets the label itself wrap
+                   when the brand name + tagline don't fit one row. -->
+              <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <span class="text-sm font-semibold wrap-break-word text-highlighted sm:text-base">{{ item.label }}</span>
+                @if (item.taglineKey) {
+                  <ui-badge size="sm" variant="soft" [color]="item.taglineColor ?? 'info'" rootClass="shrink-0">{{ vm.t(item.taglineKey) }}</ui-badge>
+                }
+              </div>
+              <!-- The price is the quote's: "Free" only when it is 0, a dash
+                   while the quote has none for this card. -->
+              @if (item.price === 0) {
+                <ui-badge
+                  color="success"
+                  variant="soft"
+                  [label]="vm.t('free')"
+                  rootClass="max-sm:self-start sm:row-span-2"
+                />
+              }
+              @else {
+                <span
+                  class="font-mono text-sm font-semibold text-highlighted max-sm:self-start sm:row-span-2 sm:text-base"
+                >{{ item.price === null ? '—' : vm.n(item.price, 'currency') }}</span>
+              }
+              <div class="col-span-full flex min-w-0 flex-col gap-0.5 sm:col-span-1 sm:col-start-2 sm:row-start-2">
+                <span class="text-sm text-toned">{{ item.descriptionText }}</span>
+                @if (item.estimate) {
+                  <span class="text-sm text-toned">{{ vm.estimateText(item.estimate) }}</span>
+                }
+                <!-- A payment method this delivery choice is the only way
+                     to reach. Named here because the payment step comes
+                     next: a shopper who wants BOX NOW Αντικαταβολή would
+                     otherwise have to guess that a locker unlocks it. -->
+                @if (item.exclusivePayWays.length) {
+                  <span class="mt-1 flex flex-wrap items-center gap-1 text-sm">
+                    <span class="text-toned">{{ vm.t('delivery_unlocks_payment') }}</span>
+                    @for (payWay of item.exclusivePayWays; track payWay) {
+                      <ui-badge color="success" variant="subtle" size="sm">{{ payWay }}</ui-badge>
+                    }
+                  </span>
+                }
+                <!-- Why this row can't be picked right now: a cart over
+                     the method's weight cap, or too large for its
+                     parcels. -->
+                @if (item.disabledReason) {
+                  <span class="mt-1 text-sm text-toned">{{ item.disabledReason }}</span>
+                }
+              </div>
+            </div>
+          </ng-template>
+        </ui-radio-group>
+        <!-- The chosen carrier's locker picker: one for every carrier,
+             fed by Django's catalogue (``fetchAll``). Home delivery has
+             no carrier here and no picker. -->
+        @if (vm.activeCarrier()) {
+          <ui-form-field [name]="vm.activeCarrier()!.formFieldName" rootClass="mt-0">
+            <app-checkout-selected-generic-locker
+              [carrier]="vm.activeCarrier()!"
+              [initialPostalCode]="formState().zipcode"
+              [initialCity]="formState().city"
+              [countryCode]="formState().country"
+              [compartmentSize]="vm.lockerCompartmentSize()"
+              [awaitingSize]="vm.lockerSizePending()"
+              [(formState)]="formState"
+              [(open)]="vm.pickerOpen"
+            />
+          </ui-form-field>
+        }
+        <!-- Free delivery for the chosen method. The page draws Back and
+             Continue under this card. -->
+        @if (vm.freeDeliveryApplied()) {
+          <div
+            data-testid="step-shipping-free-delivery"
+            class="flex items-start gap-3 rounded-xl bg-(--ui-volt-soft) p-4 text-highlighted ring ring-(--ui-volt-edge)"
+          >
+            <ui-icon [name]="'i-lucide-truck'" rootClass="mt-0.5 size-5 shrink-0" />
+            <div class="flex flex-col gap-0.5">
+              <p class="font-semibold">{{ vm.t('free_delivery_title') }}</p>
+              <p class="text-sm">{{ vm.t('free_delivery_description') }}</p>
+            </div>
+          </div>
+        }
+      </section>
+      <!-- A home delivery's address; a pickup order is delivered to the
+           point and asks for none. -->
+      @if (vm.homeDelivery()) {
+        <app-checkout-delivery-address
+          [regionOptions]="regionOptions()"
+          [retryRegions]="retryRegions()"
+          [postcodeExample]="postcodeExample()"
+          [selectedCountry]="selectedCountry()"
+          [acsEnabled]="acsEnabled()"
+          [mode]="mode()"
+          [(formState)]="formState"
+        />
+      }
+      @if (b2bInvoicingEnabled()) {
+        <app-checkout-document-choice [(formState)]="formState" />
+      }
+    </ui-form>
+  }
+}

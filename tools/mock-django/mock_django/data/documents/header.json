@@ -1,0 +1,108 @@
+{
+  "document": {
+    "sections": {
+      "header_menu": {
+        "type": "header_menu@1",
+        "settings": {},
+        "blocks": {
+          "header_menu-products": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Προϊόντα",
+              "to": {
+                "route": "/products"
+              }
+            }
+          },
+          "header_menu-charging": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Φόρτιση",
+              "to": {
+                "ref": {
+                  "kind": "category",
+                  "id": 1
+                }
+              }
+            }
+          },
+          "header_menu-audio": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Ήχος",
+              "to": {
+                "ref": {
+                  "kind": "category",
+                  "id": 2
+                }
+              }
+            }
+          },
+          "header_menu-offers": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Προσφορές",
+              "to": {
+                "route": "/offers"
+              }
+            }
+          },
+          "header_menu-blog": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Blog",
+              "to": {
+                "route": "/blog"
+              }
+            }
+          },
+          "header_menu-story": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Η ιστορία μας",
+              "to": {
+                "ref": {
+                  "kind": "page",
+                  "id": "our-story"
+                }
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "header_menu-products",
+          "header_menu-charging",
+          "header_menu-audio",
+          "header_menu-offers",
+          "header_menu-blog",
+          "header_menu-story"
+        ]
+      }
+    },
+    "order": [
+      "header_menu"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "header_menu-products": {
+        "/label": "Products"
+      },
+      "header_menu-charging": {
+        "/label": "Charging"
+      },
+      "header_menu-audio": {
+        "/label": "Audio"
+      },
+      "header_menu-offers": {
+        "/label": "Offers"
+      },
+      "header_menu-blog": {
+        "/label": "Blog"
+      },
+      "header_menu-story": {
+        "/label": "Our story"
+      }
+    }
+  }
+}

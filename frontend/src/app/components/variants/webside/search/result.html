@@ -1,0 +1,37 @@
+<ui-button
+  variant="link"
+  size="lg"
+  [block]="true"
+  [to]="resultUrl(result())"
+  rootClass="focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset"
+  [rootAttrs]="rootAttrs()"
+  (click)="clicked.emit()"
+>
+  <span class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg">
+    @if (result().mainImagePath) {
+      <app-img-with-fallback
+        [src]="result().mainImagePath"
+        width="64"
+        height="64"
+        rootClass="size-full object-cover"
+        [rootAttrs]="{ alt: displayTitle(), loading: 'lazy' }"
+      />
+    }
+    @else {
+      <ui-icon [name]="contentTypeInfo().icon" rootClass="size-8 text-gray-400" />
+    }
+  </span>
+  <span class="min-w-0 flex-1">
+    <span class="mb-1 flex items-start justify-between gap-2">
+      <h3
+        class="line-clamp-1 font-medium text-gray-900 transition-colors group-hover:text-primary-600 dark:text-gray-100 dark:group-hover:text-primary-400"
+      >{{ displayTitle() }}</h3>
+      <ui-badge [label]="contentTypeInfo().label" [color]="contentTypeInfo().color" variant="subtle" size="sm" />
+    </span>
+    <span class="line-clamp-2 text-sm text-gray-600 dark:text-gray-200">{{ displaySubtitle() }}</span>
+  </span>
+  <ui-icon
+    [name]="'i-heroicons-chevron-right'"
+    rootClass="size-5 shrink-0 text-gray-400 transition-all duration-150 group-hover:translate-x-1 group-hover:text-gray-600 dark:group-hover:text-gray-300"
+  />
+</ui-button>

@@ -1,0 +1,28 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (vm(); as vm) {
+  <!-- A toggle (WAI-ARIA): one name whatever its state, the state in
+       `aria-pressed` and, for the eye, in the heart. -->
+  <ng-container
+    [ngTemplateOutlet]="defaultSlot()"
+    [ngTemplateOutletContext]="{
+      label: vm.text(),
+      control: {
+        'onClick': vm.toggle,
+        'loading': vm.isLoading(),
+        'disabled': vm.isLoading(),
+        'icon': vm.pressed() ? 'i-heroicons-heart-solid' : 'i-heroicons-heart',
+        'aria-label': `${vm.text()}: ${vm.name()}`,
+        'aria-pressed': vm.pressed() ? 'true' : 'false'
+      }
+    }"
+  />
+  @if (vm.signInOpen()) {
+    <ng-container
+      [uiDynamic]="vm.signIn.component"
+      [uiDynamicProps]="{ modelValue: vm.signInOpen(), 'onUpdate:modelValue': event => vm.signInOpen.set(event) }"
+    />
+  }
+}

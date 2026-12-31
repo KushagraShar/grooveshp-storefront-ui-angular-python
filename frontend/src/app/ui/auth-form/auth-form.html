@@ -1,0 +1,43 @@
+<ng-content select="[uiSlot]" />
+<div [attr.data-slot]="rootAttrs()?.['data-slot'] ?? 'root'" [class]="styles().root({ class: [ui()?.['root'], rootClass()] })">
+  <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })">
+    <ui-form
+      [schema]="schema()"
+      [state]="state"
+      [loadingAuto]="false"
+      [handleSubmit]="handleSubmit()"
+      [rootClass]="styles().form({ class: ui()?.['form'] })"
+      [rootAttrs]="formAttrs()"
+      (submitted)="submitted.emit($event)"
+    >
+      @for (field of fields(); track field.name) {
+        <ui-form-field
+          [name]="field.name"
+          [label]="field.label"
+          [description]="field.description"
+          [hint]="field.hint"
+          [help]="field.help"
+          [size]="field.size"
+          [required]="field.required"
+        >
+          <ui-input
+            [type]="field.type"
+            [placeholder]="field.placeholder"
+            [autocomplete]="field.autocomplete"
+            [modelValue]="state[field.name]"
+            [rootClass]="styles().input({ class: ui()?.['input'] })"
+            [rootAttrs]="{ 'data-slot': 'input' }"
+            (modelValueChange)="state[field.name] = $event"
+          />
+        </ui-form-field>
+      }
+      @if (slots()['validation']; as own) {
+        <ng-container [ngTemplateOutlet]="own" />
+      }
+      <ng-container [uiDynamic]="Button" [uiDynamicProps]="button()" />
+    </ui-form>
+  </div>
+  @if (slots()['footer']; as own) {
+    <div data-slot="footer" [class]="styles().footer({ class: ui()?.['footer'] })"><ng-container [ngTemplateOutlet]="own" /></div>
+  }
+</div>

@@ -1,0 +1,20 @@
+<ul class="space-y-3 px-3">
+  <li>
+    <ui-switch
+      [modelValue]="productFilters.filters().inStock"
+      [label]="i18n.t('in_stock')"
+      color="success"
+      [ui]="SWITCH_UI"
+      (modelValueChange)="productFilters.updateFilters({ inStock: $event })"
+    />
+  </li>
+  <li>
+    <ui-switch
+      [modelValue]="productFilters.filters().onOffer"
+      [label]="i18n.t('on_offer')"
+      color="success"
+      [ui]="SWITCH_UI"
+      (modelValueChange)="productFilters.updateFilters({ onOffer: $event })"
+    />
+  </li>
+</ul>

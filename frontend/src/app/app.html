@@ -1,0 +1,10 @@
+<app-route-announcer />
+<app-loading-indicator />
+<ui-app [toaster]="APP_TOASTER">
+  <app-layout-outlet>
+    <app-page-outlet />
+  </app-layout-outlet>
+  @if (!builderSurface) {
+    <ng-container [uiDynamic]="cookieConsent()" />
+  }
+</ui-app>

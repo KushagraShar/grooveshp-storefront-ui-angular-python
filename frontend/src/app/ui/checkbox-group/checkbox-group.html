@@ -1,0 +1,48 @@
+<ng-content select="[uiSlot]" />
+<div data-slot="root" [id]="groupId()" [class]="styles().root({ class: [ui()?.['root'], rootClass()] })" [uiAttrs]="rootAttrs()">
+  <fieldset data-slot="fieldset" [class]="styles().fieldset({ class: ui()?.['fieldset'] })" [uiAttrs]="field.ariaAttrs()">
+    @if (legend() || slots()['legend']) {
+      <legend data-slot="legend" [class]="styles().legend({ class: ui()?.['legend'] })">
+        <!-- No white space around the text: the star of a required one stands right after it. -->
+        @if (slots()['legend']; as own) {
+          <ng-container [ngTemplateOutlet]="own" />
+        } @else {{{ legend() }}}
+      </legend>
+    }
+    @for (item of choices(); track item.value) {
+      @let off = item.disabled || field.disabled();
+      <ng-template #itemLabel><ng-container [ngTemplateOutlet]="slots()['label']!" [ngTemplateOutletContext]="{ item }" /></ng-template>
+      <ng-template #itemDescription>
+        <ng-container [ngTemplateOutlet]="slots()['description']!" [ngTemplateOutletContext]="{ item }" />
+      </ng-template>
+      <ui-checkbox
+        name=""
+        [id]="item.id"
+        [value]="item.value"
+        [label]="item.label"
+        [description]="item.description"
+        [icon]="item.icon"
+        [color]="field.color()"
+        [size]="field.size()"
+        [highlight]="field.highlight()"
+        [disabled]="off"
+        [blocked]="isFull() && !picked().includes(item.value)"
+        [modelValue]="picked().includes(item.value)"
+        (modelValueChange)="toggle(item)"
+        [ui]="{ ...itemUi(), ...item.ui }"
+        [rootClass]="styles().item({ class: [ui()?.['item'], item.ui?.['item'], item.class], disabled: off })"
+        [rootAttrs]="{ 'data-slot': 'item' }"
+        [slotTemplates]="{ label: slots()['label'] && itemLabel, description: slots()['description'] && itemDescription }"
+      />
+    }
+  </fieldset>
+  @if (field.name(); as name) {
+    @for (value of picked(); track value) {
+      <input uiHiddenInput [name]="name + '[' + $index + ']'" [value]="value" />
+    } @empty {
+      @if (required()) {
+        <input uiHiddenInput required [name]="name" />
+      }
+    }
+  }
+</div>

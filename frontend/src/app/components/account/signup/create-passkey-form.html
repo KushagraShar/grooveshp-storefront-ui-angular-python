@@ -1,0 +1,37 @@
+<ui-form
+  [schema]="createPasskeyAtSignup.schema"
+  [state]="{ name: createPasskeyAtSignup.deviceName() }"
+  [handleSubmit]="event => createPasskeyAtSignup.onSubmit(event)"
+  rootClass="flex flex-col gap-4"
+  (errored)="scrollToFirstFormError($event)"
+>
+  @if (createPasskeyAtSignup.hasError()) {
+    <ui-alert
+      color="error"
+      variant="soft"
+      icon="i-lucide-circle-alert"
+      [title]="i18n.t('error.title')"
+      [description]="i18n.t('error.description')"
+      [close]="true"
+      (openChange)="createPasskeyAtSignup.hasError.set(false)"
+    />
+  }
+  <ui-form-field [name]="'name'" [label]="i18n.t('name_label')" [help]="i18n.t('name_hint')" [required]="true">
+    <ui-input
+      [placeholder]="i18n.t('name_placeholder')"
+      icon="i-lucide-smartphone"
+      rootClass="w-full"
+      [(modelValue)]="createPasskeyAtSignup.deviceName"
+    />
+  </ui-form-field>
+  <ui-button
+    [label]="i18n.t('submit')"
+    [loading]="createPasskeyAtSignup.isSubmitting()"
+    icon="i-lucide-key-round"
+    size="lg"
+    [block]="true"
+    type="submit"
+  />
+  <p class="text-center text-sm text-muted">{{ i18n.t('prefer_password') }}
+    <ui-link [to]="localePath(authLinks.authLink('account-signup'))" rootClass="font-semibold text-accent">{{ i18n.t('using_password') }}</ui-link></p>
+</ui-form>

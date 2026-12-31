@@ -1,0 +1,89 @@
+@if (vm(); as vm) {
+  @if (offer() || vm.outcome() || vm.adding()) {
+    <div class="flex flex-col gap-3" data-testid="checkout-offer">
+      <!-- Keyed: the next offer is another button, which a second press meant
+           for this one must not reach. -->
+      @if (offer()) {
+        @for (key of [offer()!.product.id]; track key) {
+          <div
+            #rowRef
+            role="group"
+            [attr.aria-labelledby]="vm.headingId"
+            class="flex gap-3 rounded-lg border border-dashed border-accented p-3"
+          >
+            <span class="size-14 shrink-0 overflow-hidden rounded-lg bg-elevated">
+              <app-img-with-fallback
+                [src]="offer()!.product.mainImagePath"
+                [width]="56"
+                [height]="56"
+                fit="contain"
+                background="transparent"
+                densities="x1 x2"
+                rootClass="size-full object-contain"
+                [rootAttrs]="{ alt: '', loading: 'lazy' }"
+              />
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col items-start gap-1">
+              <p [attr.id]="vm.headingId" class="text-xs text-toned">{{ vm.t('heading') }}</p>
+              <p class="text-sm font-medium wrap-anywhere text-highlighted">{{ offer()!.product.name }}</p>
+              <!-- Each price per unit right after its own price, both as words of the
+                   sentence: neither is a reduction of the other, so none is struck through. -->
+              <app-translated-text [i18n]="vm.i18n" keypath="prices" tag="p" rootClass="text-sm text-default">
+                <ng-template uiSlot="offerPrice">
+                  <span>{{ vm.price(offer()!.offerPrice) }}</span>
+                  @if (vm.perUnit()) {<!-- The brackets stay with what they hold. -->{{ ' ' }}<span class="inline-block">(<app-product-price-per-unit
+                      [amount]="vm.perUnit()!.amount"
+                      [per]="vm.perUnit()!.per"
+                      rootClass="inline!"
+                    />)</span>}
+                </ng-template>
+                <ng-template uiSlot="price">
+                  <span>{{ vm.price(offer()!.price) }}</span>
+                  @if (vm.perUnit() && vm.perUnit()!.priorAmount !== null) {<!-- The brackets stay with what they hold. -->{{ ' ' }}<span class="inline-block">(<app-product-price-per-unit
+                      [amount]="vm.perUnit()!.priorAmount!"
+                      [per]="vm.perUnit()!.per"
+                      rootClass="inline!"
+                    />)</span>}
+                </ng-template>
+              </app-translated-text>
+              <ui-button
+                [label]="vm.t('add')"
+                [icon]="busy() ? 'i-lucide-loader-circle' : 'i-lucide-plus'"
+                [ui]="{ leadingIcon: busy() ? 'animate-spin' : '' }"
+                color="neutral"
+                variant="outline"
+                size="sm"
+                [rootClass]="cx('mt-1 max-lg:min-h-11', { 'cursor-not-allowed opacity-75': busy() })"
+                [rootAttrs]="{
+                  'aria-label': vm.t('add_product', { name: offer()!.product.name }),
+                  'aria-disabled': busy(),
+                  'aria-busy': busy(),
+                  'data-testid': 'checkout-offer-add'
+                }"
+                (click)="vm.onAdd()"
+              />
+            </div>
+          </div>
+        }
+      }
+      <!-- In the page before it has something to say, or it is not announced. -->
+      <p
+        #outcomeLineRef
+        role="status"
+        tabindex="-1"
+        data-testid="checkout-offer-outcome"
+        class="text-sm text-highlighted"
+        [class]="cx({ 'sr-only': !vm.outcome() })"
+      >
+        @if (vm.outcome()) {<ui-icon
+          [name]="vm.outcome()!.failed ? 'i-lucide-triangle-alert' : 'i-lucide-circle-check'"
+          [rootClass]="cx(
+            'me-1.5 size-4 shrink-0 align-text-bottom',
+            vm.outcome()!.failed ? 'text-warning' : 'text-success'
+          )"
+          [rootAttrs]="{ 'aria-hidden': 'true' }"
+        />{{ vm.outcome()!.text }}}
+      </p>
+    </div>
+  }
+}

@@ -1,0 +1,12 @@
+@if (vm()) {
+  <div [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <ng-container [ngTemplateOutlet]="slots().title" />
+    @for (section of sections(); track section.id; let position = $index) {
+      <app-page-section-renderer
+        [section]="section"
+        [position]="position"
+        [placement]="sectionPlacement(sections(), position)"
+      />
+    }
+  </div>
+}

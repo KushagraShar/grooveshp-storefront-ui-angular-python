@@ -1,0 +1,53 @@
+@if (mounted()) {
+  <ng-template uiPortal>
+    <div #region role="region" tabindex="-1" [attr.aria-label]="t('toaster.viewport', { hotkey })" [style.pointer-events]="toasts().length ? null : 'none'">
+      <div uiVisuallyHidden aria-live="assertive">
+        @for (toast of toasts(); track toast.id) {
+          <p>{{ spoken(toast) }}</p>
+        }
+      </div>
+      @if (toasts().length) {
+        <span #head uiVisuallyHidden tabindex="0" style="position: fixed" (focus)="enter($event, false)"></span>
+      }
+      <ol
+        #viewport
+        tabindex="-1"
+        data-slot="viewport"
+        [attr.data-expanded]="isExpanded()"
+        [class]="styles().viewport({ class: [ui()?.['viewport'], rootClass()] })"
+        [style]="viewportStyle()"
+        (pointermove)="onPointer(true)"
+        (pointerleave)="onPointer(false)"
+        (focusin)="onFocusIn($event)"
+        (focusout)="onFocusOut($event)"
+        (keydown.tab)="onTab($event)"
+        (keydown.shift.tab)="onTab($event)"
+      >
+        @for (toast of toasts(); track toast.id) {
+          <ui-toast
+            [title]="toast.title"
+            [description]="toast.description"
+            [icon]="toast.icon"
+            [avatar]="toast.avatar"
+            [color]="toast.color"
+            [actions]="toast.actions"
+            [close]="toast.close"
+            [progress]="toast.progress ?? progress()"
+            [duration]="toast.duration ?? duration()"
+            [open]="toast.open"
+            [ui]="toast.ui"
+            [held]="isHeld()"
+            [swipeDirection]="swipeDirection()"
+            [rootClass]="styles().base({ class: ui()?.['base'] })"
+            [rootStyle]="toastStyle($index)"
+            [rootAttrs]="toastAttrs($index, toast.repeats)"
+            (openChange)="onOpenChange(toast, $event)"
+          />
+        }
+      </ol>
+      @if (toasts().length) {
+        <span #tail uiVisuallyHidden tabindex="0" style="position: fixed" (focus)="enter($event, true)"></span>
+      }
+    </div>
+  </ng-template>
+}

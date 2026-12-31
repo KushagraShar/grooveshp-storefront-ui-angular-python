@@ -1,0 +1,42 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-account-page-header [title]="vm.t('title')" [lead]="vm.t('lead')" />
+    <app-account-favourites-tabs current="products" />
+    @if (vm.status() === 'pending' && !vm.favourites()) {
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-3">
+        @for (index of countTo(3); track index) {
+          <ui-skeleton rootClass="aspect-3/4 rounded-[1.25rem]" />
+        }
+      </div>
+    }
+    @else if (vm.status() === 'error') {
+      <app-account-load-error [message]="vm.t('load_error')" (retry)="vm.refresh()" />
+    }
+    @else if (vm.favourites()?.results.length) {
+      <ul #listElementRef class="grid grid-cols-2 gap-4 lg:grid-cols-3">
+        <!-- The card is the list item itself (`ProductCard` renders as
+                     an `<li>`): a second `<li>` around it is closed by the HTML
+                     parser and the page fails to hydrate. -->
+        @for (favourite of vm.favourites()!.results; track favourite.id) {
+          <app-product-card [product]="favourite.product" (favouriteDelete)="vm.onRemoved()" />
+        }
+      </ul>
+    }
+    @else {
+      <div class="flex flex-col items-start gap-3 rounded-[1.25rem] bg-default p-6 ring ring-default">
+        <p class="font-semibold text-highlighted">{{ vm.t('empty.title') }}</p>
+        <p class="text-toned">{{ vm.t('empty.description') }}</p>
+        <ui-button [label]="vm.t('empty.cta')" [to]="vm.localePath('products')" color="neutral" />
+      </div>
+    }
+    @if (vm.favourites() && vm.favourites()!.count > PAGE_SIZE) {
+      <ui-pagination
+        [page]="vm.page()"
+        [total]="vm.favourites()!.count"
+        [itemsPerPage]="PAGE_SIZE"
+        [to]="vm.pageLink"
+        rootClass="self-center"
+      />
+    }
+  </div>
+}

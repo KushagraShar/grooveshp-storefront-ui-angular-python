@@ -1,0 +1,53 @@
+@if (vm(); as vm) {
+  @if (vm.giftCardsEnabled()) {
+    <div class="space-y-3">
+      <span class="text-sm font-medium text-primary-900 dark:text-primary-100">{{ vm.t('title') }}</span>
+      @for (card of appliedCards(); track card.code) {
+        <ui-alert
+          color="success"
+          variant="soft"
+          icon="i-heroicons-gift"
+          [title]="card.code"
+          [close]="{ variant: 'link' }"
+          (openChange)="vm.onOpenChange($event, card)"
+        >
+          <ng-template uiSlot="description">
+            <p class="text-sm">{{ vm.t('balance') }}:
+              <strong class="text-success-700 dark:text-success-300">{{ vm.$i18n.n(card.balance, 'currency') }}</strong></p>
+          </ng-template>
+        </ui-alert>
+      }
+      @if (appliedCards().length < vm.maxCards) {
+        <ui-form
+          [state]="vm.formState"
+          [schema]="vm.cardSchema"
+          [handleSubmit]="vm.applyCard"
+          (errored)="scrollToFirstFormError($event)"
+        >
+          <div class="flex items-start gap-2">
+            <ui-form-field [name]="'code'" [label]="vm.t('label')" [ui]="HIDDEN_LABEL_FIELD_UI" rootClass="flex-1">
+              <ui-input
+                icon="i-heroicons-gift"
+                [placeholder]="vm.t('placeholder')"
+                [disabled]="vm.submitting()"
+                autocomplete="off"
+                [rootAttrs]="{ 'aria-label': vm.t('label'), autocapitalize: 'characters', spellcheck: 'false' }"
+                [(modelValue)]="vm.formState.code"
+              />
+            </ui-form-field>
+            <ui-button
+              type="submit"
+              color="secondary"
+              [loading]="vm.submitting()"
+              [disabled]="!vm.formState.code.trim()"
+            >{{ vm.t('apply') }}</ui-button>
+          </div>
+        </ui-form>
+      }
+      @if (vm.cardError()) {
+        <p class="text-sm text-error-600 dark:text-error-400">{{ vm.cardError()! }}</p>
+      }
+      <p class="text-xs text-primary-600 dark:text-primary-400">{{ vm.t('info') }}</p>
+    </div>
+  }
+}

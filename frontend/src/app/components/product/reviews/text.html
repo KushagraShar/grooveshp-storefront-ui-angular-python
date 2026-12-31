@@ -1,0 +1,21 @@
+<div class="flex flex-col gap-2.5">
+  <!-- `wrap-anywhere` breaks only a token wider than the card (a
+       URL); `break-all` split every Greek word at the edge. -->
+  <p
+    [attr.id]="textId"
+    class="wrap-anywhere text-toned"
+    [class]="cx({ 'line-clamp-4': collapsible() && !expanded(), 'whitespace-pre-line': keepLines() })"
+    [attr.lang]="language() === i18n.locale() ? undefined : language()"
+  >{{ text() }}</p>
+  @if (collapsible()) {
+    <ui-button
+      [label]="expanded() ? i18n.t('less') : i18n.t('more')"
+      color="neutral"
+      variant="link"
+      size="sm"
+      rootClass="min-h-11 self-start px-0"
+      [rootAttrs]="{ 'aria-expanded': expanded(), 'aria-controls': textId }"
+      (click)="expanded.set(!expanded())"
+    />
+  }
+</div>

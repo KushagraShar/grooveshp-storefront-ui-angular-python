@@ -1,0 +1,16 @@
+<div class="my-4 flex flex-col items-center" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+  @if (shouldShowTrigger()) {
+    <div #infiniteScrollTriggerRef class="h-[20px] w-full"></div>
+  }
+  @if (showLoadMoreButton()) {
+    <ui-button
+      size="md"
+      variant="soft"
+      [label]="i18n.t('load.more')"
+      color="neutral"
+      [loading]="loading()"
+      rootClass="mt-4 max-sm:min-h-11"
+      (click)="loadMore()"
+    />
+  }
+</div>

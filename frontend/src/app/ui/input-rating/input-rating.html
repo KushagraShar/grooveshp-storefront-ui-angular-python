@@ -1,0 +1,47 @@
+<div
+  role="radiogroup"
+  data-slot="root"
+  aria-orientation="horizontal"
+  [attr.id]="field.id()"
+  [attr.aria-required]="required() ?? false"
+  [attr.aria-readonly]="readonly() || null"
+  [attr.data-disabled]="isOff() ? '' : null"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [uiAttrs]="attrs()"
+  (mouseleave)="hovered.set(0)"
+>
+  @for (item of items(); track $index) {
+    <label data-slot="item" [class]="styles().item({ class: ui()?.['item'] })">
+      <ui-icon [name]="emptyIcon() ?? fullIcon()" [rootClass]="styles().emptyIcon({ class: ui()?.['emptyIcon'] })" [rootAttrs]="{ 'data-slot': 'emptyIcon' }" />
+      <!-- The filled icon over the empty one, once per step, each as wide as its part and the narrower ones on top. -->
+      @for (step of item; track step) {
+        <button
+          type="button"
+          role="radio"
+          data-slot="indicator"
+          [value]="step"
+          [attr.aria-label]="t('inputRating.rate', { value: step, length: length() })"
+          [attr.aria-checked]="step === value()"
+          [attr.data-state]="isFilled(step) ? 'active' : null"
+          [attr.data-disabled]="isOff() ? '' : null"
+          [attr.tabindex]="step === tabStop() ? 0 : -1"
+          [disabled]="isOff()"
+          [class]="styles().indicator({ class: ui()?.['indicator'] })"
+          [style.--reka-rating-item-step-width.%]="(step % 1 || 1) * 100"
+          [style.--reka-rating-item-step-opacity]="isShown(step) ? 1 : 0"
+          [style.--reka-rating-item-step-z-index]="item.length - $index"
+          (click)="rate(step)"
+          (keydown)="onKeydown($event)"
+          (mouseenter)="hover(step)"
+          (focus)="focused.set(step)"
+          (blur)="focused.set(undefined)"
+        >
+          <ui-icon [name]="fullIcon()" [rootClass]="styles().icon({ class: ui()?.['icon'] })" [rootAttrs]="{ 'data-slot': 'icon' }" />
+        </button>
+      }
+    </label>
+  }
+  @if (field.name(); as name) {
+    <input uiHiddenInput [name]="name" [value]="value()" [disabled]="isOff()" [required]="required() ?? false" />
+  }
+</div>

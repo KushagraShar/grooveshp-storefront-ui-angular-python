@@ -1,0 +1,57 @@
+<div class="flex flex-col gap-6">
+  @if (authStore.config()?.mfa?.passkey_login_enabled) {
+    <app-web-authn-login-button />
+    <ui-separator [label]="i18n.t('or_email')" />
+  }
+  @else if (authStore.status().config === 'pending') {
+    <ui-skeleton rootClass="h-13 w-full rounded-full" />
+  }
+  <ui-form
+    [id]="'loginForm'"
+    [schema]="login.schema"
+    [state]="login.state"
+    [handleSubmit]="event => login.onSubmit(event)"
+    rootClass="flex flex-col gap-4"
+    (errored)="scrollToFirstFormError($event)"
+  >
+    <ui-form-field [label]="i18n.t('email')" [name]="'email'" [required]="true">
+      <ui-input
+        type="email"
+        autocomplete="email"
+        icon="i-lucide-mail"
+        rootClass="w-full"
+        [rootAttrs]="{ inputmode: 'email' }"
+        [(modelValue)]="login.state.email"
+      />
+    </ui-form-field>
+    <ui-form-field [label]="i18n.t('password')" [name]="'password'" [required]="true">
+      <ng-template uiSlot="hint">
+        <ui-link
+          [to]="localePath(authLinks.authLink('account-password-reset'))"
+          rootClass="text-[0.8125rem] font-semibold text-accent"
+        >{{ i18n.t('forgot') }}</ui-link>
+      </ng-template>
+      <app-form-password-input
+        [rootAttrs]="{ autocomplete: 'current-password' }"
+        [(modelValue)]="login.state.password"
+      />
+    </ui-form-field>
+    <app-auth-sign-in-refused [refused]="login.refused()" />
+    <ui-button [label]="i18n.t('submit')" [loading]="login.isSubmitting()" size="lg" [block]="true" type="submit" />
+    <ui-button
+      [label]="i18n.t('use_code')"
+      [to]="localePath(authLinks.authLink('account-login-code'))"
+      icon="i-lucide-mail"
+      color="neutral"
+      variant="ghost"
+      [block]="true"
+      [ui]="{ label: 'whitespace-normal' }"
+    />
+  </ui-form>
+  @if (socialProviders.hasProviders()) {
+    <ui-separator [label]="i18n.t('or')" />
+    <app-account-provider-list />
+  }
+  <p class="text-center text-sm text-muted">{{ i18n.t('new_here') }}
+    <ui-link [to]="localePath(authLinks.authLink('account-signup'))" rootClass="font-semibold text-accent">{{ i18n.t('create_account') }}</ui-link></p>
+</div>

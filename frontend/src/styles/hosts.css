@@ -1,0 +1,32 @@
+/* Component hosts: every Angular component has an element of its own around its template, which the page is laid out
+   without. The utility classes see through it too (`postcss/see-through-hosts.mjs`), but what is written by hand
+   outside `@layer utilities` has to count with it. */
+[data-host] {
+  display: contents !important;
+  /* It draws nothing itself, but hands it on: a picture that is as round as the avatar around it (`rounded-[inherit]`). */
+  border-radius: inherit;
+}
+
+/* A layout that is made for the next page while this one is still on screen (`LayoutFrame`). */
+[data-host][data-out-of-sight] {
+  display: none !important;
+}
+
+/* Of two bands with rules (`band-ruled`, `main.css`), one right under the other, the lower one draws none above
+   (`postcss/band-neighbours.mjs`). */
+:is(.band-ruled, .lg\:band-ruled):--right-under(.band-ruled) {
+  border-top-width: 0;
+}
+
+/* `lg:band-ruled` draws its rules from this width on. */
+@media (width >= 64rem) {
+  :is(.band-ruled, .lg\:band-ruled):--right-under(.lg\:band-ruled) {
+    border-top-width: 0;
+  }
+}
+
+/* A band of the magazine look that closes up to the one of the same ground above it (`band-magazine.ts`). */
+[data-close-up][data-band-ground='default']:--right-under([data-band-ground='default']),
+[data-close-up][data-band-ground='muted']:--right-under([data-band-ground='muted']) {
+  padding-top: 0;
+}

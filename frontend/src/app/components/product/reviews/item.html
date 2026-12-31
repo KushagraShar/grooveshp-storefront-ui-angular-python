@@ -1,0 +1,31 @@
+<article class="flex flex-col gap-2.5 border-b border-default py-5.5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <app-product-reviews-stars [rate]="review().rate" />
+      <strong class="text-sm text-highlighted">{{ author() }}</strong>
+      @if (review().isVerifiedPurchase) {
+        <ui-badge
+          [label]="i18n.t('verified')"
+          icon="i-lucide-check"
+          color="success"
+          variant="subtle"
+          [ui]="{ base: 'text-toned', leadingIcon: 'text-success' }"
+          size="sm"
+        />
+      }
+    </div>
+    <app-shop-time
+      [datetime]="review().publishedAt ?? review().createdAt"
+      [locale]="i18n.locale()"
+      [relative]="true"
+      numeric="auto"
+      rootClass="text-[0.8125rem] text-toned"
+    />
+  </div>
+  @if (comment()) {
+    <app-product-reviews-text [text]="comment()!.value" [language]="comment()!.locale" />
+  }
+  @if (review().answer) {
+    <app-product-reviews-answer [answer]="review().answer!" />
+  }
+</article>

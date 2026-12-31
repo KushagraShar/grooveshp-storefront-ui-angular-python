@@ -1,0 +1,102 @@
+<ui-card rootClass="overflow-hidden">
+  <ng-template uiSlot="header">
+    <h2 class="text-xl font-semibold">{{ i18n.t('steps.payment') }}</h2>
+  </ng-template>
+  <!-- The place-order button, in the checkout sidebar under the terms
+       notice, submits this form. -->
+  <ui-form
+    [id]="CHECKOUT_STEP_FORM_ID[CHECKOUT_STEP.payment]"
+    [state]="formState()"
+    [schema]="schema()"
+    [handleSubmit]="event => submitted.emit()"
+    rootClass="space-y-6"
+    (errored)="scrollToFirstFormError($event)"
+  >
+    <ui-form-field
+      [label]="i18n.t('form.payment_method')"
+      [name]="'payWay'"
+      [required]="true"
+      [ui]="{ label: 'text-lg font-medium text-primary-900 dark:text-primary-100', wrapper: 'mb-2' }"
+    >
+      <ui-radio-group
+        [items]="payWayOptions()"
+        variant="card"
+        size="xl"
+        [ui]="{
+          item: 'flex cursor-pointer items-center',
+          wrapper: 'ms-4',
+          root: 'max-h-80 overflow-y-auto md:max-h-120'
+        }"
+        rootClass="w-full"
+        [(modelValue)]="formState().payWay"
+      >
+        <ng-template uiSlot="label" let-item="item">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-medium">{{ item.label }}</span>
+            @if (item.mainImagePath) {
+              <div class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg">
+                <app-img-with-fallback
+                  [src]="item.mainImagePath"
+                  [width]="48"
+                  [height]="48"
+                  fit="contain"
+                  [format]="'svg'"
+                  [background]="'transparent'"
+                  densities="x1"
+                  rootClass="size-full object-contain dark:invert"
+                  [rootAttrs]="{ style: styleText({ contentVisibility: 'auto' }), alt: `${item.label} payment method` }"
+                />
+              </div>
+            }
+          </div>
+        </ng-template>
+        <ng-template uiSlot="description" let-item="item">
+          @if (item.description) {
+            <div
+              class="pay-way-text text-sm"
+              [innerHTML]="trustedHtml(htmlContent.sanitize(item.description, item.embeddedVideos))"
+            ></div>
+          }
+          @if (item.freeThresholdHint) {
+            <p class="mt-1 text-sm font-medium text-success">{{ item.freeThresholdHint }}</p>
+          }
+        </ng-template>
+        <!-- Operator-authored, so sanitised like every other WYSIWYG
+             field (`sanitizeRichHtml`, same helper the blog body and
+             product description use). Overriding the slot rather than
+             letting `descriptionKey` render it as plain text, which
+             would print the `<div>` wrapper TinyMCE stores. -->
+      </ui-radio-group>
+    </ui-form-field>
+    @if (hasInstructions()) {
+      <ui-collapsible [(open)]="instructionsOpen">
+        <ng-template uiSlot="content">
+          <div
+            class="pay-way-text mt-2 rounded-lg border border-default bg-elevated/50 p-3 text-sm"
+            [innerHTML]="trustedHtml(selectedInstructions())"
+          ></div>
+        </ng-template>
+        <ui-button
+          color="neutral"
+          variant="subtle"
+          size="md"
+          [block]="true"
+          type="button"
+          leadingIcon="i-heroicons-information-circle"
+          [label]="i18n.t('form.payment_instructions')"
+          trailingIcon="i-heroicons-chevron-down"
+          [ui]="{
+            base: 'justify-between',
+            trailingIcon: 'transition-transform duration-200 group-data-[state=open]:rotate-180'
+          }"
+          rootClass="group"
+        />
+      </ui-collapsible>
+    }
+    <!-- Place-order CTA lives in the checkout sidebar so it sits
+         next to the order total. -->
+    <div class="flex items-center pt-4">
+      <ui-button variant="ghost" icon="i-heroicons-arrow-left" type="button" (click)="back.emit()">{{ i18n.t('back') }}</ui-button>
+    </div>
+  </ui-form>
+</ui-card>

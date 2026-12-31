@@ -1,0 +1,92 @@
+@if (state(); as vm) {
+  <div class="grid gap-4 lg:flex">
+    <ng-content />
+    @if (vm.status() === 'pending') {
+      <div class="grid items-center justify-center justify-items-center gap-4 md:gap-8 lg:flex-1">
+        <ui-card rootClass="w-full max-w-2xl">
+          <div class="grid items-center justify-center justify-items-center gap-6">
+            <ui-skeleton rootClass="size-48 rounded-md" />
+            <div class="grid w-full gap-2">
+              <ui-skeleton rootClass="h-4 w-32" />
+              <ui-skeleton rootClass="h-10 w-full" />
+              <ui-skeleton rootClass="h-4 w-64" />
+            </div>
+            <ui-skeleton rootClass="h-10 w-32" />
+          </div>
+        </ui-card>
+      </div>
+    }
+    @else if (vm.totpSecret() && vm.totpSvg()) {
+      <div class="grid items-center justify-center justify-items-center gap-4 md:gap-8 lg:flex-1">
+        <ui-card rootClass="w-full">
+          <div class="grid items-center justify-center justify-items-center gap-6">
+            <ui-alert
+              color="info"
+              variant="soft"
+              icon="i-heroicons-information-circle"
+              [title]="vm.t('setup_instructions')"
+              [description]="vm.t('setup_instructions_description')"
+              rootClass="w-full"
+            />
+            <div class="grid items-center justify-center justify-items-center gap-4">
+              <h3 class="text-lg font-semibold">{{ vm.t('scan_qr_code') }}</h3>
+              <div
+                role="img"
+                [attr.aria-label]="vm.t('qr_code_alt')"
+                class="rounded-lg bg-primary-200 p-4 dark:bg-primary-800"
+                [innerHTML]="trustedHtml(vm.totpSvg())"
+              ></div>
+            </div>
+            <div class="grid w-full gap-3">
+              <label [attr.for]="vm.secretId" class="text-sm font-medium text-primary-950 dark:text-primary-50">{{ vm.t('authenticator_secret') }}: </label>
+              <ui-input
+                [id]="vm.secretId"
+                [modelValue]="vm.totpSecret()"
+                [ui]="{ root: 'w-full', base: 'cursor-pointer text-center font-mono tracking-wider' }"
+                type="text"
+                [rootAttrs]="{ readonly: '' }"
+                (click)="vm.onSecretClick()"
+              />
+              <p class="text-center text-xs text-muted">{{ vm.t('authenticator_secret_description') }}</p>
+            </div>
+            <div class="grid w-full gap-4 border-t border-default pt-4">
+              <label class="text-center text-sm font-medium text-primary-950 dark:text-primary-50">{{ vm.t('enter_verification_code') }}</label>
+              <div class="flex justify-center">
+                <ui-pin-input
+                  #codeInputRef
+                  [length]="6"
+                  type="number"
+                  [otp]="true"
+                  [placeholder]="'0'"
+                  size="xl"
+                  [(modelValue)]="vm.code"
+                />
+              </div>
+              <p class="text-center text-xs text-muted">{{ vm.t('verification_code_help') }}</p>
+            </div>
+            <ui-button
+              size="lg"
+              color="neutral"
+              variant="outline"
+              [loading]="vm.loading()"
+              [disabled]="!vm.isCodeComplete()"
+              rootClass="w-full sm:w-auto"
+              (click)="vm.activate()"
+            >{{ vm.t('entry') }}</ui-button>
+          </div>
+        </ui-card>
+      </div>
+    }
+    @else {
+      <div class="grid items-center justify-center justify-items-center gap-4">
+        <ui-alert
+          color="error"
+          variant="soft"
+          icon="i-heroicons-exclamation-triangle"
+          [title]="vm.t('error.failed_to_load')"
+          [description]="vm.t('error.failed_to_load_description')"
+        />
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,101 @@
+<app-page-section-band-magazine
+  [eyebrow]="eyebrow()"
+  [heading]="heading()"
+  [subheading]="body()"
+  [texts]="{ ...BAND_TEXTS, subheading: '/body' }"
+  [button]="button()"
+  [surface]="surface()"
+  [padding]="surface() === 'primary' ? 'md' : 'sm'"
+  [rootClass]="rootClass()"
+  [rootAttrs]="rootAttrs()"
+>
+  <app-page-section-phone-row [row]="phoneLayout() === 'row'" [label]="heading()">
+    <ng-template uiSlot="default">
+      <ng-template #cardsTemplate>
+        @for (item of items(); track index; let index = $index) {
+          <li
+            [uiAttrs]="mark(item)"
+            class="relative isolate flex flex-col gap-3.5 rounded-3xl p-7"
+            [class]="cx(
+              bandGroundClass(surface() === 'primary' ? 'muted' : 'soft'),
+              phoneLayout() === 'row' && PHONE_ROW_ITEM
+            )"
+          >
+            <app-page-section-card-picture
+              [image]="item.image"
+              [decorative]="item.imageDecorative"
+              [whole]="uneven()"
+              [columns]="{
+                sm: Math.min(columns(), 2),
+                lg: uneven() ? columns() : Math.min(columns(), 3),
+                xl: columns()
+              }"
+              [row]="phoneLayout() === 'row'"
+              rootClass="rounded-2xl"
+            />
+            @if (marker()) {
+              <app-page-section-seal [marker]="marker()!" [title]="item.title" [index]="index" />
+            }
+            @else if (item.icon) {
+              <ui-icon [name]="item.icon" rootClass="size-8 text-highlighted" />
+            }
+            <h3
+              [attr.data-builder-text]="mark.text('/title')"
+              class="font-display text-[26px] leading-[1.1] font-bold wrap-break-word text-highlighted"
+            >
+              <app-page-section-card-title
+                [title]="item.title"
+                [to]="item.to"
+                rootClass="underline-offset-4 after:rounded-3xl hover:underline"
+              />
+            </h3>
+            @if (item.text) {
+              <p
+                [attr.data-builder-text]="mark.text('/text')"
+                class="text-[15.5px]/relaxed whitespace-pre-line text-muted"
+              >{{ item.text }}</p>
+            }
+            <app-page-section-card-elements [elements]="item.elements" [tinted]="true" rootClass="mt-auto pt-1" />
+          </li>
+        }
+        @if (prompt()) {
+          <li
+            class="relative isolate flex flex-col gap-3.5 rounded-3xl p-7"
+            [class]="cx(bandGroundClass('ink'), phoneLayout() === 'row' && PHONE_ROW_ITEM)"
+          >
+            <h3
+              [attr.data-builder-text]="mark.text('/prompt/title')"
+              class="font-display text-3xl leading-[1.1] font-bold wrap-break-word text-highlighted"
+            >
+              <app-page-section-card-title
+                [title]="prompt()!.title"
+                [to]="promptAction() ? undefined : promptTo()"
+                rootClass="after:rounded-3xl"
+              />
+            </h3>
+            @if (prompt()!.text) {
+              <p [attr.data-builder-text]="mark.text('/prompt/text')" class="text-[15.5px]/relaxed text-muted">{{ prompt()!.text! }}</p>
+            }
+            @if (promptAction()) {
+              <app-page-section-button [button]="promptAction()!" rootClass="mt-auto w-full justify-center" />
+            }
+          </li>
+        }
+      </ng-template>
+      @let listTag = marker() === 'number' ? 'ol' : 'ul';
+      @if (uneven()) {
+        <ui-page-columns [as]="listTag" [rootClass]="unevenColumnsClass(columns(), phoneLayout() === 'row')">
+          <ng-container [ngTemplateOutlet]="cardsTemplate" />
+        </ui-page-columns>
+      }
+      @else {
+        <ui-primitive
+          [as]="listTag"
+          [rootClass]="cx('gap-5', phoneLayout() === 'row' ? 'flex sm:grid' : 'grid grid-cols-1', COLUMN_CLASSES[columns()])"
+        >
+          <ng-container [ngTemplateOutlet]="cardsTemplate" />
+        </ui-primitive>
+      }
+    </ng-template>
+  </app-page-section-phone-row>
+</app-page-section-band-magazine>

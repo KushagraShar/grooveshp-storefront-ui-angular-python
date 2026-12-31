@@ -1,0 +1,68 @@
+<div>
+  <div class="hidden items-center justify-between gap-4 border-b border-default pb-4.5 lg:flex">
+    <div class="flex min-w-0 items-center gap-4">
+      <p class="shrink-0 font-bold text-highlighted">{{ i18n.t('resultsCount', totalResults()!, { named: { count: formattedCount() } }) }}</p>
+      <app-products-filters-active-filters />
+    </div>
+    <div class="flex shrink-0 gap-2">
+      <ui-select
+        [modelValue]="sortValue()"
+        [items]="sortOptions()"
+        valueKey="value"
+        [ui]="{ base: 'h-9 rounded-full ps-3.5 font-semibold ring-default md:text-sm' }"
+        [rootAttrs]="{ 'aria-label': i18n.t('sort_products') }"
+        (modelValueChange)="handleSortChange($event)"
+      >
+        <ng-template uiSlot="default">{{ i18n.t('sort_by', { sort: sortLabel() }) }}</ng-template>
+      </ui-select>
+      <ui-select
+        [modelValue]="itemsPerPage()!"
+        [items]="itemsPerPageOptions()"
+        valueKey="value"
+        [ui]="{ base: 'h-9 rounded-full ps-3.5 font-semibold ring-default md:text-sm' }"
+        [rootAttrs]="{ 'aria-label': i18n.t('items_per_page') }"
+        (modelValueChange)="handleItemsPerPageChange($event)"
+      />
+    </div>
+  </div>
+  <div class="flex flex-col gap-3.5 lg:hidden">
+    <div class="grid grid-cols-2 gap-2.5">
+      <ui-button
+        color="neutral"
+        variant="outline"
+        icon="i-heroicons-adjustments-horizontal"
+        [label]="i18n.t('filters')"
+        rootClass="justify-center max-sm:min-h-11"
+        (click)="toggleFilters.emit()"
+      >
+        @if (filterCount()) {
+          <ng-template uiSlot="trailing">
+            <ui-badge [label]="String(filterCount())" color="secondary" variant="soft" size="sm" />
+            <span class="sr-only">{{ i18n.t('filters_active', filterCount()) }}</span>
+          </ng-template>
+        }
+      </ui-button>
+      <ui-select
+        [modelValue]="sortValue()"
+        [items]="sortOptions()"
+        valueKey="value"
+        [ui]="{ base: 'h-11 rounded-full ps-5 font-semibold ring-default' }"
+        [rootAttrs]="{ 'aria-label': i18n.t('sort_products') }"
+        (modelValueChange)="handleSortChange($event)"
+      />
+    </div>
+    <div class="flex min-h-8 items-center justify-between gap-3">
+      <p class="text-sm font-semibold text-muted">{{ i18n.t('resultsCount', totalResults()!, { named: { count: formattedCount() } }) }}</p>
+      @if (filterCount()) {
+        <ui-button
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          [label]="i18n.t('clear_filters')"
+          rootClass="max-sm:min-h-11"
+          (click)="productFilters.updateFilters(CLEARED_FILTERS)"
+        />
+      }
+    </div>
+  </div>
+</div>

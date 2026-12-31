@@ -1,0 +1,46 @@
+@if (vm(); as vm) {
+  <div class="flex flex-col gap-1">
+    <div class="flex items-center gap-1">
+      <ui-select-menu
+        [modelValue]="vm.selected()"
+        [items]="vm.items()"
+        by="value"
+        [ignoreFilter]="true"
+        [loading]="vm.searchStatus() === 'pending' || vm.labelStatus() === 'pending'"
+        [placeholder]="vm.t('placeholder')"
+        [searchInput]="{ placeholder: vm.t('search') }"
+        [disabled]="disabled()"
+        rootClass="w-full min-w-0"
+        [rootAttrs]="{ 'aria-label': label() }"
+        [(searchTerm)]="vm.searchTerm"
+        (modelValueChange)="vm.choose($event)"
+      >
+        <ng-template uiSlot="empty" let-term="searchTerm">
+          @if (term.trim() === '') {{{ vm.t('typeToSearch') }}}
+          @else if (term.trim() !== vm.query()) {<!-- What the last search answered says nothing of a term not asked about yet. -->{{ vm.t('searching') }}}
+          @else if (vm.searchStatus() === 'error') {
+            <div class="flex flex-col items-center gap-1">
+              <span role="alert">{{ vm.t('searchFailed') }}</span>
+              <ui-button color="neutral" variant="link" size="xs" [label]="vm.t('retry')" (click)="vm.searchAgain()" />
+            </div>
+          }
+          @else {{{ vm.searchStatus() === 'success' ? vm.t('noResults') : vm.t('searching') }}}
+        </ng-template>
+      </ui-select-menu>
+      @if (vm.canClear()) {
+        <ui-tooltip [text]="vm.t('clear', { label: label() })">
+          <ui-button
+            [icon]="vm.appConfig.ui.icons.close"
+            color="neutral"
+            variant="ghost"
+            [rootAttrs]="{ 'aria-label': vm.t('clear', { label: label() }) }"
+            (click)="vm.choose(null)"
+          />
+        </ui-tooltip>
+      }
+    </div>
+    @if (vm.unavailable()) {
+      <p class="flex items-center gap-1 text-xs text-warning"><ui-icon [name]="'i-lucide-triangle-alert'" rootClass="size-3.5 shrink-0" /> {{ vm.t('unavailable') }}</p>
+    }
+  </div>
+}

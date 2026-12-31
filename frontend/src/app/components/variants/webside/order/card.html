@@ -1,0 +1,193 @@
+@if (order()) {
+  <ui-card
+    as="li"
+    [ui]="{
+      root: 'overflow-hidden bg-primary-100 text-primary-950 dark:bg-primary-900 dark:text-primary-50',
+      body: 'p-0'
+    }"
+    rootClass="transition-all duration-200 hover:shadow-md"
+  >
+    <ng-template uiSlot="header">
+      <div class="flex items-center justify-between">
+        <ui-field-group>
+          <ui-badge [label]="`#${order().id}`" color="neutral" variant="soft" size="md" rootClass="font-mono" />
+        </ui-field-group>
+        @if (isOrderPaid(order()) || order().canBeCanceled) {
+          <ui-field-group>
+            @if (isOrderPaid(order())) {
+              <ui-badge color="success" variant="soft" icon="i-heroicons-check-circle" [label]="i18n.t('paid')" />
+            }
+            @if (order().canBeCanceled) {
+              <ui-badge
+                color="warning"
+                variant="outline"
+                icon="i-heroicons-clock"
+                [label]="i18n.t('cancelable')"
+                size="sm"
+                rootClass="text-warning-700 dark:text-warning-300"
+              />
+            }
+          </ui-field-group>
+        }
+      </div>
+    </ng-template>
+    <div class="space-y-5 p-2 md:p-0">
+      <div class="flex flex-col items-center gap-3">
+        <div class="size-full">
+          <div class="mb-3 flex w-full items-center gap-2">
+            <ui-icon [name]="'i-heroicons-shopping-bag'" rootClass="size-5 text-gray-500" />
+            <span class="text-base font-semibold text-gray-700 dark:text-gray-300">{{ i18n.t('order_items') }}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex gap-3">
+              @for (item of order().items.slice(0, maxItems()); track `product-${item.product}`) {
+                <app-webside-order-card-item [item]="item" rootClass="shrink-0" />
+              }
+            </div>
+            @if (order().items.length > maxItems()) {
+              <ui-badge
+                [label]="`+ ${i18n.t('extra', { count: order().items.length - maxItems() })}`"
+                color="neutral"
+                variant="subtle"
+              />
+            }
+          </div>
+        </div>
+        <div class="flex w-full flex-col items-start gap-3 md:flex-row">
+          <div class="flex w-full flex-col items-start">
+            <div class="mb-3 flex w-full items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <ui-icon [name]="'i-heroicons-truck'" rootClass="size-5 text-gray-500" />
+                <span class="text-base font-semibold text-gray-700 dark:text-gray-300">{{ i18n.t('order_status') }}</span>
+              </div>
+              <ui-field-group>
+                <ui-badge
+                  [color]="statusColor()"
+                  [label]="order().statusDisplay || order().status"
+                  variant="soft"
+                  size="md"
+                />
+                <ui-badge
+                  color="neutral"
+                  variant="outline"
+                  [icon]="orderState.statusClass(order()).icon"
+                  size="md"
+                  [square]="true"
+                />
+              </ui-field-group>
+            </div>
+            @if (order().paymentStatus) {
+              <div class="flex w-full flex-col items-start">
+                <div class="flex w-full items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <ui-icon [name]="'i-heroicons-credit-card'" rootClass="size-5 text-gray-500" />
+                    <span class="text-base font-semibold text-gray-700 dark:text-gray-300">{{ i18n.t('payment_status') }}</span>
+                  </div>
+                  <ui-field-group>
+                    <ui-badge
+                      [color]="paymentColor()"
+                      [label]="order().paymentStatusDisplay || order().paymentStatus"
+                      variant="soft"
+                      size="md"
+                    />
+                    <ui-badge
+                      color="neutral"
+                      variant="outline"
+                      [icon]="orderState.paymentStatusClass(order().paymentStatus || '').icon"
+                      size="md"
+                      [square]="true"
+                    />
+                  </ui-field-group>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+      <ui-separator />
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex size-full flex-col">
+          <div class="mb-3 flex items-center gap-2">
+            <ui-icon [name]="'i-heroicons-user'" rootClass="size-5 text-gray-500" />
+            <span class="text-base font-semibold text-gray-700 dark:text-gray-300">{{ i18n.t('customer_info') }}</span>
+          </div>
+          <ui-user
+            [name]="customerName()"
+            [description]="order().email"
+            [avatar]="{ text: customerInitials(), size: 'md', ui: { fallback: 'text-toned' } }"
+            [ui]="{ description: 'text-toned' }"
+            size="md"
+          />
+        </div>
+        @if (paymentMethodDisplay()) {
+          <div class="flex size-full flex-col">
+            <div class="mb-2 flex items-center gap-2 text-sm text-toned"><ui-icon [name]="'i-heroicons-credit-card'" rootClass="size-4" /> {{ i18n.t('payment_method') }}</div>
+            <p class="text-gray-700 dark:text-gray-300">{{ paymentMethodDisplay() }}</p>
+          </div>
+        }
+      </div>
+      <div class="flex flex-col gap-5 md:flex-row">
+        <div class="flex-1">
+          <div class="mb-2 flex items-center gap-2 text-sm text-toned"><ui-icon [name]="'i-heroicons-map-pin'" rootClass="size-4" /> {{ i18n.t('address') }}</div>
+          <p class="text-gray-700 dark:text-gray-300" [attr.title]="addressLine(order())">{{ shortAddress() }}</p>
+        </div>
+      </div>
+      <div class="flex justify-between gap-8">
+        <div>
+          <div class="mb-2 flex items-center gap-2 text-sm text-toned"><ui-icon [name]="'i-heroicons-calendar'" rootClass="size-4" /> {{ i18n.t('order_date') }}</div>
+          <app-shop-time
+            rootClass="text-gray-700 dark:text-gray-300"
+            [datetime]="order().createdAt"
+            [locale]="i18n.locale()"
+            dateStyle="medium"
+            timeStyle="medium"
+          />
+        </div>
+        @if (order().shippingPrice > 0) {
+          <div>
+            <div class="mb-2 flex items-center gap-2 text-sm text-toned"><ui-icon [name]="'i-heroicons-truck'" rootClass="size-4" /> {{ i18n.t('shipping') }}</div>
+            <p class="text-gray-700 dark:text-gray-300">{{ nuxtApp.$i18n.n(order().shippingPrice, 'currency') }}</p>
+          </div>
+        }
+      </div>
+      <ui-separator />
+      <div class="flex flex-col items-end">
+        <div class="mb-2 flex items-center gap-2 text-sm text-toned"><ui-icon [name]="'i-heroicons-currency-euro'" rootClass="size-4" /> {{ i18n.t('total_price') }}</div>
+        <p class="text-lg font-bold text-gray-900 dark:text-gray-100">{{ nuxtApp.$i18n.n(order().amountDue, 'currency') }}</p>
+      </div>
+      <div
+        class="flex flex-col justify-between gap-2 border-t border-gray-200 pt-4 md:flex-row md:items-center md:gap-0 dark:border-gray-700"
+      >
+        <div class="flex items-center gap-2 text-sm text-toned">
+          <ui-icon [name]="'i-heroicons-clock'" rootClass="size-4" />
+          <span>{{ i18n.t('created_at') }}:</span>
+          <app-shop-time [datetime]="order().createdAt" [locale]="i18n.locale()" />
+        </div>
+        <ui-field-group [orientation]="actionButtonOrientation()">
+          @if (order().canBeCanceled) {
+            <ui-button
+              color="error"
+              variant="outline"
+              size="md"
+              trailingIcon="i-heroicons-x-circle"
+              [loading]="isCanceling()"
+              [disabled]="isCanceling()"
+              [ui]="{ base: 'w-full justify-center' }"
+              rootClass="text-error-700 dark:text-error-400"
+              (click)="handleCancel()"
+            >{{ i18n.t('cancel') }}</ui-button>
+          }
+          <ui-button
+            [to]="localePath({ name: 'account-orders-id', params: { id: order().id } })"
+            color="neutral"
+            variant="outline"
+            size="md"
+            icon="i-heroicons-eye"
+            [trailing]="true"
+            [ui]="{ base: 'w-full justify-center' }"
+          >{{ i18n.t('actions.details') }}</ui-button>
+        </ui-field-group>
+      </div>
+    </div>
+  </ui-card>
+}

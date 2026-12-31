@@ -1,0 +1,3154 @@
+{
+  "groups": {
+    "cells": {
+      "c1": [
+        "text",
+        500
+      ],
+      "c2": [
+        "text",
+        500
+      ],
+      "c3": [
+        "text",
+        500
+      ],
+      "c4": [
+        "text",
+        500
+      ],
+      "c5": [
+        "text",
+        500
+      ],
+      "c6": [
+        "text",
+        500
+      ],
+      "c7": [
+        "text",
+        500
+      ],
+      "c8": [
+        "text",
+        500
+      ]
+    },
+    "values": {
+      "v1": [
+        "decimal",
+        -1000000000,
+        1000000000
+      ],
+      "v2": [
+        "decimal",
+        -1000000000,
+        1000000000
+      ],
+      "v3": [
+        "decimal",
+        -1000000000,
+        1000000000
+      ],
+      "v4": [
+        "decimal",
+        -1000000000,
+        1000000000
+      ],
+      "v5": [
+        "decimal",
+        -1000000000,
+        1000000000
+      ],
+      "v6": [
+        "decimal",
+        -1000000000,
+        1000000000
+      ]
+    },
+    "avatar": {
+      "alt": [
+        "text",
+        100
+      ],
+      "icon": [
+        "icon"
+      ],
+      "src": [
+        "media"
+      ],
+      "text": [
+        "text",
+        10
+      ]
+    }
+  },
+  "elements": {
+    "alert": {
+      "component": "Alert",
+      "purpose": "A tinted notice with a bold title, a line of text and an icon, in a colour and style, for what shoppers should know, such as a delay or a closing date. Use it inside a section, not as a page banner.",
+      "settings": {
+        "avatar": [
+          "group",
+          "avatar"
+        ],
+        "close": [
+          "boolean"
+        ],
+        "closeIcon": [
+          "icon"
+        ],
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "description": [
+          "text",
+          500
+        ],
+        "icon": [
+          "icon"
+        ],
+        "orientation": [
+          "choice",
+          "horizontal",
+          "vertical"
+        ],
+        "title": [
+          "text",
+          100
+        ],
+        "variant": [
+          "choice",
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ]
+      },
+      "drawn": {
+        "close": false,
+        "closeIcon": "appConfig.ui.icons.close",
+        "color": "primary",
+        "orientation": "vertical",
+        "variant": "solid"
+      },
+      "parts": [
+        "root",
+        "wrapper",
+        "title",
+        "description",
+        "icon",
+        "avatar",
+        "actions",
+        "close"
+      ],
+      "needs": [
+        "title",
+        "description"
+      ],
+      "main": "actions",
+      "only": [
+        "button"
+      ],
+      "max": 3,
+      "wide": true
+    },
+    "avatar": {
+      "component": "Avatar",
+      "purpose": "A small round picture of a person or a brand, or its initials or an icon when there is no picture, in a colour and size. Use it beside a name or a message.",
+      "settings": {
+        "alt": [
+          "text",
+          100
+        ],
+        "chip": [
+          "boolean"
+        ],
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "icon": [
+          "icon"
+        ],
+        "size": [
+          "choice",
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ],
+        "src": [
+          "media"
+        ],
+        "text": [
+          "text",
+          10
+        ]
+      },
+      "drawn": {
+        "color": "neutral",
+        "size": "md"
+      },
+      "parts": [
+        "root",
+        "image",
+        "fallback",
+        "icon"
+      ],
+      "needs": [
+        "alt",
+        "icon",
+        "src",
+        "text"
+      ]
+    },
+    "avatar_group": {
+      "component": "AvatarGroup",
+      "purpose": "Several avatars in a row that overlap, with how many more there are. Use it to show a team or the people behind something.",
+      "settings": {
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "max": [
+          "number",
+          1,
+          20
+        ],
+        "size": [
+          "choice",
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ]
+      },
+      "drawn": {
+        "color": "neutral",
+        "size": "md"
+      },
+      "parts": [
+        "root",
+        "base"
+      ],
+      "needs": [],
+      "main": "default",
+      "only": [
+        "avatar"
+      ],
+      "holds": "cells",
+      "arrivesWith": [
+        "avatar",
+        "avatar",
+        "avatar"
+      ]
+    },
+    "badge": {
+      "component": "Badge",
+      "purpose": "A small pill with a short label and an optional icon, in a colour, style and size, that marks a status or a category such as New or Sale. Use it beside the part it describes.",
+      "settings": {
+        "avatar": [
+          "group",
+          "avatar"
+        ],
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "icon": [
+          "icon"
+        ],
+        "label": [
+          "text",
+          100
+        ],
+        "size": [
+          "choice",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "square": [
+          "boolean"
+        ],
+        "trailing": [
+          "boolean"
+        ],
+        "trailingIcon": [
+          "icon"
+        ],
+        "variant": [
+          "choice",
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ]
+      },
+      "drawn": {
+        "color": "primary",
+        "size": "md",
+        "variant": "solid"
+      },
+      "parts": [
+        "base",
+        "label",
+        "leadingIcon",
+        "leadingAvatar",
+        "trailingIcon"
+      ],
+      "needs": [
+        "label",
+        "icon",
+        "trailingIcon",
+        "avatar"
+      ]
+    },
+    "button": {
+      "component": "Button",
+      "purpose": "A button or link button with a label, an icon, a colour, size and variant, and one thing it does: it follows a link (to), or it adds a product to the cart or to the favourites, copies the code of an offer, or opens a window (modal) or a panel (slideover) of the same page by its node id (action). It is the part sections use for their calls to action, one for each button a section has, such as a hero banner's primary and secondary button.",
+      "settings": {
+        "avatar": [
+          "group",
+          "avatar"
+        ],
+        "block": [
+          "boolean"
+        ],
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "icon": [
+          "icon"
+        ],
+        "label": [
+          "text",
+          100
+        ],
+        "rel": [
+          "paidLink"
+        ],
+        "size": [
+          "choice",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "square": [
+          "boolean"
+        ],
+        "target": [
+          "newTab"
+        ],
+        "to": [
+          "link"
+        ],
+        "trailing": [
+          "boolean"
+        ],
+        "trailingIcon": [
+          "icon"
+        ],
+        "variant": [
+          "choice",
+          "solid",
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "link"
+        ]
+      },
+      "drawn": {
+        "color": "primary",
+        "size": "md",
+        "variant": "solid"
+      },
+      "parts": [
+        "base",
+        "label",
+        "leadingIcon",
+        "leadingAvatar",
+        "trailingIcon"
+      ],
+      "needs": [
+        "avatar",
+        "icon",
+        "label",
+        "trailingIcon"
+      ],
+      "starts": {
+        "to": {
+          "route": "/products"
+        }
+      }
+    },
+    "card": {
+      "component": "Card",
+      "purpose": "A framed box with a title, a line of text and elements under them, and a foot for elements of its own, such as a button. Use it to keep together what belongs together, several side by side in a page_grid.",
+      "settings": {
+        "description": [
+          "text",
+          2000
+        ],
+        "title": [
+          "text",
+          200
+        ],
+        "variant": [
+          "choice",
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ]
+      },
+      "drawn": {
+        "variant": "outline"
+      },
+      "parts": [
+        "root",
+        "header",
+        "title",
+        "description",
+        "body",
+        "footer"
+      ],
+      "needs": [
+        "description",
+        "title"
+      ],
+      "main": "default",
+      "slots": {
+        "footer": "footer"
+      },
+      "wide": true,
+      "heading": true,
+      "arrivesWith": [
+        "text"
+      ]
+    },
+    "chat_message": {
+      "component": "ChatMessage",
+      "purpose": "One message of a conversation, on the left or the right, with an icon or a picture of who wrote it. Use a few in order to show a question a customer asked and the answer.",
+      "settings": {
+        "avatar": [
+          "group",
+          "avatar"
+        ],
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "compact": [
+          "boolean"
+        ],
+        "icon": [
+          "icon"
+        ],
+        "parts": [
+          "text",
+          2000
+        ],
+        "side": [
+          "choice",
+          "right",
+          "left"
+        ],
+        "variant": [
+          "choice",
+          "solid",
+          "outline",
+          "soft",
+          "subtle",
+          "naked"
+        ]
+      },
+      "drawn": {
+        "color": "neutral",
+        "compact": false,
+        "side": "left",
+        "variant": "naked"
+      },
+      "parts": [
+        "root",
+        "container",
+        "body",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "text",
+        "actions"
+      ],
+      "needs": [
+        "parts"
+      ],
+      "main": "actions",
+      "wide": true
+    },
+    "chat_shimmer": {
+      "component": "ChatShimmer",
+      "purpose": "A short line of text with a light that passes over it. Use it once on a page, for a word that something is happening now.",
+      "settings": {
+        "duration": [
+          "number",
+          1,
+          10
+        ],
+        "spread": [
+          "number",
+          1,
+          10
+        ],
+        "text": [
+          "text",
+          200
+        ]
+      },
+      "drawn": {
+        "duration": 2,
+        "spread": 2
+      },
+      "parts": [],
+      "needs": [
+        "text"
+      ]
+    },
+    "chip": {
+      "component": "Chip",
+      "purpose": "A small dot or number on the corner of the one element it holds, such as an avatar or an icon. Use it to mark that element as new or available.",
+      "settings": {
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "inset": [
+          "boolean"
+        ],
+        "position": [
+          "choice",
+          "bottom-left",
+          "bottom-right",
+          "top-left",
+          "top-right"
+        ],
+        "size": [
+          "choice",
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ],
+        "standalone": [
+          "boolean"
+        ],
+        "text": [
+          "text",
+          10
+        ]
+      },
+      "drawn": {
+        "color": "primary",
+        "inset": false,
+        "position": "top-right",
+        "size": "md",
+        "standalone": false
+      },
+      "parts": [
+        "root",
+        "base"
+      ],
+      "needs": [],
+      "main": "default",
+      "only": [
+        "icon",
+        "badge",
+        "avatar",
+        "kbd",
+        "button"
+      ],
+      "max": 1,
+      "holds": "cells",
+      "arrivesWith": [
+        "avatar"
+      ]
+    },
+    "container": {
+      "component": "Container",
+      "purpose": "An invisible box as wide as the store's pages, with the elements inside it one after the other. Use it to space or colour a group of elements together.",
+      "settings": {},
+      "drawn": {},
+      "parts": [
+        "base"
+      ],
+      "needs": [],
+      "main": "default",
+      "wide": true,
+      "arrivesWith": [
+        "text"
+      ]
+    },
+    "empty": {
+      "component": "Empty",
+      "purpose": "A centred icon, title and text with buttons under them, for a place that has nothing to show yet, such as offers that are coming. Use it alone in its section.",
+      "settings": {
+        "avatar": [
+          "group",
+          "avatar"
+        ],
+        "description": [
+          "text",
+          2000
+        ],
+        "icon": [
+          "icon"
+        ],
+        "size": [
+          "choice",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "title": [
+          "text",
+          200
+        ],
+        "variant": [
+          "choice",
+          "solid",
+          "outline",
+          "soft",
+          "subtle",
+          "naked"
+        ]
+      },
+      "drawn": {
+        "size": "md",
+        "variant": "outline"
+      },
+      "parts": [
+        "root",
+        "header",
+        "avatar",
+        "title",
+        "description",
+        "body",
+        "actions",
+        "footer"
+      ],
+      "needs": [
+        "title",
+        "description",
+        "icon",
+        "avatar"
+      ],
+      "main": "actions",
+      "slots": {
+        "footer": "footer"
+      },
+      "wide": true,
+      "heading": true
+    },
+    "field_group": {
+      "component": "FieldGroup",
+      "purpose": "Buttons joined edge to edge into one, in a row or a column. Use it for two or three choices of the same weight.",
+      "settings": {
+        "orientation": [
+          "choice",
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "choice",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "drawn": {
+        "orientation": "horizontal",
+        "size": "md"
+      },
+      "parts": [
+        "base"
+      ],
+      "needs": [],
+      "main": "default",
+      "only": [
+        "button"
+      ],
+      "holds": "cells",
+      "arrivesWith": [
+        "button",
+        "button"
+      ]
+    },
+    "icon": {
+      "component": "Icon",
+      "purpose": "One icon on its own, at a size of your choice. Use it as decoration beside a text: it says nothing to a screen reader.",
+      "settings": {
+        "name": [
+          "icon"
+        ],
+        "size": [
+          "number",
+          8,
+          256
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [
+        "name"
+      ],
+      "starts": {
+        "name": "i-heroicons-sparkles",
+        "size": 32
+      }
+    },
+    "kbd": {
+      "component": "Kbd",
+      "purpose": "A key of the keyboard, or a short code, drawn as a small key. Use it inside instructions.",
+      "settings": {
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "choice",
+          "sm",
+          "md",
+          "lg"
+        ],
+        "value": [
+          "text",
+          20
+        ],
+        "variant": [
+          "choice",
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ]
+      },
+      "drawn": {
+        "color": "neutral",
+        "size": "md",
+        "variant": "outline"
+      },
+      "parts": [
+        "base"
+      ],
+      "needs": [
+        "value"
+      ]
+    },
+    "link": {
+      "component": "Link",
+      "purpose": "A text that leads to a page, a product or another site, with small elements after its words if you want them. Use it for a quiet link; a button is for the main step.",
+      "settings": {
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "rel": [
+          "paidLink"
+        ],
+        "target": [
+          "newTab"
+        ],
+        "to": [
+          "link"
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [
+        "label"
+      ],
+      "requires": [
+        "label",
+        "to"
+      ],
+      "main": "default",
+      "only": [
+        "icon",
+        "badge",
+        "avatar",
+        "kbd"
+      ],
+      "starts": {
+        "to": {
+          "route": "/products"
+        }
+      }
+    },
+    "page_columns": {
+      "component": "PageColumns",
+      "purpose": "Columns that fill from top to bottom with elements of different heights, like a noticeboard. Use it for cards or pictures that need not line up.",
+      "settings": {
+        "columns": [
+          "number",
+          1,
+          4
+        ]
+      },
+      "drawn": {},
+      "parts": [
+        "base"
+      ],
+      "needs": [],
+      "main": "default",
+      "holds": "cells",
+      "wide": true,
+      "arrivesWith": [
+        "card",
+        "card",
+        "card"
+      ]
+    },
+    "page_grid": {
+      "component": "PageGrid",
+      "purpose": "A grid of equal columns, one on a phone and up to four on a desk, a cell for each element. Use it to put cards, pictures or numbers side by side.",
+      "settings": {
+        "columns": [
+          "number",
+          1,
+          4
+        ]
+      },
+      "drawn": {},
+      "parts": [
+        "base"
+      ],
+      "needs": [],
+      "main": "default",
+      "holds": "cells",
+      "wide": true,
+      "arrivesWith": [
+        "card",
+        "card",
+        "card"
+      ]
+    },
+    "page_list": {
+      "component": "PageList",
+      "purpose": "A list of elements one under the other, with a line between them if you want it. Use it for people, links or short notices of the same kind.",
+      "settings": {
+        "divide": [
+          "boolean"
+        ]
+      },
+      "drawn": {
+        "divide": false
+      },
+      "parts": [
+        "base"
+      ],
+      "needs": [],
+      "main": "default",
+      "holds": "list",
+      "wide": true,
+      "starts": {
+        "divide": true
+      },
+      "arrivesWith": [
+        "user",
+        "user",
+        "user"
+      ]
+    },
+    "page_logos": {
+      "component": "PageLogos",
+      "purpose": "A title with a row of logos under it. Use it for the brands a store sells or works with.",
+      "settings": {
+        "marquee": [
+          "boolean"
+        ],
+        "title": [
+          "text",
+          200
+        ]
+      },
+      "drawn": {
+        "marquee": false
+      },
+      "parts": [
+        "root",
+        "title",
+        "logos",
+        "logo"
+      ],
+      "needs": [],
+      "wide": true,
+      "heading": true,
+      "items": {
+        "page_logo": {
+          "prop": "items",
+          "purpose": "One logo of a row of logos, in the order it is given.",
+          "settings": {
+            "alt": [
+              "text",
+              200
+            ],
+            "icon": [
+              "icon"
+            ],
+            "src": [
+              "media"
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "src",
+            "icon"
+          ]
+        }
+      }
+    },
+    "page_section": {
+      "component": "PageSection",
+      "purpose": "Words on one side, with a small line over the title, a title, a text and buttons, and any elements on the other: a table, tabs, a carousel, pictures. On a phone they stand one under the other. Use it to explain something beside what shows it; for one picture beside a text, the media_text section is simpler.",
+      "settings": {
+        "description": [
+          "text",
+          2000
+        ],
+        "headline": [
+          "text",
+          200
+        ],
+        "icon": [
+          "icon"
+        ],
+        "reverse": [
+          "boolean"
+        ],
+        "title": [
+          "text",
+          200
+        ]
+      },
+      "drawn": {
+        "reverse": false
+      },
+      "parts": [
+        "root",
+        "container",
+        "wrapper",
+        "header",
+        "leading",
+        "leadingIcon",
+        "headline",
+        "title",
+        "description",
+        "body"
+      ],
+      "needs": [
+        "title",
+        "description",
+        "headline"
+      ],
+      "main": "default",
+      "slots": {
+        "body": "body"
+      },
+      "wide": true,
+      "heading": true,
+      "upfront": [
+        "reverse"
+      ],
+      "arrivesWith": [
+        "image"
+      ]
+    },
+    "page_feature": {
+      "component": "PageFeature",
+      "purpose": "An icon with a title and a line of text beside or under it, and a link over all of it if you want one. Use a few in a grid, in a card or beside a picture, for what the store offers.",
+      "settings": {
+        "description": [
+          "text",
+          2000
+        ],
+        "icon": [
+          "icon"
+        ],
+        "orientation": [
+          "choice",
+          "vertical"
+        ],
+        "target": [
+          "newTab"
+        ],
+        "title": [
+          "text",
+          200
+        ],
+        "to": [
+          "link"
+        ]
+      },
+      "drawn": {
+        "orientation": "horizontal"
+      },
+      "parts": [
+        "root",
+        "wrapper",
+        "leading",
+        "leadingIcon",
+        "title",
+        "description"
+      ],
+      "needs": [
+        "title"
+      ],
+      "requires": [
+        "title"
+      ],
+      "wide": true,
+      "heading": true
+    },
+    "pricing_plans": {
+      "component": "PricingPlans",
+      "purpose": "The packages of a service side by side, each with a name, a price in words, what it includes and a button. Use it for repairs, lessons, rentals or subscriptions; never for products, whose price, reduction and price per unit are the product's own.",
+      "settings": {
+        "orientation": [
+          "choice",
+          "vertical"
+        ]
+      },
+      "drawn": {
+        "orientation": "horizontal"
+      },
+      "parts": [
+        "base"
+      ],
+      "needs": [],
+      "max": 6,
+      "wide": true,
+      "arrivesWith": [
+        "pricing_plan",
+        "pricing_plan",
+        "pricing_plan"
+      ],
+      "items": {
+        "pricing_plan": {
+          "prop": "plans",
+          "purpose": "One package of a service: its name, its price as it should be read, what it includes with one point on each line, and a button. Never an earlier price or a reduction.",
+          "settings": {
+            "badge": [
+              "text",
+              50
+            ],
+            "billingCycle": [
+              "text",
+              50
+            ],
+            "billingPeriod": [
+              "text",
+              50
+            ],
+            "description": [
+              "text",
+              2000
+            ],
+            "features": [
+              "text",
+              2000
+            ],
+            "highlight": [
+              "boolean"
+            ],
+            "price": [
+              "text",
+              50
+            ],
+            "tagline": [
+              "text",
+              200
+            ],
+            "terms": [
+              "text",
+              200
+            ],
+            "title": [
+              "text",
+              200
+            ],
+            "variant": [
+              "choice",
+              "soft",
+              "subtle"
+            ]
+          },
+          "drawn": {
+            "variant": "outline"
+          },
+          "needs": [
+            "price",
+            "description",
+            "features"
+          ],
+          "requires": [
+            "title"
+          ],
+          "main": "button",
+          "only": [
+            "button"
+          ],
+          "max": 2,
+          "upfront": [
+            "badge"
+          ]
+        }
+      }
+    },
+    "separator": {
+      "component": "Separator",
+      "purpose": "A thin line, solid, dashed or dotted, in a colour and thickness, with an optional label or icon in it, that divides parts inside a section; a vertical one stands between two small elements of a row, as tall as they are. For a rule between two sections, use the divider.",
+      "settings": {
+        "avatar": [
+          "group",
+          "avatar"
+        ],
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "decorative": [
+          "boolean"
+        ],
+        "icon": [
+          "icon"
+        ],
+        "label": [
+          "text",
+          100
+        ],
+        "orientation": [
+          "choice",
+          "horizontal",
+          "vertical"
+        ],
+        "position": [
+          "choice",
+          "start",
+          "center",
+          "end"
+        ],
+        "size": [
+          "choice",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "type": [
+          "choice",
+          "solid",
+          "dashed",
+          "dotted"
+        ]
+      },
+      "drawn": {
+        "color": "neutral",
+        "orientation": "horizontal",
+        "position": "center",
+        "size": "xs",
+        "type": "solid"
+      },
+      "parts": [
+        "root",
+        "border",
+        "container",
+        "icon",
+        "avatar",
+        "label"
+      ],
+      "needs": "always"
+    },
+    "user": {
+      "component": "User",
+      "purpose": "A picture with a name and a line of text beside it, and, when it has a name, a link over all of it if you want one. Use it to introduce a person of the store.",
+      "settings": {
+        "avatar": [
+          "group",
+          "avatar"
+        ],
+        "chip": [
+          "boolean"
+        ],
+        "description": [
+          "text",
+          2000
+        ],
+        "name": [
+          "text",
+          200
+        ],
+        "orientation": [
+          "choice",
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "choice",
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ],
+        "target": [
+          "newTab"
+        ],
+        "to": [
+          "link"
+        ]
+      },
+      "drawn": {
+        "orientation": "horizontal",
+        "size": "md"
+      },
+      "parts": [
+        "root",
+        "wrapper",
+        "name",
+        "description",
+        "avatar"
+      ],
+      "needs": [
+        "name",
+        "description",
+        "avatar"
+      ]
+    },
+    "color_mode_avatar": {
+      "component": "ColorModeAvatar",
+      "folder": "color-mode",
+      "purpose": "An avatar with one picture for the light pages and another for the dark ones; with only one, that one is on both. Use it for a logo that would not show on one of them.",
+      "settings": {
+        "alt": [
+          "text",
+          100
+        ],
+        "chip": [
+          "boolean"
+        ],
+        "color": [
+          "choice",
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "dark": [
+          "media"
+        ],
+        "icon": [
+          "icon"
+        ],
+        "light": [
+          "media"
+        ],
+        "size": [
+          "choice",
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ],
+        "text": [
+          "text",
+          10
+        ]
+      },
+      "drawn": {
+        "color": "neutral",
+        "size": "md"
+      },
+      "parts": [
+        "root",
+        "image",
+        "fallback",
+        "icon"
+      ],
+      "needs": [
+        "light",
+        "dark"
+      ]
+    },
+    "color_mode_image": {
+      "component": "ColorModeImage",
+      "folder": "color-mode",
+      "purpose": "A picture with one version for the light pages and another for the dark ones; with only one, that one is on both. Use it for a drawing or a logo that would not show on one of them.",
+      "settings": {
+        "dark": [
+          "media"
+        ],
+        "light": [
+          "media"
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [
+        "light",
+        "dark"
+      ]
+    },
+    "accordion": {
+      "component": "Accordion",
+      "purpose": "Titles one under the other that open to show what is under each: a text and any elements. Use it for questions, care instructions or details that not every shopper needs to read.",
+      "settings": {
+        "collapsible": [
+          "boolean"
+        ],
+        "defaultValue": [
+          "number",
+          1,
+          50
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "trailingIcon": [
+          "icon"
+        ],
+        "type": [
+          "choice",
+          "multiple"
+        ]
+      },
+      "drawn": {
+        "collapsible": true,
+        "disabled": false,
+        "trailingIcon": "appConfig.ui.icons.chevronDown",
+        "type": "single"
+      },
+      "parts": [
+        "root",
+        "item",
+        "header",
+        "trigger",
+        "content",
+        "body",
+        "leadingIcon",
+        "trailingIcon",
+        "label"
+      ],
+      "needs": [],
+      "wide": true,
+      "items": {
+        "accordion_item": {
+          "prop": "items",
+          "purpose": "One title of an accordion, with the text and the elements it opens to.",
+          "settings": {
+            "content": [
+              "text",
+              2000
+            ],
+            "disabled": [
+              "boolean"
+            ],
+            "icon": [
+              "icon"
+            ],
+            "label": [
+              "text",
+              200
+            ],
+            "trailingIcon": [
+              "icon"
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "content"
+          ],
+          "requires": [
+            "label"
+          ],
+          "main": "body"
+        }
+      }
+    },
+    "carousel": {
+      "component": "Carousel",
+      "purpose": "Elements side by side, a few in sight and the rest a press or a swipe away, with arrows, dots or a movement of its own. Use it for pictures or cards there is no room for together; what every shopper must see does not belong in it.",
+      "settings": {
+        "align": [
+          "choice",
+          "start",
+          "end"
+        ],
+        "arrows": [
+          "boolean"
+        ],
+        "autoHeight": [
+          "boolean"
+        ],
+        "autoScroll": [
+          "boolean"
+        ],
+        "autoplay": [
+          "boolean"
+        ],
+        "columns": [
+          "number",
+          1,
+          4
+        ],
+        "containScroll": [
+          "choice",
+          "keepSnaps"
+        ],
+        "dots": [
+          "boolean"
+        ],
+        "dragFree": [
+          "boolean"
+        ],
+        "duration": [
+          "number",
+          10,
+          60
+        ],
+        "fade": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "loop": [
+          "boolean"
+        ],
+        "nextIcon": [
+          "icon"
+        ],
+        "orientation": [
+          "choice",
+          "vertical"
+        ],
+        "prevIcon": [
+          "icon"
+        ],
+        "skipSnaps": [
+          "boolean"
+        ],
+        "slidesToScroll": [
+          "number",
+          1,
+          6
+        ],
+        "startIndex": [
+          "number",
+          1,
+          50
+        ],
+        "wheelGestures": [
+          "boolean"
+        ]
+      },
+      "drawn": {
+        "align": "center",
+        "arrows": false,
+        "autoHeight": false,
+        "autoScroll": false,
+        "autoplay": false,
+        "containScroll": "trimSnaps",
+        "dots": false,
+        "dragFree": false,
+        "duration": 25,
+        "fade": false,
+        "loop": false,
+        "nextIcon": "appConfig.ui.icons.arrowRight",
+        "orientation": "horizontal",
+        "prevIcon": "appConfig.ui.icons.arrowLeft",
+        "skipSnaps": false,
+        "slidesToScroll": 1,
+        "startIndex": 0,
+        "wheelGestures": false
+      },
+      "parts": [
+        "root",
+        "viewport",
+        "container",
+        "item",
+        "controls",
+        "prev",
+        "next",
+        "dots"
+      ],
+      "needs": [],
+      "main": "default",
+      "holds": "slides",
+      "wide": true,
+      "arrivesWith": [
+        "card",
+        "card",
+        "card"
+      ]
+    },
+    "chart": {
+      "component": "Chart",
+      "purpose": "Numbers drawn as lines, bars, filled areas or a ring, with the same numbers as a table under it. Use it to show how something changed or how a whole is shared out; for one or two numbers, write them.",
+      "settings": {
+        "ariaDescription": [
+          "text",
+          2000
+        ],
+        "ariaLabel": [
+          "text",
+          200
+        ],
+        "aspectRatio": [
+          "number",
+          1,
+          4
+        ],
+        "curve": [
+          "choice",
+          "monotone",
+          "step"
+        ],
+        "grid": [
+          "boolean"
+        ],
+        "height": [
+          "number",
+          100,
+          800
+        ],
+        "legend": [
+          "boolean"
+        ],
+        "points": [
+          "boolean"
+        ],
+        "stacked": [
+          "boolean"
+        ],
+        "thickness": [
+          "number",
+          1,
+          80
+        ],
+        "tooltip": [
+          "boolean"
+        ],
+        "transition": [
+          "boolean"
+        ],
+        "type": [
+          "choice",
+          "area",
+          "bar",
+          "donut"
+        ],
+        "xAxis": [
+          "boolean"
+        ],
+        "xLabel": [
+          "text",
+          200
+        ],
+        "yAxis": [
+          "boolean"
+        ],
+        "yLabel": [
+          "text",
+          200
+        ]
+      },
+      "drawn": {
+        "curve": "linear",
+        "grid": true,
+        "points": false,
+        "thickness": 24,
+        "tooltip": true,
+        "transition": true,
+        "type": "line",
+        "xAxis": true,
+        "yAxis": true
+      },
+      "parts": [
+        "root",
+        "base",
+        "tooltip",
+        "tooltipTitle",
+        "tooltipRow",
+        "tooltipIndicator",
+        "tooltipLabel",
+        "tooltipValue"
+      ],
+      "needs": [],
+      "max": 56,
+      "wide": true,
+      "arrivesWith": [
+        "chart_series",
+        "chart_point",
+        "chart_point",
+        "chart_point"
+      ],
+      "items": {
+        "chart_series": {
+          "prop": "categories",
+          "purpose": "One line, one colour of bars, or the ring of a chart: its name and colour. The first takes the first number of every point, the second the second.",
+          "settings": {
+            "color": [
+              "choice",
+              "primary",
+              "secondary",
+              "success",
+              "info",
+              "warning",
+              "error",
+              "neutral"
+            ],
+            "label": [
+              "text",
+              200
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "label"
+          ],
+          "requires": [
+            "label"
+          ],
+          "most": 6
+        },
+        "chart_point": {
+          "prop": "data",
+          "purpose": "One point of a chart, such as a month: its name, and a number for each series in their order.",
+          "settings": {
+            "label": [
+              "text",
+              200
+            ],
+            "values": [
+              "group",
+              "values"
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "values"
+          ],
+          "requires": [
+            "label"
+          ]
+        }
+      }
+    },
+    "marquee": {
+      "component": "Marquee",
+      "purpose": "A row of small elements that moves by itself without an end, which a visitor can stop. Use it for logos, badges or a few words; not for what a shopper has to read or press.",
+      "settings": {
+        "orientation": [
+          "choice",
+          "vertical"
+        ],
+        "overlay": [
+          "boolean"
+        ],
+        "pauseOnHover": [
+          "boolean"
+        ],
+        "repeat": [
+          "number",
+          2,
+          10
+        ],
+        "reverse": [
+          "boolean"
+        ]
+      },
+      "drawn": {
+        "orientation": "horizontal",
+        "overlay": true,
+        "pauseOnHover": false,
+        "repeat": 4,
+        "reverse": false
+      },
+      "parts": [
+        "root",
+        "content"
+      ],
+      "needs": [],
+      "main": "default",
+      "only": [
+        "icon",
+        "badge",
+        "avatar",
+        "kbd",
+        "button",
+        "chip",
+        "color_mode_avatar",
+        "color_mode_image",
+        "image",
+        "link",
+        "user"
+      ],
+      "holds": "copies",
+      "wide": true,
+      "arrivesWith": [
+        "badge",
+        "badge",
+        "badge"
+      ]
+    },
+    "progress": {
+      "component": "Progress",
+      "purpose": "A bar filled up to a percentage, with its name and the number over it. Use it for how far along something is, such as a collection of donations.",
+      "settings": {
+        "color": [
+          "choice",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "inverted": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "modelValue": [
+          "number",
+          0,
+          100
+        ],
+        "orientation": [
+          "choice",
+          "vertical"
+        ],
+        "size": [
+          "choice",
+          "2xs",
+          "xs",
+          "sm",
+          "lg",
+          "xl",
+          "2xl"
+        ],
+        "status": [
+          "boolean"
+        ]
+      },
+      "drawn": {
+        "color": "primary",
+        "inverted": false,
+        "orientation": "horizontal",
+        "size": "md"
+      },
+      "parts": [
+        "root",
+        "base",
+        "indicator"
+      ],
+      "needs": [
+        "label"
+      ],
+      "requires": [
+        "label",
+        "modelValue"
+      ],
+      "wide": true
+    },
+    "progress_group": {
+      "component": "ProgressGroup",
+      "purpose": "One bar shared out in colours, with a line under it for each part: its name and its share. Use it for what something is made of, such as the materials of a fabric.",
+      "settings": {
+        "color": [
+          "choice",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "max": [
+          "number",
+          1,
+          1000000
+        ],
+        "orientation": [
+          "choice",
+          "vertical"
+        ],
+        "size": [
+          "choice",
+          "2xs",
+          "xs",
+          "sm",
+          "lg",
+          "xl",
+          "2xl"
+        ],
+        "status": [
+          "boolean"
+        ]
+      },
+      "drawn": {
+        "color": "primary",
+        "max": 100,
+        "orientation": "horizontal",
+        "size": "md"
+      },
+      "parts": [
+        "root",
+        "base",
+        "segment",
+        "indicator",
+        "status",
+        "list",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingDot",
+        "itemLabel",
+        "itemTrailing"
+      ],
+      "needs": [],
+      "wide": true,
+      "items": {
+        "progress_group_item": {
+          "prop": "items",
+          "purpose": "One part of a shared bar: its name, its size and its colour.",
+          "settings": {
+            "color": [
+              "choice",
+              "secondary",
+              "success",
+              "info",
+              "warning",
+              "error",
+              "neutral"
+            ],
+            "icon": [
+              "icon"
+            ],
+            "label": [
+              "text",
+              200
+            ],
+            "value": [
+              "number",
+              0,
+              1000000
+            ]
+          },
+          "drawn": {
+            "color": "primary"
+          },
+          "needs": [
+            "label"
+          ],
+          "requires": [
+            "label",
+            "value"
+          ]
+        }
+      }
+    },
+    "stepper": {
+      "component": "Stepper",
+      "purpose": "Numbered steps in a row on a desk and one under the other on a phone, each with a title and a line of text; a step may hold more, which shows when it is pressed. Use it for how something is done, such as how to order or to return.",
+      "settings": {
+        "color": [
+          "choice",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "defaultValue": [
+          "number",
+          1,
+          50
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "linear": [
+          "boolean"
+        ],
+        "orientation": [
+          "choice",
+          "vertical"
+        ],
+        "size": [
+          "choice",
+          "xs",
+          "sm",
+          "lg",
+          "xl"
+        ]
+      },
+      "drawn": {
+        "color": "primary",
+        "linear": true,
+        "orientation": "horizontal",
+        "size": "md"
+      },
+      "parts": [
+        "root",
+        "header",
+        "item",
+        "container",
+        "trigger",
+        "icon",
+        "separator",
+        "wrapper",
+        "title",
+        "description",
+        "content"
+      ],
+      "needs": [],
+      "wide": true,
+      "arrivesWith": [
+        "stepper_item",
+        "stepper_item",
+        "stepper_item"
+      ],
+      "items": {
+        "stepper_item": {
+          "prop": "items",
+          "purpose": "One step of a stepper: its title, a line under it, an icon in place of its number, and what it shows when it is pressed.",
+          "settings": {
+            "content": [
+              "text",
+              2000
+            ],
+            "description": [
+              "text",
+              2000
+            ],
+            "disabled": [
+              "boolean"
+            ],
+            "icon": [
+              "icon"
+            ],
+            "title": [
+              "text",
+              200
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "title"
+          ],
+          "requires": [
+            "title"
+          ],
+          "main": "content"
+        }
+      }
+    },
+    "table": {
+      "component": "Table",
+      "purpose": "A table with a title, named columns and rows of short texts, which scrolls sideways in its own place on a phone. Use it for sizes, measurements or shipping costs.",
+      "settings": {
+        "caption": [
+          "text",
+          200
+        ]
+      },
+      "drawn": {},
+      "parts": [
+        "root",
+        "base",
+        "caption",
+        "thead",
+        "tbody",
+        "tr",
+        "th",
+        "td",
+        "separator"
+      ],
+      "needs": [],
+      "max": 58,
+      "wide": true,
+      "items": {
+        "table_column": {
+          "prop": "columns",
+          "purpose": "One column of a table: its name, and on which side its texts stand. The first takes the first text of every row, the second the second.",
+          "settings": {
+            "align": [
+              "choice",
+              "center",
+              "end"
+            ],
+            "label": [
+              "text",
+              200
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "label"
+          ],
+          "requires": [
+            "label"
+          ],
+          "most": 8
+        },
+        "table_row": {
+          "prop": "data",
+          "purpose": "One row of a table: a text for each column, in their order.",
+          "settings": {
+            "cells": [
+              "group",
+              "cells"
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "cells"
+          ]
+        }
+      }
+    },
+    "tabs": {
+      "component": "Tabs",
+      "purpose": "A row of tabs with one panel under it, which shows the text and the elements of the tab that is pressed. Use it for two to five things a shopper chooses between, such as sizes, materials or shipping.",
+      "settings": {
+        "activationMode": [
+          "choice",
+          "manual"
+        ],
+        "color": [
+          "choice",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "defaultValue": [
+          "number",
+          1,
+          50
+        ],
+        "orientation": [
+          "choice",
+          "vertical"
+        ],
+        "size": [
+          "choice",
+          "xs",
+          "sm",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "choice",
+          "link"
+        ]
+      },
+      "drawn": {
+        "activationMode": "automatic",
+        "color": "primary",
+        "defaultValue": 0,
+        "orientation": "horizontal",
+        "size": "md",
+        "variant": "pill"
+      },
+      "parts": [
+        "root",
+        "list",
+        "trigger",
+        "leadingIcon",
+        "leadingAvatar",
+        "label",
+        "trailingBadge",
+        "content"
+      ],
+      "needs": [],
+      "wide": true,
+      "items": {
+        "tabs_item": {
+          "prop": "items",
+          "purpose": "One tab: its name, with an icon or a small label beside it if you want one, and the text and the elements of its panel.",
+          "settings": {
+            "avatar": [
+              "group",
+              "avatar"
+            ],
+            "badge": [
+              "text",
+              50
+            ],
+            "content": [
+              "text",
+              2000
+            ],
+            "disabled": [
+              "boolean"
+            ],
+            "icon": [
+              "icon"
+            ],
+            "label": [
+              "text",
+              200
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "content"
+          ],
+          "requires": [
+            "label"
+          ],
+          "main": "content"
+        }
+      }
+    },
+    "tree": {
+      "component": "Tree",
+      "purpose": "A list of names that open to more names under them, each level a step further in; one that holds no others can lead to a page. Use it for how things belong under each other, such as the parts of a guide.",
+      "settings": {
+        "collapsedIcon": [
+          "icon"
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "expandedIcon": [
+          "icon"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "loop": [
+          "boolean"
+        ],
+        "size": [
+          "choice",
+          "xs",
+          "sm",
+          "lg",
+          "xl"
+        ],
+        "trailingIcon": [
+          "icon"
+        ]
+      },
+      "drawn": {
+        "collapsedIcon": "appConfig.ui.icons.folder",
+        "expandedIcon": "appConfig.ui.icons.folderOpen",
+        "size": "md",
+        "trailingIcon": "appConfig.ui.icons.chevronDown"
+      },
+      "parts": [
+        "root",
+        "item",
+        "listWithChildren",
+        "itemWithChildren",
+        "link",
+        "linkLeadingIcon",
+        "linkLabel",
+        "linkTrailing",
+        "linkTrailingIcon"
+      ],
+      "needs": [],
+      "wide": true,
+      "items": {
+        "tree_item": {
+          "prop": "items",
+          "purpose": "One name of a tree, with an icon. It holds other names, or it leads to a page.",
+          "settings": {
+            "defaultExpanded": [
+              "boolean"
+            ],
+            "disabled": [
+              "boolean"
+            ],
+            "icon": [
+              "icon"
+            ],
+            "label": [
+              "text",
+              200
+            ],
+            "to": [
+              "link"
+            ],
+            "trailingIcon": [
+              "icon"
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "label"
+          ],
+          "requires": [
+            "label"
+          ],
+          "inner": "children"
+        }
+      }
+    },
+    "timeline": {
+      "component": "Timeline",
+      "purpose": "Moments one after the other along a line, each with a date, a title, a text and any elements. Use it for how something goes on in time, such as the days of a delivery or the years of a store.",
+      "settings": {
+        "color": [
+          "choice",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "defaultValue": [
+          "number",
+          1,
+          50
+        ],
+        "orientation": [
+          "choice",
+          "horizontal"
+        ],
+        "reverse": [
+          "boolean"
+        ],
+        "size": [
+          "choice",
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ]
+      },
+      "drawn": {
+        "color": "primary",
+        "orientation": "vertical",
+        "size": "md"
+      },
+      "parts": [
+        "root",
+        "item",
+        "container",
+        "indicator",
+        "separator",
+        "wrapper",
+        "date",
+        "title",
+        "description"
+      ],
+      "needs": [],
+      "wide": true,
+      "arrivesWith": [
+        "timeline_item",
+        "timeline_item",
+        "timeline_item"
+      ],
+      "items": {
+        "timeline_item": {
+          "prop": "items",
+          "purpose": "One moment of a timeline: its date, title and text, an icon or a picture on the line, and any elements under them.",
+          "settings": {
+            "avatar": [
+              "group",
+              "avatar"
+            ],
+            "date": [
+              "text",
+              50
+            ],
+            "description": [
+              "text",
+              2000
+            ],
+            "icon": [
+              "icon"
+            ],
+            "title": [
+              "text",
+              200
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "date",
+            "title",
+            "description"
+          ],
+          "main": "description"
+        }
+      }
+    },
+    "modal": {
+      "component": "Modal",
+      "purpose": "A window that opens over the middle of the page, or over all of it, at the press of a button: a title, a line of text and any elements, with a foot for buttons. Its own button is its part trigger, whose link does nothing; a button anywhere on the page opens it too, with the action openWindow. Use it for what a few shoppers want to see without leaving the page, such as a size guide; search engines do not read it, so what everyone needs belongs on the page.",
+      "settings": {
+        "description": [
+          "text",
+          2000
+        ],
+        "fullscreen": [
+          "boolean"
+        ],
+        "title": [
+          "text",
+          200
+        ]
+      },
+      "drawn": {
+        "fullscreen": false
+      },
+      "parts": [
+        "content",
+        "header",
+        "body",
+        "footer",
+        "title",
+        "description"
+      ],
+      "needs": [
+        "description"
+      ],
+      "requires": [
+        "title"
+      ],
+      "main": "body",
+      "slots": {
+        "footer": "footer"
+      },
+      "opens": "window",
+      "arrivesWith": [
+        "text"
+      ]
+    },
+    "slideover": {
+      "component": "Slideover",
+      "purpose": "A panel that slides in from a side of the screen at the press of a button: a title, a line of text and any elements, with a foot for buttons. Its own button is its part trigger, whose link does nothing; a button anywhere on the page opens it too, with the action openWindow. Use it for longer information read beside the page, such as delivery terms; search engines do not read it.",
+      "settings": {
+        "description": [
+          "text",
+          2000
+        ],
+        "inset": [
+          "boolean"
+        ],
+        "side": [
+          "choice",
+          "top",
+          "bottom",
+          "left"
+        ],
+        "title": [
+          "text",
+          200
+        ]
+      },
+      "drawn": {
+        "inset": false,
+        "side": "right"
+      },
+      "parts": [
+        "content",
+        "header",
+        "body",
+        "footer",
+        "title",
+        "description"
+      ],
+      "needs": [
+        "description"
+      ],
+      "requires": [
+        "title"
+      ],
+      "main": "body",
+      "slots": {
+        "footer": "footer"
+      },
+      "opens": "window",
+      "arrivesWith": [
+        "text"
+      ]
+    },
+    "popover": {
+      "component": "Popover",
+      "purpose": "A small box that opens beside its button at a press, with a short text or a few small elements. Its button is its part trigger, whose link does nothing. Use it to explain a word or a price where it stands, such as what a guarantee covers.",
+      "settings": {
+        "align": [
+          "choice",
+          "start",
+          "end"
+        ],
+        "arrow": [
+          "boolean"
+        ],
+        "side": [
+          "choice",
+          "top",
+          "right",
+          "left"
+        ]
+      },
+      "drawn": {
+        "arrow": false
+      },
+      "parts": [
+        "content"
+      ],
+      "needs": [],
+      "main": "content",
+      "opens": "place",
+      "arrivesWith": [
+        "text"
+      ]
+    },
+    "dropdown_menu": {
+      "component": "DropdownMenu",
+      "purpose": "A button that opens a short menu of links. Its button is its part trigger, whose link does nothing. Use it for a few pages of one kind, such as the guides of a store; for two or three links, show them.",
+      "settings": {
+        "align": [
+          "choice",
+          "start",
+          "end"
+        ],
+        "arrow": [
+          "boolean"
+        ],
+        "side": [
+          "choice",
+          "top",
+          "right",
+          "left"
+        ],
+        "size": [
+          "choice",
+          "xs",
+          "sm",
+          "lg",
+          "xl"
+        ]
+      },
+      "drawn": {
+        "arrow": false,
+        "size": "md"
+      },
+      "parts": [
+        "content",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLabel",
+        "itemDescription"
+      ],
+      "needs": [],
+      "opens": "place",
+      "items": {
+        "dropdown_menu_item": {
+          "prop": "items",
+          "purpose": "One link of a menu: its words, where it leads, and an icon and a line under it if you want them.",
+          "settings": {
+            "avatar": [
+              "group",
+              "avatar"
+            ],
+            "color": [
+              "choice",
+              "primary",
+              "secondary",
+              "success",
+              "info",
+              "warning",
+              "error",
+              "neutral"
+            ],
+            "description": [
+              "text",
+              2000
+            ],
+            "icon": [
+              "icon"
+            ],
+            "label": [
+              "text",
+              200
+            ],
+            "rel": [
+              "paidLink"
+            ],
+            "target": [
+              "newTab"
+            ],
+            "to": [
+              "link"
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "label"
+          ],
+          "requires": [
+            "label",
+            "to"
+          ]
+        }
+      }
+    },
+    "collapsible": {
+      "component": "Collapsible",
+      "purpose": "A button that shows more under it and hides it again: any elements. Its button is its part trigger, whose link does nothing. Use it for the rest of a long text; search engines read it closed too. For several titles, use an accordion.",
+      "settings": {
+        "defaultOpen": [
+          "boolean"
+        ]
+      },
+      "drawn": {},
+      "parts": [
+        "root",
+        "content"
+      ],
+      "needs": [],
+      "main": "content",
+      "wide": true,
+      "opens": "place",
+      "arrivesWith": [
+        "text"
+      ]
+    },
+    "input": {
+      "component": "Input",
+      "purpose": "A field of a form for one line: a name, an email, a phone number, a web address or any short text. Its type decides the keyboard of a phone and what it takes.",
+      "settings": {
+        "autocomplete": [
+          "choice",
+          "address-level2",
+          "address-line1",
+          "family-name",
+          "given-name",
+          "name",
+          "organization",
+          "postal-code"
+        ],
+        "description": [
+          "text",
+          500
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "maxlength": [
+          "number",
+          1,
+          500
+        ],
+        "minlength": [
+          "number",
+          1,
+          500
+        ],
+        "placeholder": [
+          "text",
+          200
+        ],
+        "required": [
+          "boolean"
+        ],
+        "type": [
+          "choice",
+          "email",
+          "tel",
+          "url"
+        ],
+        "width": [
+          "choice",
+          "half"
+        ]
+      },
+      "drawn": {
+        "autocomplete": "off",
+        "type": "text"
+      },
+      "parts": [],
+      "needs": [
+        "description",
+        "label",
+        "placeholder"
+      ],
+      "requires": [
+        "label"
+      ],
+      "presets": {
+        "name": {
+          "autocomplete": "name",
+          "required": true
+        },
+        "email": {
+          "type": "email",
+          "required": true
+        },
+        "phone": {
+          "type": "tel"
+        },
+        "address": {
+          "autocomplete": "address-line1"
+        }
+      },
+      "field": true
+    },
+    "textarea": {
+      "component": "Textarea",
+      "purpose": "A field of a form for a longer text of several lines, such as a message or what a visitor needs.",
+      "settings": {
+        "description": [
+          "text",
+          500
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "maxlength": [
+          "number",
+          1,
+          5000
+        ],
+        "minlength": [
+          "number",
+          1,
+          5000
+        ],
+        "placeholder": [
+          "text",
+          200
+        ],
+        "required": [
+          "boolean"
+        ],
+        "rows": [
+          "number",
+          2,
+          20
+        ]
+      },
+      "drawn": {
+        "rows": 3
+      },
+      "parts": [],
+      "needs": [
+        "description",
+        "label",
+        "placeholder"
+      ],
+      "requires": [
+        "label"
+      ],
+      "field": true
+    },
+    "radio_group": {
+      "component": "RadioGroup",
+      "purpose": "A question of a form with one answer out of a few, all of them in sight. For more than about six, use a select.",
+      "settings": {
+        "description": [
+          "text",
+          500
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "required": [
+          "boolean"
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [],
+      "requires": [
+        "label"
+      ],
+      "field": true,
+      "items": {
+        "radio_group_item": {
+          "prop": "items",
+          "purpose": "One answer a question of a form offers, with a line under it if you want one.",
+          "settings": {
+            "description": [
+              "text",
+              2000
+            ],
+            "disabled": [
+              "boolean"
+            ],
+            "label": [
+              "text",
+              200
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "label"
+          ],
+          "requires": [
+            "label"
+          ]
+        }
+      }
+    },
+    "select": {
+      "component": "Select",
+      "purpose": "A question of a form with one answer out of many, in a list that opens. For a few, use a radio_group, which shows them.",
+      "settings": {
+        "description": [
+          "text",
+          500
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "placeholder": [
+          "text",
+          200
+        ],
+        "required": [
+          "boolean"
+        ],
+        "width": [
+          "choice",
+          "half"
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [],
+      "requires": [
+        "label"
+      ],
+      "field": true,
+      "items": {
+        "select_item": {
+          "prop": "items",
+          "purpose": "One answer of a list that opens in a form.",
+          "settings": {
+            "disabled": [
+              "boolean"
+            ],
+            "label": [
+              "text",
+              200
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "label"
+          ],
+          "requires": [
+            "label"
+          ]
+        }
+      }
+    },
+    "checkbox_group": {
+      "component": "CheckboxGroup",
+      "purpose": "A question of a form with several answers, all of them in sight, each ticked by itself.",
+      "settings": {
+        "description": [
+          "text",
+          500
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "max": [
+          "number",
+          1,
+          50
+        ],
+        "required": [
+          "boolean"
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [],
+      "requires": [
+        "label"
+      ],
+      "field": true,
+      "items": {
+        "checkbox_group_item": {
+          "prop": "items",
+          "purpose": "One answer of a question of a form that takes several, with a line under it if you want one.",
+          "settings": {
+            "description": [
+              "text",
+              2000
+            ],
+            "disabled": [
+              "boolean"
+            ],
+            "label": [
+              "text",
+              200
+            ]
+          },
+          "drawn": {},
+          "needs": [
+            "label"
+          ],
+          "requires": [
+            "label"
+          ]
+        }
+      }
+    },
+    "checkbox": {
+      "component": "Checkbox",
+      "purpose": "One box of a form a visitor may tick, for a yes or no; required, it must be ticked to send, such as for terms. It starts unticked. A tick is an answer the store keeps and signs nobody up to a newsletter: newsletter_signup does.",
+      "settings": {
+        "description": [
+          "text",
+          2000
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "required": [
+          "boolean"
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [
+        "description",
+        "label"
+      ],
+      "requires": [
+        "label"
+      ],
+      "field": true
+    },
+    "input_number": {
+      "component": "InputNumber",
+      "purpose": "A field of a form for a number, such as how many people or pieces, with buttons for one more and one less.",
+      "settings": {
+        "description": [
+          "text",
+          500
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "max": [
+          "number",
+          -1000000,
+          1000000
+        ],
+        "min": [
+          "number",
+          -1000000,
+          1000000
+        ],
+        "required": [
+          "boolean"
+        ],
+        "step": [
+          "decimal",
+          0.01,
+          1000000
+        ],
+        "width": [
+          "choice",
+          "half"
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [
+        "description",
+        "label"
+      ],
+      "requires": [
+        "label"
+      ],
+      "field": true
+    },
+    "input_date": {
+      "component": "InputDate",
+      "purpose": "A field of a form for a day, which opens the calendar of the visitor's own device; it can take only days from today on, for a booking.",
+      "settings": {
+        "description": [
+          "text",
+          500
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "fromToday": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "maxValue": [
+          "date"
+        ],
+        "minValue": [
+          "date"
+        ],
+        "required": [
+          "boolean"
+        ],
+        "width": [
+          "choice",
+          "half"
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [
+        "description",
+        "label"
+      ],
+      "requires": [
+        "label"
+      ],
+      "field": true
+    },
+    "input_time": {
+      "component": "InputTime",
+      "purpose": "A field of a form for a time of the day, in hours and minutes.",
+      "settings": {
+        "description": [
+          "text",
+          500
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "maxValue": [
+          "time"
+        ],
+        "minValue": [
+          "time"
+        ],
+        "required": [
+          "boolean"
+        ],
+        "width": [
+          "choice",
+          "half"
+        ]
+      },
+      "drawn": {},
+      "parts": [],
+      "needs": [
+        "description",
+        "label"
+      ],
+      "requires": [
+        "label"
+      ],
+      "field": true
+    },
+    "input_rating": {
+      "component": "InputRating",
+      "purpose": "A question of a form answered with stars, from one to five or as many as you set.",
+      "settings": {
+        "description": [
+          "text",
+          500
+        ],
+        "disabled": [
+          "boolean"
+        ],
+        "label": [
+          "text",
+          200
+        ],
+        "length": [
+          "number",
+          2,
+          10
+        ],
+        "required": [
+          "boolean"
+        ]
+      },
+      "drawn": {
+        "length": 5
+      },
+      "parts": [],
+      "needs": [
+        "description",
+        "label"
+      ],
+      "requires": [
+        "label"
+      ],
+      "field": true
+    }
+  },
+  "noDefaultKnown": [
+    "chart_series/color",
+    "dropdown_menu/align",
+    "dropdown_menu/side",
+    "dropdown_menu_item/color",
+    "input/width",
+    "input_date/width",
+    "input_number/width",
+    "input_time/width",
+    "popover/align",
+    "popover/side",
+    "select/width",
+    "table_column/align"
+  ]
+}

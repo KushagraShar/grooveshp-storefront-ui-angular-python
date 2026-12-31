@@ -1,0 +1,48 @@
+export const MESSAGES = {
+  el: {
+    instead_of: 'αντί για {price}',
+    short: {
+      kg: '{price}/κιλό',
+      l: '{price}/λίτρο',
+      m: '{price}/μέτρο',
+      m2: '{price}/m²',
+      m3: '{price}/m³',
+      wash: '{price}/πλύση',
+      dose: '{price}/δόση',
+      piece: '{price}/τεμάχιο',
+    },
+    said: {
+      kg: '{price} ανά κιλό',
+      l: '{price} ανά λίτρο',
+      m: '{price} ανά μέτρο',
+      m2: '{price} ανά τετραγωνικό μέτρο',
+      m3: '{price} ανά κυβικό μέτρο',
+      wash: '{price} ανά πλύση',
+      dose: '{price} ανά δόση',
+      piece: '{price} ανά τεμάχιο',
+    },
+  },
+  en: {
+    instead_of: 'instead of {price}',
+    short: {
+      kg: '{price}/kg',
+      l: '{price}/litre',
+      m: '{price}/metre',
+      m2: '{price}/m²',
+      m3: '{price}/m³',
+      wash: '{price}/wash',
+      dose: '{price}/dose',
+      piece: '{price}/piece',
+    },
+    said: {
+      kg: '{price} per kilogram',
+      l: '{price} per litre',
+      m: '{price} per metre',
+      m2: '{price} per square metre',
+      m3: '{price} per cubic metre',
+      wash: '{price} per wash',
+      dose: '{price} per dose',
+      piece: '{price} per piece',
+    },
+  },
+};

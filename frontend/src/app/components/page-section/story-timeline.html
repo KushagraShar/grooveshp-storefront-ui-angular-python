@@ -1,0 +1,62 @@
+@if (look() === 'magazine' && items()?.length) {
+  <app-page-section-story-timeline-magazine
+    [heading]="heading()"
+    [subheading]="subheading()"
+    [items]="items()!"
+    [surface]="surface()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  />
+}
+@else if (timelineItems().length) {
+  <app-page-section-band
+    [heading]="heading()"
+    [subheading]="subheading()"
+    [surface]="surface()"
+    [texts]="BAND_TEXTS"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <!-- Flush-left with the heading above it: centred, the steps
+           started ~240px right of their own h2 and read as an unrelated
+           block. The max width keeps the measure comfortable. -->
+      <ng-template #dateTemplate let-item="item">
+        @if (item.date) {
+          <span [attr.data-builder-text]="mark.text('/date')">{{ item.date }}</span>
+        }
+      </ng-template>
+      <ng-template #titleTemplate let-item="item">
+        @if (item.title) {
+          <span [attr.data-builder-text]="mark.text('/title')">{{ item.title }}</span>
+        }
+      </ng-template>
+      <ng-template #descriptionTemplate let-item="item">
+        @if (item.description) {
+          <span [attr.data-builder-text]="mark.text('/text')">{{ item.description }}</span>
+        }
+      </ng-template>
+      <ng-container
+        [uiDynamic]="UiTimeline"
+        [uiDynamicProps]="{
+          ...(mark.items(items() ?? [])),
+          items: timelineItems(),
+          defaultValue: lastValue(),
+          color: 'secondary',
+          size: 'lg',
+          ui: {
+            title: 'font-display text-base font-semibold text-highlighted',
+            description: 'text-sm text-muted',
+            date: 'text-accent'
+          },
+          class: 'w-full max-w-2xl'
+        }"
+        [uiDynamicSlots]="{
+          date: mark.onCanvas ? dateTemplate : undefined,
+          title: mark.onCanvas ? titleTemplate : undefined,
+          description: mark.onCanvas ? descriptionTemplate : undefined
+        }"
+      />
+    </ng-template>
+  </app-page-section-band>
+}

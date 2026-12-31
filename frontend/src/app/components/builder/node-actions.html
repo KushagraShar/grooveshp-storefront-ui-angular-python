@@ -1,0 +1,136 @@
+@if (builderSelection.selection() && store.canEdit()) {
+  <div class="flex w-full flex-col gap-2">
+    <div class="flex items-center justify-between gap-2">
+      <p class="min-w-0 truncate text-xs text-muted">{{ builderSelection.selection()!.label }}</p>
+      <ui-button
+        icon="i-lucide-sparkles"
+        [label]="i18n.t('askAssistant')"
+        color="neutral"
+        variant="soft"
+        size="xs"
+        rootClass="shrink-0"
+        (click)="assistant.show('section')"
+      />
+    </div>
+    <div
+      role="toolbar"
+      [attr.aria-label]="i18n.t('label', { name: builderSelection.selection()!.label })"
+      class="flex items-center gap-1"
+    >
+      @if (!builderSelection.selection()!.part) {
+        <ui-tooltip [text]="i18n.t('moveUp')" [kbds]="['alt', 'arrowup']">
+          <ui-button
+            icon="i-lucide-arrow-up"
+            color="neutral"
+            variant="ghost"
+            [disabled]="!builderSelection.selection()!.canMoveUp"
+            [rootAttrs]="{ 'aria-label': i18n.t('moveUp') }"
+            (click)="builderSelection.move(-1)"
+          />
+        </ui-tooltip>
+      }
+      @if (!builderSelection.selection()!.part) {
+        <ui-tooltip [text]="i18n.t('moveDown')" [kbds]="['alt', 'arrowdown']">
+          <ui-button
+            icon="i-lucide-arrow-down"
+            color="neutral"
+            variant="ghost"
+            [disabled]="!builderSelection.selection()!.canMoveDown"
+            [rootAttrs]="{ 'aria-label': i18n.t('moveDown') }"
+            (click)="builderSelection.move(1)"
+          />
+        </ui-tooltip>
+      }
+      @if (!builderSelection.selection()!.part && !builderSelection.selection()!.anchor) {
+        <ui-tooltip
+          [text]="builderSelection.selection()!.canDuplicate ? i18n.t('duplicate') : i18n.t('duplicateLimit')"
+        >
+          <ui-button
+            icon="i-lucide-copy"
+            color="neutral"
+            variant="ghost"
+            [disabled]="!builderSelection.selection()!.canDuplicate"
+            [rootAttrs]="{ 'aria-label': i18n.t('duplicate') }"
+            (click)="builderSelection.duplicate()"
+          />
+        </ui-tooltip>
+      }
+      @if (builderSelection.selection()!.canHide) {
+        <ui-tooltip [text]="builderSelection.selection()!.hidden ? i18n.t('show') : i18n.t('hide')">
+          <ui-button
+            [icon]="builderSelection.selection()!.hidden ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+            color="neutral"
+            variant="ghost"
+            [rootAttrs]="{
+              'aria-label': builderSelection.selection()!.hidden ? i18n.t('show') : i18n.t('hide'),
+              'aria-pressed': builderSelection.selection()!.hidden
+            }"
+            (click)="builderSelection.toggleHidden()"
+          />
+        </ui-tooltip>
+      }
+      @if (!builderSelection.selection()!.part) {
+        <ui-tooltip [text]="i18n.t('addBelow')">
+          <ui-button
+            icon="i-lucide-plus"
+            color="neutral"
+            variant="ghost"
+            [rootAttrs]="{ 'aria-label': i18n.t('addBelow') }"
+            (click)="addBelow()"
+          />
+        </ui-tooltip>
+      }
+      @if (takesBlocks()) {
+        <ui-tooltip [text]="i18n.t('addInside')">
+          <ui-button
+            icon="i-lucide-list-plus"
+            color="neutral"
+            variant="ghost"
+            [rootAttrs]="{ 'aria-label': i18n.t('addInside') }"
+            (click)="addInside()"
+          />
+        </ui-tooltip>
+      }
+      @if (builderSelection.selection()!.anchor) {
+        <ui-popover>
+          <ng-template uiSlot="content">
+            <p class="max-w-72 p-3 text-sm">{{ i18n.t(builderSelection.selection()!.group ? 'locked.whyGroup' : builderSelection.selection()!.staysFirst ? 'locked.whyFirst' : 'locked.why') }}</p>
+          </ng-template>
+          <ui-tooltip [text]="i18n.t('locked.label')">
+            <ui-button
+              icon="i-lucide-lock"
+              color="neutral"
+              variant="ghost"
+              rootClass="ms-auto"
+              [rootAttrs]="{ 'aria-label': i18n.t('locked.label') }"
+            />
+          </ui-tooltip>
+        </ui-popover>
+      }
+      @if (builderSelection.selection()!.canRemove) {
+        <ui-tooltip [text]="i18n.t('remove')">
+          <ui-button
+            icon="i-lucide-trash-2"
+            color="error"
+            variant="ghost"
+            [rootClass]="!builderSelection.selection()!.anchor && 'ms-auto'"
+            [rootAttrs]="{ 'aria-label': i18n.t('remove') }"
+            (click)="confirmingRemove.set(true)"
+          />
+        </ui-tooltip>
+      }
+    </div>
+    <ui-modal
+      [title]="i18n.t('confirm.title', { name: builderSelection.selection()!.label })"
+      [description]="i18n.t('confirm.description')"
+      [(open)]="confirmingRemove"
+    >
+      <ng-template uiSlot="footer" let-close="close">
+        <div class="flex w-full justify-end gap-2">
+          <ui-button color="neutral" variant="outline" [label]="i18n.t('confirm.cancel')" (click)="close()" />
+          <ui-button color="error" [label]="i18n.t('confirm.remove')" (click)="confirmRemove()" />
+        </div>
+      </ng-template>
+    </ui-modal>
+  </div>
+}

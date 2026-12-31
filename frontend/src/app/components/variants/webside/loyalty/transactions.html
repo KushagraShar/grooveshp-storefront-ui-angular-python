@@ -1,0 +1,95 @@
+<details class="group rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+  <summary
+    class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 text-xl font-semibold text-primary-950 select-none dark:text-primary-50 [&::-webkit-details-marker]:hidden"
+  ><ui-icon
+      [name]="'i-heroicons-chevron-right'"
+      rootClass="size-5 shrink-0 transition-transform duration-200 group-open:rotate-90"
+    /> {{ i18n.t('title') }}</summary>
+  <div class="px-5 pt-2 pb-5">
+    <!-- Filters -->
+    <div class="mb-6 grid gap-4 md:grid-cols-3">
+      <ui-form-field [label]="i18n.t('filter.transaction_type')">
+        <ui-select [items]="transactionTypeOptions()" valueKey="value" color="neutral" [(modelValue)]="selectedType" />
+      </ui-form-field>
+      <ui-form-field [label]="i18n.t('filter.date_from')">
+        <ui-input type="date" color="neutral" [(modelValue)]="dateFrom" />
+      </ui-form-field>
+      <ui-form-field [label]="i18n.t('filter.date_to')">
+        <ui-input type="date" color="neutral" [(modelValue)]="dateTo" />
+      </ui-form-field>
+    </div>
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="space-y-4">
+        <ui-skeleton rootClass="h-12" />
+        <ui-skeleton rootClass="h-12" />
+        <ui-skeleton rootClass="h-12" />
+        <ui-skeleton rootClass="h-12" />
+      </div>
+    }
+    @else if (values.error()) {
+      <!-- Error State -->
+      <div class="py-8 text-center">
+        <p class="mb-4 text-red-600 dark:text-red-400">{{ i18n.t('error_loading') }}</p>
+        <ui-button [label]="i18n.t('retry')" color="secondary" (click)="handleRetry()" />
+      </div>
+    }
+    @else if (!values.data()?.results?.length) {
+      <!-- Empty State -->
+      <div class="py-12 text-center">
+        <p class="text-gray-600 dark:text-gray-200">{{ i18n.t('empty_state') }}</p>
+      </div>
+    }
+    @else {
+      <!-- Transactions Table -->
+      <div>
+        <ui-table [columns]="columns" [data]="values.data()!.results" rootClass="flex-1">
+          <!-- Colour-coded by sign: it is the fastest read on a ledger. But a
+               DARKER shade than the semantic token, because `--ui-success` is
+               green-500, calibrated as a FILL: it measured 3.22:1 on "+620",
+               the figure this page exists to show. 700 in light, 400 in dark. -->
+          <ng-template uiSlot="points-cell" let-row="row">
+            <span
+              class="font-semibold"
+              [class]="row.original.points > 0 ? 'text-success-700 dark:text-success-400' : 'text-error-700 dark:text-error-400'"
+            >{{ formatPoints(row.original.points) }}</span>
+          </ng-template>
+          <ng-template uiSlot="transactionType-cell" let-row="row">
+            <ui-badge
+              [label]="getTransactionTypeLabel(row.original.transactionType)"
+              [color]="row.original.points > 0 ? 'success' : 'error'"
+              variant="subtle"
+            />
+          </ng-template>
+          <ng-template uiSlot="description-cell" let-row="row">
+            <span class="text-sm">{{ row.original.description }}</span>
+          </ng-template>
+          <ng-template uiSlot="createdAt-cell" let-row="row">
+            <span class="text-sm text-muted">
+              <app-shop-time
+                [datetime]="row.original.createdAt"
+                [locale]="i18n.locale()"
+                year="numeric"
+                month="short"
+                day="numeric"
+                hour="2-digit"
+                minute="2-digit"
+              />
+            </span>
+          </ng-template>
+        </ui-table>
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+          <div class="mt-6 flex justify-center">
+            <ui-pagination
+              [total]="values.data()!.count"
+              [itemsPerPage]="values.data()!.pageSize ?? 12"
+              color="neutral"
+              [(page)]="currentPage"
+            />
+          </div>
+        }
+      </div>
+    }
+  </div>
+</details>

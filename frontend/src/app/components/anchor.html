@@ -1,0 +1,30 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (to()) {
+  <a
+    [uiLinkTo]="localePath(to()!)"
+    [class]="cx('w-full', rootClass())"
+    [attr.aria-label]="text() || undefined"
+    [uiAttrs]="rootAttrs()"
+  >
+    @if (defaultSlot(); as defaultSlot2) {
+      <ng-container [ngTemplateOutlet]="defaultSlot2" />
+    }
+    @else {{{ text() }}}
+  </a>
+}
+@else {
+  <ui-link
+    [href]="href()"
+    [external]="true"
+    [rootClass]="rootClass()"
+    [rootAttrs]="{ ...rootAttrs(), 'aria-label': text() || undefined }"
+  >
+    @if (defaultSlot(); as defaultSlot3) {
+      <ng-container [ngTemplateOutlet]="defaultSlot3" />
+    }
+    @else {{{ text() }}}
+  </ui-link>
+}

@@ -1,0 +1,27 @@
+# Env files: never bake local or real secrets into an image
+.env
+.env.*
+**/.env
+**/.env.*
+
+.git
+.idea
+.vscode
+.DS_Store
+**/README.md
+
+# Build outputs and dependencies
+**/node_modules
+**/.angular
+**/.gallery
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+
+# Neither image runs these
+backend/tests
+doc
+tools

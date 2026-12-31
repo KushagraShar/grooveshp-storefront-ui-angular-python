@@ -1,0 +1,458 @@
+<div #rootRef data-builder-assistant class="flex h-full min-h-0 flex-col">
+  <div class="flex shrink-0 items-center gap-2 border-b border-default px-4 py-2">
+    @if (builderSelection.selection()) {
+      <ui-radio-group
+        [items]="scopeItems()"
+        [legend]="i18n.t('scope.label')"
+        orientation="horizontal"
+        variant="table"
+        indicator="hidden"
+        size="xs"
+        color="neutral"
+        [ui]="{ legend: 'sr-only', item: 'min-w-0', label: 'truncate' }"
+        rootClass="min-w-0"
+        [(modelValue)]="scopeValue"
+      />
+    }
+    @else {
+      <ui-badge
+        icon="i-lucide-file-text"
+        [label]="pageLabel()"
+        color="neutral"
+        variant="subtle"
+        [ui]="{ label: 'truncate' }"
+        rootClass="min-w-0"
+      />
+    }
+    @if (assistant.readsDesigns()) {
+      <ui-tooltip [text]="i18n.t('design.start')">
+        <ui-button
+          icon="i-lucide-images"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          [disabled]="!canGiveDesign() || choosing()"
+          rootClass="ms-auto"
+          [rootAttrs]="{ 'aria-label': i18n.t('design.start') }"
+          (click)="openDesign()"
+        />
+      </ui-tooltip>
+    }
+    <ui-tooltip [text]="i18n.t('new')">
+      <ui-button
+        icon="i-lucide-square-pen"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        [disabled]="assistant.messages().length === 0"
+        [rootClass]="assistant.readsDesigns() ? '' : 'ms-auto'"
+        [rootAttrs]="{ 'aria-label': i18n.t('new') }"
+        (click)="assistant.reset()"
+      />
+    </ui-tooltip>
+  </div>
+  <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 *:shrink-0">
+    @if (assistant.stateFailed() && !state()) {
+      <ui-empty
+        icon="i-lucide-cloud-off"
+        variant="naked"
+        [title]="i18n.t('unreachable.title')"
+        [description]="i18n.t('unreachable.description')"
+        [actions]="[
+          { label: i18n.t('unreachable.retry'), color: 'neutral', variant: 'outline', onClick: assistant.load }
+        ]"
+        rootClass="flex-1"
+      />
+    }
+    @else if (!state()) {
+      <ui-empty [loading]="true" variant="naked" [title]="i18n.t('loading')" rootClass="flex-1" />
+    }
+    @else if (blocked() === 'noProfile') {
+      <ui-empty
+        icon="i-lucide-bot"
+        variant="naked"
+        [title]="i18n.t('noProfile.title')"
+        [description]="state()!.settingsUrl ? i18n.t('noProfile.manage') : i18n.t('noProfile.ask')"
+        [actions]="state()!.settingsUrl ? [{ label: i18n.t('noProfile.action'), icon: 'i-lucide-external-link', color: 'neutral', variant: 'outline', to: state()!.settingsUrl, target: '_blank' }] : []"
+        rootClass="flex-1"
+      />
+    }
+    @else {
+      @if (blocked() === 'budget') {
+        <ui-alert
+          icon="i-lucide-calendar-clock"
+          color="warning"
+          variant="subtle"
+          [title]="i18n.t('budget.title')"
+          [description]="i18n.t('budget.description', { date: renewsOn() })"
+          [actions]="[
+            {
+              label: i18n.t('unreachable.retry'),
+              color: 'warning',
+              variant: 'outline',
+              size: 'xs',
+              icon: 'i-lucide-rotate-ccw',
+              onClick: assistant.load
+            }
+          ]"
+        />
+      }
+      @if (assistant.messages().length === 0 && blocked() !== 'budget' && !choosing()) {
+        <div class="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+          <ui-avatar icon="i-lucide-sparkles" size="xl" />
+          <div>
+            <p class="font-semibold">{{ i18n.t('empty.title') }}</p>
+            <p class="mt-1 text-sm text-muted">{{ aboutPage() ? i18n.t('empty.page') : i18n.t('empty.description') }}</p>
+          </div>
+          @if (asks().length > 0 || (aboutPage() && canGiveDesign())) {
+            <div class="flex flex-col items-stretch gap-2 self-stretch">
+              @if (aboutPage() && canGiveDesign()) {
+                <ui-button
+                  icon="i-lucide-images"
+                  [label]="i18n.t('design.start')"
+                  color="neutral"
+                  variant="outline"
+                  rootClass="justify-start"
+                  (click)="openDesign()"
+                />
+              }
+              @for (item of asks(); track item.key) {
+                <ui-button
+                  [icon]="item.icon"
+                  [label]="i18n.t(`asks.${item.key}.label`)"
+                  color="neutral"
+                  variant="outline"
+                  rootClass="justify-start"
+                  (click)="ask(item.key, item.mode)"
+                />
+              }
+            </div>
+          }
+        </div>
+      }
+      @for (message of assistant.messages(); track message.id) {
+        @if (message.role === 'user') {
+          @for (key of [message.id]; track key) {
+            <ui-chat-message
+              [id]="message.id"
+              [role]="'user'"
+              [parts]="[{ type: 'text', text: message.text }]"
+              side="right"
+              variant="soft"
+            />
+          }
+        }
+        @else {
+          @for (key2 of [message.id]; track key2) {
+            <div class="flex flex-col gap-2">
+              @for (tool of message.tools; track index; let index = $index) {
+                <ui-chat-tool
+                  [text]="i18n.t(`tools.${toolMeta(tool.name).key}`)"
+                  [icon]="toolMeta(tool.name).icon"
+                  [loading]="tool.status === 'running'"
+                  [streaming]="tool.status === 'running'"
+                  [error]="tool.status === 'error'"
+                />
+              }
+              @if (message.text !== '') {
+                <ui-chat-message
+                  [id]="message.id"
+                  [role]="'assistant'"
+                  [parts]="[{ type: 'text', text: message.text }]"
+                  icon="i-lucide-sparkles"
+                  variant="naked"
+                />
+              }
+            </div>
+          }
+        }
+      }
+      @if (thinking()) {
+        <p role="status" class="text-sm">
+          <ui-chat-shimmer [text]="i18n.t('working')" />
+        </p>
+      }
+      @if (assistant.failure() && failureText()) {
+        <ui-alert
+          icon="i-lucide-circle-alert"
+          color="error"
+          variant="subtle"
+          [title]="assistant.design() ? i18n.t('design.failed') : i18n.t('error.title')"
+          [description]="failureText()!"
+          [actions]="failureActions()"
+        />
+      }
+      @if (choosing()) {
+        <section data-design class="flex flex-col gap-3" [attr.aria-label]="i18n.t('design.start')">
+          <div>
+            <h3 class="text-sm font-medium">{{ i18n.t('design.title', { page: pageLabel() }) }}</h3>
+            <p class="mt-1 text-xs text-muted">{{ i18n.t('design.description') }}</p>
+          </div>
+          <app-builder-reference-field [reference]="reference" />
+        </section>
+      }
+      @if (assistant.review()) {
+        @if (!planInView()) {
+          <ui-alert
+            icon="i-lucide-file-symlink"
+            color="info"
+            variant="subtle"
+            [title]="i18n.t('plan.elsewhere', { page: builderLabels.documentLabel(assistant.review()!.documentKey) })"
+            [description]="i18n.t('plan.elsewhereHelp')"
+            [actions]="[
+              {
+                label: i18n.t('elsewhere.open', { page: builderLabels.documentLabel(assistant.review()!.documentKey) }),
+                color: 'info',
+                variant: 'outline',
+                size: 'xs',
+                onClick: () => builderEditorView.openDocument(assistant.review()!.documentKey)
+              }
+            ]"
+          />
+        }
+        <app-builder-plan-review
+          #planReviewRef
+          [review]="assistant.review()!"
+          (changed)="assistant.planSections($event)"
+        />
+      }
+      @if (stale()) {
+        <ui-alert
+          icon="i-lucide-history"
+          color="warning"
+          variant="subtle"
+          [title]="i18n.t('stale.title')"
+          [description]="i18n.t('stale.description')"
+          [actions]="[
+            {
+              label: i18n.t('stale.retry'),
+              color: 'warning',
+              variant: 'solid',
+              icon: 'i-lucide-rotate-ccw',
+              size: 'xs',
+              onClick: assistant.retryOnCurrent
+            }
+          ]"
+        />
+      }
+      @if (elsewhere() && reviewing()) {
+        <ui-alert
+          icon="i-lucide-file-symlink"
+          color="info"
+          variant="subtle"
+          [title]="i18n.t('elsewhere.title', { page: elsewhere()! })"
+          [description]="i18n.t('elsewhere.description')"
+          [actions]="[
+            {
+              label: i18n.t('elsewhere.open', { page: elsewhere()! }),
+              color: 'info',
+              variant: 'outline',
+              size: 'xs',
+              onClick: () => builderEditorView.openDocument(assistant.asked()!.documentKey)
+            }
+          ]"
+        />
+      }
+      @if (assistant.keepRefused()) {
+        <ui-alert
+          icon="i-lucide-cloud-off"
+          color="warning"
+          variant="subtle"
+          [title]="i18n.t('unsaved.title')"
+          [description]="i18n.t('unsaved.description')"
+          [rootAttrs]="{ role: 'status' }"
+        />
+      }
+      @if (ideas() && ideas()!.length > 0) {
+        <ui-radio-group
+          [modelValue]="String(assistant.chosen())"
+          [items]="ideaItems()"
+          [legend]="i18n.t('ideas.group')"
+          variant="card"
+          indicator="hidden"
+          [disabled]="stale() || assistant.keeping()"
+          [ui]="{
+            legend: 'sr-only',
+            fieldset: 'gap-3',
+            item: 'shrink-0 p-3',
+            wrapper: 'min-w-0 flex-1 items-stretch text-start'
+          }"
+          (modelValueChange)="assistant.choose(Number($event))"
+        >
+          <ng-template uiSlot="label" let-item="item">
+            <span class="flex items-center gap-2">
+              <span class="text-sm font-medium">{{ item.label }}</span>
+              @if (String(assistant.chosen()) === item.value && !stale()) {
+                <ui-badge
+                  icon="i-lucide-eye"
+                  [label]="i18n.t('ideas.previewing')"
+                  color="warning"
+                  variant="subtle"
+                  size="sm"
+                  rootClass="ms-auto"
+                />
+              }
+            </span>
+          </ng-template>
+        </ui-radio-group>
+      }
+      @else if (rows().length > 0) {
+        <ul
+          class="flex flex-col gap-2"
+          [class]="stale() ? 'opacity-60' : ''"
+          [attr.aria-label]="i18n.t('review.group')"
+        >
+          @for (row of rows(); track row.id; let index = $index) {
+            <li class="flex flex-col gap-2 rounded-md p-3 ring ring-default">
+              <div class="flex items-center gap-2">
+                <ui-badge [label]="String(index + 1)" size="sm" rootClass="size-5 justify-center rounded-full" />
+                <span class="min-w-0 truncate text-sm font-medium">{{ row.title }}</span>
+                @if (stale()) {
+                  <ui-badge
+                    [label]="i18n.t('stale.badge')"
+                    color="warning"
+                    variant="subtle"
+                    size="sm"
+                    rootClass="ms-auto"
+                  />
+                }
+              </div>
+              @if (row.before) {
+                <p class="text-xs text-muted line-through">{{ row.before }}</p>
+              }
+              @for (line of row.lines; track line.locale ?? 'all') {
+                <p class="flex items-start gap-2 text-sm">@if (line.locale) {
+                    <ui-badge [label]="line.locale.toUpperCase()" color="neutral" variant="subtle" size="sm" />
+                  } {{ line.text }}</p>
+              }
+              @if (row.needs && !stale()) {
+                <p class="text-xs text-muted">{{ i18n.t('review.needs', { name: row.needs }) }}</p>
+              }
+              @if (!stale()) {
+                <div class="flex justify-end gap-2">
+                  <ui-button
+                    [label]="i18n.t('review.undo')"
+                    color="neutral"
+                    variant="outline"
+                    size="xs"
+                    [disabled]="assistant.keeping()"
+                    (click)="assistant.undo([row.id])"
+                  />
+                  <ui-button
+                    [label]="i18n.t('review.keep')"
+                    size="xs"
+                    [loading]="assistant.keeping()"
+                    [disabled]="!inView() || Boolean(row.needs)"
+                    (click)="assistant.keep([row.id])"
+                  />
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+  @if (reviewing() && !stale()) {
+    <div class="flex shrink-0 flex-col gap-2 border-t border-default bg-elevated/50 px-4 py-3">
+      <p class="text-xs text-muted">{{ ideas() ? i18n.t('ideas.hint') : i18n.t('review.hint') }}</p>
+      <div class="flex gap-2">
+        <ui-button
+          [label]="ideas() ? i18n.t('ideas.discard') : i18n.t('review.undoAll')"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          [block]="true"
+          [disabled]="assistant.keeping()"
+          rootClass="flex-1"
+          (click)="ideas() ? assistant.discard() : assistant.undo()"
+        />
+        <ui-button
+          [label]="ideas() ? i18n.t('ideas.keep') : i18n.t('review.keepAll')"
+          icon="i-lucide-check"
+          size="sm"
+          [block]="true"
+          [loading]="assistant.keeping()"
+          [disabled]="!inView()"
+          rootClass="flex-1"
+          (click)="assistant.keep()"
+        />
+      </div>
+    </div>
+  }
+  @if (choosing() || assistant.review()) {
+    <div class="flex shrink-0 gap-2 border-t border-default bg-elevated/50 px-4 py-3">
+      <ui-button
+        [label]="i18n.t('design.cancel')"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        [block]="true"
+        rootClass="flex-1"
+        (click)="choosing() ? closeDesign() : cancelPlan()"
+      />
+      @if (choosing()) {
+        <ui-button
+          [label]="i18n.t('design.send')"
+          icon="i-lucide-sparkles"
+          size="sm"
+          [block]="true"
+          [loading]="reference.busy()"
+          [disabled]="reference.empty()"
+          rootClass="flex-1"
+          (click)="sendDesign()"
+        />
+      }
+      @else {
+        <ui-button
+          [label]="i18n.t('plan.build')"
+          icon="i-lucide-check"
+          size="sm"
+          [block]="true"
+          [disabled]="!assistant.canAsk() || !planInView() || editor.status() !== 'ready' || assistant.review()?.sections.length === 0"
+          rootClass="flex-1"
+          (click)="buildPlan()"
+        />
+      }
+    </div>
+  }
+  @else {
+    <div class="shrink-0 border-t border-default p-3">
+      <ui-chat-prompt
+        [placeholder]="blocked() || !state() ? i18n.t('blocked') : i18n.t('placeholder')"
+        [status]="status()"
+        [disabled]="Boolean(blocked()) || !state()"
+        [autofocus]="false"
+        variant="subtle"
+        [rows]="2"
+        [maxrows]="6"
+        [rootAttrs]="{ maxlength: BUILDER_ASSISTANT_MESSAGE_MAX_LENGTH }"
+        [(modelValue)]="input"
+        (submitted)="send(input())"
+      >
+        <ui-chat-prompt-submit
+          [status]="status()"
+          [disabled]="Boolean(blocked()) || !state()"
+          (stop)="assistant.stop()"
+          (reload)="assistant.retryOnCurrent()"
+        />
+      </ui-chat-prompt>
+      @if (!blocked() && brandGuide.inUse()) {
+        <p class="mt-2 flex items-center gap-1.5 text-xs text-muted">
+          <span>{{ i18n.t('brandVoice.uses') }}</span>
+          <ui-button
+            variant="link"
+            size="xs"
+            color="neutral"
+            [label]="i18n.t('brandVoice.open')"
+            rootClass="p-0"
+            (click)="openBrandVoice()"
+          />
+        </p>
+      }
+      @if (!blocked()) {
+        <p class="mt-2 flex items-center gap-1.5 text-xs text-muted pointer-coarse:hidden"><ui-kbd value="meta" /><ui-kbd value="k" /> {{ i18n.t('shortcut') }}</p>
+      }
+    </div>
+  }
+</div>

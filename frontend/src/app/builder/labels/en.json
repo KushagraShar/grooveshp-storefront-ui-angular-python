@@ -1,0 +1,2794 @@
+{
+  "blocks": {
+    "alert": {
+      "label": "Alert",
+      "description": "A coloured notice that catches the eye.",
+      "words": "notice warning announcement message"
+    },
+    "article": {
+      "label": "Article"
+    },
+    "avatar": {
+      "label": "Avatar",
+      "description": "A small round photo, or the initials of a name.",
+      "words": "profile picture photo initials face",
+      "settings": {
+        "text": {
+          "help": "Drawn instead of the picture when there is none, such as the initials of a name."
+        }
+      }
+    },
+    "avatar_group": {
+      "label": "Avatars together",
+      "description": "Several round photos, one over the other.",
+      "words": "profile pictures team faces photos"
+    },
+    "badge": {
+      "label": "Badge",
+      "description": "A small label, such as “New”.",
+      "words": "label tag new"
+    },
+    "blog_author": {
+      "label": "Author and their posts"
+    },
+    "blog_categories": {
+      "label": "Blog categories",
+      "description": "Your blog’s topics, as cards or pictures.",
+      "words": "topics posts articles",
+      "settings": {
+        "look": {
+          "help": "Bold: larger, heavier headings, an eyebrow in the accent and links as text. Empty: the look it always had. A slider of categories keeps its usual look."
+        }
+      }
+    },
+    "blog_category_list": {
+      "label": "Blog category list"
+    },
+    "blog_listing": {
+      "label": "Blog list"
+    },
+    "blog_posts_carousel": {
+      "label": "Blog post carousel",
+      "description": "The latest posts in a row that slides sideways.",
+      "words": "news articles slider"
+    },
+    "blog_posts_grid": {
+      "label": "Blog post grid",
+      "description": "The latest posts as cards, side by side.",
+      "words": "news articles cards",
+      "settings": {
+        "icon": {
+          "help": "Shown by the Card with posts layout only."
+        },
+        "layout": {
+          "help": "Card with posts: the heading, the Icon and the posts in one tinted card; Background, Style and Layout on a phone do not apply."
+        },
+        "look": {
+          "help": "Bold: larger, heavier headings, an eyebrow in the accent and links as text. Magazine: large display headings and cards that name the season of each post. Empty: the look it always had."
+        },
+        "phoneLayout": {
+          "help": "List: on a phone, rows with a small picture, the category, the reading time and the title. Default: a row to swipe. Larger screens are the same either way. In the Magazine style: the cards one under the other instead of a row to swipe."
+        }
+      }
+    },
+    "blog_posts_list": {
+      "label": "Blog post list",
+      "description": "Many posts together, with a button that loads more.",
+      "words": "news articles all",
+      "settings": {
+        "look": {
+          "help": "Magazine: large display headings and cards that name the season of each post. Empty: the look it always had."
+        }
+      }
+    },
+    "bullet": {
+      "label": "Bullet point",
+      "description": "A short line with a mark in front.",
+      "words": "point tick check list",
+      "settings": {
+        "title": {
+          "help": "With a title and an icon of its own, the point reads as a feature."
+        },
+        "icon": {
+          "help": "Empty: the check mark (none in the Magazine look)."
+        }
+      }
+    },
+    "business_hours": {
+      "label": "Opening hours",
+      "description": "When you are open, from your store’s settings.",
+      "words": "open closed times schedule"
+    },
+    "button": {
+      "label": "Button",
+      "description": "A button that takes the customer to a page.",
+      "words": "link press cta"
+    },
+    "card": {
+      "label": "Card",
+      "description": "A frame with a title and whatever you put inside.",
+      "words": "box frame panel"
+    },
+    "chat_message": {
+      "label": "Chat message",
+      "description": "A message as it looks in a chat.",
+      "words": "conversation bubble dialogue"
+    },
+    "chat_shimmer": {
+      "label": "Shimmering text",
+      "description": "A few words with a soft moving light.",
+      "words": "effect animation glow",
+      "settings": {
+        "duration": {
+          "help": "How many seconds the light takes to pass."
+        }
+      }
+    },
+    "chip": {
+      "label": "Dot on an element",
+      "description": "A small dot or number on the corner of an element.",
+      "words": "indicator notification mark",
+      "settings": {
+        "position": {
+          "label": "Corner"
+        },
+        "text": {
+          "help": "A few characters, such as a number. Empty: a plain dot."
+        }
+      }
+    },
+    "color_mode_avatar": {
+      "label": "Avatar for light and dark pages",
+      "description": "A round photo, one for light and one for dark pages.",
+      "words": "profile picture dark mode",
+      "settings": {
+        "text": {
+          "help": "Drawn instead of the picture when there is none, such as the initials of a name."
+        }
+      }
+    },
+    "color_mode_image": {
+      "label": "Picture for light and dark pages",
+      "description": "One picture for light pages and another for dark.",
+      "words": "photo image dark mode"
+    },
+    "contact_form": {
+      "label": "Contact form"
+    },
+    "contact_panel": {
+      "label": "Contact",
+      "description": "Phone, email, address and hours in one section.",
+      "words": "phone email address details"
+    },
+    "container": {
+      "label": "Group of elements",
+      "description": "Elements kept together, one under the other.",
+      "words": "box together wrapper"
+    },
+    "content_text": {
+      "label": "Text of the page"
+    },
+    "cta_banner": {
+      "label": "Call to action",
+      "description": "A title, one line and a button that ask for one action.",
+      "words": "cta button prompt banner",
+      "settings": {
+        "look": {
+          "help": "Magazine: a dashed box with a large heading. Empty: the look it always had."
+        }
+      }
+    },
+    "divider": {
+      "label": "Divider",
+      "description": "A thin line between two sections.",
+      "words": "line separator rule"
+    },
+    "element_group": {
+      "label": "Group of elements"
+    },
+    "element_slot": {
+      "label": "Place for elements"
+    },
+    "empty": {
+      "label": "Message for an empty place",
+      "description": "An icon and a message for when there is nothing to show.",
+      "words": "nothing blank soon"
+    },
+    "faq": {
+      "label": "Questions and answers",
+      "description": "Questions that open to show the answer.",
+      "words": "faq answers help"
+    },
+    "faq_item": {
+      "label": "Question",
+      "description": "One question with its answer.",
+      "words": "faq answer"
+    },
+    "feature_item": {
+      "label": "Feature",
+      "description": "A card with an icon, a title and a little text.",
+      "words": "benefit advantage card service",
+      "settings": {
+        "image": {
+          "help": "Above the card's title."
+        },
+        "to": {
+          "help": "A click anywhere on the card goes there."
+        }
+      }
+    },
+    "featured_products": {
+      "label": "Featured products",
+      "description": "A row of the products your customers look at most.",
+      "words": "popular top best sellers"
+    },
+    "features_grid": {
+      "label": "Feature grid",
+      "description": "Cards that say what you offer, side by side.",
+      "words": "services benefits advantages cards why us",
+      "settings": {
+        "layout": {
+          "help": "Uneven columns: each card is as tall as what it holds, in columns read top to bottom; Framed does not apply. Empty: rows of cards of one height."
+        },
+        "look": {
+          "help": "Magazine: large display headings, generous space and rounded cards; Decoration does not apply. Empty: the look it always had."
+        },
+        "phoneLayout": {
+          "help": "Row: on a phone the cells run in a row to swipe. Default: one under the other. Larger screens are the same either way."
+        }
+      }
+    },
+    "feedback_form": {
+      "label": "Feedback form"
+    },
+    "field_group": {
+      "label": "Joined buttons",
+      "description": "Buttons joined side by side.",
+      "words": "button group row"
+    },
+    "footer_column": {
+      "label": "Footer column",
+      "description": "A group of links at the foot of the page.",
+      "words": "links menu"
+    },
+    "footer_menu": {
+      "label": "Store footer",
+      "settings": {
+        "hideLanguages": {
+          "help": "It always shows here while the header leaves it out."
+        },
+        "hideColorMode": {
+          "help": "It always shows here while the header leaves it out."
+        }
+      }
+    },
+    "free_section": {
+      "label": "Free section",
+      "description": "An empty section you fill with any elements you like.",
+      "words": "empty blank custom elements",
+      "settings": {
+        "heading": {
+          "help": "Above the header, use a heading that fits on one line, on a phone too: a longer one may move the page as its font loads."
+        }
+      }
+    },
+    "gallery_image": {
+      "label": "Image"
+    },
+    "gift_card_purchase": {
+      "label": "Gift card purchase"
+    },
+    "header_menu": {
+      "label": "Store header",
+      "settings": {
+        "hideLanguages": {
+          "help": "It stays in the phone menu and in the footer."
+        },
+        "hideColorMode": {
+          "help": "It stays in the phone menu and in the footer."
+        }
+      }
+    },
+    "hero_banner": {
+      "label": "Hero banner",
+      "description": "A large picture with a title and buttons, for the top of a page.",
+      "words": "top cover picture",
+      "settings": {
+        "subheading": {
+          "help": "Up to 500 characters. With Layout: Picture beside the text, up to 1,500, and it keeps its paragraphs."
+        },
+        "layout": {
+          "help": "Picture beside the text: the whole picture beside the text, on the right or, with Image position, on the left, and under it on a phone. Picture in a ring: the picture in a dashed ring beside the text, on a tint of the primary colour. Card: the text on a card over the picture’s lower edge. Large type only: no picture. Image shade, Alignment and the Light text colours apply to none of them, and of the Decoration only the Orbs do, on the ring. Default: the text over the picture."
+        }
+      }
+    },
+    "hero_carousel": {
+      "label": "Hero carousel",
+      "description": "Large pictures with titles that take turns at the top of a page.",
+      "words": "slider slides banner slideshow"
+    },
+    "hero_showcase": {
+      "label": "Hero with picture and search",
+      "description": "A title, a search field, a picture and one product, for the top of a page.",
+      "words": "banner top product",
+      "settings": {
+        "look": {
+          "help": "Bold: larger, heavier headings, an eyebrow in the accent and links as text. Empty: the look it always had."
+        }
+      }
+    },
+    "hero_slide": {
+      "label": "Slide"
+    },
+    "icon": {
+      "label": "Icon",
+      "description": "A small symbol from the collection.",
+      "words": "symbol drawing pictogram",
+      "settings": {
+        "name": {
+          "label": "Icon"
+        },
+        "size": {
+          "help": "In pixels."
+        }
+      }
+    },
+    "image": {
+      "label": "Image",
+      "description": "A photo, with a link if you like.",
+      "words": "photo picture graphic"
+    },
+    "image_gallery": {
+      "label": "Image gallery",
+      "description": "Many photos together, in columns.",
+      "words": "photos pictures album",
+      "settings": {
+        "look": {
+          "help": "Magazine: large display headings, generous space and rounded pictures, one across on a phone. Empty: the look it always had."
+        }
+      }
+    },
+    "kbd": {
+      "label": "Key",
+      "description": "A key of the keyboard, such as Ctrl.",
+      "words": "keyboard shortcut"
+    },
+    "link": {
+      "label": "Link",
+      "description": "A few words that open a page.",
+      "words": "hyperlink url"
+    },
+    "location_map": {
+      "label": "Location map",
+      "description": "Your address and where you are on the map.",
+      "words": "address where directions"
+    },
+    "loyalty_hero": {
+      "label": "Loyalty programme",
+      "description": "Invites customers to join your points programme.",
+      "words": "points rewards join"
+    },
+    "loyalty_programme": {
+      "label": "Loyalty programme"
+    },
+    "media_text": {
+      "label": "Image with text",
+      "description": "A picture with a title, text and a button beside it.",
+      "words": "photo description beside",
+      "settings": {
+        "imageFit": {
+          "help": "Whole: all of the picture shows, for diagrams and drawings. Default: cropped to the section's shape."
+        },
+        "look": {
+          "help": "Magazine: a large display heading, the note as the picture's caption, and the bullet points as rows between dashed rules (text before a colon stands beside the rest); Decoration does not apply. Empty: the look it always had."
+        }
+      }
+    },
+    "account_overview": {
+      "label": "Account overview"
+    },
+    "account_page": {
+      "label": "Account page"
+    },
+    "auth_form": {
+      "label": "Sign-in or sign-up form"
+    },
+    "cart_main": {
+      "label": "Cart"
+    },
+    "checkout_main": {
+      "label": "Checkout"
+    },
+    "order_confirmation": {
+      "label": "Order confirmation"
+    },
+    "message_result": {
+      "label": "Message"
+    },
+    "mobile_menu": {
+      "label": "Mobile menu",
+      "description": "The links of the menu on a phone.",
+      "words": "links phone navigation"
+    },
+    "nav_link": {
+      "label": "Link",
+      "description": "One link of the menu, to a page.",
+      "words": "menu page"
+    },
+    "newsletter_signup": {
+      "label": "Newsletter sign-up",
+      "description": "A field where customers leave their email to hear your news.",
+      "words": "email subscribe mailing list",
+      "settings": {
+        "look": {
+          "help": "Bold: larger, heavier headings, an eyebrow in the accent and links as text. Empty: the look it always had."
+        }
+      }
+    },
+    "not_found": {
+      "label": "Page not found"
+    },
+    "offers_listing": {
+      "label": "Offers list"
+    },
+    "offers_preview": {
+      "label": "Offers",
+      "description": "The offers running now. With none, it isn’t shown.",
+      "words": "deals discounts coupons promotions sale"
+    },
+    "page_columns": {
+      "label": "Uneven columns",
+      "description": "Cards in columns, each as tall as it needs.",
+      "words": "column masonry wall",
+      "settings": {
+        "columns": {
+          "help": "On a computer. On a phone the elements go one under the other."
+        }
+      }
+    },
+    "page_grid": {
+      "label": "Grid",
+      "description": "Elements side by side, in equal columns.",
+      "words": "columns side by side rows",
+      "settings": {
+        "columns": {
+          "help": "On a computer. On a phone the elements go one under the other."
+        }
+      }
+    },
+    "page_list": {
+      "label": "List of elements",
+      "description": "Elements one under the other, with lines between them if you like.",
+      "words": "stack rows"
+    },
+    "page_logo": {
+      "label": "Logo",
+      "description": "One logo, from a picture or an icon.",
+      "words": "brand company mark",
+      "settings": {
+        "src": {
+          "label": "Logo"
+        },
+        "alt": {
+          "help": "The name of the brand, for people who cannot see the logo. Empty: the description it has in the media library."
+        },
+        "icon": {
+          "help": "Drawn when there is no logo."
+        }
+      }
+    },
+    "page_logos": {
+      "label": "Logos",
+      "description": "Logos in a row, with a title above.",
+      "words": "brands partners companies",
+      "settings": {
+        "marquee": {
+          "help": "A shopper stops it with a button."
+        }
+      }
+    },
+    "page_section": {
+      "label": "Text with elements beside it",
+      "description": "A title and text, with other elements at the side.",
+      "words": "columns beside split",
+      "settings": {
+        "reverse": {
+          "label": "The text on the right",
+          "help": "On a phone the text always comes first."
+        }
+      }
+    },
+    "page_feature": {
+      "label": "Icon with text",
+      "options": {
+        "orientation": {
+          "vertical": "Over the text"
+        }
+      },
+      "description": "An icon with a title and a line of text.",
+      "words": "feature benefit advantage service",
+      "settings": {
+        "to": {
+          "help": "The whole element becomes a link."
+        },
+        "orientation": {
+          "label": "Where the icon goes",
+          "help": "Default: beside the text."
+        }
+      }
+    },
+    "pricing_plans": {
+      "label": "Price plans",
+      "options": {
+        "orientation": {
+          "vertical": "One under the other"
+        }
+      },
+      "description": "Plans with their prices, side by side.",
+      "words": "pricing subscription cost compare",
+      "settings": {
+        "orientation": {
+          "label": "How they stand",
+          "help": "Default: side by side, as many as fit. One under the other, each price stands beside its text."
+        }
+      }
+    },
+    "pricing_plan": {
+      "label": "Plan",
+      "description": "One plan with its price and what it includes.",
+      "words": "price subscription cost package",
+      "settings": {
+        "title": {
+          "label": "Name of the plan"
+        },
+        "badge": {
+          "help": "A word, such as \"Popular\". No discount and no earlier price here."
+        }
+      }
+    },
+    "partner": {
+      "label": "Partner",
+      "description": "The name of one partner, with a link if you like.",
+      "words": "company brand"
+    },
+    "partner_strip": {
+      "label": "Partners",
+      "description": "The names of the companies you work with, in a row.",
+      "words": "companies brands clients"
+    },
+    "product_categories": {
+      "label": "Product categories",
+      "description": "Your categories with pictures, for customers to pick from.",
+      "words": "collections catalogue departments"
+    },
+    "product_listing": {
+      "label": "Product list"
+    },
+    "product_main": {
+      "label": "Product"
+    },
+    "product_reviews": {
+      "label": "The product's reviews",
+      "description": "The average rating and what customers wrote about the product.",
+      "words": "ratings comments stars opinions"
+    },
+    "product_suggestions": {
+      "label": "Related products",
+      "description": "Other products that go with the one on the page, or with what is in the cart.",
+      "words": "similar suggestions recommended"
+    },
+    "products_grid": {
+      "label": "Product grid",
+      "description": "Products picked by you or by a rule, in rows.",
+      "words": "items shop new collection",
+      "settings": {
+        "look": {
+          "help": "Bold: larger, heavier headings, an eyebrow in the accent and links as text. Empty: the look it always had."
+        }
+      }
+    },
+    "products_slider": {
+      "label": "Product carousel",
+      "description": "Products in a row that slides sideways.",
+      "words": "slider items row"
+    },
+    "pull_quote": {
+      "label": "Pull quote",
+      "description": "A sentence of yours in large letters.",
+      "words": "quote motto statement saying"
+    },
+    "recently_viewed": {
+      "label": "Recently viewed",
+      "description": "The products each customer looked at last.",
+      "words": "history last products"
+    },
+    "rich_text": {
+      "label": "Text",
+      "description": "Paragraphs with headings, lists and links.",
+      "words": "paragraph copy heading writing video"
+    },
+    "search": {
+      "label": "Search field",
+      "description": "A field for the customer to search the whole shop.",
+      "words": "find lookup magnifier",
+      "settings": {
+        "placeholder": {
+          "help": "The question inside the field. Empty: “Search the shop”. Shown only when the store has a product catalogue."
+        }
+      }
+    },
+    "blog_posts": {
+      "label": "Blog posts",
+      "description": "A few posts among other elements, with their picture, date and title.",
+      "words": "news articles latest",
+      "settings": {
+        "orientation": {
+          "label": "How they stand",
+          "help": "Default: side by side, as many as fit. Vertical: one under the other, with the picture beside the title."
+        }
+      }
+    },
+    "store_menu": {
+      "label": "Store menu",
+      "description": "The links of the header menu or of the footer menu.",
+      "words": "navigation links header footer",
+      "settings": {
+        "orientation": {
+          "label": "How the links stand",
+          "help": "Default: in a row. Vertical: one under the other."
+        }
+      }
+    },
+    "page_trail": {
+      "label": "Page trail",
+      "description": "The links from the home page to this one.",
+      "words": "breadcrumb path home links"
+    },
+    "page_contents": {
+      "label": "Contents of the page",
+      "description": "Links to the sections of the page, made from their headings.",
+      "words": "table of contents anchors jump toc",
+      "settings": {
+        "title": {
+          "label": "Title",
+          "help": "Empty: \"On this page\". The links make themselves from the headings of the sections. At least two are needed."
+        }
+      }
+    },
+    "language_select": {
+      "label": "Language choice",
+      "description": "Lets the customer change language from inside the page.",
+      "words": "greek english translation locale"
+    },
+    "search_bar": {
+      "label": "Search",
+      "description": "A field where customers look for products.",
+      "words": "find look up products field"
+    },
+    "search_results": {
+      "label": "Search results"
+    },
+    "separator": {
+      "label": "Separator",
+      "description": "A line between elements, with a word in the middle if you like.",
+      "words": "line divider rule",
+      "settings": {
+        "orientation": {
+          "help": "Vertical: a line as tall as the box around it."
+        },
+        "position": {
+          "help": "Where the label or the icon stands on the line."
+        },
+        "decorative": {
+          "help": "Screen readers pass over it."
+        }
+      }
+    },
+    "spacer": {
+      "label": "Spacer",
+      "description": "Empty room between two sections.",
+      "words": "space gap distance"
+    },
+    "spec_card": {
+      "label": "Spec card",
+      "description": "A card with the details of one model, to compare.",
+      "words": "specifications compare model details"
+    },
+    "spec_row": {
+      "label": "Spec",
+      "description": "One detail with its value, such as “Weight: 2 kg”.",
+      "words": "specification property line"
+    },
+    "stat": {
+      "label": "Figure",
+      "description": "A large number with a few words under it.",
+      "words": "statistic number"
+    },
+    "stats_strip": {
+      "label": "Figures",
+      "description": "Large numbers in a row, such as “2,500 orders”.",
+      "words": "statistics numbers achievements"
+    },
+    "store_assurances": {
+      "label": "Shopping promises",
+      "description": "Delivery, returns and ways to pay, from your settings.",
+      "words": "shipping delivery returns payment guarantee",
+      "settings": {
+        "layout": {
+          "help": "Card: the promises on one raised card, which rises over a bold band right above it; its heading is read out to screen readers only, and Background does not apply."
+        }
+      }
+    },
+    "story_timeline": {
+      "label": "Our story",
+      "description": "Your story by dates, from the start until today.",
+      "words": "timeline history years milestones",
+      "settings": {
+        "look": {
+          "help": "Magazine: large display headings, generous space and dashed rules. Empty: the look it always had."
+        }
+      }
+    },
+    "testimonial": {
+      "label": "Review",
+      "description": "What one customer said, with their name and stars.",
+      "words": "opinion comment testimonial customer"
+    },
+    "testimonials": {
+      "label": "Customer reviews",
+      "description": "What customers say about you, as cards.",
+      "words": "opinions comments testimonials ratings stars"
+    },
+    "text": {
+      "label": "Text",
+      "description": "Paragraphs, headings, lists and links.",
+      "words": "paragraph heading title copy writing video"
+    },
+    "timeline_entry": {
+      "label": "Milestone",
+      "description": "A date and what happened then.",
+      "words": "year event date"
+    },
+    "trust_badge": {
+      "label": "Trust badge",
+      "description": "One badge, such as a payment card or a courier.",
+      "words": "payment card courier certificate logo"
+    },
+    "trust_badges": {
+      "label": "Trust badges",
+      "description": "The badges for payments and couriers, in a row.",
+      "words": "payment cards courier certificates security"
+    },
+    "user": {
+      "label": "Person",
+      "description": "A photo, a name and a line about someone.",
+      "words": "team member staff profile name",
+      "settings": {
+        "to": {
+          "help": "The whole element becomes a link. It needs a name."
+        }
+      }
+    },
+    "withdrawal_form": {
+      "label": "Withdrawal form"
+    },
+    "accordion": {
+      "label": "Titles that open",
+      "description": "Titles that show their text when pressed.",
+      "words": "accordion questions answers faq collapse",
+      "settings": {
+        "type": {
+          "label": "How many open together",
+          "help": "Default: one. When another opens, the last one closes."
+        },
+        "defaultValue": {
+          "label": "Which one is open at first",
+          "help": "1 for the first. Empty: none."
+        },
+        "disabled": {
+          "help": "No title opens or closes."
+        },
+        "trailingIcon": {
+          "help": "At the end of each title. It turns over when the title opens. Empty: an arrow."
+        }
+      }
+    },
+    "accordion_item": {
+      "label": "Title that opens",
+      "description": "One title with the text it opens.",
+      "words": "accordion question answer",
+      "settings": {
+        "label": {
+          "label": "Title"
+        },
+        "content": {
+          "label": "Text",
+          "help": "You can add elements under it too, in \"What it holds\"."
+        },
+        "disabled": {
+          "help": "It neither opens nor closes."
+        },
+        "trailingIcon": {
+          "help": "On this title alone, in place of the arrow."
+        }
+      }
+    },
+    "stepper": {
+      "label": "Steps",
+      "description": "The steps of a process, in order.",
+      "words": "process instructions how it works stages",
+      "settings": {
+        "defaultValue": {
+          "label": "Which step it is at",
+          "help": "That one and the ones before it are in colour. Empty: the first."
+        },
+        "disabled": {
+          "help": "The steps are shown, but cannot be pressed."
+        }
+      }
+    },
+    "stepper_item": {
+      "label": "Step",
+      "description": "One step of the process.",
+      "words": "stage instruction",
+      "settings": {
+        "icon": {
+          "help": "In place of the number."
+        },
+        "content": {
+          "label": "Text that opens",
+          "help": "Shown under the steps when a shopper presses this one. You can add elements too, in \"What it holds\"."
+        }
+      }
+    },
+    "tabs": {
+      "label": "Tabs",
+      "description": "Content that changes when a title is pressed.",
+      "words": "switch panels",
+      "settings": {
+        "defaultValue": {
+          "label": "Which one is open at first",
+          "help": "1 for the first. Empty: the first."
+        }
+      }
+    },
+    "tabs_item": {
+      "label": "Tab",
+      "description": "One tab with its title and what it shows.",
+      "words": "title panel",
+      "settings": {
+        "label": {
+          "label": "Name of the tab"
+        },
+        "icon": {
+          "help": "Before the name."
+        },
+        "content": {
+          "label": "Text",
+          "help": "You can add elements under it too, in \"What it holds\"."
+        },
+        "disabled": {
+          "help": "Drawn faded, and does not open."
+        }
+      }
+    },
+    "timeline": {
+      "label": "Timeline",
+      "description": "Events in the order they happened.",
+      "words": "history years dates events",
+      "settings": {
+        "defaultValue": {
+          "label": "Which moment it is at",
+          "help": "1 for the first from the top. That one and the ones that have passed are in colour. Empty: none."
+        }
+      }
+    },
+    "timeline_item": {
+      "label": "Moment",
+      "description": "One moment with a date, a title and a little text.",
+      "words": "event date year",
+      "settings": {
+        "date": {
+          "help": "As you want it read, such as \"March 2026\" or \"Day 2\"."
+        },
+        "icon": {
+          "help": "On the line."
+        },
+        "avatar": {
+          "help": "On the line, in place of the icon."
+        }
+      }
+    },
+    "carousel": {
+      "label": "Carousel",
+      "description": "Elements in a row the customer swipes sideways.",
+      "words": "slider slides swipe slideshow",
+      "settings": {
+        "label": {
+          "label": "What it shows",
+          "help": "Not shown: it is read out to people who cannot see the page, such as \"Pictures of the store\"."
+        },
+        "columns": {
+          "label": "How many are in sight",
+          "help": "On a computer. On a phone one is."
+        },
+        "duration": {
+          "label": "How slowly it changes",
+          "help": "From 10, quickly, to 60, slowly."
+        },
+        "align": {
+          "label": "Place of the current slide"
+        }
+      }
+    },
+    "chart": {
+      "label": "Chart",
+      "description": "Numbers as bars, a line or a pie.",
+      "words": "graph diagram statistics pie bars",
+      "settings": {
+        "type": {
+          "label": "Kind",
+          "help": "Default: a line."
+        },
+        "height": {
+          "label": "Height in pixels",
+          "help": "Default: 300."
+        }
+      }
+    },
+    "chart_series": {
+      "label": "Series",
+      "description": "One set of numbers of the chart, in its own colour.",
+      "words": "data line set",
+      "settings": {
+        "label": {
+          "label": "Name",
+          "help": "What it counts, such as \"Sales\". The first series takes the first number of every point, the second the second."
+        }
+      },
+      "most": "A chart has up to 6 series, because each point has 6 numbers."
+    },
+    "chart_point": {
+      "label": "Point",
+      "description": "One place on the chart with its numbers.",
+      "words": "value data number month",
+      "settings": {
+        "label": {
+          "label": "Name",
+          "help": "Such as a month."
+        }
+      }
+    },
+    "marquee": {
+      "label": "Moving row",
+      "description": "Elements that keep scrolling by themselves.",
+      "words": "ticker scroll animation logos ribbon",
+      "settings": {
+        "reverse": {
+          "label": "The other way"
+        }
+      }
+    },
+    "progress": {
+      "label": "Progress bar",
+      "description": "A bar that shows how much is done.",
+      "words": "percent goal completion",
+      "settings": {
+        "label": {
+          "label": "What it shows"
+        },
+        "status": {
+          "help": "Default: on."
+        }
+      }
+    },
+    "progress_group": {
+      "label": "Shared bar",
+      "description": "One bar split into parts of different colours.",
+      "words": "percentages split breakdown",
+      "settings": {
+        "max": {
+          "label": "What the whole is",
+          "help": "Empty: 100, so the parts are percentages."
+        },
+        "status": {
+          "label": "Show the percentage of all together"
+        }
+      }
+    },
+    "progress_group_item": {
+      "label": "Share",
+      "description": "One part of the bar, with a name and a colour.",
+      "words": "percent part segment",
+      "settings": {
+        "label": {
+          "label": "Name"
+        },
+        "value": {
+          "label": "How much it is"
+        }
+      }
+    },
+    "table": {
+      "label": "Table",
+      "description": "Information in rows and columns.",
+      "words": "columns rows sizes compare spreadsheet",
+      "settings": {
+        "caption": {
+          "label": "Title of the table"
+        }
+      }
+    },
+    "table_column": {
+      "label": "Table column",
+      "description": "One column with its title.",
+      "words": "columns",
+      "settings": {
+        "label": {
+          "label": "Name of the column"
+        },
+        "align": {
+          "help": "Right for numbers."
+        }
+      },
+      "most": "A table has up to 8 columns, because each row has 8 texts."
+    },
+    "table_row": {
+      "label": "Table row",
+      "description": "One row with what each column says.",
+      "words": "rows cells"
+    },
+    "tree": {
+      "label": "List with levels",
+      "description": "A list where each name can hold more under it.",
+      "words": "tree hierarchy folders nested",
+      "settings": {
+        "label": {
+          "label": "What it shows",
+          "help": "Not shown: it is read out to people who cannot see the page."
+        },
+        "disabled": {
+          "help": "Nothing opens or closes."
+        }
+      }
+    },
+    "tree_item": {
+      "label": "Name in a list",
+      "description": "One name of the list, with more under it if you like.",
+      "words": "tree folder branch",
+      "settings": {
+        "label": {
+          "label": "Name"
+        },
+        "to": {
+          "help": "Only on a name that holds no others: one that does opens instead."
+        }
+      }
+    },
+    "modal": {
+      "label": "Window",
+      "description": "A window that opens over the page from a button.",
+      "words": "popup pop-up modal dialog",
+      "settings": {
+        "title": {
+          "help": "People who cannot see the page hear it. It is the title you find the window by when you connect it to a button."
+        },
+        "description": {
+          "help": "A line under the title. Search engines do not read what is in the window."
+        }
+      }
+    },
+    "slideover": {
+      "label": "Side panel",
+      "description": "A panel that slides in from the edge of the screen.",
+      "words": "sidebar drawer side panel",
+      "settings": {
+        "title": {
+          "help": "People who cannot see the page hear it. It is the title you find the panel by when you connect it to a button."
+        },
+        "description": {
+          "help": "A line under the title. Search engines do not read what is in the panel."
+        },
+        "side": {
+          "label": "Where it opens from",
+          "help": "Default: from the right."
+        },
+        "inset": {
+          "label": "Away from the edges",
+          "help": "It leaves a little room around it."
+        }
+      }
+    },
+    "popover": {
+      "label": "Pop-up box",
+      "description": "A small box that opens beside its button.",
+      "words": "popup tooltip info bubble",
+      "settings": {
+        "side": {
+          "label": "Which side of the button it opens on",
+          "help": "Default: under it. Where there is no room, it opens on the other side."
+        },
+        "align": {
+          "label": "Lined up with the button",
+          "help": "Default: in its middle. Start: both begin at the same place. End: both end at the same place."
+        }
+      },
+      "options": {
+        "align": {
+          "start": "Start",
+          "end": "End"
+        }
+      }
+    },
+    "dropdown_menu": {
+      "label": "Button menu",
+      "description": "A button that opens a list of links.",
+      "words": "dropdown options links",
+      "settings": {
+        "side": {
+          "label": "Which side of the button it opens on",
+          "help": "Default: under it. Where there is no room, it opens on the other side."
+        },
+        "align": {
+          "label": "Lined up with the button",
+          "help": "Default: in its middle. Start: both begin at the same place. End: both end at the same place."
+        },
+        "size": {
+          "label": "Size of its links"
+        }
+      },
+      "options": {
+        "align": {
+          "start": "Start",
+          "end": "End"
+        }
+      }
+    },
+    "dropdown_menu_item": {
+      "label": "Menu link",
+      "description": "One link of the list.",
+      "words": "dropdown option",
+      "settings": {
+        "label": {
+          "label": "Words"
+        },
+        "description": {
+          "help": "A line under its words."
+        }
+      }
+    },
+    "collapsible": {
+      "label": "Button that shows more",
+      "description": "A button that opens more elements under it.",
+      "words": "more expand read more hidden toggle"
+    },
+    "form": {
+      "label": "Form",
+      "description": "Fields a visitor fills in, whose answers reach you by email.",
+      "words": "questions request contact enquiry customer details",
+      "settings": {
+        "name": {
+          "label": "Name of the form",
+          "help": "For your team: you find its answers in the admin by it. Visitors never see it."
+        },
+        "purpose": {
+          "label": "Why you ask",
+          "help": "The visitor reads it before sending, as the law requires. The link to your privacy policy always stands beside it. Never ask for health, religion or other sensitive data, passwords or card numbers."
+        },
+        "thanks": {
+          "label": "Message after sending",
+          "help": "Empty: a short thank you."
+        },
+        "disabled": {
+          "label": "Closed",
+          "help": "It shows, but takes no answers."
+        }
+      }
+    },
+    "input": {
+      "label": "One line of text",
+      "description": "A field for a few words, an email or a phone.",
+      "words": "field name answer",
+      "settings": {
+        "type": {
+          "label": "What the visitor writes",
+          "help": "It changes the keyboard of a phone and checks what was written. Default: any text."
+        }
+      }
+    },
+    "textarea": {
+      "label": "Longer text",
+      "description": "A field for a message or a description of several lines.",
+      "words": "field comments question paragraph textbox"
+    },
+    "radio_group": {
+      "label": "One choice, all in sight",
+      "description": "All the answers show, and the visitor picks one.",
+      "words": "field question answers radio"
+    },
+    "radio_group_item": {
+      "label": "Choice",
+      "description": "One of the answers, with a line about it if you like.",
+      "words": "answer option radio"
+    },
+    "select": {
+      "label": "One choice from a list",
+      "description": "The answers open at a press, for when there are many.",
+      "words": "field question dropdown menu"
+    },
+    "select_item": {
+      "label": "Choice of a list",
+      "description": "One of the answers in the list.",
+      "words": "answer option"
+    },
+    "checkbox_group": {
+      "label": "Several choices",
+      "description": "The visitor ticks as many answers as they want.",
+      "words": "field question answers checkboxes",
+      "settings": {
+        "max": {
+          "label": "How many at most",
+          "help": "Empty: as many as the visitor wants."
+        }
+      }
+    },
+    "checkbox_group_item": {
+      "label": "Choice with a tick",
+      "description": "One of the answers that are ticked.",
+      "words": "answer option checkbox"
+    },
+    "checkbox": {
+      "label": "A tick, yes or no",
+      "description": "A box with a sentence, such as for terms.",
+      "words": "field checkbox consent agree",
+      "settings": {
+        "label": {
+          "help": "It always starts unticked. A box such as “I want to receive offers” is only an answer to the form: it signs nobody up to the newsletter. The newsletter section does that."
+        },
+        "required": {
+          "help": "The form is sent only with a tick, such as for terms. Never make consent to advertising required."
+        }
+      }
+    },
+    "input_number": {
+      "label": "Number",
+      "description": "A field for a quantity or people, with plus and minus.",
+      "words": "field quantity amount people",
+      "settings": {
+        "min": {
+          "label": "From"
+        },
+        "max": {
+          "label": "Up to",
+          "help": "Empty: no limit."
+        }
+      }
+    },
+    "input_date": {
+      "label": "Date",
+      "description": "The visitor picks a day from a calendar.",
+      "words": "field day calendar appointment"
+    },
+    "input_time": {
+      "label": "Time",
+      "description": "The visitor picks an hour and minutes.",
+      "words": "field hour minutes clock appointment",
+      "settings": {
+        "minValue": {
+          "label": "From"
+        },
+        "maxValue": {
+          "label": "Up to"
+        }
+      }
+    },
+    "input_rating": {
+      "label": "Stars",
+      "description": "The visitor rates with stars.",
+      "words": "field rating review score"
+    }
+  },
+  "windows": {
+    "newPage": "New page",
+    "share": "Share a preview",
+    "history": "Version history"
+  },
+  "designAsks": {
+    "read": "Read the design I am giving you and propose a plan for this page.",
+    "build": "Build the page from the plan I approved."
+  },
+  "documents": {
+    "theme": "Theme: colours, corners, fonts"
+  },
+  "groups": {
+    "header": "Header, on every page",
+    "mobile": "Mobile menu, on every page",
+    "footer": "Footer, on every page"
+  },
+  "templates": {
+    "home": "Home page",
+    "products": "Products",
+    "product": "Product page",
+    "products-category": "Category page",
+    "search": "Search",
+    "blog": "Blog",
+    "blog-category": "Blog category page",
+    "blog-categories": "Blog categories",
+    "blog-author": "Author page",
+    "blog-post": "Blog post",
+    "blog-post-middle": "Inside a blog post",
+    "offers": "Offers",
+    "gift-cards": "Gift cards",
+    "loyalty-program": "Loyalty programme",
+    "content-page": "Text page",
+    "message": "Message page",
+    "cart": "Cart",
+    "checkout": "Checkout",
+    "checkout-success": "Order confirmation",
+    "account": "Account overview",
+    "account-page": "Account pages",
+    "sign-in": "Sign-in pages",
+    "sign-up": "Sign-up pages",
+    "not-found": "Page not found",
+    "contact": "Contact",
+    "feedback": "Feedback",
+    "withdrawal": "Withdrawal",
+    "about": "About us",
+    "vision": "Vision"
+  },
+  "settings": {
+    "action": {
+      "label": "What it does",
+      "help": "Opens a link, or does something on the page itself. If the product, the offer or the window is gone, the button is not shown."
+    },
+    "address": {
+      "label": "Address"
+    },
+    "align": {
+      "label": "Alignment"
+    },
+    "alt": {
+      "label": "Picture description",
+      "help": "Describes the picture to people who cannot see it. Empty: the description the picture has in the media library. With no picture and no text, the first letters of the description are drawn."
+    },
+    "answer": {
+      "label": "Answer"
+    },
+    "aspect": {
+      "label": "Shape"
+    },
+    "attribution": {
+      "label": "Attribution"
+    },
+    "autoplayMs": {
+      "label": "Autoplay (milliseconds)",
+      "help": "0 for no autoplay."
+    },
+    "avatarImage": {
+      "label": "Photo"
+    },
+    "backgroundColor": {
+      "label": "Background colour"
+    },
+    "body": {
+      "label": "Text"
+    },
+    "buttonText": {
+      "label": "Button text"
+    },
+    "caption": {
+      "label": "Caption"
+    },
+    "categories": {
+      "label": "What it lists"
+    },
+    "categoryTile": {
+      "label": "Category tile",
+      "help": "A last tile in the grid listing the shop's categories and how many products each holds, on a computer. Empty: no tile."
+    },
+    "categoryTileEyebrow": {
+      "label": "Category tile eyebrow",
+      "help": "The small line above the tile's heading. Empty: “By category”."
+    },
+    "categoryTileTitle": {
+      "label": "Category tile heading",
+      "help": "Empty: “Find what you are after, fast”."
+    },
+    "categoryTileLinkLabel": {
+      "label": "Category tile link text",
+      "help": "The text of the tile's link to the whole shop. Empty: “The whole shop”."
+    },
+    "color": {
+      "label": "Colour"
+    },
+    "colorScheme": {
+      "label": "Colour scheme",
+      "help": "Light or dark in both of the page's colour modes. Default: as the page."
+    },
+    "columns": {
+      "label": "Columns"
+    },
+    "content": {
+      "label": "Content"
+    },
+    "date": {
+      "label": "Date"
+    },
+    "decor": {
+      "label": "Decoration"
+    },
+    "decorative": {
+      "label": "Decorative image",
+      "help": "Turn on when the image adds nothing a screen reader user needs. Leaving the description empty does not do this: choose it here."
+    },
+    "description": {
+      "label": "Description"
+    },
+    "embedUrl": {
+      "label": "Map embed address"
+    },
+    "emphasis": {
+      "label": "Emphasis",
+      "help": "Part of the text set in bold."
+    },
+    "eyebrow": {
+      "label": "Eyebrow"
+    },
+    "heading": {
+      "label": "Heading"
+    },
+    "headingAccent": {
+      "label": "Heading, second line",
+      "help": "Drawn in the accent colour, as part of the same heading."
+    },
+    "headingColor": {
+      "label": "Heading colour",
+      "help": "Accent: the theme's accent colour, as the second line of the hero section. Default: the heading colour."
+    },
+    "height": {
+      "label": "Height"
+    },
+    "hint": {
+      "label": "Hint"
+    },
+    "href": {
+      "label": "External link"
+    },
+    "icon": {
+      "label": "Icon"
+    },
+    "image": {
+      "label": "Image"
+    },
+    "imageDecorative": {
+      "label": "Decorative image",
+      "help": "Turn on when the image adds nothing a screen reader user needs. Leaving the description empty does not do this: choose it here."
+    },
+    "imageBelow": {
+      "label": "Picture under the text",
+      "help": "On every screen. Image position then does not apply."
+    },
+    "imageFit": {
+      "label": "Picture size"
+    },
+    "imagePosition": {
+      "label": "Image position"
+    },
+    "kind": {
+      "label": "Kind"
+    },
+    "label": {
+      "label": "Label"
+    },
+    "layout": {
+      "label": "Layout"
+    },
+    "link": {
+      "label": "Link"
+    },
+    "loadMore": {
+      "label": "Load more button",
+      "help": "Shows a button that adds the next posts of the same list, when it has more than the band shows."
+    },
+    "look": {
+      "label": "Style"
+    },
+    "marquee": {
+      "label": "Moving row"
+    },
+    "mobileImage": {
+      "label": "Image on phones"
+    },
+    "multiple": {
+      "label": "Several open at once"
+    },
+    "name": {
+      "label": "Name"
+    },
+    "note": {
+      "label": "Note"
+    },
+    "offers": {
+      "label": "What it lists"
+    },
+    "orientation": {
+      "label": "Direction"
+    },
+    "overlayOpacity": {
+      "label": "Image shade"
+    },
+    "phoneLayout": {
+      "label": "Layout on a phone"
+    },
+    "phoneLimit": {
+      "label": "How many on a phone",
+      "help": "A phone shows only the first ones. Empty: all of them. Larger screens are unchanged."
+    },
+    "placeholder": {
+      "label": "Placeholder"
+    },
+    "position": {
+      "label": "Label position"
+    },
+    "posts": {
+      "label": "What it lists"
+    },
+    "product": {
+      "label": "Product",
+      "help": "One product shown with its price, linked to its page."
+    },
+    "products": {
+      "label": "What it lists"
+    },
+    "prompt": {
+      "label": "Closing card",
+      "title": {
+        "label": "Title"
+      },
+      "text": {
+        "label": "Text"
+      }
+    },
+    "question": {
+      "label": "Question"
+    },
+    "quote": {
+      "label": "Quote"
+    },
+    "rating": {
+      "label": "Rating"
+    },
+    "role": {
+      "label": "Role"
+    },
+    "showAddToCart": {
+      "label": "Add to cart button"
+    },
+    "showsMerchantIdentity": {
+      "label": "Business details"
+    },
+    "size": {
+      "label": "Size"
+    },
+    "src": {
+      "label": "Picture"
+    },
+    "subheading": {
+      "label": "Subheading"
+    },
+    "subtitle": {
+      "label": "Subtitle"
+    },
+    "surface": {
+      "label": "Background"
+    },
+    "text": {
+      "label": "Text"
+    },
+    "theme": {
+      "label": "Text colours"
+    },
+    "title": {
+      "label": "Title"
+    },
+    "to": {
+      "label": "Link"
+    },
+    "topic": {
+      "label": "Newsletter",
+      "help": "The newsletter the form signs visitors up to. Empty: the store's default newsletter. The band is not shown while that newsletter cannot take sign-ups."
+    },
+    "trailing": {
+      "label": "Icon after the label",
+      "help": "Draws the icon after the label instead of before it."
+    },
+    "type": {
+      "label": "Line"
+    },
+    "value": {
+      "label": "Value"
+    },
+    "variant": {
+      "label": "Style"
+    },
+    "marker": {
+      "label": "Mark on each cell",
+      "help": "A round seal in place of the icon. Default: the icon."
+    },
+    "backdropLetter": {
+      "label": "Letter in the background",
+      "help": "One letter, drawn very large and faint behind the text. Shown by the Picture in a ring layout only."
+    },
+    "width": {
+      "label": "Width"
+    },
+    "style": {
+      "label": "Look"
+    },
+    "avatar": {
+      "label": "Avatar",
+      "src": {
+        "label": "Photo"
+      },
+      "alt": {
+        "label": "Picture description"
+      },
+      "icon": {
+        "label": "Icon"
+      },
+      "text": {
+        "label": "Initials"
+      }
+    },
+    "close": {
+      "label": "Close button",
+      "help": "The visitor can close it. It is there again on the next page."
+    },
+    "closeIcon": {
+      "label": "Icon of the close button"
+    },
+    "chip": {
+      "label": "Dot on the corner"
+    },
+    "max": {
+      "label": "How many are shown",
+      "help": "The rest are counted in a “+3”."
+    },
+    "square": {
+      "label": "Square",
+      "help": "The same space all around, for one that is an icon alone."
+    },
+    "trailingIcon": {
+      "label": "Second icon, at the end"
+    },
+    "block": {
+      "label": "Full width"
+    },
+    "disabled": {
+      "label": "Disabled",
+      "help": "Drawn faded, and cannot be pressed."
+    },
+    "target": {
+      "label": "Opens in a new tab"
+    },
+    "rel": {
+      "label": "Paid or affiliate link",
+      "help": "Tells search engines, as they ask for ads and affiliate links."
+    },
+    "parts": {
+      "label": "Message"
+    },
+    "side": {
+      "label": "Side"
+    },
+    "compact": {
+      "label": "Smaller"
+    },
+    "duration": {
+      "label": "Duration"
+    },
+    "spread": {
+      "label": "Width of the light"
+    },
+    "inset": {
+      "label": "Closer in on the element"
+    },
+    "standalone": {
+      "label": "On its own, beside the element"
+    },
+    "divide": {
+      "label": "Line between them"
+    },
+    "light": {
+      "label": "For light pages"
+    },
+    "dark": {
+      "label": "For dark pages"
+    },
+    "activationMode": {
+      "label": "How it opens from the keyboard",
+      "help": "Default: as soon as the arrow key reaches it."
+    },
+    "badge": {
+      "label": "Small label beside it",
+      "help": "A few words or a number, such as \"New\"."
+    },
+    "collapsible": {
+      "label": "Closes again when pressed",
+      "help": "Default: on."
+    },
+    "defaultValue": {
+      "label": "Which one is open at first"
+    },
+    "linear": {
+      "label": "Open only in order",
+      "help": "Default: off, a shopper presses any of them."
+    },
+    "reverse": {
+      "label": "From the newest to the oldest",
+      "help": "The moments under the current one are in colour, not the ones over it. The order is yours to set."
+    },
+    "ariaDescription": {
+      "label": "Description for people who cannot see the chart",
+      "help": "What it shows, in a sentence or two."
+    },
+    "ariaLabel": {
+      "label": "Title of the chart",
+      "help": "Shown over the chart. People who cannot see it hear it too."
+    },
+    "arrows": {
+      "label": "Arrows",
+      "help": "Default: on. Without dots, the arrows always stay."
+    },
+    "aspectRatio": {
+      "label": "Width to height",
+      "help": "2 means twice as wide as it is high. Not used when a height is set."
+    },
+    "autoHeight": {
+      "label": "As high as each slide"
+    },
+    "autoplay": {
+      "label": "Changes by itself",
+      "help": "A shopper stops it with a button. It does not move for visitors who asked for less motion."
+    },
+    "autoScroll": {
+      "label": "Scrolls all the time",
+      "help": "A shopper stops it with a button. It does not move for visitors who asked for less motion."
+    },
+    "cells": {
+      "label": "The texts of the row",
+      "help": "The first goes in the first column, the second in the second. If you change the order of the columns, change the texts too.",
+      "c1": {
+        "label": "Column 1"
+      },
+      "c2": {
+        "label": "Column 2"
+      },
+      "c3": {
+        "label": "Column 3"
+      },
+      "c4": {
+        "label": "Column 4"
+      },
+      "c5": {
+        "label": "Column 5"
+      },
+      "c6": {
+        "label": "Column 6"
+      },
+      "c7": {
+        "label": "Column 7"
+      },
+      "c8": {
+        "label": "Column 8"
+      }
+    },
+    "collapsedIcon": {
+      "label": "Icon while closed"
+    },
+    "containScroll": {
+      "label": "At the ends"
+    },
+    "curve": {
+      "label": "Shape of the line"
+    },
+    "defaultExpanded": {
+      "label": "Open at first"
+    },
+    "dots": {
+      "label": "Dots",
+      "help": "One for each slide, under it."
+    },
+    "dragFree": {
+      "label": "Stops where it is let go"
+    },
+    "expandedIcon": {
+      "label": "Icon while open"
+    },
+    "fade": {
+      "label": "One fades into the next",
+      "help": "One slide at a time."
+    },
+    "grid": {
+      "label": "Lines behind it",
+      "help": "Default: on."
+    },
+    "inverted": {
+      "label": "From the other side"
+    },
+    "legend": {
+      "label": "Key to the colours",
+      "help": "Default: when there is more than one colour."
+    },
+    "loop": {
+      "label": "Starts again at the end"
+    },
+    "modelValue": {
+      "label": "Percentage",
+      "help": "From 0 to 100."
+    },
+    "nextIcon": {
+      "label": "Icon of the next one"
+    },
+    "prevIcon": {
+      "label": "Icon of the one before"
+    },
+    "overlay": {
+      "label": "Fades at the edges",
+      "help": "Default: on."
+    },
+    "pauseOnHover": {
+      "label": "Stops under the mouse"
+    },
+    "points": {
+      "label": "Dots on the line"
+    },
+    "repeat": {
+      "label": "How many times it repeats",
+      "help": "More when there are few elements and a space is left."
+    },
+    "skipSnaps": {
+      "label": "A quick swipe passes over slides"
+    },
+    "slidesToScroll": {
+      "label": "How many change at once"
+    },
+    "stacked": {
+      "label": "One series on top of the other",
+      "help": "For parts of a whole. Not used by plain lines."
+    },
+    "startIndex": {
+      "label": "Which slide it starts at",
+      "help": "1 for the first."
+    },
+    "status": {
+      "label": "Show the percentage"
+    },
+    "thickness": {
+      "label": "Thickness of the ring"
+    },
+    "tooltip": {
+      "label": "The numbers under the mouse",
+      "help": "Default: on."
+    },
+    "transition": {
+      "label": "Moves when it changes",
+      "help": "Default: on."
+    },
+    "wheelGestures": {
+      "label": "The wheel moves it too"
+    },
+    "xAxis": {
+      "label": "Names under it",
+      "help": "Default: on."
+    },
+    "yAxis": {
+      "label": "Numbers at the side",
+      "help": "Default: on."
+    },
+    "xLabel": {
+      "label": "What the names under it are"
+    },
+    "yLabel": {
+      "label": "What the numbers at the side are",
+      "help": "Such as \"Kilos\"."
+    },
+    "values": {
+      "label": "The numbers of the point",
+      "help": "The first for the first series, the second for the second.",
+      "v1": {
+        "label": "Series 1"
+      },
+      "v2": {
+        "label": "Series 2"
+      },
+      "v3": {
+        "label": "Series 3"
+      },
+      "v4": {
+        "label": "Series 4"
+      },
+      "v5": {
+        "label": "Series 5"
+      },
+      "v6": {
+        "label": "Series 6"
+      }
+    },
+    "menu": {
+      "label": "Which menu",
+      "help": "Default: the header menu. You change the links in the menu itself, and they change everywhere."
+    },
+    "hideIntro": {
+      "label": "No logo and message",
+      "help": "Hides the logo and the message beside it."
+    },
+    "hideFavourites": {
+      "label": "No favourites",
+      "help": "Customers always find them in their account."
+    },
+    "scrollsAway": {
+      "label": "Scrolls away with the page",
+      "help": "Otherwise it stays at the top of the screen as the customer scrolls down."
+    },
+    "hideNewsletter": {
+      "label": "No newsletter form"
+    },
+    "hideSocials": {
+      "label": "No social networks"
+    },
+    "hideHours": {
+      "label": "No opening hours"
+    },
+    "hidePayments": {
+      "label": "No payment and delivery methods",
+      "help": "The cart and the checkout always show them."
+    },
+    "hideLanguages": {
+      "label": "No language choice"
+    },
+    "hideColorMode": {
+      "label": "No light or dark theme choice"
+    },
+    "headline": {
+      "label": "Eyebrow"
+    },
+    "price": {
+      "label": "Price",
+      "help": "The final price, with VAT, as it should be read, such as \"€45\" or \"From €30\". Do not write an earlier price or a discount. A product's price belongs on the product itself: offers and the price per kilo or litre are worked out there."
+    },
+    "billingPeriod": {
+      "label": "Small text beside the price, first line",
+      "help": "Such as \"per person\"."
+    },
+    "billingCycle": {
+      "label": "Small text beside the price, second line",
+      "help": "Such as \"a month\"."
+    },
+    "features": {
+      "label": "What it includes",
+      "help": "Each line is one point of the list."
+    },
+    "terms": {
+      "label": "Terms in small print",
+      "help": "Under the button, such as when and how it can be cancelled."
+    },
+    "highlight": {
+      "label": "Stands out from the others",
+      "help": "With a line around it, in the store's colour."
+    },
+    "tagline": {
+      "label": "A few words over the button"
+    },
+    "arrow": {
+      "label": "Arrow towards the button"
+    },
+    "fullscreen": {
+      "label": "On the whole screen"
+    },
+    "defaultOpen": {
+      "label": "Open from the start"
+    },
+    "purpose": {
+      "label": "Purpose"
+    },
+    "thanks": {
+      "label": "Thank you"
+    },
+    "autocomplete": {
+      "label": "Fills in by itself with",
+      "help": "The visitor's browser offers what it has saved. For an email and a phone it does so anyway."
+    },
+    "required": {
+      "label": "Required",
+      "help": "It says so beside the label. Default: no."
+    },
+    "minlength": {
+      "label": "Fewest characters"
+    },
+    "maxlength": {
+      "label": "Most characters"
+    },
+    "minValue": {
+      "label": "First date"
+    },
+    "maxValue": {
+      "label": "Last date"
+    },
+    "fromToday": {
+      "label": "Only from today on",
+      "help": "For bookings and appointments."
+    },
+    "rows": {
+      "label": "Lines at first",
+      "help": "The field grows as the visitor writes."
+    },
+    "length": {
+      "label": "How many stars",
+      "help": "Default: 5."
+    },
+    "min": {
+      "label": "From"
+    },
+    "step": {
+      "label": "Step of the buttons",
+      "help": "How much the + and − buttons change it. Default: 1."
+    }
+  },
+  "documentSettings": {
+    "hideTrail": {
+      "label": "No trail at the top",
+      "help": "The trail is the links from the home page to this one. To move it, put the “Page trail” element in a free section: it then leaves the top by itself."
+    },
+    "seoTitle": {
+      "label": "Search engine title",
+      "help": "The title of the browser tab and of search results. Empty: the title the page sets."
+    },
+    "seoDescription": {
+      "label": "Search engine description",
+      "help": "The text under the title in search results. Empty: the description the page sets."
+    },
+    "seoKeywords": {
+      "label": "Keywords",
+      "help": "Not put on the page: search engines ignore them."
+    },
+    "heading": {
+      "label": "Main heading (h1)",
+      "help": "The page’s main heading, when no section has one of its own. Empty: the store’s name."
+    }
+  },
+  "options": {
+    "orientation": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "position": {
+      "start": "Start",
+      "center": "Centre",
+      "end": "End",
+      "top-left": "Top left",
+      "top-right": "Top right",
+      "bottom-left": "Bottom left",
+      "bottom-right": "Bottom right"
+    },
+    "surface": {
+      "default": "Basic",
+      "muted": "Muted",
+      "ink": "Dark",
+      "primary": "Primary colour",
+      "soft": "Soft tint"
+    },
+    "colorScheme": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "type": {
+      "solid": "Solid",
+      "dashed": "Dashed",
+      "dotted": "Dotted",
+      "multiple": "As many as the shopper likes",
+      "area": "Line with colour under it",
+      "bar": "Bars",
+      "donut": "Ring",
+      "email": "Email",
+      "tel": "Phone",
+      "url": "Website"
+    },
+    "variant": {
+      "thread": "Woven strip",
+      "solid": "Solid",
+      "outline": "Outline",
+      "soft": "Soft",
+      "subtle": "Subtle",
+      "ghost": "Ghost",
+      "link": "As a link",
+      "naked": "No frame"
+    },
+    "decor": {
+      "gradient_tiles": "Gradient tiles",
+      "framed": "Framed",
+      "orbs": "Orbs",
+      "gradient": "Gradient"
+    },
+    "align": {
+      "left": "Left",
+      "center": "Centre",
+      "end": "Right",
+      "start": "Start"
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "aspect": {
+      "banner": "Banner",
+      "square": "Square"
+    },
+    "imagePosition": {
+      "left": "Left",
+      "right": "Right"
+    },
+    "layout": {
+      "slider": "Slider",
+      "tiles": "Tiles",
+      "card": "Card",
+      "feature": "Card with posts",
+      "split": "Picture beside the text",
+      "ring": "Picture in a ring",
+      "type": "Large type only",
+      "uneven": "Uneven columns"
+    },
+    "height": {
+      "sm": "Small",
+      "lg": "Large",
+      "xl": "Extra large"
+    },
+    "kind": {
+      "payment": "Payment",
+      "shipping": "Shipping",
+      "ai": "AI assistants",
+      "custom": "Your own"
+    },
+    "headingColor": {
+      "accent": "Accent"
+    },
+    "phoneLayout": {
+      "list": "List",
+      "row": "Row to swipe"
+    },
+    "look": {
+      "bold": "Bold",
+      "magazine": "Magazine"
+    },
+    "icon": {
+      "i-fa6-solid-desktop": "Desktop computer",
+      "i-fa6-solid-gamepad": "Game controller",
+      "i-fa6-solid-globe": "Globe",
+      "i-fa6-solid-microchip": "Microchip",
+      "i-fa6-solid-mobile": "Mobile phone",
+      "i-fa6-solid-network-wired": "Wired network",
+      "i-fa6-solid-robot": "Robot",
+      "i-fa6-solid-shield": "Shield, solid",
+      "i-fa6-solid-shuffle": "Shuffle",
+      "i-heroicons-arrow-uturn-left": "Return arrow",
+      "i-heroicons-briefcase": "Briefcase",
+      "i-heroicons-building-storefront": "Storefront",
+      "i-heroicons-chat-bubble-left-right": "Conversation",
+      "i-heroicons-globe-europe-africa": "Globe, Europe",
+      "i-heroicons-hand-raised": "Raised hand",
+      "i-heroicons-information-circle": "Information",
+      "i-heroicons-lifebuoy": "Lifebuoy",
+      "i-heroicons-light-bulb": "Light bulb",
+      "i-heroicons-lock-closed": "Padlock",
+      "i-heroicons-rectangle-group": "Sections",
+      "i-heroicons-shield-check": "Shield with check, rounded",
+      "i-heroicons-shopping-bag": "Shopping bag",
+      "i-heroicons-sparkles": "Sparkles",
+      "i-heroicons-sun": "Sun",
+      "i-heroicons-truck": "Truck",
+      "i-lucide-battery-charging": "Battery charging",
+      "i-lucide-code": "Code",
+      "i-lucide-cpu": "Processor",
+      "i-lucide-drafting-compass": "Drafting compass",
+      "i-lucide-gauge": "Gauge",
+      "i-lucide-graduation-cap": "Graduation cap",
+      "i-lucide-hard-hat": "Hard hat",
+      "i-lucide-radio": "Radio",
+      "i-lucide-shield": "Shield",
+      "i-lucide-shield-check": "Shield with check",
+      "i-lucide-sliders-horizontal": "Sliders",
+      "i-lucide-traffic-cone": "Traffic cone",
+      "i-lucide-wrench": "Wrench",
+      "i-lucide-zap": "Lightning"
+    },
+    "color": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "success": "Success",
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error",
+      "neutral": "Neutral"
+    },
+    "size": {
+      "3xs": "Smallest",
+      "2xs": "Tiny",
+      "xs": "Extra small",
+      "sm": "Small",
+      "md": "Medium",
+      "lg": "Large",
+      "xl": "Extra large",
+      "2xl": "Huge",
+      "3xl": "Largest"
+    },
+    "marker": {
+      "letter": "First letter",
+      "number": "Number"
+    },
+    "imageFit": {
+      "whole": "Whole"
+    },
+    "width": {
+      "narrow": "Narrow",
+      "medium": "Medium",
+      "half": "Half, beside the next one"
+    },
+    "side": {
+      "right": "Right",
+      "left": "Left",
+      "top": "Top",
+      "bottom": "Bottom"
+    },
+    "activationMode": {
+      "manual": "With Enter or Space"
+    },
+    "containScroll": {
+      "keepSnaps": "A stop for every slide"
+    },
+    "curve": {
+      "monotone": "Curved",
+      "step": "In steps"
+    },
+    "menu": {
+      "footer": "Footer menu"
+    },
+    "autocomplete": {
+      "name": "Full name",
+      "given-name": "First name",
+      "family-name": "Last name",
+      "organization": "Company",
+      "address-line1": "Street and number",
+      "address-level2": "City",
+      "postal-code": "Postcode"
+    }
+  },
+  "routes": {
+    "home": "Home page",
+    "products": "Products",
+    "blog": "Blog",
+    "contact": "Contact",
+    "offers": "Offers",
+    "gift-cards": "Gift cards",
+    "loyalty-program": "Loyalty programme",
+    "feedback": "Feedback",
+    "withdrawal": "Withdrawal",
+    "account-login": "Sign in",
+    "account-signup": "Sign up"
+  },
+  "presets": {
+    "badge": {
+      "default": {
+        "label": "New"
+      }
+    },
+    "bullet": {
+      "default": {
+        "text": "A point worth knowing"
+      }
+    },
+    "button": {
+      "default": {
+        "label": "See the products"
+      }
+    },
+    "chat_message": {
+      "default": {
+        "parts": "When will my order arrive?"
+      }
+    },
+    "chat_shimmer": {
+      "default": {
+        "text": "Being prepared now"
+      }
+    },
+    "empty": {
+      "default": {
+        "title": "Coming soon",
+        "description": "We are preparing something new."
+      }
+    },
+    "faq_item": {
+      "default": {
+        "question": "A shopper's question",
+        "answer": "Your answer."
+      }
+    },
+    "feature_item": {
+      "default": {
+        "title": "A benefit"
+      }
+    },
+    "footer_column": {
+      "default": {
+        "label": "Column"
+      }
+    },
+    "kbd": {
+      "default": {
+        "value": "Enter"
+      }
+    },
+    "link": {
+      "default": {
+        "label": "See more"
+      }
+    },
+    "nav_link": {
+      "default": {
+        "label": "Link"
+      }
+    },
+    "page_logos": {
+      "default": {
+        "title": "Our brands"
+      }
+    },
+    "partner": {
+      "default": {
+        "name": "Partner"
+      }
+    },
+    "spec_card": {
+      "default": {
+        "name": "Specifications"
+      }
+    },
+    "spec_row": {
+      "default": {
+        "label": "Feature",
+        "value": "Value"
+      }
+    },
+    "stat": {
+      "default": {
+        "value": "100+",
+        "label": "A number that matters"
+      }
+    },
+    "timeline_entry": {
+      "default": {
+        "title": "A milestone"
+      }
+    },
+    "trust_badge": {
+      "default": {
+        "label": "A promise to the shopper"
+      }
+    },
+    "modal": {
+      "default": {
+        "trigger.label": "See more"
+      }
+    },
+    "slideover": {
+      "default": {
+        "trigger.label": "See more"
+      }
+    },
+    "popover": {
+      "default": {
+        "trigger.label": "See more"
+      }
+    },
+    "dropdown_menu": {
+      "default": {
+        "trigger.label": "See more"
+      }
+    },
+    "collapsible": {
+      "default": {
+        "trigger.label": "See more"
+      }
+    },
+    "input": {
+      "name": {
+        "label": "Full name"
+      },
+      "email": {
+        "label": "Email"
+      },
+      "phone": {
+        "label": "Phone"
+      },
+      "address": {
+        "label": "Address"
+      }
+    }
+  },
+  "pageDesigns": {
+    "campaign": {
+      "label": "An offer or a season",
+      "description": "An offer with its products and its terms."
+    },
+    "service": {
+      "label": "A service",
+      "description": "What you do, how it works step by step and what customers ask."
+    },
+    "story": {
+      "label": "The story of the store",
+      "description": "Who you are, how you began and what you believe."
+    },
+    "visit": {
+      "label": "A visit to the store",
+      "description": "What people should know before they come. Hours and map come from your store’s settings, if you have set them."
+    }
+  },
+  "categories": {
+    "hero": "Heroes",
+    "products": "Products",
+    "content": "Content",
+    "trust": "Trust",
+    "blog": "Blog",
+    "store": "Store",
+    "layout": "Layout",
+    "navigation": "Navigation"
+  },
+  "elementGroups": {
+    "text": "Text and labels",
+    "actions": "Buttons and links",
+    "pictures": "Pictures and icons",
+    "arrange": "Layout",
+    "reveal": "Lists and steps",
+    "windows": "Windows and menus",
+    "figures": "Numbers and tables",
+    "store_data": "From your store",
+    "forms": "Forms and fields"
+  },
+  "features": {
+    "loyalty": "the loyalty programme",
+    "promotions": "promotions",
+    "blog": "the blog",
+    "newsletter": "the newsletter",
+    "catalogue": "the product catalogue",
+    "cart": "the cart"
+  },
+  "parts": {
+    "primaryButton": {
+      "label": "Main button"
+    },
+    "secondaryButton": {
+      "label": "Second button"
+    },
+    "seeAllButton": {
+      "label": "See all button"
+    },
+    "promptButton": {
+      "label": "Closing card button"
+    },
+    "image": {
+      "label": "Image"
+    },
+    "search": {
+      "label": "Search field"
+    },
+    "contactButton": {
+      "label": "Contact link"
+    },
+    "extras": {
+      "label": "Extras"
+    },
+    "footer": {
+      "label": "Bottom"
+    },
+    "body": {
+      "label": "Under the text"
+    },
+    "trigger": {
+      "label": "The button that opens it"
+    },
+    "submitButton": {
+      "label": "Send button"
+    }
+  },
+  "problems": {
+    "anchor_missing": "The section \"{name}\" is missing: it is what this page is for.",
+    "anchor_hidden": "The section \"{name}\" can't be hidden: it is what this page is for.",
+    "anchor_repeated": "The section \"{name}\" is what this page is for, and can be on it only once.",
+    "section_not_accepted": "This page doesn't take the section \"{name}\"."
+  },
+  "groupProblems": {
+    "anchor_missing": "The section \"{name}\" is missing: every page of the store needs it.",
+    "anchor_hidden": "The section \"{name}\" can't be hidden: every page of the store needs it.",
+    "anchor_repeated": "The section \"{name}\" is on every page of the store, and can be here only once."
+  },
+  "styleParts": {
+    "root": "All of it",
+    "base": "All of it",
+    "wrapper": "The texts together",
+    "title": "Title",
+    "description": "Description",
+    "icon": "Icon",
+    "avatar": "Avatar",
+    "actions": "Buttons",
+    "close": "Close button",
+    "image": "Photo",
+    "fallback": "Initials",
+    "label": "Label",
+    "leadingIcon": "Icon at the start",
+    "leadingAvatar": "Avatar",
+    "trailingIcon": "Icon at the end",
+    "header": "Top",
+    "body": "Main part",
+    "footer": "Bottom",
+    "container": "The inside",
+    "leading": "The start",
+    "text": "Text",
+    "logos": "The row of logos",
+    "logo": "Each logo",
+    "border": "The line",
+    "name": "Name",
+    "content": "What opens",
+    "date": "Date",
+    "indicator": "The circle on the line",
+    "item": "Each one",
+    "list": "The row of names",
+    "separator": "The line between",
+    "trailingBadge": "Small label",
+    "trigger": "What is pressed",
+    "viewport": "The room of the slides",
+    "controls": "The controls",
+    "prev": "The one before",
+    "next": "The next one",
+    "dots": "The dots",
+    "tooltip": "The box of numbers",
+    "tooltipTitle": "The title of the box",
+    "tooltipRow": "Each line of the box",
+    "tooltipIndicator": "The colour in the box",
+    "tooltipLabel": "The name in the box",
+    "tooltipValue": "The number in the box",
+    "segment": "Each share",
+    "status": "The percentage",
+    "itemLeadingIcon": "Icon of each share or link",
+    "itemLeadingDot": "Dot of the share",
+    "itemLabel": "Name of each share or link",
+    "itemTrailing": "Percentage of the share",
+    "caption": "Title of the table",
+    "thead": "The column names together",
+    "tbody": "The rows together",
+    "tr": "Each row",
+    "th": "Column name",
+    "td": "Each cell",
+    "link": "Each name",
+    "linkLeadingIcon": "Icon before the name",
+    "linkLabel": "The words of the name",
+    "linkTrailing": "The end of the line",
+    "linkTrailingIcon": "Icon after the name",
+    "listWithChildren": "The names of a level",
+    "itemWithChildren": "Each name further in",
+    "headline": "The eyebrow",
+    "itemLeadingAvatar": "Avatar of each link",
+    "itemDescription": "Line under each link"
+  },
+  "styleScales": {
+    "padding": {
+      "label": "Space inside",
+      "steps": {
+        "none": "None",
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large",
+        "xl": "Extra large"
+      }
+    },
+    "gap": {
+      "label": "Space between",
+      "steps": {
+        "none": "None",
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large",
+        "xl": "Extra large"
+      }
+    },
+    "width": {
+      "label": "Greatest width",
+      "steps": {
+        "sm": "Narrow",
+        "md": "Medium",
+        "lg": "Wide",
+        "full": "All there is"
+      }
+    },
+    "textAlign": {
+      "label": "Text alignment",
+      "steps": {
+        "start": "Left",
+        "center": "Centre",
+        "end": "Right"
+      }
+    },
+    "radius": {
+      "label": "Corners",
+      "steps": {
+        "none": "Square",
+        "sm": "Slightly round",
+        "md": "Round",
+        "lg": "Very round",
+        "full": "Full circle"
+      }
+    },
+    "background": {
+      "label": "Background",
+      "steps": {
+        "default": "Basic",
+        "muted": "Muted"
+      }
+    },
+    "textColor": {
+      "label": "Text colour",
+      "steps": {
+        "default": "Normal",
+        "muted": "Faint",
+        "toned": "Slightly fainter",
+        "highlighted": "Strong",
+        "primary": "Main colour"
+      }
+    },
+    "textSize": {
+      "label": "Text size",
+      "steps": {
+        "xs": "Extra small",
+        "sm": "Small",
+        "md": "Normal",
+        "lg": "Large",
+        "xl": "Extra large",
+        "xxl": "Huge"
+      }
+    },
+    "textWeight": {
+      "label": "Text weight",
+      "steps": {
+        "normal": "Normal",
+        "medium": "Medium",
+        "bold": "Bold"
+      }
+    },
+    "border": {
+      "label": "Outline",
+      "steps": {
+        "none": "None",
+        "thin": "Thin",
+        "strong": "Thick"
+      }
+    },
+    "shadow": {
+      "label": "Shadow",
+      "steps": {
+        "none": "None",
+        "sm": "Soft",
+        "lg": "Strong"
+      }
+    }
+  },
+  "usualIcons": {
+    "shopping-cart": "Shopping cart",
+    "shopping-bag": "Carrier bag",
+    "store": "Shop",
+    "truck": "Delivery truck",
+    "package": "Parcel",
+    "gift": "Gift",
+    "tag": "Price tag",
+    "badge-percent": "Discount",
+    "ticket-percent": "Coupon",
+    "percent": "Percent",
+    "credit-card": "Payment card",
+    "banknote": "Cash",
+    "wallet": "Wallet",
+    "receipt-euro": "Receipt",
+    "undo-2": "Arrow back",
+    "refresh-cw": "Refresh",
+    "lock": "Closed lock",
+    "award": "Award",
+    "badge-check": "Verified",
+    "heart": "Heart",
+    "star": "Star",
+    "thumbs-up": "Thumbs up",
+    "sparkles": "Sparkle",
+    "flame": "Flame",
+    "leaf": "Leaf",
+    "phone": "Phone",
+    "mail": "Email",
+    "message-circle": "Message",
+    "headset": "Support",
+    "map-pin": "Location",
+    "clock": "Clock",
+    "calendar": "Calendar",
+    "house": "House",
+    "user": "Person",
+    "users": "Group of people",
+    "search": "Search",
+    "bell": "Bell",
+    "info": "Info",
+    "circle-question-mark": "Question mark",
+    "check": "Tick",
+    "circle-check": "Tick in a circle",
+    "triangle-exclamation-point": "Warning",
+    "arrow-right": "Right arrow",
+    "external-link": "External link",
+    "download": "Download",
+    "play": "Play",
+    "camera": "Camera",
+    "image": "Picture",
+    "globe": "Globe with a grid",
+    "lightbulb": "Idea bulb",
+    "rocket": "Rocket",
+    "sun": "Sun with rays",
+    "moon": "Moon"
+  },
+  "standardGroups": {
+    "footer.term_of_use": "Terms of Use",
+    "footer.privacy_policy": "Privacy Policy",
+    "footer.cookies_policy": "Cookie Policy",
+    "footer.shop": "Shop",
+    "footer.all_products": "All products",
+    "offers": "Offers",
+    "gift_cards": "Gift Cards",
+    "footer.rewards_programme": "Rewards programme",
+    "footer.help": "Help",
+    "footer.contact.us": "Contact",
+    "footer.leave_feedback": "Leave feedback",
+    "footer.company_legal": "Company & legal",
+    "blog": "Blog",
+    "footer.terms_conditions": "Terms and Conditions",
+    "footer.help_center": "Help centre",
+    "footer.feedback": "Feedback & Comments",
+    "shop": "Shop",
+    "loyalty": "Rewards"
+  },
+  "presetNames": {
+    "input": {
+      "name": {
+        "label": "Full name",
+        "description": "A field for the name, which the browser can fill in.",
+        "words": "field surname first last"
+      },
+      "email": {
+        "label": "Email",
+        "description": "A field that takes only a valid email address.",
+        "words": "field mail"
+      },
+      "phone": {
+        "label": "Phone",
+        "description": "A field that takes only a phone number.",
+        "words": "field telephone mobile"
+      },
+      "address": {
+        "label": "Address",
+        "description": "A field for a street and number.",
+        "words": "field street"
+      }
+    }
+  },
+  "formDesigns": {
+    "quote": {
+      "label": "Form: ask for an offer",
+      "description": "A ready form: what the customer needs, how many and by when.",
+      "words": "price estimate request"
+    },
+    "visit": {
+      "label": "Form: appointment or visit",
+      "description": "A ready form: the day, the time and how many people.",
+      "words": "booking reservation date"
+    }
+  }
+}

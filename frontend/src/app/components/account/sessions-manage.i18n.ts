@@ -1,0 +1,26 @@
+export const MESSAGES = {
+  el: {
+    title: 'Συνδεδεμένες συσκευές',
+    sign_out_others: 'Αποσύνδεση από τις υπόλοιπες',
+    device: '{browser} σε {system}',
+    unknown_device: 'Άγνωστη συσκευή',
+    this_device: 'Αυτή η συσκευή',
+    last_active: 'Ενεργή {when}',
+    signed_in: 'Συνδέθηκε {when}',
+    sign_out: 'Αποσύνδεση',
+    sign_out_named: 'Αποσύνδεση της συσκευής «{device}»',
+    signed_out: 'Η συσκευή αποσυνδέθηκε | Οι συσκευές αποσυνδέθηκαν',
+  },
+  en: {
+    title: 'Signed-in devices',
+    sign_out_others: 'Sign out everywhere else',
+    device: '{browser} on {system}',
+    unknown_device: 'Unknown device',
+    this_device: 'This device',
+    last_active: 'Active {when}',
+    signed_in: 'Signed in {when}',
+    sign_out: 'Sign out',
+    sign_out_named: 'Sign out “{device}”',
+    signed_out: 'The device was signed out | The devices were signed out',
+  },
+};

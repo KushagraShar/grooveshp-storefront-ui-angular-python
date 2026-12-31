@@ -1,0 +1,152 @@
+<!-- `data-action-bar` tells the footer to keep its last line clear of
+     the floating checkout bar (`ChromeFooter`). -->
+<div
+  [attr.data-action-bar]="!cartStore.initialLoading() && cartStore.cart()?.items?.length ? '' : undefined"
+  [class]="cx(rootClass())"
+  [uiAttrs]="rootAttrs()"
+>
+  <ui-container rootClass="flex flex-col gap-6 pt-6 pb-14 lg:gap-8 lg:pb-22">
+    @if (trailAtTop()) {
+      <app-page-breadcrumb [items]="breadcrumb()" />
+    }
+    <header class="flex flex-col gap-2">
+      <h1
+        class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[2.25rem]/[1.1]"
+      >{{ i18n.t('title') }}</h1>
+      @if (!cartStore.initialLoading() && cartStore.cart()?.totalItems) {
+        <p class="text-toned">{{ i18n.t('items_in_cart', { count: cartStore.cart()!.totalItems }, cartStore.cart()!.totalItems) }}
+          @if (freeDeliveryUnlocked()) {
+            <span class="lg:hidden">· {{ i18n.t('free_delivery_unlocked') }}</span>
+          }</p>
+      }
+      @else if (cartStore.initialLoading()) {
+        <ui-skeleton rootClass="h-6 w-24" />
+      }
+    </header>
+    <app-order-awaiting-payment-reminder />
+    @if (showRecoveredBanner()) {
+      <ui-alert
+        color="info"
+        variant="soft"
+        icon="i-lucide-shopping-cart"
+        [title]="i18n.t('recovered.title')"
+        [description]="i18n.t(recoveredDescription)"
+        [close]="true"
+        (openChange)="!$event && wasRecovered.set(false)"
+      />
+    }
+    @if (!cartStore.initialLoading() && cartStore.hasProblems()) {
+      <app-cart-problems />
+    }
+    @if (!cartStore.initialLoading() && !cartStore.cart()?.items?.length) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-empty-state
+          [title]="i18n.t('empty.title')"
+          [description]="i18n.t('empty.description_long')"
+          rootClass="w-full"
+        >
+          <ng-template uiSlot="icon">
+            <ui-icon [name]="'i-lucide-shopping-cart'" size="xl" />
+          </ng-template>
+          <ng-template uiSlot="actions">
+            <ui-button
+              [to]="localePath('index')"
+              color="secondary"
+              variant="solid"
+              size="lg"
+              icon="i-lucide-arrow-right"
+              [trailing]="true"
+            >{{ i18n.t('empty.description') }}</ui-button>
+          </ng-template>
+        </app-empty-state>
+      }
+    }
+    @else {
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
+        <div class="flex min-w-0 flex-col gap-4">
+          @if (!cartStore.initialLoading() && cartStore.cart()?.items?.length) {
+            <app-cart-banners
+              [progress]="cartStore.cart()!.freeShippingProgress"
+              [nearMisses]="cartStore.getOfferNearMisses()"
+            />
+            <ul class="flex flex-col divide-y divide-default">
+              @for (cartItem of cartStore.cart()!.items; track cartItem.id) {
+                <li class="flex flex-col gap-3 py-5">
+                  <app-cart-line-problem [cartItem]="cartItem" />
+                  <app-cart-item-card [cartItem]="cartItem" />
+                </li>
+              }
+            </ul>
+            <app-cart-extras [group]="extras()">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <ui-button [to]="localePath('products')" color="neutral" variant="ghost" icon="i-lucide-chevron-left">{{ i18n.t('continue_shopping') }}</ui-button>
+                <ui-button color="neutral" variant="ghost" (click)="isConfirmingClear.set(true)">{{ i18n.t('clear.cta') }}</ui-button>
+              </div>
+            </app-cart-extras>
+          }
+          @else {
+            <div class="flex flex-col divide-y divide-default">
+              @for (index of countTo((cartStore.cart()?.items?.length || 2)); track index) {
+                <div class="flex gap-4 py-5">
+                  <ui-skeleton rootClass="size-24 shrink-0 rounded-xl" />
+                  <div class="flex flex-1 flex-col gap-3">
+                    <ui-skeleton rootClass="h-5 w-48" />
+                    <ui-skeleton rootClass="h-4 w-32" />
+                    <ui-skeleton rootClass="h-8 w-32" />
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="lg:sticky lg:top-24 lg:self-start">
+          @if (!cartStore.initialLoading() && cartStore.cart()?.items?.length) {
+            <app-cart-summary />
+          }
+          @else {
+            <div class="flex flex-col gap-4 rounded-[1.25rem] bg-default p-5 ring ring-default">
+              <ui-skeleton rootClass="h-7 w-40" />
+              <ui-skeleton rootClass="h-5 w-full" />
+              <ui-skeleton rootClass="h-5 w-full" />
+              <ui-skeleton rootClass="h-11 w-full" />
+            </div>
+          }
+        </div>
+      </div>
+    }
+    @if (!saved() && suggestionsEnabled() && cartStore.getCartProductIds().length) {
+      @defer (on immediate; hydrate on viewport; hydrate when suggestionsChanged()) {
+        <app-product-suggestions surface="cart" [seedIds]="cartStore.getCartProductIds()" />
+      }
+    }
+    @else if (!saved() && suggestionsEnabled() && !cartStore.initialLoading() && !cartStore.cart()?.items?.length) {
+      @defer (on immediate; hydrate on viewport) {
+        <app-product-suggestions surface="empty_cart" />
+      }
+    }
+  </ui-container>
+  @if (mounted()) {
+    @if (!cartStore.initialLoading() && cartStore.cart()?.items?.length) {
+      <app-cart-action-bar [total]="total()" [blocked]="cartStore.hasProblems()" />
+    }
+  }
+  <ui-modal
+    [title]="i18n.t('clear.title')"
+    [description]="i18n.t('clear.description')"
+    [dismissible]="!clearing()"
+    [(open)]="isConfirmingClear"
+  >
+    <ng-template uiSlot="footer">
+      <div class="flex w-full justify-end gap-3">
+        <ui-button color="neutral" variant="ghost" [disabled]="clearing()" (click)="isConfirmingClear.set(false)">{{ i18n.t('clear.cancel') }}</ui-button>
+        <ui-button
+          color="error"
+          variant="outline"
+          icon="i-lucide-trash-2"
+          [loading]="clearing()"
+          (click)="onClearCart()"
+        >{{ i18n.t('clear.confirm') }}</ui-button>
+      </div>
+    </ng-template>
+  </ui-modal>
+</div>

@@ -1,0 +1,86 @@
+@if (state(); as vm) {
+  @if (vm.offered()) {
+    @if (vm.member()) {
+      <app-page-section-band
+        [heading]="title()"
+        [texts]="{ heading: '/title' }"
+        padding="sm"
+        [rootClass]="rootClass()"
+        [rootAttrs]="rootAttrs()"
+      >
+        <ng-template uiSlot="default">
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-loyalty-progress-hero />
+          }
+        </ng-template>
+      </app-page-section-band>
+    }
+    @else if (vm.settings()) {
+      <section
+        class="py-6 lg:py-10"
+        [class]="cx(
+          surface() === 'muted' && BAND_MUTED,
+          surface() === 'default' && 'band-ruled bg-default',
+          rootClass()
+        )"
+        [uiAttrs]="rootAttrs()"
+      >
+        <ui-container>
+          <div
+            class="grid items-center gap-6 rounded-4xl bg-volt px-5.5 py-7 text-on-volt lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:p-14"
+          >
+            <div class="flex flex-col items-start gap-4">
+              <p
+                [attr.data-builder-text]="vm.mark.text('/eyebrow')"
+                class="text-xs font-bold tracking-[0.08em] uppercase"
+              >{{ eyebrow() || vm.t('eyebrow', { store: vm.tenantStore.storeName() }) }}</p>
+              <h2
+                class="font-display text-[2rem]/none font-bold tracking-[-0.02em] text-balance lg:text-[3.25rem]/none"
+              >{{ vm.headline() }}</h2>
+              <p class="text-base text-on-volt/80">{{ vm.pitch() }}</p>
+              @if (vm.joinButton() || vm.howButton()) {
+                <div class="flex flex-wrap gap-2.5">
+                  <!-- Ink in both colour schemes: the volt card does not
+                       change with the mode, so the theme's primary (which
+                       turns light in dark mode) would vanish into it. -->
+                  @if (vm.joinButton()) {
+                    <app-page-section-button
+                      [button]="vm.joinButton()!"
+                      [rootClass]="vm.joinButton()!.ownLook && 'bg-on-volt text-white hover:bg-on-volt/90 active:bg-on-volt/90'"
+                    />
+                  }
+                  @if (vm.howButton()) {
+                    <app-page-section-button
+                      [button]="vm.howButton()!"
+                      [rootClass]="vm.howButton()!.ownLook && 'bg-transparent text-on-volt ring-on-volt/25 hover:bg-on-volt/5 hover:ring-on-volt/40 active:bg-on-volt/5'"
+                    />
+                  }
+                </div>
+              }
+            </div>
+            <!-- The ladder, top tier last and in ink: the one to aim for.
+                 Two to a row at every width: four across leaves a tier
+                 ~72px of text, and the store names its own tiers —
+                 "Πλατινένιο" would overrun its card. -->
+            @if (vm.ladder().length) {
+              <ol class="grid grid-cols-2 gap-3">
+                @for (tier of vm.ladder(); track tier.id; let index = $index) {
+                  <li
+                    class="flex flex-col gap-4.5 rounded-[1.25rem] p-3.5 lg:gap-10 lg:p-5.5"
+                    [class]="index === vm.ladder().length - 1 ? 'bg-on-volt text-white' : 'bg-white/70 text-on-volt'"
+                  >
+                    <ui-icon [name]="'i-heroicons-trophy'" rootClass="size-5 lg:size-6" />
+                    <div>
+                      <p class="text-[0.9375rem] font-extrabold lg:text-lg">{{ vm.tierName(tier) }}</p>
+                      <p class="font-mono text-[0.8125rem] tabular-nums opacity-80">{{ vm.tierTerms(tier) }}</p>
+                    </div>
+                  </li>
+                }
+              </ol>
+            }
+          </div>
+        </ui-container>
+      </section>
+    }
+  }
+}

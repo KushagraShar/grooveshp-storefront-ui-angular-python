@@ -1,0 +1,20 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (vm(); as vm) {
+  <!-- The section may not name the product, so the button's name does; it
+       starts with the visible label (WCAG 2.5.3). -->
+  <ng-container
+    [ngTemplateOutlet]="defaultSlot()"
+    [ngTemplateOutletContext]="{
+      label: vm.text(),
+      control: {
+        'onClick': vm.addToCart,
+        'loadingAuto': true,
+        disabled: vm.disabled(),
+        'aria-label': `${vm.text()}: ${vm.productName()}`
+      }
+    }"
+  />
+}

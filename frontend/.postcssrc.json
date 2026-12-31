@@ -1,0 +1,7 @@
+{
+  "plugins": {
+    "@tailwindcss/postcss": { "optimize": { "minify": false } },
+    "./postcss/see-through-hosts.mjs": {},
+    "./postcss/band-neighbours.mjs": {}
+  }
+}

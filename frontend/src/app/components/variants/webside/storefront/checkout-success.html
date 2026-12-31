@@ -1,0 +1,247 @@
+@if (state(); as vm) {
+  @if (vm.signInRequired) {
+    <app-webside-page-wrapper [rootClass]="rootClass()" [rootAttrs]="{ ...rootAttrs(), 'data-clarity-mask': 'true' }">
+      <app-checkout-success-sign-in />
+    </app-webside-page-wrapper>
+  }
+  @else if (vm.stillChecking) {
+    <app-webside-page-wrapper [rootClass]="rootClass()" [rootAttrs]="{ ...rootAttrs(), 'data-clarity-mask': 'true' }">
+      <app-checkout-still-checking [again]="vm.localePath({ name: 'checkout-success' })" />
+    </app-webside-page-wrapper>
+  }
+  @else {
+    <app-webside-page-wrapper
+      [rootClass]="cx('flex flex-col gap-6 md:gap-8', rootClass())"
+      [rootAttrs]="{ ...rootAttrs(), 'data-clarity-mask': 'true' }"
+    >
+      <app-webside-page-title [text]="vm.t('title')" rootClass="text-center" />
+      @if (vm.fromCheckout() && vm.verifyingSession()) {
+        <ui-alert
+          color="info"
+          variant="subtle"
+          icon="i-heroicons-arrow-path"
+          rootClass="mx-auto max-w-2xl animate-pulse"
+        >
+          <ng-template uiSlot="title">{{ vm.t('verifying.payment') }}</ng-template>
+          <ng-template uiSlot="description">{{ vm.t('verifying.description') }}</ng-template>
+        </ui-alert>
+      }
+      @else if (vm.fromCheckout() && vm.sessionVerified() && vm.isPaid()) {
+        <ui-alert color="success" variant="subtle" icon="i-heroicons-check-circle" rootClass="mx-auto max-w-2xl">
+          <ng-template uiSlot="title">{{ vm.t('payment.completed.title') }}</ng-template>
+          <ng-template uiSlot="description">{{ vm.t('payment.completed.description') }}</ng-template>
+        </ui-alert>
+      }
+      @else if (vm.fromCheckout() && vm.sessionVerified() && !vm.isPaid() && vm.isCollectedOnDelivery()) {
+        <!-- Collect-on-delivery is checked BEFORE the generic "not paid
+             yet" branch below, because such an order is not awaiting a
+             payment confirmation at all — nothing is processing. It stays
+             PENDING by design until the carrier remits (measured ACS lag
+             ~4 days), so the amber warning below would sit on the page for
+             days telling the shopper their payment might be delayed, for
+             an order they have not been asked to pay for yet. -->
+        <ui-alert color="success" variant="subtle" icon="i-heroicons-banknotes" rootClass="mx-auto max-w-2xl">
+          <ng-template uiSlot="title">{{ vm.t('payment.on_delivery.title') }}</ng-template>
+          <ng-template uiSlot="description">{{ vm.t('payment.on_delivery.description', { amount: vm.$i18n.n(vm.amountDue(), 'currency') }) }}</ng-template>
+        </ui-alert>
+      }
+      @else if (vm.fromCheckout() && vm.sessionVerified() && !vm.isPaid()) {
+        <ui-alert color="warning" variant="subtle" icon="i-heroicons-clock" rootClass="mx-auto max-w-2xl">
+          <ng-template uiSlot="title">{{ vm.t('payment.processing.title') }}</ng-template>
+          <ng-template uiSlot="description">{{ vm.t('payment.processing.description') }}</ng-template>
+        </ui-alert>
+      }
+      @else {
+        <ui-alert
+          color="success"
+          variant="subtle"
+          [title]="vm.t('main.title', { customerName: vm.customerName() })"
+          [description]="vm.t('main.subtitle')"
+          icon="i-heroicons-check-circle"
+          rootClass="mx-auto max-w-2xl"
+        />
+      }
+      @if (vm.order() && vm.offersPayment()) {
+        <app-order-pay-now [order]="vm.order()!" rootClass="mx-auto w-full max-w-2xl" (closed)="vm.reloadOrder()" />
+      }
+      @if (vm.confirmationNote()) {
+        <app-checkout-pay-way-note [html]="vm.confirmationNote()" rootClass="mx-auto w-full max-w-2xl" />
+      }
+      <div class="flex flex-col gap-6 md:grid lg:grid-cols-3">
+        <div class="space-y-6 lg:col-span-2">
+          <ui-card>
+            <ng-template uiSlot="header">
+              <div class="flex items-center">
+                <h2 class="text-xl font-semibold text-highlighted">{{ vm.t('order.items') }}</h2>
+              </div>
+            </ng-template>
+            <!-- Wider than a phone, so the box that scrolls takes the
+                 keyboard and says what it holds, as the Blog's tables do
+                 (`wrapTables`, `shared/utils/html.ts`). -->
+            <ui-table
+              [data]="vm.orderItems()"
+              [columns]="vm.orderItemColumns"
+              [ui]="{ root: 'overflow-auto', base: 'min-w-full overflow-auto', thead: 'bg-elevated/50' }"
+              [rootAttrs]="{ role: 'group', tabindex: '0', 'aria-label': vm.t('order.items') }"
+            >
+              <ng-template uiSlot="product_mainImagePath-cell" let-row="row">
+                <ui-avatar
+                  [src]="vm.getImage(row.original.product?.mainImagePath)"
+                  [alt]="`${row.original.productName} ${vm.t('image')}`"
+                  size="3xl"
+                  rootClass="rounded-md"
+                />
+              </ng-template>
+              <ng-template uiSlot="product_name-cell" let-row="row">
+                <div class="space-y-1">
+                  <p class="font-medium text-highlighted">{{ row.original.productName }}</p>
+                  @if (row.original.notes) {
+                    <p class="text-sm text-muted">{{ row.original.notes }}</p>
+                  }
+                </div>
+              </ng-template>
+              <ng-template uiSlot="quantity-cell" let-row="row">
+                <div class="text-center">
+                  <span class="font-medium">{{ row.original.quantity }}</span>
+                  @if ((row.original.refundedQuantity || 0) > 0) {
+                    <div class="text-xs text-error">({{ row.original.refundedQuantity }} {{ vm.t('refunded') }})</div>
+                  }
+                </div>
+              </ng-template>
+              <ng-template uiSlot="price-cell" let-row="row">
+                <div class="space-y-1 text-right">
+                  <span class="font-medium">{{ vm.$i18n.n(row.original.price || 0, 'currency') }}</span>
+                  @if ((row.original.refundedAmount || 0) > 0) {
+                    <div class="text-xs text-error">- {{ vm.$i18n.n(row.original.refundedAmount || 0, 'currency') }}</div>
+                  }
+                </div>
+              </ng-template>
+              <ng-template uiSlot="totalPrice-cell" let-row="row">
+                <div class="text-right">
+                  <span class="font-semibold text-highlighted">{{ vm.$i18n.n(row.original.totalPrice || 0, 'currency') }}</span>
+                </div>
+              </ng-template>
+            </ui-table>
+          </ui-card>
+        </div>
+        <div class="space-y-6">
+          <ui-card>
+            <ng-template uiSlot="header">
+              <h2 class="text-lg font-semibold text-highlighted">{{ vm.t('order.summary') }}</h2>
+            </ng-template>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-muted">{{ vm.t('order.number') }}</span>
+                <span class="font-mono font-medium">#{{ vm.orderNumber() }}</span>
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-muted">{{ vm.t('customer.name') }}</span>
+                  <span class="font-medium">{{ vm.customerName() }}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-muted">{{ vm.t('customer.email') }}</span>
+                  <span class="text-sm">{{ vm.customerEmail() }}</span>
+                </div>
+              </div>
+              <ui-separator />
+              <div class="flex items-center justify-between">
+                <span class="text-muted">{{ vm.t('payment.status') }}</span>
+                <ui-badge [color]="vm.getPaymentStatusColor(vm.paymentStatus())" variant="subtle">{{ vm.getPaymentStatusLabel(vm.paymentStatus()) }}</ui-badge>
+              </div>
+              @if (vm.parcel()?.number) {
+                <ui-separator />
+                <app-order-parcel [parcel]="vm.parcel()!" />
+              }
+            </div>
+          </ui-card>
+          <ui-card>
+            <ng-template uiSlot="header">
+              <h2 class="text-lg font-semibold text-highlighted">{{ vm.t('pricing.breakdown') }}</h2>
+            </ng-template>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-muted">{{ vm.t('pricing.subtotal', vm.orderItems().length) }}</span>
+                <span>{{ vm.$i18n.n(vm.totalPriceItems(), 'currency') }}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-muted">{{ vm.t('pricing.shipping') }}</span>
+                <span>{{ vm.$i18n.n(vm.shippingPrice(), 'currency') }}</span>
+              </div>
+              @if ((vm.totalPriceExtra() - vm.shippingPrice() || 0) > 0) {
+                <div class="flex items-center justify-between">
+                  <span class="text-muted">{{ vm.t('pricing.extras') }}</span>
+                  <span>{{ vm.$i18n.n(vm.totalPriceExtra() - vm.shippingPrice(), 'currency') }}</span>
+                </div>
+              }
+              @if (vm.discountAmount() > 0) {
+                <div class="flex items-center justify-between text-success">
+                  <span>{{ vm.t('pricing.discount') }}</span>
+                  <span>-{{ vm.$i18n.n(vm.discountAmount(), 'currency') }}</span>
+                </div>
+              }
+              @if (vm.loyaltyDiscountAmount() > 0) {
+                <div class="flex items-center justify-between text-success">
+                  <span>{{ vm.t('pricing.loyalty_discount') }}</span>
+                  <span>-{{ vm.$i18n.n(vm.loyaltyDiscountAmount(), 'currency') }}</span>
+                </div>
+              }
+              @if (vm.giftCardAmount() > 0) {
+                <div class="flex items-center justify-between text-success">
+                  <span>{{ vm.t('pricing.gift_card') }}</span>
+                  <span>-{{ vm.$i18n.n(vm.giftCardAmount(), 'currency') }}</span>
+                </div>
+              }
+              <ui-separator />
+              <div class="flex items-center justify-between text-lg font-semibold">
+                <span class="text-highlighted">{{ vm.t('pricing.total') }}</span>
+                <span class="text-highlighted">{{ vm.$i18n.n(vm.amountDue(), 'currency') }}</span>
+              </div>
+              @if (vm.paymentMethodLabel()) {
+                <div class="pt-2">
+                  <div class="flex items-center justify-between text-sm">
+                    <span class="text-muted">{{ vm.t('payment.method') }}</span>
+                    <span>{{ vm.paymentMethodLabel() }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </ui-card>
+          <ui-card>
+            <div class="space-y-3">
+              <ui-button
+                [to]="vm.localePath('index')"
+                color="info"
+                variant="subtle"
+                size="lg"
+                [block]="true"
+                icon="i-heroicons-home"
+                [label]="vm.t('actions.home')"
+              />
+            </div>
+          </ui-card>
+        </div>
+      </div>
+      <app-checkout-success-push-offer rootClass="mx-auto w-full max-w-2xl" />
+      @if (vm.order() && vm.offersAccount()) {
+        <ui-card rootClass="mx-auto w-full max-w-2xl">
+          <app-checkout-success-account [email]="vm.order()!.email">
+            @defer (on immediate; hydrate on interaction; hydrate when true) {
+              <app-webside-account-signup-form [email]="vm.order()!.email" [embedded]="true" />
+            }
+          </app-checkout-success-account>
+        </ui-card>
+      }
+      @if (vm.recommendedPostsList().length) {
+        <section class="mt-12 md:mt-16" [attr.aria-label]="vm.t('recommended.title')">
+          <h2
+            class="mb-6 text-center text-2xl font-bold text-balance text-primary-950 md:text-3xl dark:text-primary-50"
+          >{{ vm.t('recommended.title') }}</h2>
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-webside-blog-posts-carousel [posts]="vm.recommendedPostsList()" />
+          }
+        </section>
+      }
+    </app-webside-page-wrapper>
+  }
+}

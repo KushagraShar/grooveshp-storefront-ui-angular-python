@@ -1,0 +1,11 @@
+<span role="status" class="sr-only">{{ ended() ? `${words().title}. ${words().description}` : '' }}</span>
+@if (ended()) {
+  <ui-alert
+    color="warning"
+    variant="soft"
+    icon="i-lucide-circle-alert"
+    [title]="words().title"
+    [description]="words().description"
+    [actions]="[{ label: words().action, to: words().to, color: 'neutral', variant: 'outline' }]"
+  />
+}

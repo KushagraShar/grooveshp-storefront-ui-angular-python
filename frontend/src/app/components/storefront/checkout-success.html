@@ -1,0 +1,184 @@
+@if (state(); as vm) {
+  @if (vm.order()) {
+    <div data-clarity-mask="true" class="flex flex-col" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <ui-container rootClass="py-8 lg:py-12">
+        <div class="mx-auto flex max-w-3xl flex-col gap-8 rounded-[1.25rem] bg-default p-6 ring ring-default sm:p-8">
+          <div class="flex flex-col gap-4">
+            <span class="grid size-14 place-items-center rounded-2xl bg-volt text-on-volt">
+              <ui-icon [name]="'i-lucide-check'" rootClass="size-7" />
+            </span>
+            <h1 class="font-display text-3xl font-bold text-balance text-highlighted sm:text-4xl">{{ vm.order()!.firstName ? vm.t('heading', { name: vm.order()!.firstName }) : vm.t('heading_anonymous') }}</h1>
+            <app-translated-text [i18n]="vm.i18n" keypath="lead" tag="p" rootClass="text-toned">
+              <ng-template uiSlot="number">
+                <strong class="font-mono text-highlighted">#{{ vm.order()!.id }}</strong>
+              </ng-template>
+              <ng-template uiSlot="email">
+                <span class="break-all">{{ vm.order()!.email }}</span>
+              </ng-template>
+            </app-translated-text>
+          </div>
+          @if (vm.paymentAlert()) {
+            <ui-alert
+              [title]="vm.paymentAlert()!.title"
+              [description]="vm.paymentAlert()!.description"
+              [icon]="vm.paymentAlert()!.icon"
+              [color]="vm.paymentAlert()!.color"
+              [ui]="vm.paymentState() === 'verifying' ? { icon: 'motion-safe:animate-spin' } : undefined"
+              variant="soft"
+              [rootClass]="vm.paymentAlert()!.class"
+              [rootAttrs]="{ role: 'status' }"
+            />
+          }
+          @if (vm.offersPayment()) {
+            <app-order-pay-now [order]="vm.order()!" (closed)="vm.reloadOrder()" />
+          }
+          @if (vm.confirmationNote()) {
+            <app-checkout-pay-way-note [html]="vm.confirmationNote()" />
+          }
+          <div class="grid gap-8 md:grid-cols-2">
+            <section aria-labelledby="success-next">
+              <h2 id="success-next" class="mb-4 font-display text-xl font-bold text-highlighted">{{ vm.t('next') }}</h2>
+              <ui-timeline
+                [items]="vm.timeline()"
+                [modelValue]="vm.timeline()[vm.lastDone()]?.value"
+                color="secondary"
+                size="xs"
+              >
+                <ng-template uiSlot="description" let-item="item">
+                  @if (item.value === 'received') {
+                    <app-shop-time
+                      [datetime]="vm.order()!.createdAt"
+                      [locale]="vm.locale()"
+                      day="numeric"
+                      month="short"
+                      hour="2-digit"
+                      minute="2-digit"
+                    />
+                  }
+                  @else {{{ item.description }} @if (item.estimate) {
+                    <app-translated-text [i18n]="vm.i18n" keypath="steps.estimated" tag="span" rootClass="block">
+                      <ng-template uiSlot="date">
+                        <app-shop-time
+                          [datetime]="item.estimate"
+                          [locale]="vm.locale()"
+                          weekday="short"
+                          day="numeric"
+                          month="short"
+                        />
+                      </ng-template>
+                    </app-translated-text>
+                  }}
+                </ng-template>
+              </ui-timeline>
+              @if (vm.parcel()?.number) {
+                <app-order-parcel [parcel]="vm.parcel()!" rootClass="mt-4 rounded-[0.875rem] bg-elevated p-4" />
+              }
+            </section>
+            <section aria-labelledby="success-summary">
+              <h2 id="success-summary" class="mb-4 font-display text-xl font-bold text-highlighted">{{ vm.t('summary') }}</h2>
+              <ul class="flex flex-col gap-3">
+                @for (item of vm.orderItems(); track item.id) {
+                  <li class="flex items-center gap-3 text-sm">
+                    <app-img-with-fallback
+                      [src]="item.product?.mainImagePath"
+                      [width]="48"
+                      [height]="48"
+                      fit="cover"
+                      densities="x1 x2"
+                      rootClass="size-12 shrink-0 rounded-[0.625rem] bg-elevated object-cover"
+                      [rootAttrs]="{ alt: vm.nameOf(item), loading: 'lazy' }"
+                    />
+                    <span class="min-w-0 flex-1 text-highlighted">{{ vm.t('line', { quantity: item.quantity, name: vm.nameOf(item) }) }}</span>
+                    <span class="shrink-0 font-mono font-bold text-highlighted">{{ vm.n(item.totalPrice || 0, 'currency') }}</span>
+                  </li>
+                }
+              </ul>
+              <dl class="mt-4 flex flex-col gap-2.5 border-t border-default pt-4 text-sm">
+                @for (row of vm.totals(); track row.key) {
+                  <div [class]="cx('flex justify-between gap-3', row.saving && 'text-success')">
+                    <dt [class]="cx(!row.saving && 'text-toned')">{{ row.label }}</dt>
+                    <dd [class]="cx('font-mono', !row.saving && 'text-highlighted')">{{ row.value }}</dd>
+                  </div>
+                }
+                <div class="flex items-baseline justify-between gap-3 pt-1">
+                  <dt class="font-semibold text-highlighted">{{ vm.isPaid() ? vm.t('totals.paid') : vm.t('totals.total') }}</dt>
+                  <dd class="font-mono text-lg font-bold text-highlighted">{{ vm.n(vm.amountDue(), 'currency') }}</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            @if (vm.loggedIn()) {
+              <ui-button
+                [label]="vm.t('actions.track')"
+                [to]="vm.localePath({ name: 'account-orders-id', params: { id: vm.order()!.id } })"
+                color="neutral"
+                size="lg"
+              />
+            }
+            <ui-button
+              [label]="vm.t('actions.continue')"
+              [to]="vm.localePath('products')"
+              color="neutral"
+              variant="outline"
+              size="lg"
+            />
+            @if (vm.order()!.hasInvoice) {
+              <ui-button
+                [label]="vm.t('actions.invoice')"
+                [loading]="vm.fetchingInvoice()"
+                icon="i-lucide-download"
+                color="neutral"
+                variant="ghost"
+                size="lg"
+                (click)="vm.openInvoice()"
+              />
+            }
+            @if (vm.order()!.hasSpecimenReceipt) {
+              <app-order-specimen-button [orderId]="vm.order()!.id" [uuid]="vm.orderUUID" variant="ghost" size="lg" />
+            }
+          </div>
+          <app-checkout-success-push-offer />
+          @if (vm.offersAccount()) {
+            <app-checkout-success-account [email]="vm.order()!.email" rootClass="border-t border-default pt-8">
+              @defer (on immediate; hydrate on interaction; hydrate when true) {
+                <app-account-signup-form [email]="vm.order()!.email" />
+              }
+            </app-checkout-success-account>
+          }
+        </div>
+      </ui-container>
+      @if (vm.recommendedPostsList().length) {
+        <section aria-labelledby="success-guides" class="border-t border-default bg-default py-12 lg:py-16">
+          <ui-container rootClass="flex flex-col gap-6">
+            <div class="flex flex-col gap-1">
+              <h2 id="success-guides" class="font-display text-3xl font-bold text-highlighted">{{ vm.t('guides.title') }}</h2>
+              <p class="text-toned">{{ vm.t('guides.lead') }}</p>
+            </div>
+            <ul class="grid gap-6 sm:grid-cols-3">
+              @for (post of vm.recommendedPostsList(); track post.id) {
+                <app-blog-post-card [post]="post" headingLevel="h3" [showShareButton]="false" />
+              }
+            </ul>
+          </ui-container>
+        </section>
+      }
+    </div>
+  }
+  @else if (vm.signInRequired) {
+    <ui-container
+      [rootClass]="cx('py-8 lg:py-12', rootClass())"
+      [rootAttrs]="{ ...rootAttrs(), 'data-clarity-mask': 'true' }"
+    >
+      <app-checkout-success-sign-in />
+    </ui-container>
+  }
+  @else if (vm.stillChecking) {
+    <ui-container
+      [rootClass]="cx('py-8 lg:py-12', rootClass())"
+      [rootAttrs]="{ ...rootAttrs(), 'data-clarity-mask': 'true' }"
+    >
+      <app-checkout-still-checking [again]="vm.localePath({ name: 'checkout-success' })" />
+    </ui-container>
+  }
+}

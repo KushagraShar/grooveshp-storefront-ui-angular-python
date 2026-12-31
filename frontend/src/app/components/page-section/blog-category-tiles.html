@@ -1,0 +1,75 @@
+@if (vm(); as vm) {
+  @if (look() === 'bold') {
+    <app-page-section-blog-category-tiles-bold
+      [eyebrow]="eyebrow()"
+      [title]="title()"
+      [subheading]="subheading()"
+      [seeAllButton]="seeAllButton()"
+      [categories]="categories()"
+      [look]="look()"
+      [texts]="vm.texts"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    />
+  }
+  @else if (vm.tiles().length) {
+    <app-page-section-band
+      [eyebrow]="eyebrow()"
+      [heading]="title()"
+      [subheading]="subheading()"
+      [texts]="{ ...BAND_TEXTS, heading: '/title' }"
+      [button]="vm.seeAll()"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    >
+      <ng-template uiSlot="default">
+        <ui-page-grid as="ul" rootClass="grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          <!-- Each tile is a container: one narrower than 11rem (two to a
+               row on a phone up to about 400px) puts the icon above the name,
+               which then has the tile's whole width. Beside the icon, the name
+               had 58px at 320px, and «Development» or «Συμβουλές» ran past the
+               screen. A word wider than the tile still breaks rather than
+               overflows. -->
+          @for (tile of vm.tiles(); track tile.id) {
+            <ui-page-card
+              as="li"
+              variant="outline"
+              [to]="tile.to"
+              [icon]="tile.icon"
+              [title]="tile.name"
+              [description]="tile.posts"
+              [ui]="{
+                container: 'p-3 sm:p-4',
+                wrapper: 'flex-col items-start gap-3 sm:gap-3.5 @min-[11rem]:flex-row @min-[11rem]:items-center',
+                leading: 'mb-0 size-11 shrink-0 justify-center rounded-md bg-secondary/10',
+                leadingIcon: 'size-5.5 text-accent',
+                body: 'min-w-0',
+                title: 'text-sm/snug font-bold wrap-break-word sm:text-base/snug',
+                description: 'text-[0.8125rem] text-muted'
+              }"
+              rootClass="@container"
+            >
+              @if (!tile.icon) {
+                <ng-template uiSlot="leading">
+                  <!-- The rail's picture, as the rail requests it; the tile's
+                       name already says what it is. -->
+                  <app-img-with-fallback
+                    fit="fill"
+                    [format]="'svg'"
+                    [height]="25"
+                    [src]="tile.imagePath"
+                    [width]="25"
+                    quality="80"
+                    [modifiers]="{ position: 'entropy' }"
+                    rootClass="aspect-square size-6"
+                    [rootAttrs]="{ alt: '', loading: 'lazy' }"
+                  />
+                </ng-template>
+              }
+            </ui-page-card>
+          }
+        </ui-page-grid>
+      </ng-template>
+    </app-page-section-band>
+  }
+}

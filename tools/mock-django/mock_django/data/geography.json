@@ -1,0 +1,35 @@
+{
+  "countries": [
+    {"alpha2": "GR", "alpha3": "GRC", "isoCc": 300, "phoneCode": 30, "el": "Ελλάδα", "en": "Greece", "postalCodePattern": "\\d{3} ?\\d{2}", "postalCodeExample": "151 24", "hasRegions": true, "phone": {"nationalNumberPattern": "5005000\\d{3}|8\\d{9,11}|(?:[269]\\d|70)\\d{8}", "possibleLengths": [10, 11, 12], "nationalPrefixForParsing": null, "exampleMobile": "6912345678"}},
+    {"alpha2": "CY", "alpha3": "CYP", "isoCc": 196, "phoneCode": 357, "el": "Κύπρος", "en": "Cyprus", "postalCodePattern": "\\d{4}", "postalCodeExample": "2008", "hasRegions": false, "phone": {"nationalNumberPattern": "(?:[279]\\d|[58]0)\\d{6}", "possibleLengths": [8], "nationalPrefixForParsing": null, "exampleMobile": "96123456"}},
+    {"alpha2": "DE", "alpha3": "DEU", "isoCc": 276, "phoneCode": 49, "el": "Γερμανία", "en": "Germany", "postalCodePattern": "\\d{5}", "postalCodeExample": "26133", "hasRegions": false, "phone": {"nationalNumberPattern": "[2579]\\d{5,14}|49(?:[34]0|69|8\\d)\\d\\d?", "possibleLengths": [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "nationalPrefixForParsing": "0", "exampleMobile": "15123456789"}, "shippable": false}
+  ],
+  "regions": [
+    {"alpha": "GR-A", "el": "Ανατολική Μακεδονία και Θράκη", "en": "Eastern Macedonia and Thrace", "prefixes": ["61", "62", "63", "64", "65", "66", "67", "68", "69"]},
+    {"alpha": "GR-B", "el": "Κεντρική Μακεδονία", "en": "Central Macedonia", "prefixes": ["54", "55", "56", "57", "58", "59", "60"]},
+    {"alpha": "GR-C", "el": "Δυτική Μακεδονία", "en": "Western Macedonia", "prefixes": ["50", "51", "52", "53"]},
+    {"alpha": "GR-D", "el": "Ήπειρος", "en": "Epirus", "prefixes": ["44", "45", "46", "47", "48"]},
+    {"alpha": "GR-E", "el": "Θεσσαλία", "en": "Thessaly", "prefixes": ["37", "38", "40", "41", "42", "43"]},
+    {"alpha": "GR-F", "el": "Ιόνια Νησιά", "en": "Ionian Islands", "prefixes": ["28", "29", "49"]},
+    {"alpha": "GR-G", "el": "Δυτική Ελλάδα", "en": "Western Greece", "prefixes": ["25", "26", "27", "30"]},
+    {"alpha": "GR-H", "el": "Στερεά Ελλάδα", "en": "Central Greece", "prefixes": ["32", "33", "34", "35", "36"]},
+    {"alpha": "GR-I", "el": "Αττική", "en": "Attica", "prefixes": ["10", "11", "12", "13", "14", "15", "16", "17", "18", "19"]},
+    {"alpha": "GR-J", "el": "Πελοπόννησος", "en": "Peloponnese", "prefixes": ["20", "21", "22", "23", "24"]},
+    {"alpha": "GR-K", "el": "Βόρειο Αιγαίο", "en": "North Aegean", "prefixes": ["81", "82", "83"]},
+    {"alpha": "GR-L", "el": "Νότιο Αιγαίο", "en": "South Aegean", "prefixes": ["84", "85"]},
+    {"alpha": "GR-M", "el": "Κρήτη", "en": "Crete", "prefixes": ["70", "71", "72", "73", "74"]}
+  ],
+  "lockers": [
+    {"id": 1, "externalId": "4", "name": "Χαλάνδρι, mini market", "address": "Λεωφ. Πεντέλης 125", "postalCode": "15234", "lat": 38.0211, "lng": 23.8003},
+    {"id": 2, "externalId": "17", "name": "Σύνταγμα, περίπτερο", "address": "Φιλελλήνων 3", "postalCode": "10557", "lat": 37.9745, "lng": 23.7342},
+    {"id": 3, "externalId": "42", "name": "Καλαμαριά, βενζινάδικο", "address": "Κομνηνών 40", "postalCode": "55131", "lat": 40.5823, "lng": 22.9502},
+    {"id": 4, "externalId": "58", "name": "Πάτρα, σούπερ μάρκετ", "address": "Κορίνθου 210", "postalCode": "26221", "lat": 38.2466, "lng": 21.7346, "limited": true},
+    {"id": 5, "externalId": "73", "name": "Ηράκλειο, λιμάνι", "address": "Ελ. Βενιζέλου 12", "postalCode": "71202", "lat": 35.3432, "lng": 25.1364, "sizes": [1]}
+  ],
+  "stations": [
+    {"id": 1, "externalId": "ATH-01", "branchCode": "AT", "shopKind": 1, "name": "ACS Σύνταγμα", "address": "Νίκης 14", "city": "Αθήνα", "postalCode": "10557", "lat": "37.9751", "lng": "23.7331", "hours": "Δευ-Παρ 09:00-20:00, Σαβ 09:00-14:00"},
+    {"id": 2, "externalId": "ATH-02", "branchCode": "AT", "shopKind": 7, "name": "ACS Smartpoint Παγκράτι", "address": "Υμηττού 88", "city": "Αθήνα", "postalCode": "11634", "lat": "37.9680", "lng": "23.7499", "hours": "24/7"},
+    {"id": 3, "externalId": "THE-01", "branchCode": "TH", "shopKind": 1, "name": "ACS Καλαμαριά", "address": "Κομνηνών 12", "city": "Θεσσαλονίκη", "postalCode": "55131", "lat": "40.5830", "lng": "22.9495", "hours": "Δευ-Παρ 09:00-20:00"},
+    {"id": 4, "externalId": "THE-02", "branchCode": "TH", "shopKind": 7, "name": "ACS Smartpoint Κέντρο", "address": "Εγνατία 60", "city": "Θεσσαλονίκη", "postalCode": "54625", "lat": "40.6389", "lng": "22.9431", "hours": "24/7"}
+  ]
+}

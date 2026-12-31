@@ -1,0 +1,95 @@
+<div class="flex w-full flex-col gap-4" [class]="cx(rootClass())">
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+    <p class="font-semibold text-highlighted">{{ parcel().carrier || i18n.t('parcel') }}</p>
+    @if (parcel().state) {
+      <ui-badge
+        [color]="parcel().state!.color"
+        [icon]="parcel().state!.icon"
+        [label]="parcel().state!.label"
+        variant="subtle"
+      />
+    }
+  </div>
+  @if (parcel().number || parcel().point || estimate() || (withTimeline() && parcel().lastUpdate)) {
+    <dl class="flex flex-col gap-2 text-sm">
+      @if (parcel().number) {
+        <div class="flex flex-wrap justify-between gap-x-4">
+          <dt class="text-toned">{{ i18n.t('number') }}</dt>
+          <dd class="ms-auto min-w-0 text-end font-mono font-semibold text-highlighted">{{ parcel().number! }}</dd>
+        </div>
+      }
+      @if (parcel().point) {
+        <div class="flex flex-wrap justify-between gap-x-4">
+          <dt class="text-toned">{{ i18n.t('point') }}</dt>
+          <dd class="ms-auto min-w-0 text-end">
+            <span class="block font-semibold text-highlighted">{{ parcel().point!.name }}</span>
+            <span class="block text-toned">{{ parcel().point!.address }}</span>
+          </dd>
+        </div>
+      }
+      @if (estimate()) {
+        <div class="flex flex-wrap justify-between gap-x-4">
+          <dt class="text-toned">{{ i18n.t(parcel().point ? 'estimated_pickup' : 'estimated_delivery') }}</dt>
+          <dd class="ms-auto text-end">
+            <app-shop-time
+              [datetime]="estimate()!"
+              [locale]="i18n.locale()"
+              weekday="short"
+              day="numeric"
+              month="short"
+            />
+          </dd>
+        </div>
+      }
+      @if (withTimeline() && parcel().lastUpdate) {
+        <div class="flex flex-wrap justify-between gap-x-4">
+          <dt class="text-toned">{{ i18n.t('last_update') }}</dt>
+          <dd class="ms-auto text-end">
+            <app-shop-time
+              [datetime]="parcel().lastUpdate!"
+              [locale]="i18n.locale()"
+              [relative]="true"
+              numeric="auto"
+            />
+          </dd>
+        </div>
+      }
+    </dl>
+  }
+  @if (parcel().url || (withLabel() && parcel().labelUrl)) {
+    <div class="flex flex-wrap gap-2">
+      @if (parcel().url) {
+        <ui-button
+          [label]="i18n.t('track', { carrier: parcel().carrier })"
+          [to]="parcel().url!"
+          target="_blank"
+          rel="noopener noreferrer"
+          icon="i-lucide-truck"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          [ui]="{ label: 'whitespace-normal' }"
+          rootClass="max-w-full"
+        />
+      }
+      @if (withLabel() && parcel().labelUrl) {
+        <ui-button
+          [label]="i18n.t('label')"
+          [to]="parcel().labelUrl!"
+          target="_blank"
+          icon="i-lucide-download"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+        />
+      }
+    </div>
+  }
+  @if (withTimeline() && parcel().scans.length) {
+    <ui-timeline [items]="parcel().scans" valueKey="key" size="md">
+      <ng-template uiSlot="date" let-item="item">
+        <app-shop-time [datetime]="item.date" [locale]="i18n.locale()" dateStyle="medium" timeStyle="short" />
+      </ng-template>
+    </ui-timeline>
+  }
+</div>

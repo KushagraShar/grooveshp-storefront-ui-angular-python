@@ -1,0 +1,21 @@
+<div
+  role="group"
+  [attr.aria-labelledby]="headingId"
+  class="flex flex-col gap-1.5 border-s-2 border-accented ps-4 text-sm"
+>
+  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-toned">
+    <strong [attr.id]="headingId" class="wrap-anywhere text-highlighted">{{ i18n.t('from', { store: answer().storeName }) }}</strong>
+    <app-shop-time
+      [datetime]="answer().createdAt"
+      [locale]="i18n.locale()"
+      day="numeric"
+      month="short"
+      year="numeric"
+      rootClass="text-[0.8125rem]"
+    />
+    @if (answer().editedAt) {
+      <span class="text-[0.8125rem]">{{ i18n.t('edited') }}</span>
+    }
+  </div>
+  <app-product-reviews-text [text]="answer().text" [language]="answer().language" [keepLines]="true" />
+</div>

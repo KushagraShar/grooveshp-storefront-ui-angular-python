@@ -1,0 +1,67 @@
+@if (vm(); as vm) {
+  <ng-template #buttonTemplate>
+    @if (vm.button(); as button) {
+      @if (vm.onCanvas) {
+        <span class="inline-flex max-w-full" [uiAttrs]="vm.mark(vm.trigger())">
+          <ng-container [ngTemplateOutlet]="called" [ngTemplateOutletContext]="{ $implicit: button }" />
+        </span>
+      } @else {
+        <ng-container [ngTemplateOutlet]="called" [ngTemplateOutletContext]="{ $implicit: button }" />
+      }
+    }
+  </ng-template>
+  <ng-template #called let-button>
+    <app-page-section-button
+      [button]="button"
+      [trailingIcon]="vm.arrow()?.trailingIcon"
+      [ui]="vm.arrow()?.ui"
+      [rootClass]="vm.arrow()?.class"
+    />
+  </ng-template>
+  <ng-template #held>
+    <app-page-section-elements [elements]="part().elements" [gap]="vm.gap()" />
+  </ng-template>
+
+  @if (vm.over()) {
+    @if (vm.button()) {
+      <ng-container [ngTemplateOutlet]="buttonTemplate" />
+    } @else {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-page-section-element-empty-note [rootAttrs]="vm.filled() ? undefined : vm.mark(part())">{{ vm.note() }}</app-page-section-element-empty-note>
+      }
+    }
+    @if (vm.filled()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-page-section-window [type]="type()" [part]="part()" />
+      }
+    }
+  } @else {
+    <ng-template #boxTemplate>
+      <div data-held tabindex="-1" class="outline-none" (click)="vm.follow($event)" [uiAttrs]="vm.mark(part())">
+        <!-- The room for the ring of what has the focus at its edges. -->
+        <app-page-section-element-scroll
+          [label]="vm.trigger()?.label ?? ''"
+          [upright]="true"
+          rootClass="-m-1 max-h-[calc(var(--reka-popover-content-available-height)-1.5rem)] w-auto max-w-none p-1"
+        >
+          <ng-container [ngTemplateOutlet]="held" />
+        </app-page-section-element-scroll>
+      </div>
+    </ng-template>
+    <ng-template #underTemplate>
+      <div class="pt-4"><ng-container [ngTemplateOutlet]="held" /></div>
+    </ng-template>
+    <ng-template #menuMarkTemplate>
+      <span class="pointer-events-none absolute inset-0" [uiAttrs]="vm.mark(part())"></span>
+    </ng-template>
+    <ng-template #linkLabelTemplate let-item="item">
+      <span [attr.data-builder-text]="vm.mark.text('/label')" [uiAttrs]="vm.mark(item.source)">{{ item.label }}</span>
+    </ng-template>
+    <ng-template #linkDescriptionTemplate let-item="item">
+      @if (item.description) {
+        <span [uiAttrs]="vm.mark.textOf(item.source, '/description')">{{ item.description }}</span>
+      }
+    </ng-template>
+    <ng-container [uiDynamic]="component()" [uiDynamicProps]="vm.placed()" [uiDynamicSlots]="slots()" />
+  }
+}

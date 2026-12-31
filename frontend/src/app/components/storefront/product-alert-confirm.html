@@ -1,0 +1,65 @@
+<ui-container [rootClass]="cx('flex justify-center py-12 lg:py-20', rootClass())" [rootAttrs]="rootAttrs()">
+  <section
+    class="flex w-full max-w-xl flex-col items-start gap-5 rounded-[1.5rem] bg-default p-6 ring ring-default sm:p-10"
+  >
+    <!-- The tile is lime while the news is good and neutral while it is
+         not, so the state reads before the words do. -->
+    <span
+      class="flex size-16 items-center justify-center rounded-2xl"
+      [class]="productAlertConfirm.phase() === 'expired' || productAlertConfirm.phase() === 'invalid' ? 'bg-elevated text-highlighted' : `bg-volt text-on-volt`"
+    >
+      <ui-icon
+        [name]="productAlertConfirm.phase() === 'expired' || productAlertConfirm.phase() === 'invalid' ? 'i-lucide-bell-off' : productAlertConfirm.phase() === 'confirmed' ? 'i-lucide-bell-ring' : 'i-lucide-bell'"
+        rootClass="size-7"
+        [rootAttrs]="{ 'aria-hidden': 'true' }"
+      />
+    </span>
+    @if (productAlertConfirm.phase() === 'confirmed') {
+      <div role="status" class="flex flex-col gap-3">
+        <h1
+          #headingRef
+          tabindex="-1"
+          class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted sm:text-[2.25rem]/[1.1]"
+        >{{ i18n.t('confirmed.title') }}</h1>
+        <p class="text-toned">{{ i18n.t(`confirmed.${productAlertConfirm.kind()}`) }}</p>
+      </div>
+      <ui-button [to]="localePath('products')" color="neutral" size="lg" rootClass="rounded-full">{{ i18n.t('shop') }}</ui-button>
+    }
+    @else if (productAlertConfirm.phase() === 'expired' || productAlertConfirm.phase() === 'invalid') {
+      <div role="alert" class="flex flex-col gap-3">
+        <h1
+          #headingRef
+          tabindex="-1"
+          class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted sm:text-[2.25rem]/[1.1]"
+        >{{ i18n.t(`${productAlertConfirm.phase()}.title`) }}</h1>
+        <p class="text-toned">{{ i18n.t(`${productAlertConfirm.phase()}.description`) }}</p>
+      </div>
+      <ui-button [to]="localePath('index')" color="neutral" size="lg" rootClass="rounded-full">{{ i18n.t('home') }}</ui-button>
+    }
+    @else {
+      <div class="flex flex-col gap-3">
+        <h1
+          #headingRef
+          tabindex="-1"
+          class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted sm:text-[2.25rem]/[1.1]"
+        >{{ i18n.t('title') }}</h1>
+        <p class="text-toned">{{ i18n.t('prompt') }}</p>
+        @if (productAlertConfirm.phase() === 'failed') {
+          <p
+            #failureRef
+            tabindex="-1"
+            role="alert"
+            class="rounded-xl bg-(--ui-error-soft) px-4 py-3 text-sm text-highlighted"
+          >{{ i18n.t('failed') }}</p>
+        }
+      </div>
+      <ui-button
+        color="neutral"
+        size="lg"
+        [loading]="productAlertConfirm.confirming()"
+        rootClass="rounded-full"
+        (click)="confirm()"
+      >{{ i18n.t('confirm') }}</ui-button>
+    }
+  </section>
+</ui-container>

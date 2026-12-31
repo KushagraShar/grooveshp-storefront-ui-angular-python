@@ -1,0 +1,23 @@
+@if (vm(); as vm) {
+  @if (products().items.length) {
+    <app-page-section-band
+      #listElementRef
+      [eyebrow]="eyebrow()"
+      [heading]="vm.label()"
+      [subheading]="subheading()"
+      [button]="vm.seeAll()"
+      [surface]="surface()"
+      [colorScheme]="colorScheme()"
+      [look]="look()"
+      [phoneCta]="look() === 'bold' ? 'below' : undefined"
+      [phoneCtaText]="seeAllButton()?.label ? undefined : vm.t('all_products_phone')"
+      [texts]="BAND_TEXTS"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    >
+      <ng-template uiSlot="default">
+        <ng-container [uiDynamic]="vm.grid().component" [uiDynamicProps]="vm.grid().props(vm.list())" />
+      </ng-template>
+    </app-page-section-band>
+  }
+}

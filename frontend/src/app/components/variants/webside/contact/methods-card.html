@@ -1,0 +1,55 @@
+@if (contactMethods.hasAny()) {
+  <ui-card as="section" rootClass="shadow-lg" [rootAttrs]="{ 'aria-label': i18n.t('title') }">
+    <ng-template uiSlot="header">
+      <h2 class="text-lg font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('title') }}</h2>
+    </ng-template>
+    <ul class="flex flex-col gap-4">
+      @if (contactMethods.phone()) {
+        <li class="flex items-center gap-3">
+          <ui-icon
+            [name]="'i-heroicons-phone'"
+            rootClass="size-6 shrink-0 text-primary-600 dark:text-primary-300"
+            [rootAttrs]="{ 'aria-hidden': 'true' }"
+          />
+          <div class="flex min-w-0 flex-col">
+            <a
+              [attr.href]="`tel:${contactMethods.phone()}`"
+              class="font-semibold text-primary-950 hover:underline dark:text-primary-50"
+            >{{ contactMethods.phone() }}</a>
+            @if (contactMethods.todayHours()) {
+              <span class="text-sm text-primary-600 dark:text-primary-300">{{ i18n.t('today', { opens: contactMethods.todayHours()!.opens, closes: contactMethods.todayHours()!.closes }) }}</span>
+            }
+          </div>
+        </li>
+      }
+      @if (contactMethods.email()) {
+        <li class="flex items-center gap-3">
+          <ui-icon
+            [name]="'i-heroicons-envelope'"
+            rootClass="size-6 shrink-0 text-primary-600 dark:text-primary-300"
+            [rootAttrs]="{ 'aria-hidden': 'true' }"
+          />
+          <a
+            [attr.href]="`mailto:${contactMethods.email()}`"
+            class="min-w-0 font-semibold break-all text-primary-950 hover:underline dark:text-primary-50"
+          >{{ contactMethods.email() }}</a>
+        </li>
+      }
+      @for (place of contactMethods.places(); track place.key) {
+        <li class="flex items-center gap-3">
+          <ui-icon
+            [name]="'i-heroicons-map-pin'"
+            rootClass="size-6 shrink-0 text-primary-600 dark:text-primary-300"
+            [rootAttrs]="{ 'aria-hidden': 'true' }"
+          />
+          <div class="flex min-w-0 flex-col">
+            <span class="font-semibold text-primary-950 dark:text-primary-50">{{ place.title }}</span>
+            @if (place.detail) {
+              <span class="text-sm text-primary-600 dark:text-primary-300">{{ place.detail }}</span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  </ui-card>
+}

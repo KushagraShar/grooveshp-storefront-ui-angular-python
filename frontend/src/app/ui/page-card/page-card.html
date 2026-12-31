@@ -1,0 +1,51 @@
+<ng-content select="[uiSlot]" />
+<ng-template #words let-text>{{ text }}</ng-template>
+@let parts = slots();
+<ui-primitive [as]="tags().root" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="outerAttrs()">
+  <div data-slot="container" [class]="styles().container({ class: ui()?.['container'] })">
+    @if (parts['header'] || parts['footer'] || hasLeading() || hasBody()) {
+      <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+        @if (parts['header']; as own) {
+          <div data-slot="header" [class]="styles().header({ class: ui()?.['header'] })"><ng-container [ngTemplateOutlet]="own" /></div>
+        }
+        @if (hasLeading()) {
+          <div data-slot="leading" [class]="styles().leading({ class: ui()?.['leading'] })">
+            @if (parts['leading']; as own) {
+              <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+            } @else if (icon(); as name) {
+              <ui-icon [name]="name" [rootClass]="styles().leadingIcon({ class: ui()?.['leadingIcon'] })" [rootAttrs]="{ 'data-slot': 'leadingIcon' }" />
+            }
+          </div>
+        }
+        @if (hasBody()) {
+          <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })">
+            @if (parts['body']; as own) {
+              <ng-container [ngTemplateOutlet]="own" />
+            } @else {
+              @if (title() || parts['title']) {
+                <ui-primitive [as]="tags().title" [rootClass]="styles().title({ class: ui()?.['title'] })" [rootAttrs]="{ 'data-slot': 'title' }">
+                  <ng-container [ngTemplateOutlet]="parts['title'] ?? words" [ngTemplateOutletContext]="{ $implicit: title() }" />
+                </ui-primitive>
+              }
+              @if (description() || parts['description']) {
+                <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+                  <ng-container [ngTemplateOutlet]="parts['description'] ?? words" [ngTemplateOutletContext]="{ $implicit: description() }" />
+                </div>
+              }
+            }
+          </div>
+        }
+        @if (parts['footer']; as own) {
+          <div data-slot="footer" [class]="styles().footer({ class: ui()?.['footer'] })"><ng-container [ngTemplateOutlet]="own" /></div>
+        }
+      </div>
+    }
+    <ng-content />
+    <ng-container [ngTemplateOutlet]="slots()['default']" />
+  </div>
+  @if (destination(); as to) {
+    <a class="focus:outline-none peer" [uiLinkTo]="to" [target]="target()" [ariaCurrentValue]="null" [uiAttrs]="linkAttrs()"
+      ><span class="absolute inset-0" aria-hidden="true"></span
+    ></a>
+  }
+</ui-primitive>

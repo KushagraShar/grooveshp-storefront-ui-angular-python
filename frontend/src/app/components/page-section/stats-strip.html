@@ -1,0 +1,30 @@
+@if (entries().length) {
+  <app-page-section-band
+    [surface]="surface() ?? 'muted'"
+    padding="sm"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <dl [class]="cx('grid grid-cols-2 gap-6', entries().length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')">
+        <!-- The label is the term and the figure its description, in that
+                     DOM order — a `<dl>` group holds only `dt`/`dd`.
+                     `flex-col-reverse` keeps the figure on top on screen, and
+                     `justify-end` (the TOP, in a reversed column) keeps a row's
+                     figures level when one label wraps to two lines. -->
+        @for (entry of entries(); track entry.label) {
+          <div
+            [uiAttrs]="mark(entry)"
+            class="flex flex-col-reverse justify-end gap-1 lg:border-s lg:border-default lg:ps-6"
+          >
+            <dt [attr.data-builder-text]="mark.text('/label')" class="font-semibold text-muted">{{ entry.label }}</dt>
+            <dd
+              [attr.data-builder-text]="mark.text('/value')"
+              class="font-display text-[2.125rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[3.25rem]/[1.1]"
+            >{{ entry.value }}</dd>
+          </div>
+        }
+      </dl>
+    </ng-template>
+  </app-page-section-band>
+}

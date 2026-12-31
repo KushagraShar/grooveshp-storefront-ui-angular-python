@@ -1,0 +1,19 @@
+@if (vm(); as vm) {
+  @if (products().items.length) {
+    <app-page-section-band
+      #listElementRef
+      [heading]="vm.label()"
+      [subheading]="subheading()"
+      [button]="vm.seeAll()"
+      [surface]="surface()"
+      [colorScheme]="colorScheme()"
+      [texts]="BAND_TEXTS"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    >
+      <ng-template uiSlot="default">
+        <app-products-rail [products]="[...products().items]" [showAddToCart]="showAddToCart()" />
+      </ng-template>
+    </app-page-section-band>
+  }
+}

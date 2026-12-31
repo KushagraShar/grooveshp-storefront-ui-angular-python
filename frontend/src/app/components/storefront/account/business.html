@@ -1,0 +1,122 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-account-page-header [title]="vm.t('title')" [lead]="vm.t('lead')" />
+    @if (vm.error() && !vm.absent()) {
+      <app-account-load-error [message]="vm.t('load_error')" (retry)="vm.refresh()" />
+    }
+    @else {
+      @if (vm.profile()) {
+        <ui-alert
+          [title]="vm.statusTitle()"
+          [description]="vm.statusDescription()"
+          [icon]="STATUS_TINT[vm.profile()!.status].icon"
+          [color]="STATUS_TINT[vm.profile()!.status].color"
+          variant="soft"
+        />
+      }
+      @else {
+        <ui-alert
+          [title]="vm.t('intro.title')"
+          [description]="vm.t('intro.description')"
+          icon="i-lucide-building-2"
+          color="neutral"
+          variant="soft"
+        />
+      }
+      @if (vm.profile()?.status !== 'SUSPENDED') {
+        <ui-form
+          #formRef
+          [schema]="vm.schema"
+          [state]="vm.state"
+          [handleSubmit]="vm.onSubmit"
+          rootClass="grid gap-x-4 gap-y-5 rounded-[1.25rem] bg-default p-5 ring ring-default sm:grid-cols-2 sm:p-6"
+          (errored)="scrollToFirstFormError($event)"
+        >
+          <ui-form-field [label]="vm.t('form.company_name')" [name]="'companyName'" [required]="true">
+            <ui-input autocomplete="organization" rootClass="w-full" [(modelValue)]="vm.state.companyName" />
+          </ui-form-field>
+          <ui-form-field
+            [label]="vm.t('form.activity')"
+            [help]="vm.t('form.activity_help')"
+            [name]="'activity'"
+            [required]="true"
+          >
+            <ui-input rootClass="w-full" [(modelValue)]="vm.state.activity" />
+          </ui-form-field>
+          <ui-form-field
+            [label]="vm.t('form.vat_id')"
+            [help]="vm.vies() ? undefined : vm.t('form.vat_help')"
+            [name]="'vatId'"
+            [required]="true"
+          >
+            @if (vm.vies()) {
+              <ng-template uiSlot="help">
+                <app-translated-text [i18n]="vm.i18n" [keypath]="`vies.${vm.vies()!.status}`">
+                  <ng-template uiSlot="date">
+                    <app-shop-time
+                      [datetime]="vm.vies()!.checkedAt"
+                      [locale]="vm.locale()"
+                      day="numeric"
+                      month="short"
+                      year="numeric"
+                    />
+                  </ng-template>
+                </app-translated-text>
+              </ng-template>
+            }
+            <ui-input
+              [leadingIcon]="vm.vies()?.status === 'VALID' ? 'i-lucide-check' : undefined"
+              rootClass="w-full"
+              [rootAttrs]="{ inputmode: 'numeric', maxlength: '12' }"
+              [(modelValue)]="vm.state.vatId"
+            />
+          </ui-form-field>
+          <ui-form-field [label]="vm.t('form.tax_office')" [name]="'taxOffice'" [required]="true">
+            <ui-input
+              [placeholder]="vm.t('form.tax_office_placeholder')"
+              rootClass="w-full"
+              [(modelValue)]="vm.state.taxOffice"
+            />
+          </ui-form-field>
+          <p class="text-xs font-semibold tracking-[0.06em] text-toned uppercase sm:col-span-2">{{ vm.t('form.billing_address') }}</p>
+          <app-form-street-input
+            [label]="vm.t('form.billing_street')"
+            [name]="'billingStreet'"
+            numberName="billingStreetNumber"
+            rootClass="sm:col-span-2"
+            [(modelValue)]="vm.state.billingStreet"
+            [(streetNumber)]="vm.state.billingStreetNumber"
+          />
+          <ui-form-field [label]="vm.t('form.billing_city')" [name]="'billingCity'">
+            <ui-input autocomplete="address-level2" rootClass="w-full" [(modelValue)]="vm.state.billingCity" />
+          </ui-form-field>
+          <ui-form-field [label]="vm.t('form.billing_zipcode')" [name]="'billingZipcode'">
+            <ui-input
+              autocomplete="postal-code"
+              rootClass="w-full"
+              [rootAttrs]="{ inputmode: 'numeric' }"
+              [(modelValue)]="vm.state.billingZipcode"
+            />
+          </ui-form-field>
+          <div class="flex flex-wrap items-center gap-2 sm:col-span-2">
+            <ui-button
+              [label]="vm.profile() ? vm.t('form.update') : vm.t('form.submit')"
+              [loading]="vm.isSubmitting()"
+              type="submit"
+              color="neutral"
+            />
+            @if (vm.profile()) {
+              <ui-button
+                [label]="vm.t('form.cancel')"
+                [disabled]="vm.isSubmitting()"
+                color="neutral"
+                variant="ghost"
+                (click)="vm.fillFromProfile()"
+              />
+            }
+          </div>
+        </ui-form>
+      }
+    }
+  </div>
+}

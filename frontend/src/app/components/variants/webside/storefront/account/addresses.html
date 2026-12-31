@@ -1,0 +1,75 @@
+@if (state(); as vm) {
+  <app-webside-account-area-page-wrapper
+    [rootClass]="cx('flex flex-col gap-6 md:mt-1 md:gap-8 md:p-0!', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-4">
+        <app-webside-page-title [text]="vm.t('title')" rootClass="md:mt-0" />
+        @if (vm.addresses()?.count) {
+          <ui-button
+            color="neutral"
+            size="lg"
+            icon="i-heroicons-plus"
+            [label]="vm.t('button')"
+            [to]="vm.localePath('account-addresses-new')"
+            rootClass="hidden md:flex"
+          />
+        }
+      </div>
+      <ui-button
+        color="neutral"
+        size="lg"
+        icon="i-heroicons-plus"
+        [label]="vm.t('button')"
+        [to]="vm.localePath('account-addresses-new')"
+        [block]="true"
+        rootClass="md:hidden"
+      />
+    </div>
+    @if (vm.addresses()?.count) {
+      <ui-card>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          @if (vm.pagination()) {
+            <app-webside-account-area-pagination-page-number
+              [count]="vm.pagination()!.count"
+              [page]="vm.pagination()!.page"
+              [pageSize]="vm.pagination()!.pageSize"
+            />
+          }
+          <app-webside-ordering
+            [ordering]="String(vm.ordering())"
+            [orderingOptions]="vm.orderingOptions().orderingOptionsArray()"
+          />
+        </div>
+      </ui-card>
+    }
+    @if (vm.status() !== 'pending' && vm.addresses()?.count) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-webside-address-list
+          [addresses]="vm.addresses()?.results ?? null"
+          [addressesCount]="vm.addresses()?.count"
+          (addressDelete)="vm.onAddressDelete()"
+        />
+      }
+    }
+    @else if (vm.status() === 'pending') {
+      <div class="grid w-full gap-6">
+        <ui-skeleton rootClass="h-20 w-full rounded-lg" />
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          @for (i of countTo((vm.addresses()?.results?.length || 4)); track i) {
+            <ui-skeleton rootClass="h-[280px] w-full rounded-xl" />
+          }
+        </div>
+      </div>
+    }
+    @else if (vm.error()) {
+      <ui-card rootClass="p-6">
+        <app-webside-error [error]="vm.error()!" />
+      </ui-card>
+    }
+    @else if (!vm.addresses()?.count) {
+      <app-webside-address-add-new />
+    }
+  </app-webside-account-area-page-wrapper>
+}

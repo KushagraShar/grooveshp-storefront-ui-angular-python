@@ -1,0 +1,23 @@
+@if (device.isMobileOrTablet()) {
+  <ui-skeleton
+    rootClass="w-full rounded-lg"
+    [rootAttrs]="{
+      style: styleText(
+        { aspectRatio: ratio(WEBSIDE_PHONE_CARD_PICTURE), maxWidth: `${WEBSIDE_PHONE_CARD_PICTURE.width}px` }
+      )
+    }"
+  />
+}
+@else {
+  <!-- One block, so one `role="alert"` for a screen reader: the card's rows
+       are only the room it takes. -->
+  <ui-skeleton rootClass="container grid w-full gap-6 rounded-lg p-0!">
+    <div [style]="{ aspectRatio: ratio(WEBSIDE_DESKTOP_CARD_PICTURE) }"></div>
+    <div class="grid gap-2 p-4">
+      <div class="h-20"></div>
+      <!-- The row of buttons, as tall as the card keeps it whether its post
+           has counts or not. -->
+      <div class="box-content min-h-13 pt-5"></div>
+    </div>
+  </ui-skeleton>
+}

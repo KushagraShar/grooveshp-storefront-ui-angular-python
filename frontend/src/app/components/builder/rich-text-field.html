@@ -1,0 +1,61 @@
+@if (vm(); as vm) {
+  <ui-editor
+    #editorRefRef
+    [modelValue]="vm.html()"
+    contentType="html"
+    [starterKit]="vm.STARTER_KIT"
+    [extensions]="vm.EXTENSIONS"
+    [handlers]="vm.TABLE_HANDLERS"
+    [image]="false"
+    [mention]="false"
+    [editable]="!disabled()"
+    [placeholder]="{ placeholder: vm.t('placeholder'), mode: 'firstLine' }"
+    [editorProps]="{ attributes: { 'aria-label': label(), 'aria-multiline': 'true', 'role': 'textbox' } }"
+    [ui]="EDITOR_UI"
+    rootClass="w-full"
+    (modelValueChange)="vm.update($event)"
+  >
+    <ng-template uiSlot="default" let-editor="editor">
+      @if (!disabled()) {
+        <ui-editor-toolbar [editor]="editor" [items]="vm.items()" rootClass="flex-wrap border-b border-default p-1">
+          <ng-template uiSlot="link">
+            <ui-popover [open]="vm.linkOpen()" (openChange)="vm.openLink($event)">
+              <ng-template uiSlot="content">
+                <form class="flex w-72 flex-col gap-2 p-2" (submit)="$event.preventDefault(); vm.applyLink()">
+                  <ui-form-field [label]="vm.t('linkHref')" [error]="vm.linkError() ? vm.t('linkInvalid') : undefined">
+                    <ui-input
+                      placeholder="https://"
+                      [autofocus]="true"
+                      rootClass="w-full"
+                      [(modelValue)]="vm.linkHref"
+                    />
+                  </ui-form-field>
+                  <div class="flex justify-end gap-1">
+                    @if (editor.isActive('link')) {
+                      <ui-button
+                        color="neutral"
+                        variant="ghost"
+                        size="sm"
+                        icon="i-lucide-unlink"
+                        [label]="vm.t('linkRemove')"
+                        (click)="vm.removeLink()"
+                      />
+                    }
+                    <ui-button type="submit" size="sm" [label]="vm.t('linkApply')" />
+                  </div>
+                </form>
+              </ng-template>
+              <ui-button
+                icon="i-lucide-link"
+                color="neutral"
+                [variant]="editor.isActive('link') ? 'soft' : 'ghost'"
+                size="sm"
+                [rootAttrs]="{ 'aria-label': vm.t('link') }"
+              />
+            </ui-popover>
+          </ng-template>
+        </ui-editor-toolbar>
+      }
+    </ng-template>
+  </ui-editor>
+}

@@ -1,0 +1,77 @@
+{
+  "document": {
+    "sections": {
+      "mobile_menu": {
+        "type": "mobile_menu@1",
+        "settings": {},
+        "blocks": {
+          "mobile_menu-home": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Αρχική",
+              "icon": "i-lucide-house",
+              "to": {
+                "route": "/"
+              }
+            }
+          },
+          "mobile_menu-products": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Προϊόντα",
+              "icon": "i-lucide-layout-grid",
+              "to": {
+                "route": "/products"
+              }
+            }
+          },
+          "mobile_menu-offers": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Προσφορές",
+              "icon": "i-lucide-tag",
+              "to": {
+                "route": "/offers"
+              }
+            }
+          },
+          "mobile_menu-blog": {
+            "type": "nav_link@3",
+            "settings": {
+              "label": "Blog",
+              "icon": "i-lucide-newspaper",
+              "to": {
+                "route": "/blog"
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "mobile_menu-home",
+          "mobile_menu-products",
+          "mobile_menu-offers",
+          "mobile_menu-blog"
+        ]
+      }
+    },
+    "order": [
+      "mobile_menu"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "mobile_menu-home": {
+        "/label": "Home"
+      },
+      "mobile_menu-products": {
+        "/label": "Products"
+      },
+      "mobile_menu-offers": {
+        "/label": "Offers"
+      },
+      "mobile_menu-blog": {
+        "/label": "Blog"
+      }
+    }
+  }
+}

@@ -1,0 +1,315 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="loyalty-program"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [contained]="true"
+    [rootClass]="cx('mt-2 mb-6 md:mt-4 md:mb-12', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <!-- As wide as the text under it: `max-w-6xl` without its padding. -->
+      <app-page-trail rootClass="mx-auto max-w-272">
+        <ng-template uiSlot="default">
+          <ui-breadcrumb
+            [items]="vm.items()"
+            [ui]="{ item: 'text-primary-950 dark:text-primary-50', root: 'text-xs md:text-base' }"
+            rootClass="relative mb-5 min-w-0"
+          />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default" let-heading="heading" let-above="above" let-below="below">
+      <!-- Room between it and a section of the store above or below it. -->
+      <ui-container [rootClass]="cx('flex max-w-6xl flex-col', above && 'pt-4 md:pt-8', below && 'pb-4 md:pb-8')">
+        @if (heading) {
+          <app-webside-page-title [level]="heading" [text]="vm.t('title')" rootClass="mb-8 text-center" />
+        }
+        <!-- NOT `.article`. That class is the prose typography for CMS
+             HTML, and one of its rules paints every anchor as an underlined
+             link — which captured every UI control this page renders as an
+             anchor. The "Αγοράστε Τώρα" CTA came out as link-coloured text
+             on a green solid button, well under AA. This page writes its own
+             headings and cards, so it only needs the spacing. -->
+        <div class="space-y-8 md:space-y-12 xl:space-y-16">
+          <!-- Introduction -->
+          <section class="space-y-4">
+            <div class="flex items-center justify-center">
+              <div class="relative flex size-24 items-center justify-center">
+                <svg viewBox="0 0 100 100" class="absolute inset-0 size-full">
+                  <polygon
+                    points="50 1 95 25 95 75 50 99 5 75 5 25"
+                    class="fill-warning-100 stroke-warning-500 dark:fill-warning-900 dark:stroke-warning-400"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  ></polygon>
+                </svg>
+                <div class="relative z-10 flex flex-col items-center">
+                  <ui-icon
+                    [name]="'i-heroicons-star-solid'"
+                    rootClass="size-12 text-warning-600 dark:text-warning-400"
+                  />
+                </div>
+              </div>
+            </div>
+            <p class="text-center text-lg font-medium text-primary-900 dark:text-primary-100">{{ vm.t('intro.subtitle') }}</p>
+            <p class="text-primary-950 dark:text-primary-50">{{ vm.t('intro.description') }}</p>
+          </section>
+          <!-- How It Works -->
+          <section class="space-y-6">
+            <h2 class="text-2xl font-bold text-primary-900 dark:text-primary-100">{{ vm.t('how_it_works.title') }}</h2>
+            <div class="grid gap-6 md:grid-cols-3">
+              <!-- Step 1: Earn Points -->
+              <ui-card>
+                <ng-template uiSlot="header">
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="flex size-12 items-center justify-center rounded-full bg-success-100 dark:bg-success-900"
+                    >
+                      <ui-icon
+                        [name]="'i-heroicons-shopping-cart'"
+                        rootClass="size-6 text-success-600 dark:text-success-400"
+                      />
+                    </div>
+                    <h3 class="text-lg font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('how_it_works.step1.title') }}</h3>
+                  </div>
+                </ng-template>
+                <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('how_it_works.step1.description') }}</p>
+              </ui-card>
+              <!-- Step 2: Accumulate Points -->
+              <ui-card>
+                <ng-template uiSlot="header">
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="flex size-12 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900"
+                    >
+                      <ui-icon
+                        [name]="'i-heroicons-chart-bar'"
+                        rootClass="size-6 text-primary-600 dark:text-primary-400"
+                      />
+                    </div>
+                    <h3 class="text-lg font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('how_it_works.step2.title') }}</h3>
+                  </div>
+                </ng-template>
+                <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('how_it_works.step2.description') }}</p>
+              </ui-card>
+              <!-- Step 3: Redeem Points -->
+              <ui-card>
+                <ng-template uiSlot="header">
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="flex size-12 items-center justify-center rounded-full bg-warning-100 dark:bg-warning-900"
+                    >
+                      <ui-icon [name]="'i-heroicons-gift'" rootClass="size-6 text-warning-600 dark:text-warning-400" />
+                    </div>
+                    <h3 class="text-lg font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('how_it_works.step3.title') }}</h3>
+                  </div>
+                </ng-template>
+                <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('how_it_works.step3.description') }}</p>
+              </ui-card>
+            </div>
+          </section>
+          <!-- Earning Points -->
+          <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-primary-900 dark:text-primary-100">{{ vm.t('earning.title') }}</h2>
+            <ui-card>
+              @if (vm.loading()) {
+                <div class="space-y-4">
+                  <ui-skeleton rootClass="h-20 w-full" />
+                  <ui-skeleton rootClass="h-20 w-full" />
+                </div>
+              }
+              @else if (vm.earningRate()) {
+                <div class="space-y-4">
+                  <div class="flex items-start gap-4">
+                    <div
+                      class="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-100 dark:bg-success-900"
+                    >
+                      <ui-icon
+                        [name]="'i-heroicons-currency-euro'"
+                        rootClass="size-5 text-success-600 dark:text-success-400"
+                      />
+                    </div>
+                    <div class="flex-1">
+                      <h3 class="mb-2 font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('earning.purchases.title') }}</h3>
+                      <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('earning.purchases.description', { euros: vm.earningRate()!.euros, points: vm.earningRate()!.points }, vm.earningRate()!.points) }}</p>
+                    </div>
+                  </div>
+                  <ui-separator />
+                  <div class="flex items-start gap-4">
+                    <div
+                      class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900"
+                    >
+                      <ui-icon
+                        [name]="'i-heroicons-calendar'"
+                        rootClass="size-5 text-primary-600 dark:text-primary-400"
+                      />
+                    </div>
+                    <div class="flex-1">
+                      <h3 class="mb-2 font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('earning.special_events.title') }}</h3>
+                      <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('earning.special_events.description') }}</p>
+                    </div>
+                  </div>
+                  <!-- New Customer Bonus (conditional) -->
+                  @if (vm.showNewCustomerBonus()) {
+                    <ui-separator />
+                    <div class="flex items-start gap-4">
+                      <div
+                        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-warning-100 dark:bg-warning-900"
+                      >
+                        <ui-icon
+                          [name]="'i-heroicons-gift'"
+                          rootClass="size-5 text-warning-600 dark:text-warning-400"
+                        />
+                      </div>
+                      <div class="flex-1">
+                        <h3 class="mb-2 font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('earning.new_customer_bonus.title') }}</h3>
+                        <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('earning.new_customer_bonus.description', { points: vm.newCustomerBonusPoints() }) }}</p>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </ui-card>
+          </section>
+          <!-- Redeeming Points -->
+          <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-primary-900 dark:text-primary-100">{{ vm.t('redeeming.title') }}</h2>
+            <p class="text-primary-950 dark:text-primary-50">{{ vm.t('redeeming.description') }}</p>
+            @if (vm.loading() || vm.redemptionRate()) {
+              <ui-card variant="soft" [rootAttrs]="{ color: 'primary' }">
+                @if (vm.loading()) {
+                  <div class="flex items-center gap-4">
+                    <ui-skeleton rootClass="size-8 shrink-0" />
+                    <div class="flex-1 space-y-2">
+                      <ui-skeleton rootClass="h-5 w-32" />
+                      <ui-skeleton rootClass="h-4 w-48" />
+                    </div>
+                  </div>
+                }
+                @else if (vm.redemptionRate() && vm.redemptionExample()) {
+                  <div class="flex items-center gap-4">
+                    <ui-icon
+                      [name]="'i-heroicons-information-circle'"
+                      rootClass="size-8 text-info-600 dark:text-info-400"
+                    />
+                    <div>
+                      <p class="font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('redeeming.conversion.title') }}</p>
+                      <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('redeeming.conversion.description', { points: vm.redemptionRate()!.points, euros: vm.redemptionRate()!.euros, examplePoints: vm.redemptionExample()!.examplePoints, exampleEuros: vm.redemptionExample()!.exampleEuros }) }}</p>
+                    </div>
+                  </div>
+                }
+              </ui-card>
+            }
+            <div class="grid gap-4 md:grid-cols-2">
+              <ui-card>
+                <div class="flex items-start gap-3">
+                  <ui-icon
+                    [name]="'i-heroicons-check-circle'"
+                    rootClass="size-6 shrink-0 text-success-600 dark:text-success-400"
+                  />
+                  <div>
+                    <h3 class="mb-1 font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('redeeming.when.title') }}</h3>
+                    <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('redeeming.when.description') }}</p>
+                  </div>
+                </div>
+              </ui-card>
+              <ui-card>
+                <div class="flex items-start gap-3">
+                  <ui-icon
+                    [name]="'i-heroicons-arrow-path'"
+                    rootClass="size-6 shrink-0 text-primary-600 dark:text-primary-400"
+                  />
+                  <div>
+                    <h3 class="mb-1 font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('redeeming.flexibility.title') }}</h3>
+                    <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('redeeming.flexibility.description') }}</p>
+                  </div>
+                </div>
+              </ui-card>
+            </div>
+          </section>
+          <!-- Benefits -->
+          <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-primary-900 dark:text-primary-100">{{ vm.t('benefits.title') }}</h2>
+            @if (vm.loading()) {
+              <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                @for (i of countTo(3); track i) {
+                  <ui-skeleton rootClass="h-48 w-full" />
+                }
+              </div>
+            }
+            @else {
+              <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <ui-card variant="soft">
+                  <div class="flex flex-col items-center gap-3 text-center">
+                    <div
+                      class="flex size-16 items-center justify-center rounded-full bg-success-100 dark:bg-success-900"
+                    >
+                      <ui-icon
+                        [name]="'i-heroicons-banknotes'"
+                        rootClass="size-8 text-success-600 dark:text-success-400"
+                      />
+                    </div>
+                    <h3 class="font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('benefits.save_money.title') }}</h3>
+                    <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('benefits.save_money.description') }}</p>
+                  </div>
+                </ui-card>
+                <ui-card variant="soft">
+                  <div class="flex flex-col items-center gap-3 text-center">
+                    <div class="flex size-16 items-center justify-center rounded-full bg-info-100 dark:bg-info-900">
+                      <ui-icon [name]="'i-heroicons-sparkles'" rootClass="size-8 text-info-600 dark:text-info-400" />
+                    </div>
+                    <h3 class="font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('benefits.exclusive_offers.title') }}</h3>
+                    <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.t('benefits.exclusive_offers.description') }}</p>
+                  </div>
+                </ui-card>
+                <ui-card variant="soft">
+                  <div class="flex flex-col items-center gap-3 text-center">
+                    <div
+                      class="flex size-16 items-center justify-center rounded-full bg-warning-100 dark:bg-warning-900"
+                    >
+                      <ui-icon [name]="'i-heroicons-heart'" rootClass="size-8 text-warning-600 dark:text-warning-400" />
+                    </div>
+                    <h3 class="font-semibold text-primary-900 dark:text-primary-100">{{ vm.t('benefits.reward_loyalty.title') }}</h3>
+                    <p class="text-sm text-primary-700 dark:text-primary-300">{{ vm.showTierBenefits() ? vm.t('benefits.reward_loyalty.description_with_tiers') : vm.t('benefits.reward_loyalty.description') }}</p>
+                  </div>
+                </ui-card>
+              </div>
+            }
+          </section>
+          <!-- FAQ -->
+          <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-primary-900 dark:text-primary-100">{{ vm.t('faq.title') }}</h2>
+            @if (vm.loading()) {
+              <div class="space-y-2">
+                @for (i of countTo(5); track i) {
+                  <ui-skeleton rootClass="h-16 w-full" />
+                }
+              </div>
+            }
+            @else {
+              <ui-accordion [items]="vm.faqItems()" />
+            }
+          </section>
+          <!-- CTA -->
+          <section class="space-y-4">
+            <ui-card variant="soft" rootClass="text-center" [rootAttrs]="{ color: 'primary' }">
+              <div class="space-y-4">
+                <ui-icon
+                  [name]="'i-heroicons-rocket-launch'"
+                  rootClass="mx-auto size-16 text-warning-600 dark:text-warning-400"
+                />
+                <h2 class="text-2xl font-bold text-primary-900 dark:text-primary-100">{{ vm.t('cta.title') }}</h2>
+                <p class="text-primary-700 dark:text-primary-300">{{ vm.t('cta.description') }}</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                  <ui-button size="lg" color="success" [to]="vm.localePath('products')">{{ vm.t('cta.shop_now') }}</ui-button>
+                  <ui-button size="lg" variant="outline" color="neutral" [to]="vm.localePath('account-loyalty')">{{ vm.t('cta.view_points') }}</ui-button>
+                </div>
+              </div>
+            </ui-card>
+          </section>
+        </div>
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

@@ -1,0 +1,44 @@
+@if (mounted()) {
+  @if (accounts().length) {
+    <section
+      [attr.aria-label]="i18n.t('title')"
+      class="flex flex-col gap-3 rounded-[1.125rem] border border-(--ui-volt-edge) bg-(--ui-volt-soft) p-4.5"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <ui-badge [label]="i18n.t('title')" color="neutral" variant="solid" />
+        <span class="text-[0.8125rem] font-semibold text-highlighted">{{ i18n.t('lead') }}</span>
+      </div>
+      @for (account of accounts(); track account.key) {
+        <div class="flex items-center gap-3 rounded-[0.875rem] border border-default bg-default py-2.5 ps-3.5 pe-2.5">
+          <div class="flex min-w-0 flex-1 flex-col">
+            <span class="flex flex-wrap items-baseline gap-x-1.5">
+              <strong class="text-sm text-highlighted">{{ i18n.t(`account.${account.key}.name`) }}</strong>
+              <span class="text-xs text-muted">{{ i18n.t(`account.${account.key}.purpose`) }}</span>
+            </span>
+            <span class="truncate font-mono text-xs text-toned">{{ account.email }}</span>
+            <span class="flex items-center gap-1 font-mono text-xs text-muted">
+              <span aria-hidden="true">••••••••••</span>
+              <span class="sr-only">{{ i18n.t('password_hidden') }}</span>
+              <ui-button
+                [icon]="copy.copied() && copiedKey() === account.key ? 'i-lucide-check' : 'i-lucide-copy'"
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                [square]="true"
+                [rootAttrs]="{ 'aria-label': i18n.t(`account.${account.key}.copy`) }"
+                (click)="copyPassword(account)"
+              />
+            </span>
+          </div>
+          <ui-button
+            [label]="i18n.t('sign_in')"
+            size="sm"
+            [loading]="loading()"
+            [rootAttrs]="{ 'aria-label': i18n.t(`account.${account.key}.sign_in`) }"
+            (click)="login.emit({ email: account.email, password: account.password })"
+          />
+        </div>
+      }
+    </section>
+  }
+}

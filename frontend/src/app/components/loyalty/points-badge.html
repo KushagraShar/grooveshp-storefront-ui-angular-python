@@ -1,0 +1,10 @@
+@if (vm(); as vm) {
+  @if (vm.points() > 0) {
+    <ui-badge
+      icon="i-lucide-sparkles"
+      color="secondary"
+      variant="soft"
+      [label]="vm.t('earn_points', { points: vm.points() })"
+    />
+  }
+}

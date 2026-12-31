@@ -1,0 +1,26 @@
+export const MESSAGES = {
+  el: {
+    image: 'Εικόνα #{id}',
+    choose: 'Επιλογή εικόνας',
+    chooseOf: 'Επιλογή εικόνας: {name}',
+    change: 'Αλλαγή εικόνας',
+    changeOf: 'Αλλαγή εικόνας: {name}',
+    clear: 'Αφαίρεση',
+    clearOf: 'Αφαίρεση εικόνας: {name}',
+    unavailable: 'Δεν είναι πια διαθέσιμη· η ενότητα εμφανίζεται χωρίς εικόνα.',
+    unreadable: 'Η εικόνα δεν μπόρεσε να διαβαστεί.',
+    retry: 'Δοκιμάστε ξανά',
+  },
+  en: {
+    image: 'Image #{id}',
+    choose: 'Choose an image',
+    chooseOf: 'Choose an image: {name}',
+    change: 'Change image',
+    changeOf: 'Change image: {name}',
+    clear: 'Remove',
+    clearOf: 'Remove the image: {name}',
+    unavailable: 'No longer available; the section shows without an image.',
+    unreadable: 'The image could not be read.',
+    retry: 'Try again',
+  },
+};

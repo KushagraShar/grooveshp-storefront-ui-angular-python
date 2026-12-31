@@ -1,0 +1,38 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content><ng-content /></ng-template>
+<ui-primitive [as]="tags().root" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="{ 'data-slot': 'root', ...rootAttrs() }">
+  @if (slots()['header'] || title() || slots()['title'] || description() || slots()['description']) {
+    <div data-slot="header" [class]="styles().header({ class: ui()?.['header'] })">
+      @if (slots()['header']; as header) {
+        <ng-container [ngTemplateOutlet]="header" />
+      } @else {
+        @if (title() || slots()['title']) {
+          <ui-primitive [as]="tags().title" [rootClass]="styles().title({ class: ui()?.['title'] })" [rootAttrs]="{ 'data-slot': 'title' }">
+            @if (slots()['title']; as own) {
+              <ng-container [ngTemplateOutlet]="own" />
+            } @else {
+              {{ title() }}
+            }
+          </ui-primitive>
+        }
+        @if (description() || slots()['description']) {
+          <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+            @if (slots()['description']; as own) {
+              <ng-container [ngTemplateOutlet]="own" />
+            } @else {
+              {{ description() }}
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+
+  @if (defaultSlot(); as body) {
+    <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })"><ng-container [ngTemplateOutlet]="body" /></div>
+  }
+
+  @if (slots()['footer']; as footer) {
+    <div data-slot="footer" [class]="styles().footer({ class: ui()?.['footer'] })"><ng-container [ngTemplateOutlet]="footer" /></div>
+  }
+</ui-primitive>

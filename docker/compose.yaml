@@ -1,0 +1,44 @@
+# The storefront with its cache: `docker compose -f docker/compose.yaml up --build`.
+# Django and the other services are configured in `backend/.env` (see `backend/.env.example`).
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: backend
+    env_file:
+      - ../backend/.env
+    environment:
+      SSR_ORIGIN: http://frontend:4000
+      CACHE_BASE: redis
+      REDIS_HOST: redis
+    ports:
+      - "3000:3000"
+    depends_on:
+      - frontend
+      - redis
+    networks:
+      - storefront
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: frontend
+    env_file:
+      # For SSR_SECRET, which must be the same on both sides.
+      - ../backend/.env
+    environment:
+      # Where the pages' own `/api` calls go.
+      API_GATEWAY_ORIGIN: http://backend:3000
+    networks:
+      - storefront
+
+  redis:
+    image: redis:8-alpine
+    networks:
+      - storefront
+
+networks:
+  storefront:
+    driver: bridge

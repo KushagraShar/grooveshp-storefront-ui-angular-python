@@ -1,0 +1,38 @@
+<ng-content select="[uiSlot]" />
+<ng-template #words let-text>{{ text }}</ng-template>
+@let parts = slots();
+<ui-primitive [as]="tags().root" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="outerAttrs()">
+  @if (destination(); as to) {
+    <a class="focus:outline-none absolute inset-0" [uiLinkTo]="to" [target]="target()" [ariaCurrentValue]="null" [uiAttrs]="linkAttrs()"></a>
+  }
+  @if (parts['header']; as own) {
+    <div data-slot="header" [class]="styles().header({ class: ui()?.['header'] })">
+      <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+    </div>
+  }
+  <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })">
+    @if (shownDate() || parts['date'] || parts['badge']) {
+      <div data-slot="meta" [class]="styles().meta({ class: ui()?.['meta'] })">
+        <ng-container [ngTemplateOutlet]="parts['badge'] ?? null" />
+        @if (shownDate() || parts['date']) {
+          <time data-slot="date" [attr.datetime]="datetime()" [class]="styles().date({ class: ui()?.['date'] })"
+            ><ng-container [ngTemplateOutlet]="parts['date'] ?? words" [ngTemplateOutletContext]="{ $implicit: shownDate() }"
+          /></time>
+        }
+      </div>
+    }
+    @if (title() || parts['title']) {
+      <ui-primitive [as]="tags().title" [rootClass]="styles().title({ class: ui()?.['title'] })" [rootAttrs]="{ 'data-slot': 'title' }">
+        <ng-container [ngTemplateOutlet]="parts['title'] ?? words" [ngTemplateOutletContext]="{ $implicit: title() }" />
+      </ui-primitive>
+    }
+    @if (description() || parts['description']) {
+      <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+        <ng-container [ngTemplateOutlet]="parts['description'] ?? words" [ngTemplateOutletContext]="{ $implicit: description() }" />
+      </div>
+    }
+  </div>
+  @if (parts['footer']; as own) {
+    <div data-slot="footer" [class]="styles().footer({ class: ui()?.['footer'] })"><ng-container [ngTemplateOutlet]="own" /></div>
+  }
+</ui-primitive>

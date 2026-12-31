@@ -1,0 +1,58 @@
+@if (state(); as vm) {
+  <app-account2-fa-authenticate-flow [authenticatorType]="authenticatorType()">
+    <ng-content />
+    <ui-form
+      [schema]="vm.schema()"
+      [state]="{ code: vm.codeString() }"
+      [handleSubmit]="vm.onSubmit"
+      rootClass="flex flex-col gap-6"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <ui-form-field
+        [name]="'code'"
+        [label]="vm.isRecovery() ? vm.t('recovery_label') : vm.t('code_label')"
+        [ui]="vm.isRecovery() ? undefined : HIDDEN_LABEL_FIELD_UI"
+      >
+        @if (vm.isRecovery()) {
+          <ui-input
+            #codeInputRef
+            icon="i-lucide-life-buoy"
+            autocomplete="one-time-code"
+            rootClass="w-full"
+            [rootAttrs]="{ inputmode: 'numeric' }"
+            [(modelValue)]="vm.recoveryCode"
+          />
+        }
+        @else {
+          <ui-pin-input
+            #codeInputRef
+            [length]="vm.codeLength()"
+            type="text"
+            [otp]="true"
+            size="xl"
+            [rootAttrs]="{ 'aria-label': vm.t('code_label') }"
+            [(modelValue)]="vm.code"
+          />
+        }
+      </ui-form-field>
+      @if (vm.showError()) {
+        <ui-alert
+          color="error"
+          variant="soft"
+          icon="i-lucide-circle-alert"
+          [title]="vm.t('error.title')"
+          [description]="vm.t('error.invalid_code')"
+          [close]="true"
+          (openChange)="vm.showError.set(false)"
+        />
+      }
+      <ui-button
+        [label]="vm.t('entry')"
+        [disabled]="vm.codeString().length !== vm.codeLength()"
+        size="lg"
+        [block]="true"
+        type="submit"
+      />
+    </ui-form>
+  </app-account2-fa-authenticate-flow>
+}

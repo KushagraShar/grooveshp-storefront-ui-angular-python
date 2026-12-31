@@ -1,0 +1,58 @@
+{
+  "categories": [
+    {"id": 1, "parent": null, "slug": "guides", "el": "Οδηγοί", "en": "Guides", "aboutEl": "Πρακτικές οδηγίες βήμα προς βήμα.", "aboutEn": "Practical instructions, step by step.", "icon": "i-heroicons-book-open"},
+    {"id": 2, "parent": null, "slug": "news", "el": "Νέα", "en": "News", "aboutEl": "Τι καινούριο υπάρχει στο κατάστημα.", "aboutEn": "What is new in the store.", "icon": "i-heroicons-newspaper"},
+    {"id": 3, "parent": null, "slug": "ideas", "el": "Ιδέες για το σπίτι", "en": "Ideas for the home", "aboutEl": "Μικρές αλλαγές που φαίνονται.", "aboutEn": "Small changes that show.", "icon": "i-heroicons-home"},
+    {"id": 4, "parent": 1, "slug": "charging-guides", "el": "Οδηγοί φόρτισης", "en": "Charging guides", "aboutEl": "Όλα για τα watt και τις μπαταρίες.", "aboutEn": "All about watts and batteries.", "icon": "i-heroicons-bolt"}
+  ],
+  "tags": [
+    {"id": 1, "el": "φόρτιση", "en": "charging"},
+    {"id": 2, "el": "ήχος", "en": "sound"},
+    {"id": 3, "el": "φωτισμός", "en": "lighting"},
+    {"id": 4, "el": "ταξίδι", "en": "travel"},
+    {"id": 5, "el": "ασφάλεια", "en": "safety"},
+    {"id": 6, "el": "συντήρηση", "en": "care"}
+  ],
+  "authors": [
+    {"id": 1, "user": 8, "el": "Γράφει για συσκευές και τις δοκιμάζει πρώτα στο σπίτι της.", "en": "Writes about devices and tries them at home first.", "website": "https://example.com/elena"},
+    {"id": 2, "user": 9, "el": "Μηχανικός ήχου που του αρέσουν οι απλές εξηγήσεις.", "en": "A sound engineer who likes simple explanations.", "website": null}
+  ],
+  "posts": [
+    {"id": 1, "slug": "how-many-watts", "category": 4, "author": 1, "tags": [1, 5], "level": 1, "featured": true, "views": 1240, "likes": 64, "age": 3, "reading": 6,
+     "el": {"title": "Πόσα watt χρειάζεται το κινητό σου;", "subtitle": "Τι σημαίνουν οι αριθμοί στον φορτιστή και ποιος σου ταιριάζει.", "body": "<h2>Τα watt με απλά λόγια</h2><p>Τα watt είναι η ισχύς: πόση ενέργεια δίνει ο φορτιστής κάθε στιγμή. Ένα κινητό παίρνει <strong>όσα αντέχει</strong>, ακόμα κι αν ο φορτιστής δίνει περισσότερα.</p><ul><li>5 έως 10 W: ήπια φόρτιση για τη νύχτα</li><li>15 έως 30 W: τα περισσότερα κινητά</li><li>60 W και πάνω: φορητοί υπολογιστές</li></ul><h2>Ασύρματα ή με καλώδιο;</h2><p>Η ασύρματη φόρτιση είναι πιο αργή αλλά πιο εύκολη. Δες τους <a href=\"/products/category/5/wireless-chargers\">ασύρματους φορτιστές</a> μας.</p><blockquote><p>Ο καλύτερος φορτιστής είναι αυτός που έχεις μαζί σου.</p></blockquote><h2>Συχνές ερωτήσεις</h2><details class=\"mce-accordion\"><summary>Χαλάει η μπαταρία με γρήγορο φορτιστή;</summary><p>Όχι: το κινητό ρυθμίζει μόνο του πόσο παίρνει.</p></details><details class=\"mce-accordion\"><summary>Μπορώ να φορτίζω όλη νύχτα;</summary><p>Ναι, οι σύγχρονες συσκευές σταματούν όταν γεμίσουν.</p></details>"},
+     "en": {"title": "How many watts does your phone need?", "subtitle": "What the numbers on a charger mean and which one suits you.", "body": "<h2>Watts in plain words</h2><p>Watts are power: how much energy the charger gives at a moment. A phone takes <strong>as much as it can</strong>, even if the charger offers more.</p><ul><li>5 to 10 W: gentle overnight charging</li><li>15 to 30 W: most phones</li><li>60 W and above: laptops</li></ul><h2>Wireless or cable?</h2><p>Wireless charging is slower but easier. See our <a href=\"/products/category/5/wireless-chargers\">wireless chargers</a>.</p><blockquote><p>The best charger is the one you have with you.</p></blockquote><h2>Common questions</h2><details class=\"mce-accordion\"><summary>Does a fast charger harm the battery?</summary><p>No: the phone decides how much it takes.</p></details><details class=\"mce-accordion\"><summary>Can I charge all night?</summary><p>Yes, modern devices stop when they are full.</p></details>"},
+     "quiz": [
+       {"correct": 2, "el": ["Τι μετρούν τα watt;", "Τη διάρκεια", "Την ισχύ", "Το βάρος", "", "Τα watt είναι η ισχύς που δίνει ο φορτιστής."], "en": ["What do watts measure?", "Duration", "Power", "Weight", "", "Watts are the power the charger gives."]},
+       {"correct": 1, "el": ["Ποια φόρτιση είναι πιο εύκολη;", "Η ασύρματη", "Με καλώδιο", "Καμία", "", "Ακουμπάς τη συσκευή και φορτίζει."], "en": ["Which charging is easier?", "Wireless", "By cable", "Neither", "", "You put the device down and it charges."]}
+     ]},
+    {"id": 2, "slug": "battery-care", "category": 4, "author": 1, "tags": [1, 6], "level": 2, "featured": false, "views": 840, "likes": 41, "age": 12, "reading": 4, "series": 1,
+     "el": {"title": "Πώς να κρατήσεις την μπαταρία σου υγιή", "subtitle": "Τρεις συνήθειες που της δίνουν χρόνια.", "body": "<h2>Κράτα την ανάμεσα στο 20% και το 80%</h2><p>Οι μπαταρίες λιθίου κουράζονται στα άκρα. Μικρές φορτίσεις μέσα στην ημέρα είναι καλύτερες από μία μεγάλη.</p><h2>Μακριά από τη ζέστη</h2><p>Μην αφήνεις το κινητό στο ταμπλό του αυτοκινήτου.</p><h2>Αν δεν τη χρησιμοποιείς</h2><p>Άφησε τη συσκευή μισοφορτισμένη, σε δροσερό μέρος.</p>"},
+     "en": {"title": "How to keep your battery healthy", "subtitle": "Three habits that give it years.", "body": "<h2>Keep it between 20% and 80%</h2><p>Lithium batteries tire at the extremes. Small charges through the day are better than a big one.</p><h2>Away from heat</h2><p>Do not leave the phone on the dashboard of the car.</p><h2>When you do not use it</h2><p>Leave the device half charged, in a cool place.</p>"}},
+    {"id": 3, "slug": "power-bank-on-a-plane", "category": 4, "author": 1, "tags": [1, 4], "level": 1, "featured": false, "views": 1505, "likes": 77, "age": 20, "reading": 3, "series": 1,
+     "el": {"title": "Power bank στο αεροπλάνο: τι επιτρέπεται", "subtitle": "Στη χειραποσκευή, ποτέ στη βαλίτσα.", "body": "<h2>Ο κανόνας των 100 Wh</h2><p>Έως 100 Wh ταξιδεύεις ελεύθερα. Ένα power bank 20.000 mAh είναι περίπου 74 Wh.</p><table><tbody><tr><th>Χωρητικότητα</th><th>Wh</th><th>Επιτρέπεται</th></tr><tr><td>5.000 mAh</td><td>18,5</td><td>Ναι</td></tr><tr><td>20.000 mAh</td><td>74</td><td>Ναι</td></tr><tr><td>30.000 mAh</td><td>111</td><td>Με άδεια</td></tr></tbody></table>"},
+     "en": {"title": "Power banks on a plane: what is allowed", "subtitle": "In the cabin bag, never in the suitcase.", "body": "<h2>The 100 Wh rule</h2><p>Up to 100 Wh you travel freely. A 20,000 mAh power bank is about 74 Wh.</p><table><tbody><tr><th>Capacity</th><th>Wh</th><th>Allowed</th></tr><tr><td>5,000 mAh</td><td>18.5</td><td>Yes</td></tr><tr><td>20,000 mAh</td><td>74</td><td>Yes</td></tr><tr><td>30,000 mAh</td><td>111</td><td>With approval</td></tr></tbody></table>"}},
+    {"id": 4, "slug": "choose-headphones", "category": 1, "author": 2, "tags": [2], "level": 2, "featured": true, "views": 2010, "likes": 132, "age": 28, "reading": 7,
+     "el": {"title": "Διάλεξε ακουστικά χωρίς να μπερδευτείς", "subtitle": "Εφαρμογή πρώτα, αριθμοί μετά.", "body": "<h2>Πού θα τα φοράς;</h2><p>Στο γραφείο βοηθά η ακύρωση θορύβου. Στο τρέξιμο, η σταθερή εφαρμογή.</p><h2>Κλειστού ή ανοιχτού τύπου</h2><p>Τα κλειστά κρατούν τον ήχο μέσα. Τα ανοιχτά ακούγονται πιο φυσικά.</p><h2>Αυτονομία</h2><p>Τριάντα ώρες φτάνουν για μια εβδομάδα δουλειάς.</p>"},
+     "en": {"title": "Choose headphones without the confusion", "subtitle": "Fit first, numbers later.", "body": "<h2>Where will you wear them?</h2><p>At the office, noise cancelling helps. On a run, a steady fit does.</p><h2>Closed or open back</h2><p>Closed ones keep the sound in. Open ones sound more natural.</p><h2>Battery</h2><p>Thirty hours are enough for a working week.</p>"}},
+    {"id": 5, "slug": "light-for-every-room", "category": 3, "author": 1, "tags": [3], "level": null, "featured": false, "views": 690, "likes": 38, "age": 35, "reading": 5,
+     "el": {"title": "Το σωστό φως για κάθε δωμάτιο", "subtitle": "Ζεστό για ξεκούραση, ψυχρό για δουλειά.", "body": "<h2>Κρεβατοκάμαρα</h2><p>2.700 K και χαμηλή ένταση πριν τον ύπνο.</p><h2>Γραφείο</h2><p>4.000 K και πάνω, χωρίς αντανάκλαση στην οθόνη.</p><h2>Σαλόνι</h2><p>Πολλές μικρές πηγές φωτός αντί για μία δυνατή.</p>"},
+     "en": {"title": "The right light for every room", "subtitle": "Warm to rest, cool to work.", "body": "<h2>Bedroom</h2><p>2,700 K and low brightness before sleep.</p><h2>Office</h2><p>4,000 K and above, without glare on the screen.</p><h2>Living room</h2><p>Many small lights instead of a strong one.</p>"}},
+    {"id": 6, "slug": "new-aurora-buds", "category": 2, "author": 2, "tags": [2], "level": null, "featured": false, "views": 455, "likes": 19, "age": 25, "reading": 2,
+     "el": {"title": "Ήρθαν τα Aurora Buds", "subtitle": "Μικρή θήκη, μεγάλη αυτονομία.", "body": "<p>Τα νέα <a href=\"/products/9/aurora-buds\">Aurora Buds</a> είναι διαθέσιμα. Τα ακούσαμε μια εβδομάδα και μας άρεσαν ιδιαίτερα στις κλήσεις.</p>"},
+     "en": {"title": "The Aurora Buds are here", "subtitle": "A small case, a long battery life.", "body": "<p>The new <a href=\"/products/9/aurora-buds\">Aurora Buds</a> are available. We listened to them for a week and liked them most on calls.</p>"}},
+    {"id": 7, "slug": "secure-smart-home", "category": 3, "author": 2, "tags": [5], "level": 3, "featured": false, "views": 372, "likes": 24, "age": 47, "reading": 8,
+     "el": {"title": "Έξυπνο σπίτι, ασφαλές σπίτι", "subtitle": "Πέντε ρυθμίσεις που αξίζουν δέκα λεπτά.", "body": "<h2>Άλλαξε τους κωδικούς</h2><p>Κάθε συσκευή έρχεται με έναν κωδικό που ξέρουν όλοι.</p><h2>Χώρισε το δίκτυο</h2><ol><li>Φτιάξε δίκτυο επισκεπτών</li><li>Βάλε εκεί κάμερες και λάμπες</li></ol><h2>Κράτα τα πάντα ενημερωμένα</h2><p>Άνοιξε τις αυτόματες ενημερώσεις.</p>"},
+     "en": {"title": "A smart home is a safe home", "subtitle": "Five settings worth ten minutes.", "body": "<h2>Change the passwords</h2><p>Every device comes with a password that everybody knows.</p><h2>Split the network</h2><ol><li>Make a guest network</li><li>Put cameras and bulbs on it</li></ol><h2>Keep everything up to date</h2><p>Turn automatic updates on.</p>"}},
+    {"id": 8, "slug": "holiday-hours", "category": 2, "author": 1, "tags": [], "level": null, "featured": false, "views": 188, "likes": 6, "age": 55, "reading": 1, "only": ["el"],
+     "el": {"title": "Ωράριο γιορτών", "subtitle": "Πότε μας βρίσκεις και πότε στέλνουμε.", "body": "<p>Στις γιορτές το κατάστημα ανοίγει 10:00 με 18:00. Οι παραγγελίες έως τις 15:00 φεύγουν την ίδια ημέρα.</p>"}}
+  ],
+  "series": {"1": {"el": "Μπαταρίες", "en": "Batteries"}},
+  "comments": [
+    {"id": 1, "post": 1, "user": 5, "parent": null, "likes": 4, "age": 2.5, "text": "Επιτέλους μια απλή εξήγηση. Ευχαριστώ!"},
+    {"id": 2, "post": 1, "user": 8, "parent": 1, "likes": 2, "age": 2.3, "text": "Χαίρομαι που βοήθησε!"},
+    {"id": 3, "post": 1, "user": 6, "parent": null, "likes": 1, "age": 1.5, "text": "Το 30άρι φτάνει και για το tablet;"},
+    {"id": 4, "post": 1, "user": 1, "parent": 3, "likes": 0, "age": 1.2, "text": "Με το δικό μου δουλεύει μια χαρά."},
+    {"id": 5, "post": 4, "user": 7, "parent": null, "likes": 7, "age": 20, "text": "Διάλεξα τα Aurora One μετά από αυτό το άρθρο."},
+    {"id": 6, "post": 3, "user": 5, "parent": null, "likes": 3, "age": 14, "text": "Στον έλεγχο μου ζήτησαν να το βγάλω από την τσάντα, να το ξέρετε."}
+  ]
+}

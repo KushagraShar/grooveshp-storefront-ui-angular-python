@@ -1,0 +1,72 @@
+<ui-slideover
+  [title]="i18n.t('title')"
+  [description]="i18n.t('description')"
+  side="right"
+  [ui]="{ content: 'max-w-sm' }"
+>
+  <ng-template uiSlot="body">
+    <div class="flex flex-col gap-6">
+      <div class="flex items-center justify-between gap-4">
+        <span id="a11y-text-size" class="text-sm font-semibold text-highlighted">{{ i18n.t('text_size') }}</span>
+        <div role="group" aria-labelledby="a11y-text-size" class="flex items-center gap-2">
+          <ui-button
+            icon="i-lucide-a-arrow-down"
+            color="neutral"
+            variant="outline"
+            [disabled]="!accessibilityPreferences.canShrink()"
+            [rootAttrs]="{ 'aria-label': i18n.t('smaller') }"
+            (click)="accessibilityPreferences.shrink()"
+          />
+          <output class="w-14 text-center text-sm font-semibold text-highlighted tabular-nums" aria-live="polite">{{ accessibilityPreferences.textPercent() }}%</output>
+          <ui-button
+            icon="i-lucide-a-arrow-up"
+            color="neutral"
+            variant="outline"
+            [disabled]="!accessibilityPreferences.canEnlarge()"
+            [rootAttrs]="{ 'aria-label': i18n.t('larger') }"
+            (click)="accessibilityPreferences.enlarge()"
+          />
+        </div>
+      </div>
+      <!-- One toggle per row, the label in the default slot: the `label`
+           prop's slot is `truncate`, and two columns cut the Greek names
+           to «Υψηλή αντίθ…», in the one panel where nothing may be lost.
+           The slot's text wraps instead, under enlarged text too. -->
+      <ul class="flex flex-col gap-2">
+        @for (item of TOGGLES; track item.key) {
+          <li>
+            <ui-button
+              [icon]="item.icon"
+              color="neutral"
+              variant="outline"
+              activeVariant="solid"
+              [active]="accessibilityPreferences.preferences()[item.key]"
+              [block]="true"
+              rootClass="min-h-12 justify-start text-left"
+              [rootAttrs]="{ 'aria-pressed': accessibilityPreferences.preferences()[item.key] }"
+              (click)="accessibilityPreferences.toggle(item.key)"
+            >{{ i18n.t(`toggles.${item.key}`) }}</ui-button>
+          </li>
+        }
+      </ul>
+      <ui-button
+        icon="i-lucide-rotate-ccw"
+        [label]="i18n.t('reset')"
+        color="neutral"
+        variant="soft"
+        [block]="true"
+        [disabled]="accessibilityPreferences.isDefault()"
+        (click)="accessibilityPreferences.reset()"
+      />
+    </div>
+  </ng-template>
+  <ui-button
+    icon="i-fa6-solid-universal-access"
+    color="neutral"
+    size="xl"
+    [square]="true"
+    [ui]="{ leadingIcon: 'size-7' }"
+    rootClass="a11y-fab fixed right-4 bottom-[calc(var(--dock-base)+var(--dock-tabbar)+var(--dock-bar))] z-50 size-14 justify-center rounded-full shadow-lg"
+    [rootAttrs]="{ 'aria-label': i18n.t('open'), 'data-dock': 'fab' }"
+  />
+</ui-slideover>

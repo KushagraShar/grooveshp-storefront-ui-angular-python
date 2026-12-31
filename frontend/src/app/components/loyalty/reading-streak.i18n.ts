@@ -1,0 +1,36 @@
+export const MESSAGES = {
+  el: {
+    title: 'Καθημερινή ανάγνωση',
+    progress: '{days} από {target} ημέρα | {days} από {target} ημέρες',
+    day_count: '{value} ημέρα | {value} ημέρες',
+    point_count: '{value} πόντο | {value} πόντους',
+    longest: 'Η μεγαλύτερη σειρά σου: {days}.',
+    reward: 'Διάβαζε ένα άρθρο την ημέρα για {days} και κερδίζεις {points}.',
+    grace: 'Σε κάθε σειρά μπορείς να χάσεις έως {days} χωρίς να ξεκινήσεις από την αρχή.',
+    completed: 'Ολοκλήρωσες τη σειρά και οι πόντοι δόθηκαν. Νέα σειρά ξεκινά αύριο.',
+    read_today: 'Η σημερινή σου ανάγνωση μέτρησε.',
+    read: 'Διάβασε ένα άρθρο σήμερα',
+    badge: {
+      label: 'Να φαίνεται το σήμα «{badge}» δίπλα στα σχόλιά μου',
+      note: 'Το βλέπουν όλοι όσοι διαβάζουν τα σχόλια, και μαζί ότι διαβάζεις συχνά εδώ.',
+      error: 'Η επιλογή σου για το σήμα δεν αποθηκεύτηκε',
+    },
+  },
+  en: {
+    title: 'Daily reading',
+    progress: '{days} of {target} day | {days} of {target} days',
+    day_count: '{value} day | {value} days',
+    point_count: '{value} point | {value} points',
+    longest: 'Your longest streak: {days}.',
+    reward: 'Read one article a day for {days} and you get {points}.',
+    grace: 'In each streak you can miss up to {days} without starting again.',
+    completed: 'You finished the streak and the points were given. A new one starts tomorrow.',
+    read_today: "Today's reading is counted.",
+    read: 'Read an article today',
+    badge: {
+      label: 'Show the badge “{badge}” beside my comments',
+      note: 'Everyone who reads the comments sees it, and can tell that you read here often.',
+      error: 'Your choice about the badge was not saved',
+    },
+  },
+};

@@ -1,0 +1,210 @@
+<app-webside-builder-navbar [hideFavourites]="hideFavourites()" rootClass="bg-primary-100 dark:bg-primary-900">
+  <ng-template uiSlot="menu">
+    <!-- Not positioned: a dropdown's panel is placed against the
+         header's row, so it spans the header rather than this cluster. -->
+    <div class="hidden items-center lg:flex">
+      <div
+        class="flex items-center text-lg leading-6 font-semibold text-primary-950 dark:text-primary-50"
+        (pointermove)="menuPanels.onPointermove($event)"
+        (pointerleave)="menuPanels.onPointerleave($event)"
+        (pointerdown)="menuPanels.onPointerdown($event)"
+        (pointerup)="menuPanels.onPointerup($event)"
+        [uiAttrs]="{ onClickCapture: menuPanels.onClickCapture }"
+      >
+        <!-- Keyboard, focus and screen-reader behaviour of the
+             dropdowns are the menu's own. -->
+        <!-- Hydrated by the first hover, tap or focus on it. Still lazy, so
+             the menu's code runs only for a visitor who reaches for it. -->
+        <!-- The board's 15px, in the heading colour: the UI library's muted
+             link colour read at 4.4:1 on the bar. -->
+        @defer (on immediate; hydrate on hover; hydrate on interaction; hydrate when menuChanged()) {
+          <ui-navigation-menu
+            [content]="{ onEscapeKeyDown: menuPanels.onEscapeKeyDown }"
+            [items]="barItems()"
+            [rootAttrs]="{ 'aria-label': i18n.t('navigation') }"
+            color="neutral"
+            variant="link"
+            [highlight]="true"
+            highlightColor="secondary"
+            [ui]="{
+              root: 'static',
+              list: 'gap-4',
+              item: 'py-0',
+              link: 'px-0 text-[0.9375rem] font-semibold text-highlighted capitalize after:inset-x-0 after:-bottom-1 after:h-0.5',
+              linkTrailingIcon: 'size-4',
+              viewportWrapper: 'top-[calc(100%+1.5rem)] z-10',
+              viewport: 'rounded-xl shadow-lg'
+            }"
+            [(modelValue)]="openSection"
+          >
+            @if (mark.onCanvas) {
+              <ng-template uiSlot="item-label" let-item="item">
+                <span [attr.data-builder-text]="mark.text('/label')">{{ item.label }}</span>
+              </ng-template>
+            }
+            @for (panel of panels(); track panel.dropdown) {
+              <ng-template [uiSlot]="`${panel.dropdown}-content`">
+                <div class="flex flex-col gap-3 p-6">
+                  <p class="text-xs font-bold tracking-wider text-muted uppercase">{{ panel.title }}</p>
+                  <ul class="grid grid-cols-2 gap-4 xl:grid-cols-3">
+                    @for (tile of panel.tiles; track tile.id) {
+                      <li>
+                        <ui-link
+                          [to]="localePath(pathLocation(tile.to))"
+                          rootClass="flex items-center gap-4 rounded-lg border border-default p-3 text-highlighted transition-colors hover:border-secondary motion-reduce:transition-none"
+                        >
+                          @if (tile.icon || tile.imagePath) {
+                            <app-webside-page-menu-picture
+                              [src]="tile.imagePath"
+                              [icon]="tile.icon"
+                              [size]="96"
+                              rootClass="size-24"
+                            />
+                          }
+                          <span class="flex min-w-0 flex-col gap-1">
+                            <span class="text-lg font-bold">{{ tile.label }}</span>
+                            <span class="flex items-center gap-1 text-sm font-semibold text-secondary">{{ tile.count }} <ui-icon [name]="'i-heroicons-arrow-right'" rootClass="size-4" /></span>
+                          </span>
+                        </ui-link>
+                      </li>
+                    }
+                  </ul>
+                  <ui-link
+                    [to]="panel.allTo"
+                    rootClass="inline-flex min-h-11 items-center gap-1.5 self-start text-base font-semibold text-secondary"
+                  >{{ panel.allLabel }} <ui-icon [name]="'i-heroicons-arrow-right'" rootClass="size-4" /></ui-link>
+                </div>
+              </ng-template>
+            }
+          </ui-navigation-menu>
+        }
+      </div>
+    </div>
+    <!-- As the board draws the bar: the menus beside the logo, then the
+         search field (440px at most) and the icons at the far end. -->
+    <!-- No box of its own below `lg` (`contents`): on a phone it holds
+         nothing, and an empty flex child took a share of the row and a
+         gap from the logo. -->
+    <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-6 max-lg:contents">
+      @if (searchServing() && !device.isMobileOrTablet()) {
+        @defer (on immediate; hydrate on interaction; hydrate when true) {
+          <app-webside-search-input [compact]="true" rootClass="max-w-110 flex-1" />
+        }
+      }
+      <ul class="hidden items-center gap-3 text-primary-950 lg:flex dark:border-primary-500 dark:text-primary-50">
+        @if (tenantStore.isMultilingual()) {
+          <li class="relative grid items-center justify-center justify-items-center">
+            <!-- A new key draws the switcher anew, which may first have to fetch
+                 its script: `ui-suspense` keeps the old one until the new is
+                 drawn. -->
+            <ui-suspense>
+              <ng-template uiSlot="default">
+                @for (key of [localeKeyUntilHydrated.partKey()]; track key) {
+                  @defer (on immediate; hydrate on hover; hydrate on interaction) {
+                    <app-webside-language-switcher (hydrated)="localeKeyUntilHydrated.onPartHydrated()" />
+                  }
+                }
+              </ng-template>
+            </ui-suspense>
+          </li>
+        }
+        @if (savedPostsServing() && !hideFavourites()) {
+          <li class="relative grid max-w-6 items-center justify-center justify-items-center">
+            <ui-button
+              [to]="localePath('account-favourites-posts')"
+              color="neutral"
+              icon="i-heroicons-heart"
+              size="xl"
+              type="button"
+              variant="ghost"
+              [ui]="{ base: 'cursor-pointer hover:bg-transparent' }"
+              rootClass="p-0"
+              [rootAttrs]="{ 'aria-label': i18n.t('favourites') }"
+            />
+          </li>
+        }
+        <li class="relative grid max-w-6 items-center justify-center justify-items-center">
+          <ui-color-mode-button
+            [ui]="{ base: 'cursor-pointer p-0 hover:bg-transparent', leadingIcon: 'size-6' }"
+            rootClass="w-6"
+          />
+        </li>
+        @if (mounted()) {
+          @if (userSession.loggedIn()) {
+            <li class="relative grid max-w-6 items-center justify-center justify-items-center">
+              @defer (on immediate; hydrate on interaction; hydrate when true) {
+                <app-webside-user-notifications-bell />
+              }
+            </li>
+          }
+        }
+        @else {
+          @if (userSession.loggedIn()) {
+            <li class="relative grid max-w-6 items-center justify-center justify-items-center">
+              <ui-button
+                icon="i-heroicons-bell"
+                color="neutral"
+                size="xl"
+                variant="ghost"
+                [ui]="{ base: 'cursor-pointer hover:bg-transparent' }"
+                rootClass="p-0"
+                [rootAttrs]="{ 'aria-label': i18n.t('notifications') }"
+              />
+            </li>
+          }
+        }
+        @if (cartEnabled()) {
+          <li class="relative grid max-w-6 items-center justify-center justify-items-center">
+            <app-webside-cart-button />
+          </li>
+        }
+        @if (userSession.loggedIn() && userSession.user()) {
+          <li class="relative grid items-center justify-center justify-items-center">
+            <ui-dropdown-menu [items]="items()">
+              <ng-template uiSlot="account" let-item="item">
+                <div data-clarity-mask="true" class="text-left">
+                  <p>{{ i18n.t('email.title') }}</p>
+                  <p class="truncate font-medium text-primary-900 dark:text-primary-50">{{ item.label }}</p>
+                </div>
+              </ng-template>
+              <ng-template uiSlot="item" let-item="item">
+                <span class="truncate">{{ item.label }}</span>
+                @if (item.icon) {
+                  <ui-icon
+                    [name]="item.icon"
+                    rootClass="ms-auto size-4 shrink-0 text-primary-900 dark:text-primary-100"
+                  />
+                }
+              </ng-template>
+              <!-- The menu's trigger is a real <button>, not the avatar's <div>: the ARIA
+                   attributes of a trigger are not valid on a <div> (axe: "Elements must only use
+                   supported ARIA attributes"). -->
+              <button
+                type="button"
+                [attr.aria-label]="i18n.t('user.profile')"
+                data-clarity-mask="true"
+                class="cursor-pointer bg-transparent p-0"
+              >
+                <app-user-avatar [showName]="false" [userAccount]="userSession.user()!" />
+              </button>
+            </ui-dropdown-menu>
+          </li>
+        }
+        @else if (accountServing()) {
+          <li class="relative grid items-center justify-center justify-items-center">
+            <app-anchor
+              [to]="authLinks.signIn()"
+              rootClass="flex size-[30px] items-center self-center text-[1.5rem] text-primary-700 hover:text-primary-900 dark:text-primary-200 hover:dark:text-primary-50"
+              [rootAttrs]="{ title: i18n.t('login'), 'aria-label': i18n.t('login') }"
+            >
+              <ng-template uiSlot="default">
+                <ui-icon [name]="'i-fa6-solid-circle-user'" />
+                <span class="sr-only">{{ i18n.t('login') }}</span>
+              </ng-template>
+            </app-anchor>
+          </li>
+        }
+      </ul>
+    </div>
+  </ng-template>
+</app-webside-builder-navbar>

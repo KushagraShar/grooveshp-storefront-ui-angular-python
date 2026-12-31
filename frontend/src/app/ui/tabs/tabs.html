@@ -1,0 +1,120 @@
+<ng-content select="[uiSlot]" />
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  <div
+    #list
+    role="tablist"
+    data-slot="list"
+    [uiRovingFocus]="orientation()"
+    [rovingEmpty]="!hasEnabled()"
+    [attr.aria-orientation]="orientation()"
+    [class]="styles().list({ class: ui()?.['list'] })"
+    (itemFocus)="tabStop.set($event.id)"
+  >
+    @if (indicator(); as box) {
+      <div
+        data-slot="indicator"
+        [style.--reka-tabs-indicator-size]="box.size + 'px'"
+        [style.--reka-tabs-indicator-thickness]="box.thickness + 'px'"
+        [style.--reka-tabs-indicator-position]="box.position + 'px'"
+        [class]="styles().indicator({ class: ui()?.['indicator'] })"
+      ></div>
+    }
+    @if (slots()['list-leading']; as own) {
+      <ng-container [ngTemplateOutlet]="own" />
+    }
+    @for (entry of entries(); track entry.value) {
+      @let item = entry.item;
+      @let scope = { item, index: $index, ui: styles() };
+      <button
+        #tab
+        type="button"
+        role="tab"
+        data-slot="trigger"
+        data-reka-collection-item
+        [id]="entry.triggerId"
+        [attr.aria-selected]="entry.selected"
+        [attr.aria-controls]="content() ? entry.contentId : null"
+        [attr.data-state]="entry.selected ? 'active' : 'inactive'"
+        [attr.data-active]="entry.selected ? '' : null"
+        [attr.data-disabled]="item.disabled ? '' : null"
+        [attr.data-orientation]="orientation()"
+        [attr.tabindex]="tabStop() === entry.triggerId ? 0 : -1"
+        [disabled]="item.disabled"
+        [class]="styles().trigger({ class: [ui()?.['trigger'], item.ui?.['trigger']] })"
+        (mousedown)="onTabPress($event, entry.value)"
+        (keydown)="onTabKey($event, entry.value)"
+        (focus)="onTabFocus(entry.value)"
+      >
+        @if (slots()['leading']; as own) {
+          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+        } @else if (item.icon) {
+          <ui-icon
+            [name]="item.icon"
+            [rootClass]="styles().leadingIcon({ class: [ui()?.['leadingIcon'], item.ui?.['leadingIcon']] })"
+            [rootAttrs]="{ 'data-slot': 'leadingIcon' }"
+          />
+        } @else if (item.avatar) {
+          <ng-container
+            [uiDynamic]="Avatar"
+            [uiDynamicProps]="{
+              size: item.ui?.['leadingAvatarSize'] || ui()?.['leadingAvatarSize'] || styles().leadingAvatarSize(),
+              ...item.avatar,
+              'data-slot': 'leadingAvatar',
+              class: [item.avatar.class, styles().leadingAvatar({ class: [ui()?.['leadingAvatar'], item.ui?.['leadingAvatar']] })],
+            }"
+          />
+        }
+        @if (entry.label || slots()['default']) {
+          <span data-slot="label" [class]="styles().label({ class: [ui()?.['label'], item.ui?.['label']] })">
+            @if (slots()['default']; as own) {
+              <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+            } @else {
+              {{ entry.label }}
+            }
+          </span>
+        }
+        @if (slots()['trailing']; as own) {
+          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+        } @else if (entry.badge; as badge) {
+          <ng-container
+            [uiDynamic]="Badge"
+            [uiDynamicProps]="{
+              color: 'neutral',
+              variant: 'outline',
+              size: item.ui?.['trailingBadgeSize'] || ui()?.['trailingBadgeSize'] || styles().trailingBadgeSize(),
+              ...badge,
+              'data-slot': 'trailingBadge',
+              class: [badge.class, styles().trailingBadge({ class: [ui()?.['trailingBadge'], item.ui?.['trailingBadge']] })],
+            }"
+          />
+        }
+      </button>
+    }
+    @if (slots()['list-trailing']; as own) {
+      <ng-container [ngTemplateOutlet]="own" />
+    }
+  </div>
+
+  @if (content()) {
+    @for (entry of entries(); track entry.value) {
+      @let item = entry.item;
+      <div
+        #panel="uiTabPanel"
+        data-slot="content"
+        [uiTabPanel]="entry.selected"
+        [id]="entry.contentId"
+        [attr.aria-labelledby]="entry.triggerId"
+        [attr.data-orientation]="orientation()"
+        [class]="styles().content({ class: [ui()?.['content'], item.ui?.['content'], item.class] })"
+      >
+        @if (panel.present() || !unmountOnHide()) {
+          @if (slots()[item.slot || 'content']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ item, index: $index, ui: styles() }" />
+          } @else {
+            {{ item.content }}
+          }
+        }
+      </div>
+    }
+  }
+</ui-primitive>

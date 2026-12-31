@@ -1,0 +1,11 @@
+<app-webside-account-area-page-wrapper
+  [rootClass]="cx('flex flex-col gap-4 md:gap-8 md:p-0!', rootClass())"
+  [rootAttrs]="rootAttrs()"
+>
+  <app-webside-page-title [text]="i18n.t('title')" rootClass="hidden" />
+  <app-webside-account2-fa-totp-activate-form>
+    <aside class="md:sticky md:top-16">
+      <app-webside-account-auth-settings-navigation />
+    </aside>
+  </app-webside-account2-fa-totp-activate-form>
+</app-webside-account-area-page-wrapper>

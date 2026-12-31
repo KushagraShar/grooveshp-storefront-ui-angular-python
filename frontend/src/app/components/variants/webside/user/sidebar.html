@@ -1,0 +1,29 @@
+<div
+  id="sidebar"
+  [class]="cx(
+    {
+      'sticky top-18 lg:w-48 xl:w-72': mode() === 'normal',
+      'relative flex w-full flex-1 flex-col': mode() === 'mobile'
+    }
+  )"
+>
+  <div class="flex-1 overflow-y-auto">
+    <!-- `text-toned`: `ui-navigation-menu` paints an inactive link in its
+         own muted grey, which measured 4.31:1 on `bg-default` — and
+         in this sidebar every label IS the navigation, at text-xl. -->
+    <ui-navigation-menu
+      orientation="vertical"
+      [items]="accountMenus.menus()"
+      [ui]="{
+        link: 'gap-4 p-2',
+        linkLeadingIcon: 'size-6',
+        linkLabel: 'text-xl font-semibold text-toned capitalize md:text-lg'
+      }"
+    />
+    <div
+      class="mt-2 rounded-[0.25rem] border border-primary-500 bg-primary-100 p-2 md:border-transparent md:bg-transparent md:p-0 dark:bg-primary-900 md:dark:bg-transparent"
+    >
+      <app-webside-logout-button rootClass="ml-2" />
+    </div>
+  </div>
+</div>

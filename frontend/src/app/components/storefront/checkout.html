@@ -1,0 +1,234 @@
+@if (state(); as vm) {
+  <!-- The page's heading for assistive tech; the progress strip carries
+       the wayfinding on screen. -->
+  <app-page-title [text]="vm.t('title')" rootClass="sr-only" />
+  @if (vm.deliveryUnavailable()) {
+    <div class="flex flex-col gap-6">
+      <app-order-awaiting-payment-reminder />
+      <app-checkout-no-delivery />
+    </div>
+  }
+  @else {
+    <!-- Clicks go through `onStepSelect`: backward jumps are free, a
+         forward one submits the active step first. -->
+    <div #stepperRef>
+      <app-checkout-progress-steps
+        [current]="vm.currentStep()"
+        [paymentChosen]="Boolean(vm.formState.payWay)"
+        (selected)="vm.onStepSelect($event)"
+      />
+    </div>
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-14">
+      <div class="flex min-w-0 flex-col gap-6">
+        <app-order-awaiting-payment-reminder />
+        <app-checkout-submit-error
+          [error]="vm.submitError()"
+          [retryWait]="vm.retryWait()"
+          [canRetry]="vm.canRetryOrder()"
+          (retry)="vm.submitStep()"
+        />
+        @if (vm.stockError()?.show) {
+          <app-checkout-stock-error-alert
+            [stockError]="vm.stockError()!"
+            [canRetry]="vm.canRetryOrder()"
+            (dismiss)="vm.stockError.set(null)"
+            (retry)="vm.submitStep()"
+          />
+        }
+        <!-- Every order passes the first step: the store's delivery limits
+             and pay ways are stated above its form. -->
+        @if (vm.currentStep() === 0 && !vm.awaitsOnlinePayment()) {
+          <app-checkout-delivery-and-payment />
+        }
+        <app-error-boundary (errored)="vm.onBoundaryError($event)">
+          <ng-template uiSlot="error" let-error="error" let-clearError="clearError">
+            <ui-alert
+              [title]="vm.t('payment_error_title')"
+              [description]="vm.t('payment_error_description')"
+              [actions]="[
+                {
+                  label: vm.t('retry'),
+                  color: 'neutral',
+                  variant: 'outline',
+                  onClick: () => vm!.handleBoundaryRetry(error, clearError)
+                }
+              ]"
+              icon="i-lucide-triangle-alert"
+              color="error"
+              variant="soft"
+            />
+          </ng-template>
+          <ng-template uiSlot="default">
+            <app-chunk-failure-boundary>
+              <!-- Stripe or Viva Wallet, once the order exists. -->
+              @if (vm.awaitsOnlinePayment() && vm.createdOrder() && vm.paymentProvider()) {
+                <app-checkout-online-payment-view
+                  [order]="vm.createdOrder()!"
+                  [provider]="vm.paymentProvider()!"
+                  (paymentError)="vm.onPaymentError($event)"
+                  (backToForm)="vm.backToForm()"
+                />
+              }
+              @else if (vm.currentStep() === 0) {
+                <app-checkout-step-personal-info
+                  [schema]="vm.step1Schema"
+                  [countryOptions]="vm.countryOptions()"
+                  [serverErrors]="vm.stepErrors()[CHECKOUT_STEP.details]"
+                  [savedAddresses]="vm.savedAddresses()"
+                  [selectedSavedAddressId]="vm.selectedSavedAddressId()"
+                  [addressIdsNeedingUpdate]="vm.addressIdsNeedingUpdate()"
+                  [mode]="vm.addressEntryMode()"
+                  [(formState)]="vm.formState"
+                  (next)="vm.nextStep(CHECKOUT_STEP.details)"
+                  (selectSavedAddress)="vm.selectSavedAddress($event)"
+                  (useNewAddress)="vm.useNewAddress()"
+                  (editAddress)="vm.editSelectedAddress()"
+                />
+              }
+              @else if (vm.currentStep() === 1) {
+                <app-checkout-step-shipping
+                  [schema]="vm.step2Schema"
+                  [apiOptions]="vm.shippingOptions()"
+                  [quotedOptions]="vm.quote()?.shippingOptions ?? null"
+                  [quotePending]="vm.quotePending()"
+                  [optionsError]="vm.shippingOptionsError()"
+                  [overWeight]="vm.shippingOverWeight()"
+                  [regionOptions]="vm.regionOptions()"
+                  [retryRegions]="vm.retryRegions()"
+                  [postcodeExample]="vm.postcodeExample()"
+                  [selectedCountry]="vm.selectedCountry()"
+                  [acsEnabled]="vm.acsEnabled()"
+                  [b2bInvoicingEnabled]="vm.b2bInvoicingEnabled()"
+                  [mode]="vm.addressEntryMode()"
+                  [selectedSavedAddressId]="vm.selectedSavedAddressId()"
+                  [serverErrors]="vm.stepErrors()[CHECKOUT_STEP.delivery]"
+                  [(formState)]="vm.formState"
+                  (next)="vm.nextStep(CHECKOUT_STEP.delivery)"
+                  (back)="vm.prevStep()"
+                  (retryOptions)="vm.retryShippingOptions()"
+                />
+              }
+              @else if (vm.currentStep() === 2) {
+                <app-checkout-step-payment
+                  [schema]="vm.step3Schema"
+                  [payWayOptions]="vm.quotedPayWayOptions()"
+                  [isSubmitting]="vm.isSubmitting()"
+                  [legalTextsChanged]="vm.legalTextsChanged()"
+                  [newsletterConsent]="vm.newsletter.available() ? vm.newsletter.consent() : null"
+                  [(formState)]="vm.formState"
+                  [(newsletterWanted)]="vm.newsletter.wants"
+                  (submitted)="vm.onSubmit()"
+                />
+              }
+            </app-chunk-failure-boundary>
+          </ng-template>
+        </app-error-boundary>
+        <!-- Below `lg` the summary with the total sits after the button, so
+             the total is stated here, above it (art. 8(2) of Directive
+             2011/83/EU). From `lg` the sticky summary sits beside it. -->
+        @if (vm.showNavigation()) {
+          <div class="flex flex-col gap-3">
+            @if (vm.currentStep() === 2 && vm.quote()?.amountDue != null) {
+              <p data-testid="checkout-total-to-pay" class="text-end text-sm text-toned lg:hidden">{{ vm.t('total_to_pay', { total: vm.n(vm.quote()!.amountDue!, 'currency') }) }}</p>
+            }
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              @if (vm.currentStep() > 0) {
+                <ui-button
+                  [label]="vm.t('back')"
+                  icon="i-lucide-chevron-left"
+                  color="neutral"
+                  variant="ghost"
+                  size="lg"
+                  (click)="vm.prevStep()"
+                />
+              }
+              <ng-container
+                [uiDynamic]="UiButton"
+                [uiDynamicProps]="{
+                  ...vm.submitButton(),
+                  label: vm.ctaLabel(),
+                  icon: vm.ctaBusy() ? vm.loadingIcon : vm.currentStep() === 2 ? 'i-lucide-lock' : undefined,
+                  trailingIcon: vm.currentStep() === 2 ? undefined : 'i-lucide-arrow-right',
+                  color: vm.currentStep() === 2 ? 'secondary' : 'neutral',
+                  size: 'xl',
+                  ui: { leadingIcon: vm.ctaBusy() && 'animate-spin' },
+                  'aria-disabled': vm.ctaHeld(),
+                  'aria-busy': vm.ctaBusy(),
+                  'aria-describedby': vm.currentStep() === 2 && vm.retryWait() > 0 ? 'checkout-cta-wait' : undefined,
+                  'data-testid': 'checkout-cta',
+                  class: 'ms-auto max-sm:flex-1 max-sm:justify-center'
+                }"
+              />
+            </div>
+          </div>
+        }
+        <!-- The order waits for the earlier one's payment. No live region: the
+             alert above says the wait once, this counts it down. -->
+        @if (vm.showNavigation() && vm.currentStep() === 2 && vm.retryWait() > 0) {
+          <p id="checkout-cta-wait" data-testid="checkout-cta-wait" class="text-end text-sm text-warning tabular-nums">{{ vm.t('form.submit.error.payment_in_progress_wait', { time: formatCountdown(vm.retryWait()) }) }}</p>
+        }
+        <!-- The order waits for a total to accept: why there is none. -->
+        @if (vm.showNavigation() && vm.quoteMissing()) {
+          <p role="status" data-testid="checkout-cta-reason" class="text-end text-sm text-warning">{{ vm.quoteRefusal() ?? vm.t('form.submit.error.quote_unavailable_cta') }}</p>
+        }
+      </div>
+      <div class="lg:sticky lg:top-[calc(var(--ui-header-height)+1.5rem)]">
+        <app-checkout-sidebar
+          [quote]="vm.quote()"
+          [quotedFor]="vm.quotedFor()"
+          [quoteRefusal]="vm.quoteRefusal()"
+          [includeShipping]="vm.currentStep() >= 1"
+          [shippingCountry]="vm.formState.country"
+          (retryQuote)="vm.retryQuote()"
+        >
+          <ng-template uiSlot="items">
+            <app-checkout-items />
+          </ng-template>
+          <ng-template uiSlot="offer">
+            <app-checkout-offer
+              [offer]="vm.offer()"
+              [currency]="vm.quote()?.currency"
+              [busy]="vm.offerBusy()"
+              [add]="vm.addOffer"
+            />
+          </ng-template>
+          @if (vm.currentStep() < 2) {
+            <ng-template uiSlot="coupon">
+              <app-checkout-coupon-input />
+            </ng-template>
+          }
+          @if (vm.currentStep() < 2) {
+            <ng-template uiSlot="gift-card">
+              <app-checkout-gift-card-input
+                [appliedCards]="vm.giftCards()"
+                (applied)="vm.onGiftCardApplied($event)"
+                (removed)="vm.onGiftCardRemoved($event)"
+              />
+            </ng-template>
+          }
+          @if (vm.currentStep() === 2) {
+            <ng-template uiSlot="loyalty">
+              @if (vm.loggedIn()) {
+                <app-checkout-points-panel
+                  [currency]="vm.cart()?.currency ?? 'EUR'"
+                  [maxDiscountAmount]="vm.quote()?.freeThresholdValue ?? null"
+                  [redemption]="vm.loyaltyDiscount()"
+                  (redeemed)="vm.onLoyaltyRedeemed($event)"
+                  (cleared)="vm.onLoyaltyCleared()"
+                />
+              }
+              @else {
+                <app-checkout-guest-loyalty-cta />
+              }
+            </ng-template>
+          }
+          <ng-template uiSlot="points-earned">
+            <app-checkout-points-earned />
+          </ng-template>
+          <!-- As the boards draw it: codes and gift cards while the shopper
+               fills in the order, points on the payment page. -->
+        </app-checkout-sidebar>
+      </div>
+    </div>
+  }
+}

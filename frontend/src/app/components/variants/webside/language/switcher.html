@@ -1,0 +1,11 @@
+@if (tenantLocales().length > 1) {
+  <ui-locale-select
+    [locales]="tenantLocales()"
+    color="neutral"
+    variant="ghost"
+    size="xl"
+    [rootClass]="rootClass()"
+    [rootAttrs]="{ ...rootAttrs(), 'aria-label': accessibleName() }"
+    [(modelValue)]="currentLocale"
+  />
+}

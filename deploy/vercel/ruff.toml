@@ -1,0 +1,8 @@
+extend = "../../backend/pyproject.toml"
+
+[lint]
+# As in `tools/mock-django`: a list of field names reads better as words than as one quoted string per line.
+extend-ignore = ["SIM905"]
+
+[lint.isort]
+known-first-party = ["demo_store", "mock_django"]

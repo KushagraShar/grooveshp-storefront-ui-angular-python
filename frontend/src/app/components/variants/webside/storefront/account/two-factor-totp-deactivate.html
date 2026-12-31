@@ -1,0 +1,80 @@
+@if (state(); as vm) {
+  <app-webside-account-area-page-wrapper
+    [rootClass]="cx('flex flex-col gap-4 md:gap-8 md:p-0!', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-webside-page-title [text]="vm.t('title')" rootClass="sr-only" />
+    <div class="grid gap-4 lg:flex">
+      <aside class="md:sticky md:top-16">
+        <app-webside-account-auth-settings-navigation />
+      </aside>
+      <ui-card [ui]="{ body: 'space-y-6' }">
+        <ng-template uiSlot="header">
+          <div class="flex items-center gap-3">
+            <div class="flex size-10 min-w-10 items-center justify-center rounded-full bg-error/10">
+              <ui-icon [name]="'i-heroicons-shield-exclamation'" rootClass="size-5 text-error" />
+            </div>
+            <div>
+              <h2 class="text-lg font-semibold text-gray-900 md:text-xl dark:text-white">{{ vm.t('title') }}</h2>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-200">{{ vm.t('subtitle') }}</p>
+            </div>
+          </div>
+        </ng-template>
+        <ng-template uiSlot="footer">
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <ui-button
+              [label]="vm.t('cancel')"
+              color="neutral"
+              variant="outline"
+              size="lg"
+              [disabled]="vm.loading()"
+              (click)="vm.onCancel()"
+            />
+            <ui-button
+              [label]="vm.t('deactivate')"
+              color="error"
+              size="lg"
+              icon="i-heroicons-shield-exclamation"
+              [loading]="vm.loading()"
+              [disabled]="!vm.showConfirmation()"
+              (click)="vm.onConfirm()"
+            />
+          </div>
+        </ng-template>
+        <ui-alert
+          color="warning"
+          variant="soft"
+          icon="i-heroicons-exclamation-triangle"
+          [title]="vm.t('warning.title')"
+          [description]="vm.t('warning.description')"
+        />
+        <div class="space-y-4">
+          <div class="text-sm text-gray-700 dark:text-gray-300">{{ vm.t('info.paragraph1') }}</div>
+          <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-800/50">
+            <h3 class="mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ vm.t('info.consequences_title') }}</h3>
+            <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-200">
+              <li class="flex items-start gap-2">
+                <ui-icon [name]="'i-heroicons-x-mark'" rootClass="mt-0.5 size-4 shrink-0 text-error" />
+                <span>{{ vm.t('info.consequence1') }}</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <ui-icon [name]="'i-heroicons-x-mark'" rootClass="mt-0.5 size-4 shrink-0 text-error" />
+                <span>{{ vm.t('info.consequence2') }}</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <ui-icon [name]="'i-heroicons-x-mark'" rootClass="mt-0.5 size-4 shrink-0 text-error" />
+                <span>{{ vm.t('info.consequence3') }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <ui-checkbox
+          color="neutral"
+          [label]="vm.t('confirmation.checkbox')"
+          [ui]="{ label: 'text-sm font-medium' }"
+          [(modelValue)]="vm.showConfirmation"
+        />
+      </ui-card>
+    </div>
+  </app-webside-account-area-page-wrapper>
+}

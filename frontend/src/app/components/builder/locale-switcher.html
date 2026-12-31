@@ -1,0 +1,26 @@
+@if (tenantStore.isMultilingual()) {
+  <ui-select
+    [modelValue]="builderEditorView.locale()"
+    [items]="items()"
+    icon="i-lucide-languages"
+    [ui]="{ content: 'min-w-56' }"
+    rootClass="w-auto"
+    [rootAttrs]="{ 'aria-label': i18n.t('label') }"
+    (modelValueChange)="choose($event)"
+  >
+    <ng-template uiSlot="default">
+      <span class="max-sm:hidden">{{ chosenLabel() }}</span>
+      <span class="uppercase sm:hidden">{{ builderEditorView.locale() }}</span>
+    </ng-template>
+    <ng-template uiSlot="item-trailing" let-item="item">
+      @if (item.missing > 0) {
+        <ui-badge
+          color="warning"
+          variant="subtle"
+          size="sm"
+          [label]="i18n.t('missing', { count: item.missing }, item.missing)"
+        />
+      }
+    </ng-template>
+  </ui-select>
+}

@@ -1,0 +1,11 @@
+<ng-content select="[uiSlot]" />
+@if (vm(); as vm) {
+  <app-error-boundary #boundaryRef (errored)="vm.onFailed($event)">
+    <ng-template uiSlot="error">
+      <ng-container [ngTemplateOutlet]="slots()['error'] ?? null" />
+    </ng-template>
+    <ng-template uiSlot="default">
+      <app-page-section-body [component]="component()" [section]="section()" />
+    </ng-template>
+  </app-error-boundary>
+}

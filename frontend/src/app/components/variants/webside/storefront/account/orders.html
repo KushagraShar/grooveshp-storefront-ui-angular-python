@@ -1,0 +1,59 @@
+@if (state(); as vm) {
+  <app-webside-account-area-page-wrapper
+    [rootClass]="cx('flex flex-col gap-4 md:mt-1 md:gap-8 md:p-0!', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-webside-page-title [text]="vm.t('title')" rootClass="md:mt-0" />
+    <div class="flex flex-row flex-wrap items-center gap-2">
+      @if (vm.pagination()) {
+        <app-webside-account-area-pagination-page-number
+          [count]="vm.pagination()!.count"
+          [page]="vm.pagination()!.page"
+          [pageSize]="vm.pagination()!.pageSize"
+        />
+      }
+      <app-webside-ordering
+        [ordering]="String(vm.ordering())"
+        [orderingOptions]="vm.orderingOptions().orderingOptionsArray()"
+      />
+    </div>
+    @if (vm.status() !== 'pending' && vm.orders()?.count) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-webside-order-list
+          [orders]="vm.orders()?.results ?? null"
+          [ordersTotal]="vm.orders()?.count"
+          (cancelled)="vm.onOrderCancelled()"
+        />
+      }
+    }
+    @else if (vm.status() === 'pending') {
+      <div class="grid gap-2 md:gap-4">
+        @for (i of countTo((vm.orders()?.count || 4)); track i) {
+          <ui-skeleton rootClass="h-[202px] w-full" />
+        }
+      </div>
+    }
+    @else if (vm.error()) {
+      <app-webside-error [error]="vm.error()!" />
+    }
+    @else if (!vm.orders()?.count) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-webside-empty-state [title]="vm.t('empty.title')" rootClass="w-full">
+          <ng-template uiSlot="icon">
+            <ui-icon [name]="'i-mdi-package-variant-closed'" size="xl" />
+          </ng-template>
+          <ng-template uiSlot="actions">
+            <ui-button
+              [label]="vm.t('empty.description')"
+              [to]="vm.localePath('index')"
+              color="secondary"
+              size="xl"
+              type="button"
+              rootClass="font-semibold"
+            />
+          </ng-template>
+        </app-webside-empty-state>
+      }
+    }
+  </app-webside-account-area-page-wrapper>
+}

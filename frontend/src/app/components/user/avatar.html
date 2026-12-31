@@ -1,0 +1,55 @@
+<ui-tooltip
+  [text]="authPreviewMode.enabled() ? i18n.t('preview_mode') : ''"
+  [arrow]="true"
+  [rootClass]="cx('flex flex-col items-center', showName() ? 'gap-2' : 'gap-0')"
+  [rootAttrs]="rootAttrs()"
+>
+  <div class="group relative">
+    @if (!avatarSrc()) {
+      <ui-avatar
+        [src]="'/img/default.png'"
+        [alt]="avatarName()"
+        [size]="size()"
+        [rootClass]="cx('transition-opacity', { 'ring-2 ring-orange-500': authPreviewMode.enabled() })"
+      />
+    }
+    @else if (!loading()) {
+      <ui-avatar
+        [src]="avatarSrc()"
+        [alt]="avatarName()"
+        [size]="size()"
+        [rootClass]="cx('transition-opacity', { 'ring-2 ring-orange-500': authPreviewMode.enabled() })"
+      />
+    }
+    @else {
+      <ui-skeleton [rootClass]="cx('rounded-full', skeletonSizeClass())" />
+    }
+    @if (changeAvatar() && !loading()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <ui-file-upload
+          accept="image/jpeg,image/jpg,image/png"
+          [interactive]="false"
+          rootClass="absolute inset-0 cursor-pointer"
+          [(modelValue)]="uploadFile"
+        >
+          <ng-template uiSlot="default" let-open="open">
+            <button
+              type="button"
+              [attr.title]="i18n.t('change')"
+              class="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/50 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              (click)="open()"
+            >
+              <ui-icon [name]="'i-heroicons-camera'" [rootClass]="cx('text-white', iconSizeClass())" />
+              <span class="sr-only">{{ i18n.t('change') }}</span>
+            </button>
+          </ng-template>
+        </ui-file-upload>
+      }
+    }
+  </div>
+  @if (showName()) {
+    <div class="flex flex-col">
+      <span class="font-bold text-primary-950 dark:text-primary-50">{{ avatarName() }}</span>
+    </div>
+  }
+</ui-tooltip>

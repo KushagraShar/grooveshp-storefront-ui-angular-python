@@ -1,0 +1,71 @@
+export const MESSAGES = {
+  el: {
+    description:
+      'Δημιουργήστε σύνδεσμο που δείχνει τις αποθηκευμένες αλλαγές σας σε κάποιον χωρίς λογαριασμό, πριν τη δημοσίευση.',
+    note: {
+      label: 'Σημείωση',
+      hint: 'Προαιρετική, φαίνεται μόνο σε εσάς',
+    },
+    covers: 'Ο σύνδεσμος δείχνει τα πρόχειρα, όπως αποθηκεύτηκαν:',
+    create: 'Δημιουργία συνδέσμου',
+    createFailed: 'Ο σύνδεσμος δεν δημιουργήθηκε',
+    tryAgain: 'Δοκιμάστε ξανά σε λίγο.',
+    unsaved: {
+      title: 'Οι αλλαγές σας δεν έχουν αποθηκευτεί ακόμη',
+      description: 'Ο σύνδεσμος θα έδειχνε παλιά εκδοχή. Περιμένετε να ολοκληρωθεί η αποθήκευση και δοκιμάστε ξανά.',
+    },
+    created: {
+      title: 'Ο σύνδεσμος είναι έτοιμος',
+      label: 'Διεύθυνση του συνδέσμου',
+      copy: 'Αντιγραφή',
+      copied: 'Αντιγράφηκε',
+      once: 'Αυτή η διεύθυνση εμφανίζεται μόνο τώρα. Αν τη χάσετε, ανακαλέστε τον σύνδεσμο και φτιάξτε νέο.',
+    },
+    open: {
+      title: 'Ενεργοί σύνδεσμοι',
+      none: 'Δεν υπάρχει ενεργός σύνδεσμος.',
+      by: 'από {name}',
+      expires: 'Λήγει',
+      revoke: 'Ανάκληση',
+    },
+    revoked: 'Ο σύνδεσμος ανακλήθηκε',
+    revokeFailed: 'Ο σύνδεσμος δεν ανακλήθηκε',
+    loading: 'Φόρτωση των συνδέσμων…',
+    error: 'Οι σύνδεσμοι δεν φορτώθηκαν',
+    retry: 'Δοκιμάστε ξανά',
+  },
+  en: {
+    description: 'Make a link that shows your saved changes to someone without an account, before you publish.',
+    note: {
+      label: 'Note',
+      hint: 'Optional, only you see it',
+    },
+    covers: 'The link shows these drafts, as saved:',
+    create: 'Create link',
+    createFailed: "The link wasn't created",
+    tryAgain: 'Try again in a moment.',
+    unsaved: {
+      title: "Your changes aren't saved yet",
+      description: 'The link would show an older version. Wait for saving to finish and try again.',
+    },
+    created: {
+      title: 'The link is ready',
+      label: 'Address of the link',
+      copy: 'Copy',
+      copied: 'Copied',
+      once: 'This address is shown only now. If you lose it, revoke the link and make a new one.',
+    },
+    open: {
+      title: 'Active links',
+      none: 'There are no active links.',
+      by: 'by {name}',
+      expires: 'Expires',
+      revoke: 'Revoke',
+    },
+    revoked: 'The link was revoked',
+    revokeFailed: "The link wasn't revoked",
+    loading: 'Loading the links…',
+    error: "The links didn't load",
+    retry: 'Try again',
+  },
+};

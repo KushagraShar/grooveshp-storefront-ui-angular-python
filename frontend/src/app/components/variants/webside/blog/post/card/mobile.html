@@ -1,0 +1,107 @@
+@if (vm(); as vm) {
+  <!-- The card is no wider than its picture, which stops at its own width:
+       in a single column wider than that (640px to 767px) the buttons and
+       the title, placed in the card, would fall off the picture. -->
+  <ui-primitive
+    [as]="this.as()"
+    [rootClass]="cx(
+      'container grid w-full gap-4 rounded-lg bg-primary-100 p-0! dark:bg-primary-900 dark:text-primary-950',
+      rootClass()
+    )"
+    [rootAttrs]="{ ...rootAttrs(), style: styleText({ maxWidth: `${imgWidth()}px` }) }"
+  >
+    <div class="relative grid">
+      <app-anchor [to]="{ path: vm.blogPostUrl(post().id, post().slug) }" [text]="vm.alt()">
+        <ng-template uiSlot="default">
+          <!-- Decorative: the link is named by the title the heading below
+               prints on the picture. An `alt` of the same words would be
+               counted into the link's text a second time, so its name (the
+               title once) would not hold what is on screen (WCAG 2.5.3). -->
+          <app-img-with-fallback
+            [preload]="preload()"
+            [src]="post().mainImagePath"
+            [width]="imgWidth()"
+            [height]="imgHeight()"
+            sizes="xs:382px sm:352px md:545px lg:562px xl:387px xxl:387px"
+            fit="cover"
+            [modifiers]="{ position: vm.coverPosition() }"
+            [background]="'transparent'"
+            rootClass="rounded-lg bg-primary-100"
+            [rootAttrs]="{
+              loading: imgLoading(),
+              fetchpriority: imgFetchPriority(),
+              style: styleText({ objectFit: 'contain', contentVisibility: 'auto' }),
+              alt: ''
+            }"
+          />
+          <!-- The title keeps clear of the button column on its right
+               (`right-28`: the 48px icons, a count beside them and the
+               column's own 16px inset), and stops at five lines, so a long
+               title stays on the 16:10 picture of a 320px phone. -->
+          <h2 class="absolute right-28 bottom-4 left-4 grid justify-items-start wrap-anywhere">
+            <span
+              class="line-clamp-5 text-start text-xl font-bold tracking-tight text-primary-50 sm:text-2xl md:text-3xl dark:text-primary-50"
+            >{{ extractTranslated(post(), 'title', vm.locale()) }}</span>
+          </h2>
+        </ng-template>
+      </app-anchor>
+      <!-- A tab in the picture's corner, 20px tall: a title of five lines
+           starts 24px down on a 320px phone's picture. Outside the link,
+           whose name is the title alone; a press on it falls through. -->
+      @if (post().level; as level) {
+        <app-blog-level
+          [level]="level"
+          rootClass="pointer-events-none absolute top-0 left-0 rounded-tl-lg rounded-br-lg bg-primary-50 px-2.5 text-xs/5 font-medium text-primary-950"
+        />
+      }
+      <!-- Each count sits beside its icon, not under it, so the column is
+           three 48px buttons tall whatever the counts: it fits the 16:10
+           picture of a 320px phone (180px) with its 16px inset. The icons
+           are white at every width: this card is a tablet's too, and the
+           card is as wide as its picture, so its buttons lie on the picture
+           (the like button's own `md:text-black` is for the desktop card's
+           plain row). -->
+      <div class="absolute right-4 bottom-4 grid items-end gap-2">
+        <app-webside-button-blog-post-like
+          [blogPostId]="post().id"
+          [likesCount]="vm.localLikesCount()"
+          size="3xl"
+          [ui]="{ base: 'flex-row-reverse md:text-white' }"
+          (update)="vm.likeClicked($event)"
+        />
+        @let comments = blogCommentCount(post().commentsCount, vm.t);
+        <ui-button
+          [label]="comments.label"
+          icon="i-heroicons-chat-bubble-oval-left"
+          size="3xl"
+          [square]="true"
+          color="neutral"
+          variant="ghost"
+          [to]="vm.localePath({ path: vm.blogPostUrl(post().id, post().slug), hash: '#blog-post-comments' })"
+          [ui]="{ base: 'flex cursor-pointer flex-row-reverse items-center gap-1 p-0 text-white hover:bg-transparent' }"
+          [rootAttrs]="{ 'aria-label': comments['aria-label'], title: comments.title }"
+        />
+        @if (mounted()) {
+          @if (vm.isSupported() && showShareButton()) {
+            <ui-button
+              [disabled]="!vm.isSupported()"
+              icon="i-heroicons-share"
+              size="3xl"
+              [square]="true"
+              color="neutral"
+              variant="ghost"
+              [ui]="{
+                base: 'flex cursor-pointer flex-row-reverse items-center gap-1 p-0 text-white hover:bg-transparent'
+              }"
+              [rootAttrs]="{ title: vm.t('share'), 'aria-label': vm.t('share') }"
+              (click)="vm.startShare()"
+            />
+          }
+        }
+        @else {
+          <ui-skeleton rootClass="size-12" />
+        }
+      </div>
+    </div>
+  </ui-primitive>
+}

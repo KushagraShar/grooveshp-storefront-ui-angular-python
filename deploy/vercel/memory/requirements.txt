@@ -1,0 +1,3 @@
+# The versions that Vercel installs for `main.py`.
+fastapi==0.170.8
+vercel-cache==0.9.1

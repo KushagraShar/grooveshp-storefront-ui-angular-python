@@ -1,0 +1,74 @@
+@if (state(); as vm) {
+  @if (vm.hasVariants()) {
+    <div class="flex flex-col gap-4" data-testid="variant-selector">
+      @for (group of vm.axisGroups(); track group.id) {
+        @if (group.visual) {
+          <ui-radio-group
+            [defaultValue]="vm.currentValueFor(group.id)"
+            [items]="group.items"
+            [legend]="group.name"
+            orientation="horizontal"
+            indicator="hidden"
+            [ui]="{
+              legend: LEGEND,
+              fieldset: 'flex-wrap gap-2.5',
+              item: 'size-16 overflow-hidden rounded-[0.875rem] bg-elevated p-0 outline-offset-2 has-data-[state=checked]:outline-2 has-data-[state=checked]:outline-inverted!',
+              wrapper: 'size-full'
+            }"
+            (modelValueChange)="vm.onSelect(group.id, $event)"
+          >
+            <ng-template uiSlot="legend">{{ group.name }}: <span class="font-medium">{{ group.currentLabel }}</span></ng-template>
+            <ng-template uiSlot="label" let-item="item">
+              @if (item.image) {
+                <app-img-with-fallback
+                  [src]="item.image"
+                  [width]="64"
+                  [height]="64"
+                  fit="cover"
+                  densities="x1 x2"
+                  [rootClass]="cx('size-16 object-cover', item.soldOut && 'opacity-45')"
+                  [rootAttrs]="{ alt: '' }"
+                />
+              }
+              <span class="sr-only">{{ item.alt }}{{ item.soldOut ? ` — ${vm.t('sold_out')}` : '' }}</span>
+            </ng-template>
+          </ui-radio-group>
+        }
+        @else {
+          <ui-radio-group
+            [defaultValue]="vm.currentValueFor(group.id)"
+            [items]="group.items"
+            [legend]="group.name"
+            variant="card"
+            orientation="horizontal"
+            indicator="hidden"
+            [ui]="{
+              legend: LEGEND,
+              fieldset: 'grid grid-cols-3 gap-2',
+              item: 'rounded-[0.875rem] px-3 py-2.5',
+              wrapper: 'items-start gap-0.5 text-start'
+            }"
+            (modelValueChange)="vm.onSelect(group.id, $event)"
+          >
+            <ng-template uiSlot="label" let-item="item">
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm font-bold" [class]="item.soldOut ? 'text-muted line-through' : 'text-highlighted'">{{ item.label }}</span>
+                <span class="font-mono text-xs text-muted">{{ item.price }}</span>
+                @if (item.perUnit) {
+                  <app-product-price-per-unit
+                    [amount]="item.perUnit.amount"
+                    [per]="item.perUnit.per"
+                    rootClass="font-mono text-xs text-muted"
+                  />
+                }
+                @if (item.soldOut) {
+                  <span class="sr-only">{{ vm.t('sold_out') }}</span>
+                }
+              </span>
+            </ng-template>
+          </ui-radio-group>
+        }
+      }
+    </div>
+  }
+}

@@ -1,0 +1,23 @@
+@if (vm(); as vm) {
+  <fieldset class="flex flex-col gap-3 rounded-md border border-default p-3" [class]="cx(rootClass())">
+    <legend class="px-1 text-sm font-medium">{{ label() }}</legend>
+    @if (field().parts.length > 1) {
+      <ui-form-field [label]="vm.t('part')">
+        <ui-select [items]="vm.parts()" rootClass="w-full" [(modelValue)]="vm.part" />
+      </ui-form-field>
+    }
+    <div class="grid grid-cols-2 gap-3">
+      @for (scale of vm.scales(); track scale.name) {
+        <ui-form-field [label]="scale.label" size="sm">
+          <ui-select
+            [modelValue]="value()?.[vm.part()]?.[scale.name] ?? UNSET"
+            [items]="scale.items"
+            [disabled]="disabled()"
+            rootClass="w-full"
+            (modelValueChange)="vm.set(scale.name, $event)"
+          />
+        </ui-form-field>
+      }
+    </div>
+  </fieldset>
+}

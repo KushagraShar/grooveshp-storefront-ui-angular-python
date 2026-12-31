@@ -1,0 +1,31 @@
+<ul
+  class="flex flex-col gap-2 text-sm"
+  [class]="level() > 0 ? 'border-s border-default ps-3.5' : ''"
+  [uiAttrs]="rootAttrs()"
+>
+  @for (node of nodes(); track node.id) {
+    <li class="flex flex-col gap-2">
+      <ui-link
+        [to]="localePath(pathLocation(node.to))"
+        [rootClass]="cx(
+          '-my-0.5 flex items-baseline justify-between gap-3 py-0.5',
+          isNextStep() ? 'font-medium' : 'font-semibold',
+          node.id === currentId() ? 'text-accent' : 'text-highlighted hover:text-accent'
+        )"
+        [rootAttrs]="{ 'aria-current': node.id === currentId() ? 'page' : undefined }"
+      >
+        <span>{{ node.label }}</span>
+        @if (node.count !== null) {
+          <span class="font-mono text-xs" [class]="node.id !== currentId() ? 'text-muted' : ''">{{ node.count }}</span>
+        }
+      </ui-link>
+      @if (trailIds().includes(node.id) && node.children.length) {
+        <app-products-filters-category-tree-level
+          [nodes]="node.children"
+          [trailIds]="trailIds()"
+          [depth]="level() + 1"
+        />
+      }
+    </li>
+  }
+</ul>

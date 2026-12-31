@@ -1,0 +1,10 @@
+@if (shouldShow()) {
+  <div class="flex items-start gap-3 rounded-xl bg-(--ui-secondary-soft) p-4 text-sm">
+    <ui-icon [name]="'i-lucide-sparkles'" rootClass="mt-0.5 size-4 shrink-0 text-highlighted" />
+    <div class="flex min-w-0 flex-col gap-1">
+      <p class="font-semibold text-highlighted">{{ i18n.t('title', { points: i18n.n(cartStore.getPotentialPoints()) }, cartStore.getPotentialPoints()) }}</p>
+      <p class="text-toned">{{ i18n.t('description') }}</p>
+      <ui-link [to]="localePath(authLinks.authLink('account-signup'))" rootClass="font-semibold text-accent">{{ i18n.t('cta') }}</ui-link>
+    </div>
+  </div>
+}

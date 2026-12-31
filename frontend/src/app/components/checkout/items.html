@@ -1,0 +1,45 @@
+@if (cartStore.getCartItems().length) {
+  <ul [attr.aria-label]="i18n.t('items')" class="-me-1 flex max-h-72 flex-col gap-3 overflow-y-auto pe-1">
+    @for (item of cartStore.getCartItems(); track item.id) {
+      <li class="flex items-center gap-3" [class]="item.pricePerUnit ? 'flex-wrap gap-y-0' : ''">
+        <!-- A sized box around the link: Anchor is `w-full`. -->
+        <div class="relative shrink-0 pe-1.5 pt-1.5">
+          <app-anchor
+            [to]="{ path: urls.productUrl(item.product.id, item.product.slug) }"
+            rootClass="block size-14 overflow-hidden rounded-[0.75rem] bg-elevated"
+            [rootAttrs]="{ title: nameOf(item) }"
+          >
+            <ng-template uiSlot="default">
+              <app-img-with-fallback
+                [src]="item.product.mainImagePath"
+                [width]="56"
+                [height]="56"
+                fit="cover"
+                densities="x1 x2"
+                rootClass="size-full object-cover"
+                [rootAttrs]="{ alt: nameOf(item), loading: 'lazy' }"
+              />
+            </ng-template>
+          </app-anchor>
+          <span
+            class="absolute inset-e-0 top-0 grid size-5 place-items-center rounded-full bg-inverted font-mono text-[0.6875rem] font-bold text-inverted"
+          ><span class="sr-only">{{ i18n.t('quantity') }}</span>{{ item.quantity }}</span>
+        </div>
+        <app-anchor
+          [to]="{ path: urls.productUrl(item.product.id, item.product.slug) }"
+          rootClass="line-clamp-2 min-w-0 flex-1 text-sm font-medium text-highlighted"
+        >
+          <ng-template uiSlot="default">{{ nameOf(item) }}</ng-template>
+        </app-anchor>
+        <span class="shrink-0 font-mono text-sm font-bold text-highlighted">{{ i18n.n(item.totalPrice, 'currency') }}</span>
+        @if (item.pricePerUnit) {
+          <app-product-price-per-unit
+            [amount]="item.pricePerUnit.amount"
+            [per]="item.pricePerUnit.per"
+            rootClass="basis-full justify-end text-end font-mono text-sm text-highlighted"
+          />
+        }
+      </li>
+    }
+  </ul>
+}

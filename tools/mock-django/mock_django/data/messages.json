@@ -1,0 +1,19 @@
+{
+  "topics": [
+    {"id": 1, "slug": "newsletter", "category": "NEWSLETTER", "default": true, "confirm": true, "subscribers": 1240, "el": "Ενημερωτικό δελτίο", "en": "Newsletter", "aboutEl": "Νέα προϊόντα και άρθρα, μία φορά τον μήνα.", "aboutEn": "New products and articles, once a month."},
+    {"id": 2, "slug": "weekly-offers", "category": "PROMOTIONAL", "default": false, "confirm": false, "subscribers": 860, "el": "Προσφορές της εβδομάδας", "en": "Weekly offers", "aboutEl": "Οι μειώσεις τιμών κάθε Δευτέρα.", "aboutEn": "Price cuts, every Monday."},
+    {"id": 3, "slug": "product-news", "category": "PRODUCT", "default": false, "confirm": false, "subscribers": 312, "el": "Νέα για προϊόντα που έχεις", "en": "News on products you own", "aboutEl": "Ενημερώσεις λογισμικού και συμβουλές χρήσης.", "aboutEn": "Software updates and usage tips."}
+  ],
+  "subscriptions": [{"id": 1, "user": 1, "topic": 1, "status": "ACTIVE", "age": 150}],
+  "emailTypes": [
+    {"key": "marketing", "el": "Προσφορές και νέα", "en": "Offers and news", "enabled": true},
+    {"key": "cart_reminders", "el": "Υπενθύμιση καλαθιού", "en": "Cart reminders", "enabled": true},
+    {"key": "review_requests", "el": "Αξιολόγηση αγορών", "en": "Review requests", "enabled": false}
+  ],
+  "notifications": [
+    {"id": 1, "user": 1, "seen": false, "age": 0.2, "kind": "SUCCESS", "category": "SHIPPING", "type": "shipment_dispatched", "priority": "NORMAL", "link": "/account/orders/1001", "el": ["Η παραγγελία σου έφυγε", "Η παραγγελία 1001 είναι στον δρόμο με την ACS."], "en": ["Your order has left", "Order 1001 is on its way with ACS."]},
+    {"id": 2, "user": 1, "seen": false, "age": 1, "kind": "INFO", "category": "WISHLIST", "type": "price_drop_favourite", "priority": "NORMAL", "link": "/products/8/aurora-one", "el": ["Έπεσε η τιμή σε αγαπημένο σου", "Δες τη νέα τιμή πριν τελειώσει το απόθεμα."], "en": ["A favourite of yours costs less", "See the new price while stock lasts."]},
+    {"id": 3, "user": 1, "seen": true, "age": 18, "kind": "SUCCESS", "category": "ORDER", "type": "order_delivered", "priority": "NORMAL", "link": "/account/orders/1002", "el": ["Η παραγγελία σου παραδόθηκε", "Πες μας πώς σου φάνηκε."], "en": ["Your order was delivered", "Tell us what you think of it."]},
+    {"id": 4, "user": 1, "seen": true, "age": 30, "kind": "INFO", "category": "SECURITY", "type": "", "priority": "HIGH", "link": null, "el": ["Νέα σύνδεση στον λογαριασμό σου", "Σύνδεση από Firefox σε Windows."], "en": ["New sign-in to your account", "Signed in from Firefox on Windows."]}
+  ]
+}

@@ -1,0 +1,126 @@
+@if (vm(); as vm) {
+  <ui-modal
+    [title]="vm.t('title')"
+    [description]="vm.t('description')"
+    [ui]="{ ...DIALOG_UI, content: ` ${DIALOG_UI.content} max-w-120 `, description: `sr-only` }"
+    [(open)]="open"
+  >
+    <ng-template uiSlot="body">
+      <div class="flex flex-col gap-4.5">
+        <div class="flex items-center gap-3">
+          <span class="size-14 shrink-0 overflow-hidden rounded-[0.875rem] bg-elevated">
+            <app-img-with-fallback
+              [src]="productImage() ?? undefined"
+              [width]="56"
+              [height]="56"
+              fit="cover"
+              densities="x1 x2"
+              [rootClass]="cx('size-full object-cover', soldOut() && 'opacity-60')"
+              [rootAttrs]="{ alt: '' }"
+            />
+          </span>
+          <span class="flex min-w-0 flex-col items-start gap-1">
+            <strong class="text-highlighted">{{ productName() }}</strong>
+            @if (soldOut()) {
+              <ui-badge [label]="vm.t('sold_out')" color="neutral" variant="soft" />
+            }
+          </span>
+        </div>
+        @if (vm.kinds().length > 1) {
+          <ui-radio-group
+            [items]="vm.kinds()"
+            [legend]="vm.t('kind')"
+            variant="card"
+            orientation="horizontal"
+            [ui]="{
+              legend: 'sr-only',
+              fieldset: 'grid grid-cols-2 gap-2.5',
+              label: 'text-sm font-bold text-highlighted'
+            }"
+            [(modelValue)]="kind"
+          />
+        }
+        @if (vm.activeAlert()) {
+          <ui-alert
+            [title]="vm.t(`${kind()}.active`)"
+            [description]="vm.isPriceDrop() && vm.activeAlert()!.targetPrice != null ? vm.t('price_drop.active_target', { amount: vm.n(Number(vm.activeAlert()!.targetPrice), 'currency') }) : undefined"
+            color="success"
+            variant="soft"
+            icon="i-lucide-bell-ring"
+          />
+        }
+        @else {
+          <ui-form
+            [id]="vm.formId"
+            [schema]="vm.schema()"
+            [state]="vm.state"
+            [handleSubmit]="event => vm.onSubmit()"
+            rootClass="flex flex-col gap-4.5"
+            (errored)="scrollToFirstFormError($event)"
+          >
+            @if (!vm.loggedIn()) {
+              <ui-form-field [label]="vm.t('email')" [name]="'email'" [help]="vm.t('one_email')" [required]="true">
+                <ui-input
+                  type="email"
+                  autocomplete="email"
+                  icon="i-lucide-mail"
+                  [placeholder]="vm.t('email_placeholder')"
+                  rootClass="w-full"
+                  [rootAttrs]="{ inputmode: 'email' }"
+                  [(modelValue)]="vm.state.email"
+                />
+              </ui-form-field>
+            }
+            @else {
+              <p class="text-sm text-muted">{{ vm.t('signed_in', { email: vm.user()?.email ?? '' }) }} {{ vm.t('one_email') }}</p>
+            }
+            @if (vm.isPriceDrop()) {
+              <ui-form-field
+                [label]="vm.t('price_drop.target')"
+                [help]="currentPrice() ? vm.t('price_drop.target_help', { amount: vm.n(currentPrice()!, 'currency') }) : undefined"
+                [name]="'targetPrice'"
+                [required]="true"
+              >
+                <ui-input
+                  type="number"
+                  icon="i-lucide-euro"
+                  rootClass="w-full"
+                  [rootAttrs]="{ inputmode: 'decimal', step: '0.01', min: '0', max: currentPrice() ?? undefined }"
+                  [(modelValue)]="vm.state.targetPrice"
+                />
+              </ui-form-field>
+            }
+          </ui-form>
+        }
+      </div>
+    </ng-template>
+    <ng-template uiSlot="footer">
+      @if (vm.activeAlert()) {
+        <ui-button [label]="vm.t('close')" color="neutral" variant="ghost" (click)="open.set(false)" />
+        <ui-button
+          [label]="vm.t('turn_off')"
+          color="neutral"
+          variant="outline"
+          [loading]="vm.canceling()"
+          (click)="vm.cancelAlert()"
+        />
+      }
+      @else {
+        <ui-button
+          [label]="vm.t('cancel')"
+          color="neutral"
+          variant="ghost"
+          [disabled]="vm.submitting()"
+          (click)="open.set(false)"
+        />
+        <ui-button
+          [label]="vm.t('create')"
+          icon="i-lucide-bell"
+          [loading]="vm.submitting()"
+          type="submit"
+          [rootAttrs]="{ form: vm.formId }"
+        />
+      }
+    </ng-template>
+  </ui-modal>
+}

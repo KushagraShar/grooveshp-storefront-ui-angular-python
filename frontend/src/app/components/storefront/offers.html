@@ -1,0 +1,72 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="offers"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail [contained]="true" rootClass="pt-6">
+        <ng-template uiSlot="default">
+          <app-page-breadcrumb [items]="vm.breadcrumb()" />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default" let-heading="heading">
+      <ui-container rootClass="flex flex-col gap-6 pt-6 pb-14 lg:gap-8 lg:pt-8 lg:pb-22">
+        <header class="flex flex-col gap-2">
+          @if (heading) {
+            <ui-primitive
+              [as]="heading"
+              rootClass="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[2.25rem]/[1.1]"
+            >{{ vm.t('title') }}</ui-primitive>
+          }
+          <p class="max-w-prose text-toned">{{ vm.t('description') }}</p>
+        </header>
+        @if (!vm.all().length) {
+          <ui-empty
+            icon="i-lucide-tag"
+            [title]="vm.t('empty.title')"
+            [description]="vm.t('empty.description')"
+            [actions]="[{ label: vm.t('empty.cta'), color: 'neutral', to: vm.localePath('products') }]"
+          />
+        }
+        @else {
+          <!-- A segmented control rather than a select: three options that
+               each carry a count are worth showing all at once. -->
+          @if (vm.showFilter()) {
+            <ui-tabs
+              [modelValue]="vm.filter()"
+              [items]="vm.filters()"
+              [content]="false"
+              color="neutral"
+              variant="pill"
+              [ui]="{
+                root: 'w-auto',
+                list: 'rounded-full bg-default p-1 ring ring-default',
+                indicator: 'rounded-full',
+                trigger: 'rounded-full px-4',
+                trailingBadge: 'bg-transparent p-0 text-inherit ring-0'
+              }"
+              rootClass="self-start"
+              (modelValueChange)="vm.onFilterChosen($event)"
+            />
+          }
+          <ul class="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            @for (offer of vm.rows(); track offer.id) {
+              <li class="flex">
+                <app-offers-card
+                  [offer]="offer"
+                  [clipboardSupported]="vm.clipboardSupported()"
+                  rootClass="w-full"
+                  (copied)="vm.copyCode($event)"
+                />
+              </li>
+            }
+          </ul>
+        }
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

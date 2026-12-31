@@ -1,0 +1,158 @@
+<section class="container mx-auto sm:p-6 lg:px-8">
+  <div class="mx-auto max-w-xl">
+    <!-- Form Card -->
+    <ui-card rootClass="shadow-lg">
+      <ui-form
+        [schema]="contactEnquiry.fields"
+        [state]="state"
+        [handleSubmit]="event => onSubmit(event)"
+        rootClass="space-y-5"
+        (errored)="scrollToFirstFormError($event)"
+      >
+        <!-- Name Field -->
+        <ui-form-field [label]="i18n.t('name')" [name]="'name'" [required]="true">
+          <ui-input
+            [placeholder]="i18n.t('name')"
+            icon="i-heroicons-user"
+            size="xl"
+            autocomplete="name"
+            [ui]="{ root: 'w-full' }"
+            [(modelValue)]="state.name"
+          />
+        </ui-form-field>
+        <!-- Email Field -->
+        <ui-form-field [label]="i18n.t('email.title')" [name]="'email'" [required]="true">
+          <ui-input
+            icon="i-heroicons-envelope"
+            [placeholder]="i18n.t('email.title')"
+            type="email"
+            size="xl"
+            autocomplete="email"
+            [ui]="{ root: 'w-full' }"
+            [(modelValue)]="state.email"
+          />
+        </ui-form-field>
+        <!-- Message Field -->
+        <ui-form-field [label]="i18n.t('message')" [name]="'message'" [required]="true">
+          <ui-textarea
+            [placeholder]="i18n.t('message')"
+            [rows]="6"
+            size="xl"
+            [ui]="{ root: 'w-full' }"
+            [(modelValue)]="state.message"
+          />
+        </ui-form-field>
+        <!-- Rendered only while the store accepts uploads; the endpoint
+             404s when it does not. The input is hidden and out of the tab
+             order: the button is the labelled control. -->
+        @if (contactAttachmentsControl.attachments.enabled()) {
+          <div class="flex flex-col gap-3">
+            <input
+              #filePickerRef
+              type="file"
+              class="sr-only"
+              [attr.accept]="contactAttachmentsControl.attachments.accept() || undefined"
+              multiple
+              tabindex="-1"
+              aria-hidden="true"
+              (change)="contactAttachmentsControl.onFilesPicked(($event.target).files)"
+            >
+            <div
+              class="flex items-center gap-3 rounded-lg border border-dashed p-4 transition-colors"
+              [class]="contactAttachmentsControl.isDropTarget() ? 'border-primary-500 bg-primary-100 dark:bg-primary-900' : 'border-primary-300 dark:border-primary-700'"
+              (dragover)="$event.preventDefault(); contactAttachmentsControl.isDropTarget.set(true)"
+              (dragenter)="$event.preventDefault(); contactAttachmentsControl.isDropTarget.set(true)"
+              (dragleave)="contactAttachmentsControl.isDropTarget.set(false)"
+              (drop)="$event.preventDefault(); contactAttachmentsControl.onDrop($event)"
+            >
+              <ui-icon
+                [name]="'i-heroicons-paper-clip'"
+                rootClass="size-6 shrink-0 text-primary-600 dark:text-primary-300"
+                [rootAttrs]="{ 'aria-hidden': 'true' }"
+              />
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium text-primary-950 dark:text-primary-50">{{ i18n.t('files.prompt') }}</p>
+                @if (contactAttachmentsControl.attachments.maxMegabytes() !== null) {
+                  <p class="text-xs text-primary-600 dark:text-primary-300">{{ i18n.t('files.limit', { count: contactAttachmentsControl.attachments.maxCount(), mb: contactAttachmentsControl.attachments.maxMegabytes()! }) }}</p>
+                }
+              </div>
+              <ui-button
+                type="button"
+                color="neutral"
+                variant="outline"
+                size="sm"
+                [label]="i18n.t('files.browse')"
+                [disabled]="!contactAttachmentsControl.attachments.canAddMore()"
+                (click)="filePicker()?.nativeElement?.click()"
+              />
+            </div>
+            @if (contactAttachmentsControl.attachments.uploads().length) {
+              <ul class="flex flex-col gap-2">
+                @for (upload of contactAttachmentsControl.attachments.uploads(); track upload.key) {
+                  <li class="rounded-lg p-3 ring ring-primary-200 dark:ring-primary-800">
+                    <p class="flex items-center gap-3 text-sm">
+                      <ui-icon
+                        [name]="upload.status === 'done' ? 'i-heroicons-check' : upload.status === 'error' ? 'i-heroicons-exclamation-triangle' : 'i-heroicons-arrow-path'"
+                        [rootClass]="cx(
+                          'size-4 shrink-0 text-primary-600 dark:text-primary-300',
+                          upload.status === 'uploading' ? 'animate-spin' : ''
+                        )"
+                        [rootAttrs]="{ 'aria-hidden': 'true' }"
+                      />
+                      <span class="min-w-0 flex-1 truncate text-primary-950 dark:text-primary-50">{{ upload.name }}</span>
+                      <span class="shrink-0 font-mono text-xs text-primary-600 dark:text-primary-300">{{ formatAttachmentSize(upload.size, i18n.locale()) }}</span>
+                      @if (upload.status === 'error') {
+                        <ui-button
+                          type="button"
+                          color="neutral"
+                          variant="link"
+                          size="xs"
+                          [label]="i18n.t('files.retry')"
+                          (click)="contactAttachmentsControl.attachments.retry(upload.key)"
+                        />
+                      }
+                      <ui-button
+                        type="button"
+                        color="neutral"
+                        variant="ghost"
+                        size="xs"
+                        icon="i-heroicons-x-mark"
+                        [square]="true"
+                        [rootAttrs]="{ 'aria-label': i18n.t('files.remove', { name: upload.name }) }"
+                        (click)="contactAttachmentsControl.attachments.remove(upload.key)"
+                      />
+                    </p>
+                    @if (upload.status === 'uploading') {
+                      <ui-progress
+                        [modelValue]="upload.progress"
+                        size="sm"
+                        rootClass="mt-2"
+                        [rootAttrs]="{ 'aria-label': i18n.t('files.uploading_name', { name: upload.name }) }"
+                      />
+                    }
+                    @else if (upload.status === 'error' && upload.error) {
+                      <p class="mt-2 text-xs text-primary-600 dark:text-primary-300">{{ contactAttachmentsControl.attachmentMessage(upload.error) }}</p>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <ui-button
+            type="submit"
+            color="success"
+            variant="soft"
+            size="lg"
+            [block]="true"
+            [loading]="contactEnquiry.isSubmitting()"
+            [disabled]="contactEnquiry.isSubmitting() || contactAttachmentsControl.attachments.isUploading()"
+            rootClass="text-success-800 dark:text-success"
+          >{{ i18n.t('submit') }}</ui-button>
+        </div>
+      </ui-form>
+    </ui-card>
+  </div>
+</section>

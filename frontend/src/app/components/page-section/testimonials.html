@@ -1,0 +1,59 @@
+@if (cards().length) {
+  <app-page-section-band
+    [heading]="heading()"
+    [surface]="surface()"
+    [texts]="BAND_TEXTS"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        @for (item of cards(); track idx; let idx = $index) {
+          <figure [uiAttrs]="mark(item)" class="flex flex-col gap-4.5 rounded-md border border-default bg-default p-6">
+            @if (item.rating) {
+              <ui-input-rating
+                [modelValue]="item.rating"
+                [length]="5"
+                size="xs"
+                color="primary"
+                icon="i-heroicons-star-solid"
+                [ui]="{ item: 'size-3.5', icon: 'size-3.5', emptyIcon: 'text-(--ui-border-accented)' }"
+                [readonly]="true"
+                [rootAttrs]="{ 'aria-label': i18n.t('rated', { n: item.rating }) }"
+              />
+            }
+            <!-- The quotation marks come from the page language
+                 (`quotes: auto`): «» in Greek, “” in English — typed into
+                 the markup they would be English on both. -->
+            <blockquote class="text-base/[1.55] text-pretty text-highlighted [quotes:auto]">
+              <p
+                [attr.data-builder-text]="mark.text('/text')"
+                class="before:content-[open-quote] after:content-[close-quote]"
+              >{{ item.text }}</p>
+            </blockquote>
+            <figcaption class="mt-auto">
+              <ui-user
+                [name]="item.name"
+                [description]="item.role"
+                [avatar]="item.avatar ?? { text: item.name.slice(0, 1), ui: { root: 'bg-elevated', fallback: 'text-sm font-extrabold text-highlighted' } }"
+                size="xl"
+                [ui]="{ root: 'gap-3', name: 'text-sm font-bold', description: 'text-[0.8125rem]' }"
+              >
+                @if (mark.onCanvas) {
+                  <ng-template uiSlot="name">
+                    <span [attr.data-builder-text]="mark.text('/name')">{{ item.name }}</span>
+                  </ng-template>
+                }
+                @if (mark.onCanvas && item.role) {
+                  <ng-template uiSlot="description">
+                    <span [attr.data-builder-text]="mark.text('/role')">{{ item.role }}</span>
+                  </ng-template>
+                }
+              </ui-user>
+            </figcaption>
+          </figure>
+        }
+      </div>
+    </ng-template>
+  </app-page-section-band>
+}

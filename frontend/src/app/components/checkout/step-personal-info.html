@@ -1,0 +1,112 @@
+@if (vm(); as vm) {
+  <ui-form
+    #formRefRef
+    [id]="CHECKOUT_STEP_FORM_ID[CHECKOUT_STEP.details]"
+    [state]="formState()"
+    [schema]="schema()"
+    [handleSubmit]="event => next.emit()"
+    rootClass="flex flex-col gap-6"
+    (errored)="savedAddressErrors.onFormError($event)"
+  >
+    <!-- Contact — hidden with the rest of the typed details when the
+         shopper picked a saved address, which already holds them. -->
+    @if (!isSavedMode()) {
+      <section aria-labelledby="checkout-contact-title" [class]="CARD">
+        <h2 id="checkout-contact-title" [class]="HEADING">{{ i18n.t('contact.title') }}</h2>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ui-form-field [label]="i18n.t('form.email')" [name]="'email'" [required]="true">
+            <ui-input
+              type="email"
+              autocomplete="email"
+              leadingIcon="i-lucide-mail"
+              rootClass="w-full"
+              [rootAttrs]="{ inputmode: 'email' }"
+              [(modelValue)]="formState().email"
+              (changed)="vm.reminder.commit(formState().email)"
+            />
+          </ui-form-field>
+          <div class="flex flex-col gap-1.5">
+            <app-form-phone-input
+              [label]="i18n.t('form.phone')"
+              [name]="'phone'"
+              [required]="true"
+              [followCountry]="formState().country"
+              [pinnedCountries]="countryOptions().map(option => option.value)"
+              [(modelValue)]="formState().phone"
+              [(country)]="formState().phoneCountry"
+            />
+            <p class="text-xs text-toned">{{ i18n.t('contact.phone_help') }}</p>
+          </div>
+        </div>
+        <app-marketing-opt-out [(modelValue)]="formState().marketingOptOut" />
+        <app-checkout-reminder-opt-in [email]="formState().email" [newTickText]="i18n.t('reminder_new_tick')" />
+      </section>
+    }
+    <section aria-labelledby="checkout-address-title" [class]="CARD">
+      <h2 id="checkout-address-title" [class]="HEADING">{{ i18n.t('recipient') }}</h2>
+      <!-- Saved addresses as cards, and the way to type a new one. Only
+           for a shopper who actually has some; guests never see this. -->
+      @if (hasSavedAddresses()) {
+        <app-checkout-saved-addresses
+          [addresses]="savedAddresses() ?? []"
+          [selectedId]="selectedSavedAddressId() ?? null"
+          [needingUpdate]="addressIdsNeedingUpdate() ?? []"
+          [mode]="mode() ?? 'new'"
+          (selected)="onSelectSaved($event)"
+          (new)="onUseNew()"
+        />
+      }
+      <!-- The email field is hidden with the contact card, and the order
+           still collects its address. -->
+      @if (isSavedMode()) {
+        <app-marketing-opt-out [(modelValue)]="formState().marketingOptOut" />
+      }
+      <!-- The typed recipient — hidden while a saved address is picked:
+           its card already holds the name, phone and country, so the
+           inputs would be pure duplication. -->
+      @if (!isSavedMode()) {
+        @if (hasSavedAddresses()) {
+          <ui-separator />
+        }
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ui-form-field [label]="i18n.t('form.first_name')" [name]="'firstName'" [required]="true">
+            <ui-input autocomplete="given-name" rootClass="w-full" [(modelValue)]="formState().firstName" />
+          </ui-form-field>
+          <ui-form-field [label]="i18n.t('form.last_name')" [name]="'lastName'" [required]="true">
+            <ui-input autocomplete="family-name" rootClass="w-full" [(modelValue)]="formState().lastName" />
+          </ui-form-field>
+        </div>
+        <!-- The country the order goes to: it sets the delivery options
+             (and, for a home delivery, the postcode format and the
+             regions). The address itself is the delivery step's: a
+             pickup order is delivered to the point and takes none. -->
+        @if (countryOptions().length !== 1) {
+          <ui-form-field [label]="i18n.t('form.country')" [name]="'country'" [required]="true">
+            <ui-select
+              autocomplete="country"
+              [items]="countryOptions()"
+              rootClass="w-full"
+              [(modelValue)]="formState().country"
+            />
+          </ui-form-field>
+        }
+      }
+    </section>
+    <!-- An annotation on the order, not an address field: always shown. -->
+    <section [class]="CARD">
+      <ui-form-field
+        [label]="i18n.t('form.customer_notes')"
+        [help]="i18n.t('form.customer_notes_help')"
+        [name]="'customerNotes'"
+      >
+        <ui-textarea
+          [rows]="3"
+          [autoresize]="true"
+          rootClass="w-full"
+          [rootAttrs]="{ maxlength: 500 }"
+          [(modelValue)]="formState().customerNotes"
+        />
+      </ui-form-field>
+    </section>
+  </ui-form>
+}

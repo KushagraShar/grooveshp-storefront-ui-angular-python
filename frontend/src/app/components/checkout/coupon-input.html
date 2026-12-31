@@ -1,0 +1,80 @@
+@if (couponInput.promotionsEnabled()) {
+  <div class="flex flex-col gap-3">
+    @if (couponInput.couponRows().length) {
+      <div
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-highlighted"
+        [class]="couponInput.allRefused() ? 'bg-(--ui-warning-soft)' : 'bg-(--ui-success-soft)'"
+      >
+        <ui-icon [name]="'i-lucide-tag'" rootClass="size-4 shrink-0" />
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          @for (row of couponInput.couponRows(); track `coupon-${row.code}`) {
+            <p class="flex flex-wrap items-baseline gap-x-2">
+              <span class="font-mono font-semibold">{{ row.code }}</span>
+              @if (row.rejection) {
+                <span class="text-xs">{{ couponInput.refusalMessage(row.rejection) }}</span>
+              }
+              @else {
+                <span>{{ i18n.t('applied') }}</span>
+                @if (row.amount > 0) {
+                  <strong> -{{ nuxtApp.$i18n.n(row.amount, 'currency') }}</strong>
+                }
+                @else if (row.freeShipping) {
+                  <strong>{{ i18n.t('promotion.benefit.free_shipping') }}</strong>
+                }
+                @else if (row.gift) {
+                  <strong>{{ i18n.t('promotion.benefit.free_gift') }}</strong>
+                }
+              }
+            </p>
+          }
+        </div>
+        <ui-button
+          [label]="i18n.t('remove')"
+          color="neutral"
+          variant="link"
+          size="sm"
+          [loading]="couponInput.submitting()"
+          rootClass="shrink-0 p-0"
+          (click)="couponInput.removeCoupon()"
+        />
+      </div>
+    }
+    @else {
+      <ui-form
+        [state]="couponInput.formState"
+        [schema]="couponInput.couponSchema"
+        [handleSubmit]="event => couponInput.applyCoupon()"
+        (errored)="scrollToFirstFormError($event)"
+      >
+        <div class="flex items-start gap-2">
+          <ui-form-field
+            [name]="'code'"
+            [label]="i18n.t('label')"
+            [error]="couponInput.couponError() ?? undefined"
+            [ui]="HIDDEN_LABEL_FIELD_UI"
+            rootClass="flex-1"
+          >
+            <ui-input
+              [placeholder]="i18n.t('label')"
+              [disabled]="couponInput.submitting()"
+              autocomplete="off"
+              [rootAttrs]="{ 'aria-label': i18n.t('label'), autocapitalize: 'characters', spellcheck: 'false' }"
+              [(modelValue)]="couponInput.formState.code"
+            />
+          </ui-form-field>
+          <ui-button
+            type="submit"
+            color="neutral"
+            variant="outline"
+            [loading]="couponInput.submitting()"
+            [disabled]="!couponInput.formState.code.trim()"
+          >{{ i18n.t('apply') }}</ui-button>
+        </div>
+      </ui-form>
+    }
+    <!-- The coupons this cart can actually use, pre-judged by Django.
+         Renders nothing when the store publishes none, so a store
+         without coupons keeps the plain input it always had. -->
+    <app-checkout-coupon-picker (applied)="couponInput.couponError.set(null)" />
+  </div>
+}

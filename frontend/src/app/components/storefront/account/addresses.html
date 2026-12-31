@@ -1,0 +1,55 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-account-page-header [title]="vm.t('title')">
+      <ng-template uiSlot="actions">
+        <ui-button
+          [label]="vm.t('add')"
+          [to]="vm.localePath('account-addresses-new')"
+          icon="i-lucide-plus"
+          color="neutral"
+          size="sm"
+        />
+      </ng-template>
+    </app-account-page-header>
+    @if (vm.status() === 'pending' && !vm.addresses()) {
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @for (index of countTo(3); track index) {
+          <ui-skeleton rootClass="h-48 rounded-[1.25rem]" />
+        }
+      </div>
+    }
+    @else if (vm.status() === 'error') {
+      <app-account-load-error [message]="vm.t('load_error')" (retry)="vm.refresh()" />
+    }
+    @else if (vm.addresses()?.results.length) {
+      <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @for (address of vm.addresses()!.results; track address.id) {
+          <li>
+            <app-address-card [address]="address" (changed)="vm.refresh()" />
+          </li>
+        }
+      </ul>
+    }
+    @else {
+      <div class="flex flex-col items-start gap-3 rounded-[1.25rem] bg-default p-6 ring ring-default">
+        <p class="font-semibold text-highlighted">{{ vm.t('empty.title') }}</p>
+        <p class="text-toned">{{ vm.t('empty.description') }}</p>
+        <ui-button
+          [label]="vm.t('add')"
+          [to]="vm.localePath('account-addresses-new')"
+          icon="i-lucide-plus"
+          color="neutral"
+        />
+      </div>
+    }
+    @if (vm.addresses() && vm.addresses()!.count > PAGE_SIZE) {
+      <ui-pagination
+        [page]="vm.page()"
+        [total]="vm.addresses()!.count"
+        [itemsPerPage]="PAGE_SIZE"
+        [to]="vm.pageLink"
+        rootClass="self-center"
+      />
+    }
+  </div>
+}

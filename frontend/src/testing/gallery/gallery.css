@@ -1,0 +1,3 @@
+/* The storefront's stylesheet, plus the classes that only the gallery's pages use. */
+@import "../../styles/main.css";
+@source ".";

@@ -1,0 +1,175 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-account-page-header [title]="vm.address()?.title || vm.t('title')">
+      <ng-template uiSlot="actions">
+        @if (vm.address()?.isMain) {
+          <ui-badge [label]="vm.t('main.title')" rootClass="bg-inverted text-inverted ring-0" />
+        }
+        @else {
+          <ui-button
+            [label]="vm.t('main.button')"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            (click)="vm.onSetMain()"
+          />
+        }
+        <ui-button
+          [label]="vm.t('back')"
+          [to]="vm.localePath('account-addresses')"
+          icon="i-lucide-arrow-left"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+        />
+      </ng-template>
+    </app-account-page-header>
+    @if (vm.address()) {
+      <div class="rounded-[1.25rem] bg-default p-6 ring ring-default">
+        <ui-form
+          #formRef
+          [schema]="vm.schema"
+          [state]="vm.state"
+          [handleSubmit]="vm.onSubmit"
+          rootClass="grid gap-4 md:grid-cols-2"
+          (errored)="scrollToFirstFormError($event)"
+        >
+          <!-- Title -->
+          <ui-form-field [label]="vm.t('form.title')" [name]="'title'" [required]="true">
+            <ui-input
+              icon="i-heroicons-tag"
+              [placeholder]="vm.t('form.title')"
+              autocomplete="honorific-prefix"
+              [(modelValue)]="vm.state.title"
+            />
+          </ui-form-field>
+          <!-- First Name -->
+          <ui-form-field [label]="vm.t('form.first_name')" [name]="'firstName'" [required]="true">
+            <ui-input
+              icon="i-heroicons-user"
+              [placeholder]="vm.t('form.first_name')"
+              autocomplete="given-name"
+              [(modelValue)]="vm.state.firstName"
+            />
+          </ui-form-field>
+          <!-- Last Name -->
+          <ui-form-field [label]="vm.t('form.last_name')" [name]="'lastName'" [required]="true">
+            <ui-input
+              icon="i-heroicons-user"
+              [placeholder]="vm.t('form.last_name')"
+              autocomplete="family-name"
+              [(modelValue)]="vm.state.lastName"
+            />
+          </ui-form-field>
+          <!-- Phone — a country picker + the number; it follows this form's country until picked -->
+          <app-form-phone-input
+            [label]="vm.t('form.phone')"
+            [name]="'phone'"
+            [required]="true"
+            [followCountry]="vm.state.country"
+            [pinnedCountries]="vm.shippableCountryCodes()"
+            [(modelValue)]="vm.state.phone"
+            [(country)]="vm.phonePick"
+          />
+          <!-- Address: country first (postcode format, regions, delivery), then street and number → zipcode → city → region -->
+          <ui-form-field [label]="vm.t('form.country')" [name]="'country'" [required]="true">
+            <ui-select
+              icon="i-heroicons-globe-alt"
+              [items]="vm.countryOptions()"
+              [placeholder]="vm.t('form.select_placeholder')"
+              autocomplete="country"
+              rootClass="w-full"
+              [rootAttrs]="{ 'aria-label': vm.t('form.country') }"
+              [(modelValue)]="vm.state.country"
+            />
+          </ui-form-field>
+          <app-form-street-input
+            [label]="vm.t('form.street')"
+            [name]="'street'"
+            numberName="streetNumber"
+            addressLine2Name="addressLine2"
+            [required]="true"
+            icon="i-heroicons-map-pin"
+            [(modelValue)]="vm.state.street"
+            [(streetNumber)]="vm.state.streetNumber"
+            [(addressLine2)]="vm.state.addressLine2"
+          />
+          <ui-form-field [label]="vm.t('form.address_line_2')" [name]="'addressLine2'">
+            <ui-input
+              [placeholder]="vm.t('form.address_line_2_placeholder')"
+              autocomplete="address-line2"
+              [rootAttrs]="{ maxlength: '255' }"
+              [(modelValue)]="vm.state.addressLine2"
+            />
+          </ui-form-field>
+          <ui-form-field [label]="vm.t('form.zipcode')" [name]="'zipcode'" [required]="true">
+            <ui-input
+              [placeholder]="vm.t('form.zipcode')"
+              autocomplete="postal-code"
+              [rootAttrs]="{ inputmode: 'numeric' }"
+              [(modelValue)]="vm.state.zipcode"
+            />
+          </ui-form-field>
+          <ui-form-field [label]="vm.t('form.city')" [name]="'city'" [required]="true">
+            <ui-input
+              icon="i-heroicons-building-office-2"
+              [placeholder]="vm.t('form.city')"
+              autocomplete="address-level2"
+              [(modelValue)]="vm.state.city"
+            />
+          </ui-form-field>
+          @if (vm.selectedCountry(vm.state.country)?.hasRegions !== false) {
+            <ui-form-field [label]="vm.t('form.region')" [name]="'region'" [required]="true">
+              <app-region-picker
+                [label]="vm.t('form.region')"
+                [items]="vm.regionOptions()"
+                [retry]="vm.retryRegions()"
+                [disabled]="!vm.state.country"
+                rootClass="w-full"
+                icon="i-heroicons-map"
+                [placeholder]="vm.t('form.select_placeholder')"
+                [(modelValue)]="vm.state.region"
+              />
+            </ui-form-field>
+          }
+          <!-- Floor -->
+          <ui-form-field [label]="vm.t('form.floor')" [name]="'floor'">
+            <app-form-picker
+              [label]="vm.t('form.floor')"
+              [items]="vm.floorOptions()"
+              [placeholder]="vm.t('form.select_placeholder')"
+              [clear]="true"
+              icon="i-heroicons-building-office"
+              [(modelValue)]="vm.state.floor"
+            />
+          </ui-form-field>
+          <!-- Location Type -->
+          <ui-form-field [label]="vm.t('form.location_type')" [name]="'locationType'">
+            <app-form-picker
+              [label]="vm.t('form.location_type')"
+              [items]="vm.locationTypeOptions()"
+              [placeholder]="vm.t('form.select_placeholder')"
+              [clear]="true"
+              icon="i-heroicons-home"
+              [(modelValue)]="vm.state.locationType"
+            />
+          </ui-form-field>
+          <!-- Notes -->
+          <ui-form-field [label]="vm.t('form.notes')" [name]="'notes'" rootClass="md:col-span-2">
+            <ui-textarea [placeholder]="vm.t('form.notes')" [rows]="3" [(modelValue)]="vm.state.notes" />
+          </ui-form-field>
+          <!-- Submit Button -->
+          <div class="md:col-span-2">
+            <ui-button
+              type="submit"
+              color="neutral"
+              size="lg"
+              [loading]="vm.isSubmitting()"
+              [disabled]="vm.isSubmitting()"
+            >{{ vm.t('form.update') }}</ui-button>
+          </div>
+        </ui-form>
+      </div>
+    }
+  </div>
+}

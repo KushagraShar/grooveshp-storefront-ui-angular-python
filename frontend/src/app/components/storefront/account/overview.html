@@ -1,0 +1,134 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-account-page-header [title]="vm.t('welcome', { name: vm.greetingName() })" [lead]="vm.t('lead')" />
+    <div class="grid gap-5" [class]="vm.offersRewards() ? 'lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]' : ''">
+      <section
+        aria-labelledby="latest-order-title"
+        class="flex flex-col gap-4 rounded-[1.25rem] bg-default p-6 ring ring-default"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="latest-order-title" class="font-semibold text-highlighted">{{ vm.t('latest_order') }}</h2>
+          @if (vm.latestOrder()) {
+            <ui-link [to]="vm.localePath('account-orders')" rootClass="text-sm font-semibold text-accent">{{ vm.t('all_orders') }}</ui-link>
+          }
+        </div>
+        @if (vm.latestStatus() === 'pending') {
+          <ui-skeleton rootClass="h-20 w-full rounded-[0.875rem]" />
+        }
+        @else if (vm.latestStatus() === 'error') {
+          <div role="alert" class="flex flex-col items-start gap-3">
+            <p class="text-toned">{{ vm.t('latest_error') }}</p>
+            <ui-button
+              [label]="vm.t('retry')"
+              icon="i-lucide-refresh-cw"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              (click)="vm.refreshLatest()"
+            />
+          </div>
+        }
+        @else if (vm.latestOrder()) {
+          <ui-link
+            [to]="vm.localePath({ name: 'account-orders-id', params: { id: vm.latestOrder()!.id } })"
+            [raw]="true"
+            rootClass="group flex flex-col gap-4"
+          >
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <app-order-thumbs [items]="vm.latestOrder()!.items" />
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <div class="flex items-center justify-between gap-3">
+                  <p class="font-mono font-semibold text-highlighted group-hover:underline"> #{{ vm.latestOrder()!.id }}</p>
+                  <app-order-status-badge
+                    [status]="vm.latestOrder()!.status"
+                    [label]="vm.latestOrder()!.statusDisplay"
+                    rootClass="shrink-0"
+                  />
+                </div>
+                <p class="text-sm text-toned"><app-shop-time
+                  [datetime]="vm.latestOrder()!.createdAt"
+                  [locale]="vm.locale()"
+                  day="numeric"
+                  month="short"
+                  year="numeric"
+                /> · {{ vm.t('items', vm.itemCount(vm.latestOrder()!)) }} ·
+                  {{ vm.n(vm.latestOrder()!.amountDue, 'currency') }}</p>
+              </div>
+            </div>
+            <app-order-progress [status]="vm.latestOrder()!.status" />
+          </ui-link>
+        }
+        @else {
+          <div class="flex flex-col items-start gap-3">
+            <p class="text-toned">{{ vm.t('no_orders') }}</p>
+            <ui-button
+              [label]="vm.t('start_shopping')"
+              [to]="vm.localePath('products')"
+              color="neutral"
+              variant="outline"
+              size="sm"
+            />
+          </div>
+        }
+      </section>
+      @if (vm.offersRewards()) {
+        <app-loyalty-rewards-card />
+      }
+    </div>
+    <nav [attr.aria-label]="vm.t('pages')" class="lg:hidden">
+      <ul class="grid grid-cols-2 gap-2.5 min-[22.5rem]:grid-cols-3">
+        @for (tile of vm.tiles(); track tile.key) {
+          <li>
+            <ui-link
+              [to]="tile.to"
+              [raw]="true"
+              rootClass="relative flex h-full flex-col gap-5 rounded-[1.125rem] bg-default p-3.5 text-sm font-semibold text-highlighted ring ring-default"
+            >
+              <ui-icon [name]="tile.icon" rootClass="size-5" />
+              <span class="wrap-anywhere">{{ tile.label }}</span>
+              @if (tile.badge) {
+                <ui-badge
+                  [label]="String(tile.badge)"
+                  color="secondary"
+                  variant="soft"
+                  size="sm"
+                  rootClass="absolute inset-e-3 top-3 rounded-full"
+                />
+              }
+            </ui-link>
+          </li>
+        }
+      </ul>
+    </nav>
+    @if (vm.profile().length) {
+      <section
+        aria-labelledby="profile-title"
+        class="flex flex-col gap-5 rounded-[1.25rem] bg-default p-6 ring ring-default"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="profile-title" class="font-semibold text-highlighted">{{ vm.t('profile') }}</h2>
+          <ui-link [to]="vm.localePath('account-settings')" rootClass="text-sm font-semibold text-accent">{{ vm.t('edit') }}</ui-link>
+        </div>
+        <dl class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          @for (row of vm.profile(); track row.key) {
+            <div class="flex min-w-0 flex-col gap-1">
+              <dt class="text-xs font-medium text-toned">{{ vm.t(`fields.${row.key}`) }}</dt>
+              <dd class="truncate text-highlighted">{{ row.value }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    }
+    <ui-button
+      [label]="vm.t('account_nav.sign_out')"
+      [loading]="vm.signingOut()"
+      icon="i-lucide-log-out"
+      color="neutral"
+      variant="outline"
+      size="lg"
+      [block]="true"
+      rootClass="lg:hidden"
+      (click)="vm.signOut()"
+    />
+  </div>
+}

@@ -1,0 +1,69 @@
+@if (vm(); as vm) {
+  @if (vm.eligibility() || vm.statements().length || vm.failure()) {
+    <div class="flex flex-col gap-4">
+      @if (vm.failure()) {
+        <div class="flex flex-col items-start gap-3">
+          <app-api-error-alert [error]="vm.failure()!" [title]="vm.t('error_title')" />
+          <ui-button [label]="vm.t('retry')" color="neutral" variant="outline" size="sm" (click)="vm.refresh()" />
+        </div>
+      }
+      @if (vm.eligibility()) {
+        <ui-button
+          [label]="i18n.t('withdrawal.entry')"
+          icon="i-lucide-undo-2"
+          color="neutral"
+          variant="outline"
+          [ui]="{ label: 'whitespace-normal' }"
+          rootClass="max-w-full self-start"
+          (click)="vm.open.set(true)"
+        />
+      }
+      @if (vm.statements().length) {
+        <section class="flex flex-col gap-3">
+          <h2 class="font-semibold text-highlighted">{{ vm.t('statements') }}</h2>
+          <ul class="flex flex-col divide-y divide-default">
+            @for (statement of vm.statements(); track statement.id) {
+              <li class="flex flex-col gap-1 py-3 text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <app-shop-time
+                    [datetime]="statement.submittedAt"
+                    [locale]="vm.locale()"
+                    day="numeric"
+                    month="long"
+                    year="numeric"
+                    hour="2-digit"
+                    minute="2-digit"
+                    rootClass="text-muted"
+                  />
+                  <ui-badge [label]="statement.statusDisplay" color="neutral" variant="subtle" />
+                </div>
+                <ul>
+                  @for (line of statement.lines; track line.item) {
+                    <li class="text-highlighted">{{ line.quantity }} × {{ line.name }}</li>
+                  }
+                </ul>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      <ui-modal
+        [title]="vm.t('title')"
+        [description]="vm.t('order', { id: order().id })"
+        [dismissible]="!vm.busy()"
+        [close]="{ disabled: vm.busy() }"
+        [ui]="{ ...DIALOG_UI, content: ` ${DIALOG_UI.content} max-w-lg ` }"
+        [(open)]="vm.open"
+      >
+        <ng-template uiSlot="body">
+          @if (vm.eligibility()) {
+            <app-withdrawal-flow
+              [owner]="{ orderId: order().id, email: order().email, eligibility: vm.eligibility()! }"
+              [(busy)]="vm.busy"
+            />
+          }
+        </ng-template>
+      </ui-modal>
+    </div>
+  }
+}

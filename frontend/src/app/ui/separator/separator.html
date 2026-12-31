@@ -1,0 +1,37 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content><ng-content /></ng-template>
+<ng-template #middle>
+  <div data-slot="container" [class]="styles().container({ class: ui()?.['container'] })">
+    @if (defaultSlot(); as own) {
+      <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+    } @else if (label(); as text) {
+      <span data-slot="label" [class]="styles().label({ class: ui()?.['label'] })">{{ text }}</span>
+    } @else if (icon(); as name) {
+      <ui-icon [name]="name" [rootClass]="styles().icon({ class: ui()?.['icon'] })" [rootAttrs]="{ 'data-slot': 'icon' }" />
+    } @else if (avatar(); as avatar) {
+      <ng-container
+        [uiDynamic]="Avatar"
+        [uiDynamicProps]="{
+          size: ui()?.['avatarSize'] || styles().avatarSize(),
+          ...avatar,
+          'data-slot': 'avatar',
+          class: [avatar.class, styles().avatar({ class: ui()?.['avatar'] })],
+        }"
+      />
+    }
+  </div>
+</ng-template>
+
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  @if (hasContent() && position() === 'start') {
+    <ng-container [ngTemplateOutlet]="middle" />
+  }
+  <div data-slot="border" [class]="styles().border({ class: ui()?.['border'] })"></div>
+  @if (hasContent() && position() === 'center') {
+    <ng-container [ngTemplateOutlet]="middle" />
+    <div data-slot="border" [class]="styles().border({ class: ui()?.['border'] })"></div>
+  }
+  @if (hasContent() && position() === 'end') {
+    <ng-container [ngTemplateOutlet]="middle" />
+  }
+</ui-primitive>

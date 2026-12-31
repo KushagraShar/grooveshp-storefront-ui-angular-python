@@ -1,0 +1,60 @@
+/* How a drawer that comes from the bottom moves and looks. */
+[data-vaul-drawer] {
+  touch-action: none;
+  will-change: transform;
+  transition: transform .5s cubic-bezier(.32, .72, 0, 1);
+  animation-duration: .5s;
+  animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+}
+[data-vaul-drawer][data-state=open] { animation-name: slideFromBottom; }
+[data-vaul-drawer][data-state=closed] { animation-name: slideToBottom; }
+
+/* What shows under the drawer while it is pulled up. */
+[data-vaul-drawer]::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 200%;
+  background: inherit;
+}
+
+[data-vaul-overlay] {
+  animation-duration: .5s;
+  animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+}
+[data-vaul-overlay][data-state=open] { animation-name: fadeIn; }
+[data-vaul-overlay][data-state=closed] { animation-name: fadeOut; }
+
+[data-vaul-handle] {
+  display: block;
+  position: relative;
+  opacity: .7;
+  background: #e2e2e4;
+  margin-inline: auto;
+  height: 5px;
+  width: 32px;
+  border-radius: 1rem;
+  touch-action: pan-y;
+}
+[data-vaul-handle]:hover,
+[data-vaul-handle]:active { opacity: 1; }
+
+/* Room for a finger around the handle. */
+[data-vaul-handle-hitarea] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, 2.75rem);
+  height: max(100%, 2.75rem);
+  touch-action: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-vaul-drawer] { -webkit-user-select: none; user-select: none; }
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes slideFromBottom { from { transform: translate3d(0, var(--initial-transform, 100%), 0); } to { transform: translateZ(0); } }
+@keyframes slideToBottom { to { transform: translate3d(0, var(--initial-transform, 100%), 0); } }

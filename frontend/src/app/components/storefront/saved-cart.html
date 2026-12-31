@@ -1,0 +1,16 @@
+@if (vm(); as vm) {
+  <div [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-page-section-anchor-mark [section]="vm.anchor()">
+      <ng-template uiSlot="default">
+        <ng-container [uiDynamic]="body()" [uiDynamicProps]="{ saved: true, extras: vm.extras() }" />
+      </ng-template>
+    </app-page-section-anchor-mark>
+    @if (vm.drawn().length) {
+      <app-storefront-sections-below>
+        <ng-template uiSlot="default">
+          <app-storefront-section-bands [sections]="vm.drawn()" />
+        </ng-template>
+      </app-storefront-sections-below>
+    }
+  </div>
+}

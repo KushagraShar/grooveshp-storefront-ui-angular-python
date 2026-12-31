@@ -1,0 +1,56 @@
+<div class="container mx-auto p-0 md:px-6">
+  <section class="grid items-center">
+    <ui-form
+      [schema]="providerSignupState.schema"
+      [state]="providerSignupState.state"
+      [handleSubmit]="event => onSubmit(event)"
+      rootClass="space-y-4"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <ui-form-field [label]="i18n.t('email.title')" [name]="'email'" [required]="true">
+        <ui-input
+          type="email"
+          autocomplete="email"
+          [placeholder]="i18n.t('email.title')"
+          rootClass="w-full"
+          [(modelValue)]="providerSignupState.state.email"
+        />
+      </ui-form-field>
+      <app-marketing-opt-out
+        icon="i-heroicons-check"
+        color="info"
+        [ui]="{ label: 'text-sm font-medium' }"
+        [(modelValue)]="providerSignupState.marketingOptOut"
+      />
+      <ui-checkbox
+        [name]="'terms'"
+        icon="i-heroicons-check"
+        color="info"
+        [ui]="{ label: 'text-sm font-medium' }"
+        [(modelValue)]="providerSignupState.acceptedTerms"
+      >
+        <ng-template uiSlot="label">
+          <div class="flex gap-1">
+            <span>{{ i18n.t('i_approve') }}</span>
+            <ui-button
+              [label]="i18n.t('terms')"
+              [to]="localePath('terms-of-use')"
+              color="secondary"
+              type="button"
+              variant="link"
+              target="_blank"
+              [ui]="{ base: 'p-0' }"
+            />
+          </div>
+        </ng-template>
+      </ui-checkbox>
+      <ui-button
+        type="submit"
+        color="secondary"
+        [disabled]="!providerSignupState.acceptedTerms()"
+        [loading]="providerSignupState.loading()"
+        [label]="i18n.t('submit')"
+      />
+    </ui-form>
+  </section>
+</div>

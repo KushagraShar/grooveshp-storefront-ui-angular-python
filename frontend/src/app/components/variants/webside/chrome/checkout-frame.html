@@ -1,0 +1,22 @@
+<app-webside-page-wrapper [rootClass]="cx('max-w-6xl *:not-first:mt-8', rootClass())" [rootAttrs]="rootAttrs()">
+  <app-storefront-framed-page template="checkout">
+    <ng-container [ngTemplateOutlet]="slotTemplates().default" />
+  </app-storefront-framed-page>
+  <!-- The checkout has no site footer; the withdrawal function's link,
+       the cookie settings (the banner says they are at the bottom of every
+       page) and the seller's identity, as the mobile footer has it, are on
+       it. A new tab for the withdrawal, so the checkout keeps what was
+       typed. -->
+  <div class="flex flex-col items-center gap-2 text-center">
+    <div class="flex flex-wrap items-center justify-center gap-x-6">
+      <app-withdrawal-link
+        rootClass="flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-default"
+        target="_blank"
+      />
+      <app-cookie-settings-button
+        rootClass="flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-default"
+      />
+    </div>
+    <app-webside-merchant-identity rootClass="*:justify-center" />
+  </div>
+</app-webside-page-wrapper>

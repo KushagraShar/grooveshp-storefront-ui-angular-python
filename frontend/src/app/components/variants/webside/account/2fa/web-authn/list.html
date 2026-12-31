@@ -1,0 +1,123 @@
+<app-webside-account-area-section
+  [title]="i18n.t('webauthn.info.title')"
+  [description]="i18n.t('webauthn.info.description')"
+  icon="i-heroicons-key"
+  [rootAttrs]="rootAttrs()"
+>
+  <ng-template uiSlot="actions">
+    <ui-button
+      [label]="i18n.t('add.title')"
+      [to]="localePath('account-2fa-webauthn-add')"
+      icon="i-heroicons-plus"
+      color="neutral"
+    />
+  </ng-template>
+  <ng-template uiSlot="default">
+    <app-webside-account-area-table
+      [columns]="columns"
+      [data]="rows()"
+      main="name"
+      [under]="['type', 'created_at', 'last_used_at']"
+      stackBelow="2xl"
+      [loading]="loading()"
+    >
+      <ng-template uiSlot="actions-header"><span class="sr-only">{{ i18n.t('actions') }}</span></ng-template>
+      <ng-template uiSlot="empty">
+        <ui-empty
+          icon="i-heroicons-key"
+          [title]="i18n.t('empty.title')"
+          [description]="i18n.t('empty.description')"
+          variant="naked"
+        />
+      </ng-template>
+      <ng-template uiSlot="name-cell" let-row="row">
+        <div class="flex flex-wrap items-center gap-2">
+          @if (editId() === row.original.id) {
+            <form class="flex flex-wrap items-center gap-2" (submit)="$event.preventDefault(); onSave(row.original.id)">
+              <ui-input
+                size="sm"
+                color="neutral"
+                [autofocus]="true"
+                [rootAttrs]="{ 'aria-label': i18n.t('rename_label') }"
+                [(modelValue)]="draftName"
+                (keydown.escape)="cancelRename()"
+              />
+              <ui-button
+                [label]="i18n.t('save')"
+                [loading]="loading()"
+                [disabled]="!draftName().trim()"
+                type="submit"
+                color="neutral"
+                size="sm"
+              />
+              <ui-button
+                [label]="i18n.t('cancel')"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                (click)="cancelRename()"
+              />
+            </form>
+          }
+          @else {
+            <span class="wrap-anywhere">{{ row.original.name || i18n.t('unnamed_key') }}</span>
+          }
+          @if (row.original.is_passwordless) {
+            <ui-badge color="secondary" variant="soft" [label]="i18n.t('passwordless')" />
+          }
+        </div>
+      </ng-template>
+      <ng-template uiSlot="type-cell" let-row="row">
+        <ui-badge [color]="getTypeColor(row.original.type)" variant="subtle">{{ getTypeLabel(row.original.type) }}</ui-badge>
+      </ng-template>
+      <ng-template uiSlot="created_at-cell" let-row="row" let-stacked="stacked">
+        <span class="text-sm text-muted">
+          @if (stacked) {{{ i18n.t('ordering.created_at') }}: }
+          <app-shop-time
+            [datetime]="row.original.created_at * 1000"
+            [locale]="i18n.locale()"
+            dateStyle="medium"
+            timeStyle="short"
+          />
+        </span>
+      </ng-template>
+      <ng-template uiSlot="last_used_at-cell" let-row="row" let-stacked="stacked">
+        <span class="text-sm">
+          @if (!row.original.last_used_at) {
+            <ui-badge color="neutral" variant="soft">{{ i18n.t('unused') }}</ui-badge>
+          }
+          @else {
+            <span class="text-muted">
+              @if (stacked) {{{ i18n.t('last_used_at') }}: }
+              <app-shop-time
+                [datetime]="row.original.last_used_at * 1000"
+                [locale]="i18n.locale()"
+                dateStyle="medium"
+                timeStyle="short"
+              />
+            </span>
+          }
+        </span>
+      </ng-template>
+      <ng-template uiSlot="actions-cell" let-row="row">
+        <ui-tooltip [text]="i18n.t('actions')">
+          @if (actionItems(row.original); as items) {
+            <ui-dropdown-menu [items]="items">
+              <ui-button
+                color="neutral"
+                icon="i-heroicons-ellipsis-horizontal-20-solid"
+                variant="ghost"
+                size="sm"
+                [rootAttrs]="{
+                  'aria-label': i18n.t('actions_named', { name: row.original.name || i18n.t('unnamed_key') })
+                }"
+              />
+            </ui-dropdown-menu>
+          }
+        </ui-tooltip>
+      </ng-template>
+      <!-- Under the key's name there is no column header: each date is named. -->
+    </app-webside-account-area-table>
+    <span class="block text-sm text-muted">{{ i18n.t('total') }}: {{ i18n.t('total_keys', { count: rows().length }) }}</span>
+  </ng-template>
+</app-webside-account-area-section>

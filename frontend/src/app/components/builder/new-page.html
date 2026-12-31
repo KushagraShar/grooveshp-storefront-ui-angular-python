@@ -1,0 +1,136 @@
+<ui-modal
+  [title]="builderLabels.windowLabel('newPage')"
+  [description]="i18n.t('description')"
+  [fullscreen]="device.isMobile()"
+  [content]="{ onCloseAutoFocus }"
+  [dismissible]="!making()"
+  [close]="{ disabled: making() }"
+  [ui]="{ content: 'sm:max-w-3xl', footer: 'flex-wrap' }"
+  [(open)]="open"
+>
+  @if (!inMenu()) {
+    <ng-template uiSlot="default">
+      <ui-tooltip [text]="builderLabels.windowLabel('newPage')">
+        <ui-button
+          icon="i-lucide-file-plus"
+          color="neutral"
+          variant="ghost"
+          rootClass="shrink-0"
+          [rootAttrs]="{ 'aria-label': builderLabels.windowLabel('newPage') }"
+        />
+      </ui-tooltip>
+    </ng-template>
+  }
+  <ng-template uiSlot="body">
+    <ui-form
+      #formRef
+      [id]="'builder-new-page'"
+      [state]="state"
+      [validate]="validate"
+      [handleSubmit]="event => create(event)"
+      rootClass="flex flex-col gap-4"
+    >
+      <ui-form-field
+        [name]="'title'"
+        [label]="i18n.t('fields.title')"
+        [help]="i18n.t('fields.titleHelp')"
+        [required]="true"
+      >
+        <ui-input [autofocus]="true" [rootAttrs]="{ maxlength: titleMax() }" [(modelValue)]="state.title" />
+      </ui-form-field>
+      <ui-form-field
+        [name]="'address'"
+        [label]="i18n.t('fields.address')"
+        [help]="i18n.t('fields.addressHelp')"
+        [required]="true"
+      >
+        <ui-input
+          [ui]="{ base: 'ps-6', leading: 'pointer-events-none text-muted' }"
+          [rootAttrs]="{ maxlength: 64, autocapitalize: 'off', spellcheck: 'false' }"
+          [(modelValue)]="state.address"
+        >
+          <ng-template uiSlot="leading"> / </ng-template>
+        </ui-input>
+      </ui-form-field>
+      <ui-form-field
+        [name]="'design'"
+        [label]="i18n.t('start.label')"
+        [help]="fromReference() ? undefined : i18n.t('start.help')"
+      >
+        <ui-radio-group
+          [items]="starts()"
+          variant="card"
+          [ui]="STARTS_UI"
+          [rootAttrs]="{ 'aria-label': i18n.t('start.label') }"
+          [(modelValue)]="state.design"
+        >
+          <ng-template uiSlot="label" let-item="item">
+            <span
+              class="relative row-span-2 block w-16 self-start overflow-hidden rounded-sm bg-muted ring ring-default"
+            >
+              <app-builder-schematic [type]="item.sections" />
+              @if (item.icon) {
+                <ui-icon [name]="item.icon" rootClass="absolute inset-0 m-auto size-6 text-muted" />
+              }
+            </span>
+            <span>{{ item.label }}</span>
+          </ng-template>
+        </ui-radio-group>
+      </ui-form-field>
+      @if (fromReference()) {
+        <app-builder-reference-field [reference]="reference" [disabled]="creating()" />
+      }
+      @if (preview()) {
+        <ui-button
+          icon="i-lucide-eye"
+          color="neutral"
+          variant="outline"
+          [label]="i18n.t('preview.open')"
+          rootClass="self-start"
+          (click)="previewOpen.set(true)"
+        />
+      }
+    </ui-form>
+    @if (preview()) {
+      <ui-modal
+        [fullscreen]="true"
+        [title]="builderLabels.pageDesignLabel(state.design)"
+        [description]="i18n.t('preview.description')"
+        [ui]="PREVIEW_UI"
+        [(open)]="previewOpen"
+      >
+        <ng-template uiSlot="body">
+          <app-builder-canvas [documentKey]="BUILDER_EDITOR_HOME_DOCUMENT" [preview]="preview()!" />
+        </ng-template>
+        <ng-template uiSlot="footer">
+          <ui-button
+            [label]="i18n.t('preview.close')"
+            color="neutral"
+            variant="outline"
+            (click)="previewOpen.set(false)"
+          />
+        </ng-template>
+      </ui-modal>
+    }
+  </ng-template>
+  <ng-template uiSlot="footer" let-close="close">
+    <!-- In the footer, so that it is on the screen beside the button however far the form is scrolled. -->
+    @if (fromReference() && assistant.unfinished()) {
+      <ui-alert
+        icon="i-lucide-triangle-alert"
+        color="warning"
+        variant="subtle"
+        [title]="i18n.t('unfinished.title', { page: builderLabels.documentLabel(assistant.unfinished()!) })"
+        [description]="i18n.t('unfinished.description')"
+        rootClass="w-full"
+      />
+    }
+    <ui-button [label]="i18n.t('cancel')" color="neutral" variant="ghost" [disabled]="making()" (click)="close()" />
+    <ui-button
+      type="submit"
+      [label]="i18n.t('create')"
+      [loading]="creating()"
+      [rootAttrs]="{ form: 'builder-new-page' }"
+    />
+  </ng-template>
+</ui-modal>

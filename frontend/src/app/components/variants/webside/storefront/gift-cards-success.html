@@ -1,0 +1,40 @@
+<app-webside-page-wrapper [rootClass]="cx('flex flex-col gap-6', rootClass())" [rootAttrs]="rootAttrs()">
+  <app-webside-page-title [text]="i18n.t('title')" />
+  <div class="mx-auto w-full max-w-xl">
+    <ui-card>
+      <!-- Paid -->
+      @if (giftCardPurchaseStatus.status() === 'PAID') {
+        <div class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-check-circle'" rootClass="mx-auto size-12 text-success" />
+          <h2 class="text-xl font-semibold">{{ i18n.t('paid.title') }}</h2>
+          <p class="text-muted">{{ i18n.t('paid.description') }}</p>
+        </div>
+      }
+      @else if (giftCardPurchaseStatus.status() === 'FAILED' || giftCardPurchaseStatus.status() === 'CANCELED' || giftCardPurchaseStatus.status() === 'UNKNOWN') {
+        <!-- Failed / canceled -->
+        <div class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-x-circle'" rootClass="mx-auto size-12 text-error" />
+          <h2 class="text-xl font-semibold">{{ i18n.t('failed.title') }}</h2>
+          <p class="text-muted">{{ i18n.t('failed.description') }}</p>
+          <ui-button [to]="localePath('gift-cards')" color="secondary" variant="solid">{{ i18n.t('failed.retry') }}</ui-button>
+        </div>
+      }
+      @else if (giftCardPurchaseStatus.timedOut()) {
+        <!-- Still pending after the poll budget -->
+        <div class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-clock'" rootClass="mx-auto size-12 text-warning" />
+          <h2 class="text-xl font-semibold">{{ i18n.t('processing.title') }}</h2>
+          <p class="text-muted">{{ i18n.t('processing.description') }}</p>
+        </div>
+      }
+      @else {
+        <!-- Polling -->
+        <div class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-arrow-path'" rootClass="mx-auto size-12 animate-spin text-muted" />
+          <h2 class="text-xl font-semibold">{{ i18n.t('pending.title') }}</h2>
+          <p class="text-muted">{{ i18n.t('pending.description') }}</p>
+        </div>
+      }
+    </ui-card>
+  </div>
+</app-webside-page-wrapper>

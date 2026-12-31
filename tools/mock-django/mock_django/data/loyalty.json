@@ -1,0 +1,20 @@
+{
+  "tiers": [
+    {"id": 1, "level": 1, "multiplier": 1.0, "el": "Νέος ήχος", "en": "Fresh beat", "aboutEl": "Για κάθε μέλος, από την πρώτη αγορά.", "aboutEn": "For every member, from the first purchase."},
+    {"id": 2, "level": 3, "multiplier": 1.25, "el": "Ρυθμός", "en": "Rhythm", "aboutEl": "25% περισσότεροι πόντοι σε κάθε αγορά.", "aboutEn": "25% more points on every purchase."},
+    {"id": 3, "level": 6, "multiplier": 1.5, "el": "Αρμονία", "en": "Harmony", "aboutEl": "50% περισσότεροι πόντοι και πρώτη ενημέρωση για προσφορές.", "aboutEn": "50% more points and first news of offers."},
+    {"id": 4, "level": 10, "multiplier": 2.0, "el": "Συμφωνία", "en": "Symphony", "aboutEl": "Διπλάσιοι πόντοι σε κάθε αγορά.", "aboutEn": "Double points on every purchase."}
+  ],
+  "transactions": [
+    {"id": 1, "user": 1, "points": 100, "type": "BONUS", "order": null, "description": "Εγγραφή στο πρόγραμμα", "age": 180},
+    {"id": 2, "user": 1, "points": 84, "type": "EARN", "order": 1003, "description": "Πόντοι από την παραγγελία 1003", "age": 60},
+    {"id": 3, "user": 1, "points": -50, "type": "REDEEM", "order": 1002, "description": "Εξαργύρωση στην παραγγελία 1002", "age": 20},
+    {"id": 4, "user": 1, "points": 129, "type": "EARN", "order": 1002, "description": "Πόντοι από την παραγγελία 1002", "age": 18},
+    {"id": 5, "user": 1, "points": 57, "type": "ADJUST", "order": null, "description": "Δώρο γενεθλίων", "age": 5}
+  ],
+  "giftCards": [
+    {"id": 1, "user": 1, "code": "GIFT-DEMO-0050", "initial": 50, "balance": 32.5, "sender": "Νίκος", "message": "Χρόνια πολλά! Διάλεξε ό,τι σου αρέσει.", "age": 40, "spent": [{"order": 1002, "amount": 17.5, "age": 20}]},
+    {"id": 2, "user": null, "code": "GIFT-DEMO-0025", "initial": 25, "balance": 25, "sender": "Άννα", "message": "", "age": 10, "spent": []},
+    {"id": 3, "user": null, "code": "GIFT-DEMO-0000", "initial": 20, "balance": 0, "sender": "Άννα", "message": "", "age": 90, "spent": [{"order": 1004, "amount": 20, "age": 80}]}
+  ]
+}

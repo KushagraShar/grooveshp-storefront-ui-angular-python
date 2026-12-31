@@ -1,0 +1,16 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+<div class="relative">
+  <app-chrome-skip-link />
+  <ng-container [uiDynamic]="checkoutHeader()" />
+  <ui-main as="main" [rootAttrs]="{ id: 'main-content' }">
+    <section data-clarity-mask="true" class="flex w-full flex-1 flex-col">
+      <ng-template #bodyTemplate>
+        <ng-container [ngTemplateOutlet]="defaultSlot()" />
+      </ng-template>
+      <ng-container [uiDynamic]="checkoutFrame()" [uiDynamicSlots]="{ default: bodyTemplate }" />
+    </section>
+  </ui-main>
+</div>

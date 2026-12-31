@@ -1,0 +1,11 @@
+<div class="grid grid-cols-1">
+  @for (section of sections(); track section.id; let index = $index) {
+    <app-webside-page-band-run-item [followsBand]="index > 0">
+      <app-page-section-renderer
+        [section]="section"
+        [position]="pageSections().indexOf(section)"
+        [placement]="sectionPlacement(pageSections(), pageSections().indexOf(section))"
+      />
+    </app-webside-page-band-run-item>
+  }
+</div>

@@ -1,0 +1,30 @@
+@if (vm(); as vm) {
+  @if (error()) {
+    <div class="flex flex-col gap-3" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <app-api-error-alert [error]="error()!" />
+      @if (error()!.paymentInProgress) {
+        <div class="flex flex-wrap gap-2">
+          <ui-button
+            [label]="retryWait() > 0 ? vm.t('retry_in', { time: formatCountdown(retryWait()) }) : vm.t('retry')"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            [rootClass]="cx({ 'cursor-not-allowed opacity-75': vm.locked() })"
+            [rootAttrs]="{ 'aria-disabled': vm.locked() }"
+            (click)="vm.onRetry()"
+          />
+          @if (vm.earlierOrder()) {
+            <ui-button
+              [label]="vm.t('earlier_order')"
+              [to]="vm.localePath(orderPageLocation(vm.earlierOrder()!, vm.user()?.id))"
+              color="neutral"
+              variant="link"
+              size="sm"
+            />
+          }
+        </div>
+      }
+    </div>
+  }
+  <span role="status" data-testid="checkout-retry-status" class="sr-only">{{ vm.announcement() }}</span>
+}

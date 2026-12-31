@@ -1,0 +1,48 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="content-page"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail [contained]="true" rootClass="pt-6">
+        <ng-template uiSlot="default">
+          <app-page-breadcrumb [items]="vm.breadcrumb()" />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default">
+      <ui-container rootClass="flex flex-col gap-6 pt-6 pb-14 lg:gap-8 lg:pt-8 lg:pb-22">
+        <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div class="flex min-w-0 flex-col gap-2">
+            <h1
+              class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[2.25rem]/[1.1]"
+            >{{ vm.title() }}</h1>
+            <p class="max-w-prose text-toned">{{ vm.description() }}</p>
+          </div>
+          @if (vm.lastUpdated()) {
+            <ui-badge color="neutral" variant="soft" icon="i-lucide-clock" size="lg">{{ vm.t('legal.lastUpdated', { date: vm.lastUpdated() }) }}</ui-badge>
+          }
+        </header>
+        @if (vm.isFallback()) {
+          <ui-alert
+            color="neutral"
+            variant="soft"
+            icon="i-lucide-languages"
+            [title]="vm.t('legal.fallbackNotice', { language: vm.fallbackLanguageName() })"
+          />
+        }
+        <div class="flex flex-col gap-6 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-12">
+          <app-legal-toc [title]="vm.t('legal.toc.title')" [links]="vm.tocLinks()" />
+          <!-- The document is the tenant's own HTML, notices and all: a demo
+               store says so in its text, not in code. -->
+          <article [attr.lang]="vm.documentLocale()" class="legal-prose max-w-3xl">
+            <div [innerHTML]="trustedHtml(vm.body())"></div>
+          </article>
+        </div>
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

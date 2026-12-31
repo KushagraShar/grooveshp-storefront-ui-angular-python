@@ -1,0 +1,15 @@
+<!-- In the browser alone: `shouldFetch` depends on the session (loggedIn), which
+     only settles on the client; rendering it on the server tripped a
+     hydration mismatch.
+     A logged-in perk, not SEO content. -->
+@if (mounted()) {
+  @if (cartPointsEarned.shouldFetch()) {
+    @if (cartPointsEarned.loading()) {
+      <ui-skeleton rootClass="h-5 w-48" />
+    }
+    @else if (cartPointsEarned.shouldShow()) {
+      <p class="flex items-center gap-2 text-sm font-medium text-accent"><ui-icon [name]="'i-lucide-sparkles'" rootClass="size-4 shrink-0" />
+        {{ i18n.t('earn_with_order', { points: i18n.n(cartPointsEarned.totalPointsEarned()) }, cartPointsEarned.totalPointsEarned()) }}</p>
+    }
+  }
+}

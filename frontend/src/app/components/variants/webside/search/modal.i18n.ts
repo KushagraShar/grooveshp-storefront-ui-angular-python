@@ -1,0 +1,46 @@
+export const MESSAGES = {
+  el: {
+    search: {
+      title: 'Αναζήτηση',
+      description: 'Αναζήτηση στο κατάστημα',
+      close: 'Κλείσιμο',
+      modal_placeholder: 'Αναζήτηση...',
+      tabs: {
+        all: 'Όλα',
+        products: 'Προϊόντα ({count})',
+        blog_posts: 'Άρθρα ({count})',
+      },
+      start_typing: 'Ξεκίνα να πληκτρολογείς για αναζήτηση',
+      recent: 'Πρόσφατες αναζητήσεις',
+      trending: 'Δημοφιλείς αναζητήσεις',
+      clear: 'Εκκαθάριση',
+      no_results: 'Δεν βρέθηκαν αποτελέσματα',
+      relaxed_notice: 'Εμφανίζονται αποτελέσματα για "{query}"',
+      try_different: 'Δοκίμασε διαφορετικούς όρους αναζήτησης',
+      load_more: 'Φόρτωση περισσότερων',
+      view_all_results: 'Προβολή όλων',
+    },
+  },
+  en: {
+    search: {
+      title: 'Search',
+      description: 'Search the shop',
+      close: 'Close',
+      modal_placeholder: 'Search...',
+      tabs: {
+        all: 'All',
+        products: 'Products ({count})',
+        blog_posts: 'Articles ({count})',
+      },
+      start_typing: 'Start typing to search',
+      recent: 'Recent searches',
+      trending: 'Trending searches',
+      clear: 'Clear',
+      no_results: 'No results found',
+      relaxed_notice: 'Showing results for "{query}"',
+      try_different: 'Try different search terms',
+      load_more: 'Load more',
+      view_all_results: 'View all',
+    },
+  },
+};

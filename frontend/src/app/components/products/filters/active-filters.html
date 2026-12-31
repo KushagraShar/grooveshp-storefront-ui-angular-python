@@ -1,0 +1,26 @@
+@if (chips().length) {
+  <ul class="flex flex-wrap items-center gap-2" [attr.aria-label]="i18n.t('label')">
+    @for (chip of chips(); track `${chip.type}-${index}`; let index = $index) {
+      <li>
+        <ui-badge color="secondary" variant="soft" size="lg" rootClass="ps-3 pe-2">{{ chipLabel(chip) }} <button
+            type="button"
+            class="flex cursor-pointer items-center justify-center rounded-full max-sm:-my-2 max-sm:min-h-11 max-sm:min-w-11"
+            [attr.aria-label]="i18n.t('remove', { filter: chipLabel(chip) })"
+            (click)="remove(chip)"
+          >
+            <ui-icon [name]="'i-heroicons-x-mark-20-solid'" rootClass="size-4" />
+          </button></ui-badge>
+      </li>
+    }
+    <li>
+      <ui-button
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        [label]="i18n.t('clear_all')"
+        rootClass="max-sm:min-h-11"
+        (click)="productFilters.updateFilters(CLEARED_FILTERS)"
+      />
+    </li>
+  </ul>
+}

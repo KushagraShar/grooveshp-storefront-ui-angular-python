@@ -1,0 +1,22 @@
+<!-- In the browser only: whether there is anything to fetch depends on the session, which only
+     settles there. A perk of the signed-in shopper, not content for a search engine. -->
+@if (mounted()) {
+  @if (cartPointsEarned.shouldFetch()) {
+    <div>
+      <!-- Skeleton loading -->
+      @if (cartPointsEarned.loading()) {
+        <ui-skeleton rootClass="h-14 w-full rounded-lg" />
+      }
+      @else if (cartPointsEarned.shouldShow()) {
+        <!-- Points earned display -->
+        <div class="flex items-center gap-3 rounded-lg bg-secondary-100 p-3 dark:bg-secondary-800">
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium text-secondary-900 dark:text-secondary-100">{{ i18n.t('earn_with_order', { points: cartPointsEarned.totalPointsEarned() }) }}</p>
+            <p class="text-xs text-secondary-800 dark:text-secondary-200">{{ i18n.t('earn_description') }}</p>
+          </div>
+          <ui-badge color="neutral" variant="solid" size="lg" rootClass="shrink-0 font-bold tabular-nums"> +{{ cartPointsEarned.totalPointsEarned() }}</ui-badge>
+        </div>
+      }
+    </div>
+  }
+}

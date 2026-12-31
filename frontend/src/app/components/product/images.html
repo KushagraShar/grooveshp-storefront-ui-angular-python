@@ -1,0 +1,111 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-3">
+    <div class="relative overflow-hidden bg-elevated max-sm:-mx-4 sm:rounded-[1.5rem]">
+      @if (vm.slides().length) {
+        <ui-carousel
+          #carouselRef
+          [items]="vm.slides()"
+          [ui]="{ container: 'ms-0', item: 'ps-0' }"
+          [rootAttrs]="{ 'aria-label': vm.t('gallery') }"
+          (selected)="vm.selected.set($event)"
+        >
+          <ng-template uiSlot="default" let-item="item" let-index="index">
+            @if (vm.slides().length > 1) {
+              <span class="sr-only">{{ vm.t('position', { current: index + 1, total: vm.slides().length }) }}</span>
+            }
+            <!-- Clicking the photograph zooms as the button does; it is
+                 not a second tab stop, the button is the control. -->
+            <app-product-image
+              [image]="item"
+              [alt]="vm.altOf(item)"
+              [width]="680"
+              [height]="680"
+              [imgLoading]="index === 0 ? 'eager' : 'lazy'"
+              rootClass="aspect-square w-full cursor-zoom-in object-cover"
+              [preload]="index === 0"
+              [rootAttrs]="{ fetchpriority: index === 0 ? 'high' : undefined }"
+              (click)="vm.openZoom()"
+            />
+          </ng-template>
+        </ui-carousel>
+      }
+      @else {
+        <app-product-image
+          [alt]="vm.altOf(undefined)"
+          [width]="680"
+          [height]="680"
+          rootClass="aspect-square w-full object-cover"
+        />
+      }
+      @if (vm.slides().length > 1) {
+        <div
+          data-slot="position"
+          aria-hidden="true"
+          class="absolute inset-x-0 bottom-4 flex justify-center gap-1.5 lg:hidden"
+        >
+          @for (_ of vm.slides(); track dot; let dot = $index) {
+            <span
+              [attr.data-current]="dot === vm.selected() || undefined"
+              class="size-1.5 rounded-full bg-(--ui-text-highlighted)/25 transition-[width] data-current:w-5 data-current:bg-(--ui-text-highlighted)"
+            ></span>
+          }
+        </div>
+      }
+      <div class="absolute inset-s-3.5 top-3.5 flex gap-1.5">
+        @if (vm.soldOut()) {
+          <ui-badge [label]="vm.t('sold_out')" color="neutral" variant="soft" />
+        }
+        @else if (vm.discount() > 0) {
+          <!-- U+2212, the minus sign the design sets, not a hyphen. -->
+          <ui-badge [label]="`−${vm.discount()}%`" color="neutral" rootClass="bg-volt text-on-volt" />
+        }
+      </div>
+      @if (vm.slides().length) {
+        <ui-button
+          icon="i-lucide-zoom-in"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          [square]="true"
+          rootClass="absolute inset-e-3.5 bottom-3.5 after:absolute after:-inset-2"
+          [rootAttrs]="{ 'aria-label': vm.t('zoom') }"
+          (click)="vm.openZoom()"
+        />
+      }
+    </div>
+    @if (vm.slides().length > 1) {
+      <div class="hidden grid-cols-5 gap-3 lg:grid">
+        <!-- The chosen thumbnail's ring is ink, marked important: Volt colours
+             every outline with the accent from an unlayered rule (main.css). -->
+        @for (image of vm.slides(); track image.id; let index = $index) {
+          <button
+            type="button"
+            [attr.aria-label]="vm.t('show_image', { number: index + 1 })"
+            [attr.aria-current]="vm.selected() === index ? 'true' : undefined"
+            class="aspect-square cursor-pointer overflow-hidden rounded-[0.875rem] bg-elevated outline-offset-2 focus-visible:outline-2 focus-visible:outline-secondary aria-current:outline-2 aria-current:outline-inverted!"
+            (click)="vm.show(index)"
+          >
+            <app-product-image
+              [image]="image"
+              [alt]="vm.altOf(image)"
+              [width]="132"
+              [height]="132"
+              imgLoading="lazy"
+              rootClass="size-full object-cover"
+            />
+          </button>
+        }
+      </div>
+    }
+    @if (vm.zoomOpen()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-product-image-modal
+          [images]="vm.slides()"
+          [productName]="productName()"
+          [(modelValue)]="vm.zoomOpen"
+          [(index)]="vm.selected"
+        />
+      }
+    }
+  </div>
+}

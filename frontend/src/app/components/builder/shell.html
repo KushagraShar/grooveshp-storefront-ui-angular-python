@@ -1,0 +1,18 @@
+@if (builderSession.status() === 'signedIn' && builderSession.info()) {
+  <app-builder-editor [session]="builderSession.info()!" (signOut)="builderSession.signOut()" />
+}
+@else {
+  <main class="flex flex-1 items-center justify-center p-4">
+    @if (builderSession.status() === 'loading') {
+      <ui-empty [loading]="true" [title]="i18n.t('loading')" />
+    }
+    @else {
+      <ui-empty
+        icon="i-lucide-lock"
+        [title]="i18n.t(`${builderSession.status()}.title`)"
+        [description]="i18n.t(`${builderSession.status()}.description`)"
+        [actions]="canSignIn() ? [{ label: i18n.t('signIn'), to: signInUrl(), external: true, icon: 'i-lucide-log-in' }] : undefined"
+      />
+    }
+  </main>
+}

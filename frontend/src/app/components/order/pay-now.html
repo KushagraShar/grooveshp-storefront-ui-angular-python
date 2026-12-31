@@ -1,0 +1,65 @@
+@if (offer() === 'closed') {
+  <ui-alert
+    color="neutral"
+    variant="subtle"
+    icon="i-lucide-circle-x"
+    [title]="i18n.t('closed_title')"
+    [description]="refusal()?.description"
+    [rootClass]="rootClass()"
+    [rootAttrs]="{ role: 'status' }"
+  />
+}
+@else if (offer() === 'expired') {
+  <ui-alert
+    color="neutral"
+    variant="subtle"
+    icon="i-lucide-clock"
+    [title]="i18n.t('expired.title')"
+    [description]="i18n.t('expired.description')"
+    [rootClass]="rootClass()"
+    [rootAttrs]="{ role: 'status' }"
+  />
+}
+@else if (offer() === 'open') {
+  <div class="flex flex-col gap-3" [class]="cx(rootClass())">
+    <ui-alert
+      color="warning"
+      variant="subtle"
+      icon="i-lucide-credit-card"
+      [title]="reminder() ? i18n.t('reminder.title', { id: order().id }) : i18n.t('title')"
+    >
+      <ng-template uiSlot="description">
+        <app-translated-text [i18n]="i18n" [keypath]="reminder() ? 'reminder.description' : 'description'" tag="span">
+          <ng-template uiSlot="amount">
+            <strong class="font-semibold">{{ i18n.n(order().amountDue, 'currency') }}</strong>
+          </ng-template>
+          <ng-template uiSlot="deadline">
+            <app-shop-time
+              [datetime]="order().paymentHoldExpiresAt!"
+              [locale]="i18n.locale()"
+              day="numeric"
+              month="short"
+              hour="2-digit"
+              minute="2-digit"
+              rootClass="font-semibold"
+            />
+          </ng-template>
+        </app-translated-text>
+      </ng-template>
+      <ng-template uiSlot="actions">
+        <ui-button
+          [label]="i18n.t('pay')"
+          [loading]="opening()"
+          icon="i-lucide-lock"
+          color="primary"
+          size="md"
+          (click)="pay()"
+        />
+        @if (reminder()) {
+          <ui-button [label]="i18n.t('reminder.view')" [to]="orderPage()" color="neutral" variant="outline" size="md" />
+        }
+      </ng-template>
+    </ui-alert>
+    <app-api-error-alert [error]="failure()" />
+  </div>
+}

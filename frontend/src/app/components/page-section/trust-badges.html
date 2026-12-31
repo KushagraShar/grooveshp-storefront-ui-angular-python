@@ -1,0 +1,110 @@
+@if (visible().length) {
+  <app-page-section-band
+    [heading]="heading()"
+    [surface]="surface()"
+    padding="none"
+    [texts]="BAND_TEXTS"
+    [rootClass]="cx('pt-2 lg:pt-6', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <!-- Drawn here, not by `ui-marquee`: it repeats its slot without saying
+           which copy it draws, and each copy of a linked badge was another tab
+           stop. Only the first is for the keyboard and a screen reader; every
+           copy takes a click or a tap, so never `inert`. -->
+      @if (marquee()) {
+        <div
+          class="relative flex items-center gap-(--gap) overflow-hidden [--duration:20s] [--gap:2rem] backface-hidden before:pointer-events-none before:absolute before:inset-y-0 before:inset-s-0 before:z-2 before:w-1/3 before:bg-linear-to-r before:from-default before:to-transparent after:pointer-events-none after:absolute after:inset-y-0 after:inset-e-0 after:z-2 after:w-1/3 after:bg-linear-to-l after:from-default after:to-transparent"
+        >
+          @for (copy of countTo(MARQUEE_COPIES); track copy) {
+            <div
+              [attr.aria-hidden]="copy > 1 || undefined"
+              class="flex w-full min-w-max shrink-0 items-center justify-around gap-(--gap) backface-hidden motion-safe:animate-[marquee_var(--duration)_linear_infinite]"
+            >
+              @for (badge of visible(); track badge.label) {
+                <ng-template #badgeTemplate>
+                  @if (badge.picture) {
+                    <app-img-with-fallback
+                      [src]="badge.picture.path"
+                      [width]="72"
+                      [height]="24"
+                      fit="contain"
+                      densities="x1 x2"
+                      rootClass="h-6 w-auto object-contain"
+                      [rootAttrs]="{ alt: badge.picture?.alt || badge.label, loading: 'lazy' }"
+                    />
+                  }
+                  @else if (badge.icon) {
+                    <ui-icon [name]="badge.icon" rootClass="size-4" />
+                  }
+                  <span [attr.data-builder-text]="copy === 1 ? mark.text('/label') : undefined">{{ badge.label }}</span>
+                </ng-template>
+                @if (badge.href) {
+                  <ui-link
+                    [to]="linkTo(badge.href)"
+                    rootClass="flex items-center gap-2.5 text-sm font-semibold text-highlighted"
+                    [rootAttrs]="{ tabindex: copy > 1 ? -1 : undefined }"
+                  ><ng-container [ngTemplateOutlet]="badgeTemplate" /></ui-link>
+                }
+                @else {
+                  <div class="flex items-center gap-2.5 text-sm font-semibold text-highlighted">
+                    <ng-container [ngTemplateOutlet]="badgeTemplate" />
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+      @else {
+        <!-- On a phone the row runs to the viewport's edges, so it can
+             scroll there: it takes the container's gutters back as its own
+             padding, and the scroll padding keeps a snapped pill off the
+             edge. On a desk it is the white bar itself, which does not scroll:
+             badges with no room beside the others take a line more. -->
+        <ul
+          [attr.tabindex]="takesFocus() ? 0 : undefined"
+          [attr.aria-label]="takesFocus() ? heading() || i18n.t('label') : undefined"
+          class="-mx-4 flex snap-x snap-mandatory scrollbar-none gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:justify-between lg:gap-4 lg:overflow-visible lg:rounded-[1.25rem] lg:border lg:border-default lg:bg-default lg:px-7 lg:py-4.5"
+          style="scroll-padding-inline: 1rem"
+        >
+          @for (badge of visible(); track badge.label) {
+            <li [uiAttrs]="mark(badge)" class="shrink-0 snap-start lg:max-w-full">
+              <ng-template #badgeTemplate>
+                @if (badge.picture) {
+                  <app-img-with-fallback
+                    [src]="badge.picture.path"
+                    [width]="72"
+                    [height]="24"
+                    fit="contain"
+                    densities="x1 x2"
+                    rootClass="h-6 w-auto object-contain"
+                    [rootAttrs]="{ alt: badge.picture?.alt || badge.label, loading: 'lazy' }"
+                  />
+                }
+                @else if (badge.icon) {
+                  <ui-icon [name]="badge.icon" rootClass="size-4 shrink-0" />
+                }
+                <span
+                  [attr.data-builder-text]="mark.text('/label')"
+                  class="whitespace-nowrap lg:min-w-0 lg:whitespace-normal"
+                >{{ badge.label }}</span>
+              </ng-template>
+              @if (badge.href) {
+                <ui-link
+                  [to]="linkTo(badge.href)"
+                  rootClass="flex h-10 items-center gap-2.5 rounded-full border border-default bg-default px-3.5 text-sm font-semibold text-highlighted lg:h-auto lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0"
+                ><ng-container [ngTemplateOutlet]="badgeTemplate" /></ui-link>
+              }
+              @else {
+                <div
+                  class="flex h-10 items-center gap-2.5 rounded-full border border-default bg-default px-3.5 text-sm font-semibold text-highlighted lg:h-auto lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0"
+                ><ng-container [ngTemplateOutlet]="badgeTemplate" /></div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </ng-template>
+  </app-page-section-band>
+}

@@ -1,0 +1,382 @@
+<div class="flex flex-col gap-6">
+  @if (brandGuide.status() === 'loading' && !guide()) {
+    <ui-empty [loading]="true" variant="naked" [title]="i18n.t('loading')" />
+  }
+  @else if (brandGuide.status() === 'error' && !guide()) {
+    <ui-empty
+      icon="i-lucide-cloud-off"
+      variant="naked"
+      [title]="i18n.t('error.title')"
+      [description]="i18n.t('error.description')"
+      [actions]="[
+        { label: i18n.t('error.retry'), color: 'neutral', variant: 'outline', onClick: () => brandGuide.load() }
+      ]"
+    />
+  }
+  @else if (guide() && limits()) {
+    @if (disabled()) {
+      <ui-alert
+        icon="i-lucide-lock"
+        color="neutral"
+        variant="subtle"
+        [title]="i18n.t('readOnly.title')"
+        [description]="i18n.t('readOnly.description')"
+      />
+    }
+    <form class="flex flex-col gap-5" (submit)="$event.preventDefault(); save()">
+      <ui-form-field
+        [name]="'formOfAddress'"
+        [label]="i18n.t('formOfAddress.label')"
+        [description]="i18n.t('formOfAddress.description')"
+        [error]="fieldErrors().formOfAddress"
+      >
+        <ui-radio-group
+          [items]="formOfAddressItems()"
+          variant="list"
+          [disabled]="disabled()"
+          [(modelValue)]="brandGuide.form.formOfAddress"
+          (modelValueChange)="clearFieldError('formOfAddress')"
+        />
+      </ui-form-field>
+      <ui-form-field
+        [name]="'neverTranslate'"
+        [label]="i18n.t('neverTranslate.label')"
+        [description]="i18n.t('neverTranslate.description')"
+        [hint]="i18n.t('count', { count: brandGuide.form.neverTranslate.length, max: limits()!.maxNeverTranslate })"
+        [error]="fieldErrors().neverTranslate"
+      >
+        <ui-input-tags
+          [max]="limits()!.maxNeverTranslate"
+          [maxLength]="limits()!.maxNeverTranslateLength"
+          [addOnPaste]="true"
+          [placeholder]="i18n.t('neverTranslate.placeholder')"
+          [disabled]="disabled()"
+          rootClass="w-full"
+          [(modelValue)]="brandGuide.form.neverTranslate"
+          (modelValueChange)="clearFieldError('neverTranslate')"
+        />
+      </ui-form-field>
+      @if (languageTabs().length > 0 && currentLanguage()) {
+        <section class="flex flex-col gap-4" aria-labelledby="brand-voice-languages">
+          <h3 id="brand-voice-languages" class="text-sm font-semibold text-highlighted">{{ i18n.t('languages') }}</h3>
+          @if (languageTabs().length > 1) {
+            <ui-tabs [items]="languageTabs()" [content]="false" size="sm" [(modelValue)]="activeLang" />
+          }
+          <ui-form-field
+            [name]="`languages.${activeLang()}.about`"
+            [label]="i18n.t('fields.about.label')"
+            [description]="i18n.t('fields.about.description')"
+            [hint]="i18n.t('count', { count: currentLanguage()!.about.length, max: limits()!.maxAboutLength })"
+            [error]="fieldErrors()[`languages.${activeLang()}.about`]"
+          >
+            <ui-textarea
+              [rows]="3"
+              [autoresize]="true"
+              [maxrows]="6"
+              [disabled]="disabled()"
+              rootClass="w-full"
+              [rootAttrs]="{ maxlength: limits()!.maxAboutLength }"
+              [(modelValue)]="currentLanguage()!.about"
+              (modelValueChange)="clearFieldError(`languages.${activeLang()}.about`)"
+            />
+          </ui-form-field>
+          <ui-form-field
+            [name]="`languages.${activeLang()}.tone`"
+            [required]="true"
+            [label]="i18n.t('fields.tone.label')"
+            [description]="i18n.t('fields.tone.description')"
+            [hint]="i18n.t('count', { count: currentLanguage()!.tone.length, max: limits()!.maxToneLength })"
+            [error]="fieldErrors()[`languages.${activeLang()}.tone`]"
+          >
+            <ui-textarea
+              [rows]="3"
+              [autoresize]="true"
+              [maxrows]="6"
+              [disabled]="disabled()"
+              rootClass="w-full"
+              [rootAttrs]="{ maxlength: limits()!.maxToneLength }"
+              [(modelValue)]="currentLanguage()!.tone"
+              (modelValueChange)="clearFieldError(`languages.${activeLang()}.tone`)"
+            />
+          </ui-form-field>
+          <ui-form-field
+            [name]="`languages.${activeLang()}.avoid`"
+            [label]="i18n.t('fields.avoid.label')"
+            [description]="i18n.t('fields.avoid.description')"
+            [hint]="i18n.t('count', { count: currentLanguage()!.avoid.length, max: limits()!.maxAvoidLength })"
+            [error]="fieldErrors()[`languages.${activeLang()}.avoid`]"
+          >
+            <ui-textarea
+              [rows]="3"
+              [autoresize]="true"
+              [maxrows]="6"
+              [disabled]="disabled()"
+              rootClass="w-full"
+              [rootAttrs]="{ maxlength: limits()!.maxAvoidLength }"
+              [(modelValue)]="currentLanguage()!.avoid"
+              (modelValueChange)="clearFieldError(`languages.${activeLang()}.avoid`)"
+            />
+          </ui-form-field>
+          <ui-form-field
+            [name]="`languages.${activeLang()}.examples`"
+            [label]="i18n.t('fields.examples.label')"
+            [description]="i18n.t('fields.examples.description')"
+            [hint]="i18n.t('count', { count: currentLanguage()!.examples.length, max: limits()!.maxExamples })"
+            [error]="fieldErrors()[`languages.${activeLang()}.examples`]"
+          >
+            <div class="flex flex-col gap-2">
+              @for (_example of currentLanguage()!.examples; track index; let index = $index) {
+                <div class="flex items-center gap-1.5">
+                  <ui-input
+                    [disabled]="disabled()"
+                    rootClass="min-w-0 flex-1"
+                    [rootAttrs]="{
+                      'data-testid': 'brand-guide-example-input',
+                      maxlength: limits()!.maxExampleLength,
+                      'aria-label': i18n.t('fields.examples.item', { index: index + 1 })
+                    }"
+                    [(modelValue)]="currentLanguage()!.examples[index]"
+                    (modelValueChange)="clearFieldError(`languages.${activeLang()}.examples`)"
+                  />
+                  @if (!disabled()) {
+                    <ui-button
+                      icon="i-lucide-trash-2"
+                      color="neutral"
+                      variant="ghost"
+                      size="xs"
+                      [rootAttrs]="{ 'aria-label': i18n.t('fields.examples.remove', { index: index + 1 }) }"
+                      (click)="removeExample(activeLang(), index)"
+                    />
+                  }
+                </div>
+              }
+              @if (!disabled() && currentLanguage()!.examples.length < limits()!.maxExamples) {
+                <ui-button
+                  icon="i-lucide-plus"
+                  color="neutral"
+                  variant="outline"
+                  size="xs"
+                  [label]="i18n.t('fields.examples.add')"
+                  rootClass="self-start"
+                  (click)="addExample(activeLang())"
+                />
+              }
+            </div>
+          </ui-form-field>
+        </section>
+      }
+      <div class="flex items-center justify-end gap-2">
+        @if (brandGuide.dirty() && !disabled()) {
+          <p class="text-xs text-muted">{{ i18n.t('unsaved') }}</p>
+        }
+        <ui-button
+          type="submit"
+          icon="i-lucide-save"
+          [label]="i18n.t('save')"
+          [loading]="brandGuide.saving()"
+          [disabled]="disabled() || !brandGuide.dirty()"
+        />
+      </div>
+    </form>
+    <section class="flex flex-col gap-3 border-t border-default pt-4" aria-labelledby="brand-voice-history">
+      <h3 id="brand-voice-history" class="text-sm font-semibold text-highlighted">{{ i18n.t('history.title') }}</h3>
+      @if (brandGuide.historyStatus() === 'loading') {
+        <ui-empty [loading]="true" variant="naked" [title]="i18n.t('history.loading')" />
+      }
+      @else if (brandGuide.historyStatus() === 'error') {
+        <ui-empty
+          icon="i-lucide-cloud-off"
+          variant="naked"
+          [title]="i18n.t('history.error.title')"
+          [actions]="[
+            { label: i18n.t('error.retry'), color: 'neutral', variant: 'outline', onClick: brandGuide.loadHistory }
+          ]"
+        />
+      }
+      @else if (brandGuide.historyEntries().length === 0) {
+        <p class="text-xs text-muted">{{ i18n.t('history.empty') }}</p>
+      }
+      @else {
+        <ul class="flex flex-col divide-y divide-default">
+          @for (entry of brandGuide.historyEntries(); track entry.id) {
+            <li class="flex items-start justify-between gap-2 py-2.5">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium">{{ i18n.t('history.revision', { revision: entry.revision }) }}</p>
+                <p class="text-xs text-muted">
+                  <app-time-text
+                    [datetime]="entry.updatedAt"
+                    [locale]="i18n.locale()"
+                    dateStyle="medium"
+                    timeStyle="short"
+                  />
+                  @if (entry.updatedBy) { · {{ entry.updatedBy.name }}}
+                </p>
+              </div>
+              <div class="flex shrink-0 gap-1">
+                <ui-tooltip [text]="i18n.t('history.view')">
+                  <ui-button
+                    icon="i-lucide-eye"
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    [loading]="readingSnapshot() === entry.id"
+                    [rootAttrs]="{ 'aria-label': i18n.t('history.viewOf', { revision: entry.revision }) }"
+                    (click)="viewSnapshot(entry)"
+                  />
+                </ui-tooltip>
+                @if (!disabled()) {
+                  <ui-tooltip [text]="i18n.t('history.restore.action')">
+                    <ui-button
+                      icon="i-lucide-undo-2"
+                      color="neutral"
+                      variant="ghost"
+                      size="xs"
+                      [rootAttrs]="{ 'aria-label': i18n.t('history.restore.of', { revision: entry.revision }) }"
+                      (click)="restoringEntry.set(entry)"
+                    />
+                  </ui-tooltip>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        @if (brandGuide.historyHasMore()) {
+          <ui-button
+            color="neutral"
+            variant="outline"
+            size="xs"
+            [block]="true"
+            [loading]="brandGuide.historyLoadingMore()"
+            [label]="i18n.t('history.more')"
+            (click)="brandGuide.moreHistory()"
+          />
+        }
+      }
+    </section>
+  }
+  <ui-modal
+    [open]="conflict() !== undefined"
+    [dismissible]="false"
+    [close]="false"
+    [title]="i18n.t('conflict.title', { name: conflictWho() })"
+    [description]="i18n.t('conflict.description')"
+  >
+    <ng-template uiSlot="body">
+      @if (conflict()) {
+        <p class="text-sm text-toned">{{ i18n.t('conflict.savedAt') }} <app-time-text
+            [datetime]="conflict()!.updatedAt"
+            [locale]="i18n.locale()"
+            dateStyle="medium"
+            timeStyle="short"
+          /></p>
+      }
+    </ng-template>
+    <ng-template uiSlot="footer">
+      <div class="flex w-full flex-wrap justify-end gap-2">
+        <ui-button
+          color="neutral"
+          variant="outline"
+          [label]="i18n.t('cancel')"
+          [disabled]="reloadingConflict()"
+          (click)="brandGuide.clearConflict()"
+        />
+        <ui-button [label]="i18n.t('conflict.loadTheirs')" [loading]="reloadingConflict()" (click)="loadTheirs()" />
+      </div>
+    </ng-template>
+  </ui-modal>
+  <ui-modal
+    [title]="previewEntry() ? i18n.t('history.previewTitle', { revision: previewEntry()!.revision }) : ''"
+    [(open)]="previewOpen"
+  >
+    <ng-template uiSlot="body">
+      @if (previewSnapshot()) {
+        <div class="flex flex-col gap-4 text-sm">
+          <div>
+            <p class="text-xs font-medium text-muted">{{ i18n.t('formOfAddress.label') }}</p>
+            <p>{{ i18n.t(`formOfAddress.${previewSnapshot()!.formOfAddress}.label`) }}</p>
+          </div>
+          @if (previewSnapshot()!.neverTranslate.length > 0) {
+            <div>
+              <p class="text-xs font-medium text-muted">{{ i18n.t('neverTranslate.label') }}</p>
+              <div class="mt-1 flex flex-wrap gap-1">
+                @for (term of previewSnapshot()!.neverTranslate; track term) {
+                  <ui-badge color="neutral" variant="subtle" size="sm" [label]="term" />
+                }
+              </div>
+            </div>
+          }
+          @for (pair of entriesOf(previewSnapshot()!.languages); track pair[0]) {
+            @let code = pair[0];
+            @let entry = pair[1];
+            <div class="flex flex-col gap-2 border-t border-default pt-3">
+              <p class="font-semibold">{{ languageName(String(code)) }}</p>
+              @if (entry.about) {
+                <div>
+                  <p class="text-xs font-medium text-muted">{{ i18n.t('fields.about.label') }}</p>
+                  <p class="whitespace-pre-line">{{ entry.about }}</p>
+                </div>
+              }
+              @if (entry.tone) {
+                <div>
+                  <p class="text-xs font-medium text-muted">{{ i18n.t('fields.tone.label') }}</p>
+                  <p class="whitespace-pre-line">{{ entry.tone }}</p>
+                </div>
+              }
+              @if (entry.avoid) {
+                <div>
+                  <p class="text-xs font-medium text-muted">{{ i18n.t('fields.avoid.label') }}</p>
+                  <p class="whitespace-pre-line">{{ entry.avoid }}</p>
+                </div>
+              }
+              @if (entry.examples && entry.examples.length > 0) {
+                <div>
+                  <p class="text-xs font-medium text-muted">{{ i18n.t('fields.examples.label') }}</p>
+                  <ul class="list-disc ps-5">
+                    @for (example of entry.examples; track idx; let idx = $index) {
+                      <li>{{ example }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </ng-template>
+    <ng-template uiSlot="footer">
+      <div class="flex w-full justify-end gap-2">
+        <ui-button color="neutral" variant="outline" [label]="i18n.t('close')" (click)="previewOpen.set(false)" />
+        @if (!disabled() && previewEntry()) {
+          <ui-button
+            icon="i-lucide-undo-2"
+            [label]="i18n.t('history.restore.action')"
+            (click)="restoringEntry.set(previewEntry())"
+          />
+        }
+      </div>
+    </ng-template>
+  </ui-modal>
+  <ui-modal
+    [title]="restoringEntry() ? i18n.t('history.restore.title', { revision: restoringEntry()!.revision }) : ''"
+    [description]="i18n.t('history.restore.description')"
+    [(open)]="restoreOpen"
+  >
+    <ng-template uiSlot="footer">
+      <div class="flex w-full justify-end gap-2">
+        <ui-button
+          color="neutral"
+          variant="outline"
+          [label]="i18n.t('cancel')"
+          [disabled]="brandGuide.saving()"
+          (click)="restoreOpen.set(false)"
+        />
+        <ui-button
+          icon="i-lucide-undo-2"
+          [loading]="brandGuide.saving()"
+          [label]="i18n.t('history.restore.confirm')"
+          (click)="confirmRestore()"
+        />
+      </div>
+    </ng-template>
+  </ui-modal>
+</div>

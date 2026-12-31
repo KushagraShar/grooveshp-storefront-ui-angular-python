@@ -1,0 +1,13 @@
+<ui-button
+  icon="i-heroicons-solid:lock-closed"
+  [disabled]="submitButtonDisabled()"
+  [label]="submitButtonLabel()"
+  [loading]="passkeyLogin.loading()"
+  [block]="true"
+  size="lg"
+  type="submit"
+  variant="solid"
+  color="secondary"
+  [rootAttrs]="{ 'aria-busy': passkeyLogin.loading() }"
+  (click)="passkeyLogin.login()"
+/>

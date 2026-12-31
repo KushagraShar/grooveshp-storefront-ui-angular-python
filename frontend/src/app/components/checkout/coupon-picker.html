@@ -1,0 +1,110 @@
+@if (state(); as vm) {
+  <ng-template #listTemplate>
+    <ul class="flex list-none flex-col gap-3 p-0">
+      @for (row of vm.rows(); track row.code) {
+        <li
+          class="flex items-center gap-3 rounded-2xl p-3 ring ring-default sm:gap-4"
+          [class]="row.eligible || row.applied ? (row.personal ? 'bg-secondary/10' : 'bg-default') : `bg-muted/50`"
+        >
+          <code
+            class="shrink-0 rounded-lg border border-dashed border-default px-2.5 py-1.5 font-mono text-xs font-bold text-highlighted"
+          >{{ row.code }}</code>
+          <div class="flex min-w-0 flex-1 flex-col gap-1">
+            <p class="text-sm font-semibold text-highlighted">@if (row.personal) {{{ vm.t('personal') }} · } {{ row.promotion.name }}</p>
+            @if (row.promotion.description) {
+              <p class="text-xs text-toned">{{ row.promotion.description }}</p>
+            }
+            @if (vm.conditions(row.promotion).length) {
+              <p class="text-xs text-toned">{{ vm.conditions(row.promotion).join(' · ') }}</p>
+            }
+            <!-- The verdict. An eligible coupon worth nothing right now
+                 still applies — the shopper is told so rather than
+                 finding out from a total that did not move. -->
+            @if (!row.eligible) {
+              <p class="text-xs text-toned">{{ vm.t('not_eligible') }} · {{ vm.rejectionMessage(row.reason) }}</p>
+            }
+            @else if (row.applied) {
+              <ui-badge
+                color="success"
+                variant="soft"
+                size="sm"
+                icon="i-lucide-check"
+                [label]="vm.t('applied')"
+                rootClass="w-fit"
+              />
+            }
+            @else if (vm.savingLabel(row)) {
+              <ui-badge color="success" variant="soft" size="sm" [label]="vm.savingLabel(row)!" rootClass="w-fit" />
+            }
+            @else {
+              <p class="text-xs text-toned">{{ vm.t('no_saving') }}</p>
+            }
+          </div>
+          @if (row.personal) {
+            <ui-badge color="secondary" variant="soft" size="sm" [label]="vm.t('yours')" rootClass="shrink-0" />
+          }
+          @if (!row.applied) {
+            <ui-button
+              size="sm"
+              color="neutral"
+              variant="outline"
+              [disabled]="!row.eligible"
+              [loading]="vm.submitting() === row.code"
+              [label]="vm.t('apply')"
+              rootClass="shrink-0"
+              (click)="vm.applyCoupon(row)"
+            />
+          }
+        </li>
+      }
+    </ul>
+  </ng-template>
+  @if (vm.rows().length) {
+    <div class="min-w-0">
+      <!-- A sentence the shopper must read: its own span, which wraps. The button's
+           label is one truncated line, and a 326px min-content widened the whole
+           cart column on a phone. -->
+      <ui-button
+        color="secondary"
+        variant="link"
+        size="sm"
+        rootClass="max-w-full p-0 text-start"
+        (click)="vm.open.set(true)"
+      >
+        <span class="min-w-0 text-start">{{ vm.triggerLabel() }}</span>
+      </ui-button>
+      @if (vm.isMobileOrTablet()) {
+        <ui-drawer
+          [title]="vm.t('title')"
+          [description]="vm.t('description')"
+          [handle]="false"
+          [close]="true"
+          [ui]="{
+            content: 'max-h-[92dvh]',
+            container: 'min-h-0 gap-0 overflow-y-hidden p-0',
+            header: 'border-b border-default py-3 ps-4 pe-2',
+            title: 'font-display text-[1.375rem] font-bold',
+            body: 'min-h-0 overflow-y-auto p-4'
+          }"
+          [(open)]="vm.open"
+        >
+          <ng-template uiSlot="body">
+            <ng-container [ngTemplateOutlet]="listTemplate" />
+          </ng-template>
+        </ui-drawer>
+      }
+      @else {
+        <ui-modal
+          [title]="vm.t('title')"
+          [description]="vm.t('description')"
+          [ui]="{ content: 'max-w-lg' }"
+          [(open)]="vm.open"
+        >
+          <ng-template uiSlot="body">
+            <ng-container [ngTemplateOutlet]="listTemplate" />
+          </ng-template>
+        </ui-modal>
+      }
+    </div>
+  }
+}

@@ -1,0 +1,87 @@
+<!-- What the window holds beside the page: the bar on a phone, and at the foot
+     the cookie settings of a store that has a choice to offer. -->
+<div
+  class="flex min-h-dvh flex-col [--auth-bar:--spacing(15)] lg:grid lg:grid-cols-2 lg:[--auth-bar:0px]"
+  [class]="cx({ '[--auth-foot:--spacing(17)]': tenantStore.hasOptionalServices() })"
+>
+  <app-chrome-skip-link />
+  <header class="flex h-(--auth-bar) items-center justify-between border-b border-default ps-1 pe-2 lg:hidden">
+    <ui-button
+      icon="i-lucide-chevron-left"
+      color="neutral"
+      variant="ghost"
+      [square]="true"
+      [rootAttrs]="{ 'aria-label': i18n.t('back') }"
+      (click)="goBack()"
+    />
+    <app-anchor [to]="'index'" rootClass="flex min-w-0 items-center" [rootAttrs]="{ 'aria-label': storeName() }">
+      <ng-template uiSlot="default">
+        <app-tenant-logo [width]="120" [height]="30" />
+      </ng-template>
+    </app-anchor>
+    <span class="w-11" aria-hidden="true"></span>
+  </header>
+  <aside class="relative hidden flex-col justify-between overflow-hidden bg-inverted p-12 text-inverted lg:flex">
+    <!-- `sizes` names a breakpoint (`lg:50vw`): a bare `50vw` is read as a
+         size of 50 in a screen that does not exist, and the srcset comes out
+         as 1w and 2w. Lazy, so a phone, where this panel is hidden, never
+         fetches it. -->
+    @if (photo()) {
+      <app-img-with-fallback
+        [src]="photo()"
+        [width]="960"
+        [height]="1080"
+        sizes="lg:50vw"
+        fit="cover"
+        rootClass="absolute inset-0 size-full object-cover"
+        [rootAttrs]="{ alt: '', loading: 'lazy' }"
+      />
+    }
+    @if (photo()) {
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 bg-linear-to-t from-inverted/90 via-inverted/0 via-45% to-inverted/15"
+      ></div>
+    }
+    <app-anchor
+      [to]="'index'"
+      rootClass="relative flex items-center self-start"
+      [rootAttrs]="{ 'aria-label': storeName() }"
+    >
+      <ng-template uiSlot="default">
+        <app-tenant-logo [width]="150" [height]="36" [inverted]="true" />
+      </ng-template>
+    </app-anchor>
+    <div class="relative flex flex-col gap-3">
+      @if (storeName()) {
+        <ui-badge [label]="storeName()" color="neutral" rootClass="self-start bg-volt text-on-volt" />
+      }
+      @if (tagline()) {
+        <p class="max-w-130 font-display text-[3.5rem]/none font-bold tracking-[-0.02em] text-balance">{{ tagline() }}</p>
+      }
+    </div>
+  </aside>
+  <div class="flex flex-1 flex-col bg-muted">
+    <main id="main-content" class="flex flex-1 flex-col px-4 *:not-first:mb-12 lg:px-12">
+      <app-storefront-auth-page>
+        <!-- The page fills what the window has left, whatever the store adds
+             after it: the form stands in the same place with its sections and
+             without, also when they come late. -->
+        <div
+          class="flex min-h-[calc(100dvh-var(--auth-bar)-var(--auth-foot,0px))] shrink-0 justify-center pt-7 pb-12 lg:items-center lg:py-16"
+        >
+          <ng-container [ngTemplateOutlet]="slotTemplates().default" />
+        </div>
+      </app-storefront-auth-page>
+    </main>
+    <!-- No site footer here: the cookie settings, which the banner says are at
+         the bottom of every page. -->
+    @if (tenantStore.hasOptionalServices()) {
+      <footer class="flex h-(--auth-foot) items-start justify-center">
+        <app-cookie-settings-button
+          rootClass="flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-default"
+        />
+      </footer>
+    }
+  </div>
+</div>

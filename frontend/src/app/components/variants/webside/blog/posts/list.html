@@ -1,0 +1,79 @@
+@if (state(); as vm) {
+  <div class="grid gap-4">
+    @if (vm.pagination() && vm.pagination()!.count > 0 && paginationType() === PaginationTypeEnum.PAGE_NUMBER) {
+      <app-webside-pagination
+        [loading]="vm.status() === 'pending'"
+        [paginationType]="paginationType()"
+        [count]="vm.pagination()!.count"
+        [cursorKey]="PaginationCursorStateEnum.BLOG_POSTS"
+        [links]="vm.pagination()!.links"
+        [page]="vm.pagination()!.page"
+        [pageSize]="vm.pagination()!.pageSize"
+        [strategy]="paginationStrategy()"
+        [totalPages]="vm.pagination()!.totalPages"
+      />
+    }
+    <section class="flex gap-4 md:gap-8">
+      <div class="row-start-2 grid w-full md:row-start-1">
+        @if (vm.showResults()) {
+          <ol
+            class="grid w-full grid-cols-1 items-center justify-center gap-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3"
+          >
+            @for (post of vm.allPosts(); track post.id; let index = $index) {
+              <ng-container
+                [uiDynamic]="vm.BlogPostCard()"
+                [uiDynamicProps]="{
+                  imgLoading: vm.imgLoading(index),
+                  imgFetchPriority: vm.imgFetchPriority(index),
+                  preload: vm.shouldPreload(index),
+                  post: post
+                }"
+              />
+            }
+          </ol>
+        }
+        @if (vm.status() === 'pending' && paginationType() !== PaginationTypeEnum.CURSOR) {
+          <div
+            class="grid w-full grid-cols-1 items-center justify-center gap-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3"
+          >
+            @for (i of countTo(3); track i) {
+              <app-webside-blog-post-card-skeleton />
+            }
+          </div>
+        }
+        @else if (vm.status() === 'success' && !vm.allPosts().length) {
+          <!-- A blog with no published posts says so, with no orphaned
+                         pagination arrows. -->
+          <ui-empty
+            icon="i-heroicons-newspaper"
+            [title]="vm.t('empty.title')"
+            [description]="vm.t('empty.description')"
+            rootClass="py-12"
+          />
+        }
+      </div>
+      <ng-container [ngTemplateOutlet]="slots().sidebar" />
+    </section>
+    <ui-transition>
+      @if (vm.status() === 'pending' && paginationType() === PaginationTypeEnum.CURSOR) {
+        <div class="grid items-center justify-items-center pt-4">
+          <ui-skeleton rootClass="h-6 w-32" />
+          <span class="sr-only">{{ vm.t('loading') }}</span>
+        </div>
+      }
+    </ui-transition>
+    @if (vm.pagination() && vm.pagination()!.count > 0 && paginationType() === 'cursor') {
+      <app-webside-pagination
+        [loading]="vm.status() === 'pending'"
+        [paginationType]="paginationType()"
+        [count]="vm.pagination()!.count"
+        [cursorKey]="PaginationCursorStateEnum.BLOG_POSTS"
+        [links]="vm.pagination()!.links"
+        [page]="vm.pagination()!.page"
+        [pageSize]="vm.pagination()!.pageSize"
+        [strategy]="paginationStrategy()"
+        [totalPages]="vm.pagination()!.totalPages"
+      />
+    }
+  </div>
+}

@@ -1,0 +1,139 @@
+@if (state(); as vm) {
+  <div class="grid gap-4 lg:flex">
+    <ng-content />
+    <ui-form
+      #formRef
+      [id]="'accountSettingsForm'"
+      [schema]="vm.schema"
+      [state]="vm.state"
+      [handleSubmit]="vm.onSubmit"
+      rootClass="flex w-full flex-col gap-4 rounded-[0.25rem] bg-primary-100 p-4 md:grid md:grid-cols-2 dark:bg-primary-900"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <ui-form-field [label]="vm.t('form.first_name')" [name]="'firstName'" [required]="true">
+        <ui-input
+          [placeholder]="vm.t('form.first_name')"
+          autocomplete="given-name"
+          type="text"
+          icon="i-heroicons-user"
+          size="xl"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.firstName"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.last_name')" [name]="'lastName'" [required]="true">
+        <ui-input
+          [placeholder]="vm.t('form.last_name')"
+          autocomplete="family-name"
+          type="text"
+          icon="i-heroicons-user"
+          size="xl"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.lastName"
+        />
+      </ui-form-field>
+      <app-form-phone-input
+        [label]="vm.t('form.phone')"
+        [name]="'phone'"
+        [followCountry]="vm.formCountry()?.alpha2"
+        size="xl"
+        [(modelValue)]="vm.state.phone"
+        [(country)]="vm.phonePick"
+      />
+      <ui-form-field [label]="vm.t('form.city')" [name]="'city'">
+        <ui-input
+          [placeholder]="vm.t('form.city')"
+          autocomplete="address-level2"
+          type="text"
+          icon="i-heroicons-building-office-2"
+          size="xl"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.city"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.zipcode')" [name]="'zipcode'">
+        <ui-input
+          [placeholder]="vm.t('form.zipcode')"
+          autocomplete="postal-code"
+          type="text"
+          size="xl"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.zipcode"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.address')" [name]="'address'">
+        <ui-input
+          [placeholder]="vm.t('form.address')"
+          autocomplete="address-line1"
+          type="text"
+          icon="i-heroicons-map-pin"
+          size="xl"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.address"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.place')" [name]="'place'">
+        <ui-input
+          [placeholder]="vm.t('form.place')"
+          autocomplete="address-level3"
+          type="text"
+          icon="i-heroicons-map"
+          size="xl"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.place"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.birth_date')" [name]="'birthDate'">
+        <ui-popover>
+          <ng-template uiSlot="content">
+            <ui-calendar color="secondary" rootClass="p-2" [(modelValue)]="vm.calendarDate" />
+          </ng-template>
+          <ui-button [label]="vm.label()" color="neutral" icon="i-heroicons-calendar-days-20-solid" />
+        </ui-popover>
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.country')" [name]="'country'">
+        <ui-select
+          [name]="'country'"
+          autocomplete="country"
+          valueKey="value"
+          [items]="vm.countryOptions()"
+          color="neutral"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.country"
+          (modelValueChange)="vm.onCountryChange($event)"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.region')" [name]="'region'">
+        <app-region-picker
+          [label]="vm.t('form.region')"
+          [items]="vm.regionOptions()"
+          [retry]="vm.retryRegions()"
+          rootClass="w-full"
+          color="neutral"
+          [(modelValue)]="vm.state.region"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('form.language')" [name]="'languageCode'" [description]="vm.t('form.language_help')">
+        <ui-select
+          [name]="'languageCode'"
+          [items]="vm.languageOptions()"
+          [disabled]="vm.languageOptions().length < 2"
+          color="neutral"
+          valueKey="value"
+          rootClass="w-full"
+          [(modelValue)]="vm.state.languageCode"
+        />
+      </ui-form-field>
+      <div class="col-span-2 grid items-end justify-end">
+        <ui-button
+          [loading]="vm.isSubmitting()"
+          [disabled]="vm.isSubmitting()"
+          [label]="vm.t('form.submit')"
+          type="submit"
+          color="secondary"
+          size="lg"
+        />
+      </div>
+    </ui-form>
+  </div>
+}

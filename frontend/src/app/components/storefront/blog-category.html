@@ -1,0 +1,85 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="blog-category"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail [contained]="true" rootClass="pt-6">
+        <ng-template uiSlot="default">
+          <app-page-breadcrumb [items]="vm.breadcrumb()" />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default">
+      <ui-container rootClass="flex flex-col gap-6 pt-6 pb-14 lg:gap-8 lg:pt-8 lg:pb-22">
+        <header class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <!-- h1: this IS the page heading. -->
+          <h1
+            class="flex items-baseline gap-3 font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[2.25rem]/[1.1]"
+          >
+            <span>{{ vm.categoryTitle() }}</span>
+            @if (vm.totalPosts()) {
+              <span class="font-mono text-base font-semibold text-toned">({{ vm.totalPosts() }})</span>
+            }
+          </h1>
+          <app-ordering
+            [ordering]="String(vm.ordering())"
+            [orderingOptions]="vm.orderingOptions().orderingOptionsArray()"
+          />
+        </header>
+        @if (vm.categoryIntro()) {
+          <div class="article max-w-none" [innerHTML]="trustedHtml(vm.categoryIntro())"></div>
+        }
+        @if (vm.categoryStatus() === 'success' && vm.postStatus() === 'success' && vm.posts()?.results.length) {
+          <ol class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+            @for (post of vm.posts()!.results; track post.id; let index = $index) {
+              <app-blog-post-card
+                [post]="post"
+                [categoryName]="vm.categoryTitle()"
+                [imgLoading]="index < 3 ? 'eager' : 'lazy'"
+                [imgFetchPriority]="index === 0 ? 'high' : 'auto'"
+                [preload]="index === 0"
+              />
+            }
+          </ol>
+        }
+        @else if (vm.postStatus() === 'pending') {
+          <div class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+            @for (i of countTo(3); track i) {
+              <ui-skeleton rootClass="aspect-4/3 w-full rounded-[1.25rem]" />
+            }
+          </div>
+        }
+        @else if (vm.postStatus() === 'success') {
+          <!-- A category with no published posts says so. -->
+          <ui-empty
+            icon="i-lucide-file-text"
+            [title]="vm.t('empty.title')"
+            [description]="vm.t('empty.description')"
+            [actions]="[{ label: vm.t('empty.cta'), color: 'neutral', to: vm.localePath('blog') }]"
+            rootClass="rounded-[1.25rem] bg-default py-12 ring ring-default"
+          />
+        }
+        @if (vm.pagination()) {
+          <div class="flex justify-center">
+            <app-pagination
+              [loading]="vm.postStatus() === 'pending'"
+              [paginationType]="vm.paginationType"
+              [count]="vm.pagination()!.count"
+              [links]="vm.pagination()!.links"
+              [page]="vm.pagination()!.page"
+              [pageSize]="vm.pagination()!.pageSize"
+              [totalPages]="vm.pagination()!.totalPages"
+            />
+          </div>
+        }
+        @if (vm.categoryFooter()) {
+          <div class="article max-w-none" [innerHTML]="trustedHtml(vm.categoryFooter())"></div>
+        }
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

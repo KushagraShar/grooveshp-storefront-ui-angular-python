@@ -1,0 +1,28 @@
+@if (mounted()) {
+  <ng-template #leadingTemplate>
+    <ui-chip
+      size="3xl"
+      [color]="cartStore.hasProblems() ? 'warning' : 'secondary'"
+      [show]="!cartStore.pending() && count() > 0"
+      [text]="displayCount()"
+    >
+      <ui-icon [name]="CART_ICON" rootClass="size-5" />
+    </ui-chip>
+  </ng-template>
+  <ng-container
+    [uiDynamic]="UiButton"
+    [uiDynamicProps]="{
+      ...button,
+      'aria-label': label(),
+      'aria-haspopup': 'dialog',
+      onClick: event => drawer.show(event.currentTarget)
+    }"
+    [uiDynamicSlots]="{ leading: leadingTemplate }"
+  />
+}
+@else {
+  <ng-container
+    [uiDynamic]="UiButton"
+    [uiDynamicProps]="{ ...button, icon: CART_ICON, to: localePath('cart'), 'aria-label': i18n.t('cart') }"
+  />
+}

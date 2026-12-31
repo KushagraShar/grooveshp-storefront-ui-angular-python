@@ -1,0 +1,120 @@
+@if (builderEditorView.panel() === 'theme') {
+  <section class="flex flex-col gap-4" aria-labelledby="builder-inspector-title">
+    <header>
+      <h2 id="builder-inspector-title" tabindex="-1" class="truncate text-base font-semibold">{{ i18n.t('theme') }}</h2>
+    </header>
+    <app-builder-theme-panel />
+  </section>
+}
+@else if (builderEditorView.panel() === 'brand-voice') {
+  <section class="flex flex-col gap-4" aria-labelledby="builder-inspector-title">
+    <header>
+      <h2 id="builder-inspector-title" tabindex="-1" class="truncate text-base font-semibold">{{ i18n.t('brandVoice') }}</h2>
+    </header>
+    <app-builder-brand-voice-panel />
+  </section>
+}
+@else if (builderEditorView.panel() === 'page') {
+  <section class="flex flex-col gap-4" aria-labelledby="builder-inspector-title">
+    <header>
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs text-muted">{{ i18n.t('page') }}</p>
+        @if (translating()) {
+          <ui-badge
+            color="info"
+            variant="subtle"
+            size="sm"
+            icon="i-lucide-languages"
+            [label]="i18n.t('translating', { language: translating()! })"
+          />
+        }
+      </div>
+      <h2 id="builder-inspector-title" tabindex="-1" class="truncate text-base font-semibold">{{ i18n.t('pageSettings') }}</h2>
+    </header>
+    <app-builder-page-settings />
+  </section>
+}
+@else if (builderSelection.selection()) {
+  <section class="flex flex-col gap-4" aria-labelledby="builder-inspector-title">
+    <header>
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs text-muted">{{ context() }}</p>
+        @if (translating()) {
+          <ui-badge
+            color="info"
+            variant="subtle"
+            size="sm"
+            icon="i-lucide-languages"
+            [label]="i18n.t('translating', { language: translating()! })"
+          />
+        }
+      </div>
+      <h2 id="builder-inspector-title" tabindex="-1" class="truncate text-base font-semibold">{{ builderSelection.selection()!.label }}</h2>
+    </header>
+    @if (assistantWorking()) {
+      <ui-alert
+        icon="i-lucide-sparkles"
+        color="neutral"
+        variant="subtle"
+        [title]="i18n.t('assistantWorking.title')"
+        [description]="i18n.t('assistantWorking.description')"
+        [actions]="[
+          {
+            label: i18n.t('assistantWorking.stop'),
+            color: 'neutral',
+            variant: 'outline',
+            icon: 'i-lucide-square',
+            size: 'xs',
+            onClick: assistant.stop
+          }
+        ]"
+      />
+    }
+    @if (disabledFeature()) {
+      <ui-alert
+        color="warning"
+        variant="subtle"
+        icon="i-lucide-circle-off"
+        [title]="i18n.t('featureOff.title', { feature: builderLabels.featureLabel(disabledFeature()!) })"
+        [description]="turnOnUrl() ? i18n.t('featureOff.descriptionTurnOn') : i18n.t('featureOff.description')"
+        [actions]="featureActions()"
+      />
+    }
+    @if (refusals().length) {
+      <ui-alert color="error" variant="subtle" icon="i-lucide-circle-alert" [title]="i18n.t('refused')">
+        <ng-template uiSlot="description">
+          <ul class="flex flex-col gap-1">
+            @for (reason of refusals(); track reason) {
+              <li>{{ reason }}</li>
+            }
+          </ul>
+        </ng-template>
+      </ui-alert>
+    }
+    @if (builderSelection.selection()!.anchor) {
+      <ui-alert
+        color="neutral"
+        variant="subtle"
+        icon="i-lucide-lock"
+        [title]="i18n.t(builderSelection.selection()!.group ? 'locked.titleGroup' : 'locked.title')"
+        [description]="i18n.t(
+          builderSelection.selection()!.group ? `locked.${builderSelection.selection()!.group}` : builderSelection.selection()!.staysFirst ? 'locked.staysFirst' : 'locked.description'
+        )"
+      />
+    }
+    @for (key of [`${builderSelection.selection()!.documentKey}/${builderSelection.selection()!.nodeId}`]; track key) {
+      <app-builder-settings-form
+        [documentKey]="builderSelection.selection()!.documentKey"
+        [nodeId]="builderSelection.selection()!.nodeId"
+      />
+    }
+  </section>
+}
+@else {
+  <ui-empty
+    icon="i-lucide-mouse-pointer-click"
+    variant="naked"
+    [title]="i18n.t('empty.title')"
+    [description]="i18n.t('empty.description')"
+  />
+}

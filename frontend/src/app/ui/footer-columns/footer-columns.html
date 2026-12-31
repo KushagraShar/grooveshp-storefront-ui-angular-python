@@ -1,0 +1,83 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content><ng-content /></ng-template>
+<ui-primitive [as]="tags().root" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="{ 'data-slot': 'root', ...rootAttrs() }">
+  @if (slots()['left']; as own) {
+    <div data-slot="left" [class]="styles().left({ class: ui()?.['left'] })"><ng-container [ngTemplateOutlet]="own" /></div>
+  }
+  @if (defaultSlot() || columns()?.length) {
+    <div data-slot="center" [class]="styles().center({ class: ui()?.['center'] })">
+      @if (defaultSlot(); as own) {
+        <ng-container [ngTemplateOutlet]="own" />
+      } @else {
+        @for (column of columns(); track $index) {
+          <div>
+            <ui-primitive [as]="tags().label" [rootClass]="styles().label({ class: ui()?.['label'] })" [rootAttrs]="{ 'data-slot': 'label' }">
+              @if (slots()['column-label']; as own) {
+                <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ column }" />
+              } @else {
+                {{ column.label }}
+              }
+            </ui-primitive>
+            <ul data-slot="list" [class]="styles().list({ class: ui()?.['list'] })">
+              @for (link of column.children; track $index) {
+                @let active = isActive(link);
+                @let scope = { link, active, ui: styles() };
+                <li data-slot="item" [class]="styles().item({ class: [ui()?.['item'], link.ui?.['item']] })">
+                  <ui-link
+                    [raw]="true"
+                    [to]="link.to"
+                    [href]="link.href"
+                    [target]="link.target"
+                    [rel]="link.rel"
+                    [noRel]="link.noRel"
+                    [external]="link.external"
+                    [replace]="link.replace"
+                    [disabled]="link.disabled"
+                    [rootClass]="styles().link({ class: [ui()?.['link'], link.ui?.['link'], link.class], active })"
+                    [rootAttrs]="attrsOf(link)"
+                  >
+                    @if (slots()['link']; as own) {
+                      <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+                    } @else {
+                      @if (slots()['link-leading']; as own) {
+                        <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+                      } @else if (link.icon) {
+                        <ui-icon
+                          [name]="link.icon"
+                          [rootClass]="styles().linkLeadingIcon({ class: [ui()?.['linkLeadingIcon'], link.ui?.['linkLeadingIcon']], active })"
+                          [rootAttrs]="{ 'data-slot': 'linkLeadingIcon' }"
+                        />
+                      }
+                      @if (link.label || slots()['link-label']) {
+                        <span data-slot="linkLabel" [class]="styles().linkLabel({ class: [ui()?.['linkLabel'], link.ui?.['linkLabel']], active })">
+                          @if (slots()['link-label']; as own) {
+                            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ link, active }" />
+                          } @else {
+                            {{ link.label }}
+                          }
+                          @if (link.target === '_blank') {
+                            <ui-icon
+                              [name]="externalIcon"
+                              [rootClass]="styles().linkLabelExternalIcon({ class: [ui()?.['linkLabelExternalIcon'], link.ui?.['linkLabelExternalIcon']], active })"
+                              [rootAttrs]="{ 'data-slot': 'linkLabelExternalIcon' }"
+                            />
+                          }
+                        </span>
+                      }
+                      @if (slots()['link-trailing']; as own) {
+                        <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ link, active }" />
+                      }
+                    }
+                  </ui-link>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      }
+    </div>
+  }
+  @if (slots()['right']; as own) {
+    <div data-slot="right" [class]="styles().right({ class: ui()?.['right'] })"><ng-container [ngTemplateOutlet]="own" /></div>
+  }
+</ui-primitive>

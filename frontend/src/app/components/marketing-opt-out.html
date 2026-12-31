@@ -1,0 +1,13 @@
+<ui-checkbox
+  [name]="'marketingOptOut'"
+  [label]="i18n.t('refuse')"
+  [icon]="icon()"
+  [color]="color()"
+  [ui]="ui()"
+  [rootAttrs]="{ 'aria-describedby': stillSentId, ...rootAttrs() }"
+  [(modelValue)]="modelValue"
+>
+  <ng-template uiSlot="description">
+    <span [attr.id]="stillSentId">{{ i18n.t('still_sent') }}</span>
+  </ng-template>
+</ui-checkbox>

@@ -1,0 +1,14 @@
+<div
+  #boxRef
+  [attr.role]="scrolls() ? 'region' : undefined"
+  [attr.aria-label]="scrolls() ? label() : undefined"
+  [attr.tabindex]="scrolls() ? 0 : undefined"
+  [class]="cx(
+    'w-full max-w-full outline-primary/25 focus-visible:outline-3',
+    upright() ? 'min-h-0 overflow-y-auto -outline-offset-3' : `overflow-x-auto`,
+    rootClass()
+  )"
+  [uiAttrs]="rootAttrs()"
+>
+  <ng-content />
+</div>

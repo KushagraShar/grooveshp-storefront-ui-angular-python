@@ -1,0 +1,10 @@
+@if (productPage.product() && suggestionsEnabled()) {
+  @defer (on immediate; hydrate on viewport; hydrate when suggestionsChanged()) {
+    <app-product-suggestions
+      [band]="true"
+      [surface]="surface()"
+      [seedId]="productPage.product()!.id"
+      [rootClass]="rootClass()"
+    />
+  }
+}

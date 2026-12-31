@@ -1,0 +1,36 @@
+@if (showSummary() || (hasCards() && (loading() || products().length > 0))) {
+  <section class="my-2 flex min-w-0 flex-col gap-2" [attr.aria-label]="i18n.t('region')">
+    @if (showSummary()) {
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs font-semibold text-muted">{{ i18n.t('found', { count: total() }, total()) }}</p>
+        @if (searchLocation()) {
+          <ui-button
+            [to]="searchLocation()!"
+            [label]="i18n.t('view_all')"
+            trailingIcon="i-lucide-arrow-right"
+            color="neutral"
+            variant="link"
+            size="xs"
+            (click)="navigate.emit()"
+          />
+        }
+      </div>
+    }
+    @if (loading()) {
+      <ul class="flex gap-2 overflow-hidden" [attr.aria-label]="i18n.t('loading')" aria-busy="true">
+        @for (id of event().ids; track id) {
+          <li class="w-40 shrink-0">
+            <ui-skeleton rootClass="h-56 w-full rounded-xl" />
+          </li>
+        }
+      </ul>
+    }
+    @else if (products().length > 0) {
+      <ul class="-mx-1 flex snap-x snap-mandatory scrollbar-thin gap-2 overflow-x-auto px-1 pb-1">
+        @for (product of products(); track product.id) {
+          <app-chrome-assistant-product-card [product]="product" (navigate)="navigate.emit()" />
+        }
+      </ul>
+    }
+  </section>
+}

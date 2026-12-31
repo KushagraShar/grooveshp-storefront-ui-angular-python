@@ -1,0 +1,37 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="products"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [contained]="true"
+    [rootClass]="cx('mt-2 mb-6 md:mt-4 md:mb-12', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <!-- Skip Links for Keyboard Navigation -->
+      <div class="sr-only focus-within:not-sr-only">
+        <a
+          href="#product-results"
+          class="fixed top-4 left-4 z-50 rounded-lg bg-primary px-4 py-2 font-semibold text-(--ui-on-primary) transition-all"
+        >{{ vm.t('skip_to_content') }}</a>
+        <a
+          href="#filters"
+          class="fixed top-4 left-32 z-50 rounded-lg bg-primary px-4 py-2 font-semibold text-(--ui-on-primary) transition-all"
+        >{{ vm.t('skip_to_filters') }}</a>
+      </div>
+      <!-- Every page owns exactly one h1. Visually hidden because the
+                 design has no heading slot here. -->
+      @if (!sectionsProvideHeading(vm.sections())) {
+        <app-webside-page-title [text]="vm.t('title')" rootClass="sr-only" />
+      }
+      <app-page-trail>
+        <ng-template uiSlot="default">
+          <app-webside-page-breadcrumb />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default">
+      <app-webside-storefront-product-listing />
+    </ng-template>
+  </app-storefront-anchored-page>
+}

@@ -1,0 +1,75 @@
+<div [class]="cx('flex', compact() ? 'gap-3' : 'gap-4 sm:gap-5')">
+  <!-- A sized box around the link: Anchor is `w-full`, and as the row's
+       flex item it would stretch over the name and price. -->
+  <div
+    [class]="cx('shrink-0 overflow-hidden rounded-[0.75rem] bg-elevated', compact() ? 'size-19' : 'size-20 sm:size-24')"
+  >
+    <app-anchor [to]="link()" rootClass="block size-full" [rootAttrs]="{ title: name() }">
+      <ng-template uiSlot="default">
+        <app-img-with-fallback
+          [src]="cartItem().product.mainImagePath"
+          [width]="96"
+          [height]="96"
+          fit="cover"
+          densities="x1 x2"
+          rootClass="size-full object-cover"
+          [rootAttrs]="{ alt: name(), loading: 'lazy' }"
+        />
+      </ng-template>
+    </app-anchor>
+  </div>
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex min-w-0 flex-col gap-0.5">
+        @if (!compact() && cartItem().product.brandName) {
+          <p class="text-[0.6875rem] font-bold tracking-[0.08em] text-toned uppercase">{{ cartItem().product.brandName! }}</p>
+        }
+        <app-anchor [to]="link()" rootClass="line-clamp-2 text-sm font-semibold text-highlighted sm:text-base">
+          <ng-template uiSlot="default">{{ name() }}</ng-template>
+        </app-anchor>
+      </div>
+      <div class="flex shrink-0 flex-col items-end">
+        <p class="font-mono font-bold text-highlighted">{{ i18n.n(cartItem().totalPrice, 'currency') }}</p>
+        @if (quantity() > 1) {
+          <p class="font-mono text-xs text-toned">{{ i18n.t('each', { quantity: quantity(), price: i18n.n(cartItem().finalPrice, 'currency') }) }}</p>
+        }
+      </div>
+    </div>
+    @if (cartItem().pricePerUnit) {
+      <app-product-price-per-unit
+        [amount]="cartItem().pricePerUnit!.amount"
+        [per]="cartItem().pricePerUnit!.per"
+        rootClass="justify-end text-end font-mono text-highlighted"
+      />
+    }
+    <div class="mt-auto flex items-center justify-between gap-3 pt-2 max-sm:gap-2">
+      <div class="w-28 shrink-0 max-sm:w-32 max-sm:min-w-0 max-sm:shrink">
+        <app-quantity-selector
+          [max]="cartItem().availableQuantity"
+          [cartItemId]="cartItem().id"
+          [label]="i18n.t('quantity_named', { name: name() })"
+        />
+      </div>
+      <!-- The word «Αφαίρεση» comes with the room for it (from sm up). Below,
+           the column is 192-262px wide (320-390px screens, the cart page) and
+           the stepper takes 128 of it and the gap 8, so the button is its 44px icon;
+           the drawer's column is 184px at 320, which they fill with 4px to spare,
+           and the stepper, not the button, gives way if it must. -->
+      <ui-button
+        [loading]="removing()"
+        icon="i-lucide-trash-2"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        [square]="compact()"
+        rootClass="max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center"
+        [rootAttrs]="{ 'aria-label': i18n.t('remove_named', { name: name() }) }"
+        (click)="remove()"
+      >
+        @if (!compact()) {
+          <span class="max-sm:hidden">{{ i18n.t('remove') }}</span>
+        }
+      </ui-button>
+    </div>
+  </div>
+</div>

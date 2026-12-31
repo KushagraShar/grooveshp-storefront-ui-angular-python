@@ -1,0 +1,228 @@
+[
+  {
+    "slug": "summer-sale",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "our-story",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "2026-offers",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "a",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "home",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "about",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "blog-post",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "products-list-x",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "contact",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "feedback",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "products",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "products-category",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "blog",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "blog-category",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "blog-categories",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "blog-author",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "offers",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "gift-cards",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "loyalty-program",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "content-page",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "message",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "not-found",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "my_page",
+    "servedOn": []
+  },
+  {
+    "slug": "our_story",
+    "servedOn": []
+  },
+  {
+    "slug": "cart",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "checkout",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "account",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  },
+  {
+    "slug": "api",
+    "servedOn": []
+  },
+  {
+    "slug": "auth",
+    "servedOn": []
+  },
+  {
+    "slug": "img",
+    "servedOn": []
+  },
+  {
+    "slug": "openapi",
+    "servedOn": []
+  },
+  {
+    "slug": "mcp",
+    "servedOn": []
+  },
+  {
+    "slug": "chat",
+    "servedOn": []
+  },
+  {
+    "slug": "el",
+    "servedOn": []
+  },
+  {
+    "slug": "en",
+    "servedOn": []
+  },
+  {
+    "slug": "info",
+    "servedOn": []
+  },
+  {
+    "slug": "search",
+    "servedOn": [
+      "default",
+      "webside"
+    ]
+  }
+]

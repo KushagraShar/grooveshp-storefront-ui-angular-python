@@ -1,0 +1,25 @@
+@if (state(); as vm) {
+  @if (vm.progress()) {
+    <div class="flex flex-col gap-2" [class]="vm.silent() ? 'invisible' : ''">
+      <p class="text-sm font-semibold text-highlighted">
+        @if (vm.progress()!.free) {{{ vm.t('qualified') }}}
+        @else if (vm.progress()!.remainingAmount !== null) {
+          <app-translated-text [i18n]="vm.i18n" keypath="progress">
+            <ng-template uiSlot="amount">
+              <span class="font-mono">{{ vm.n(vm.progress()!.remainingAmount, 'currency') }}</span>
+            </ng-template>
+          </app-translated-text>
+        }
+        @else if (vm.progress()!.remainingQuantity !== null) {{{ vm.t('progress_quantity', { count: vm.progress()!.remainingQuantity }, vm.progress()!.remainingQuantity) }}}
+      </p>
+      <ui-progress
+        [modelValue]="vm.progress()!.progress"
+        [max]="1"
+        [color]="vm.progress()!.free ? 'success' : 'secondary'"
+        size="md"
+        [ui]="{ base: 'bg-elevated' }"
+        [getValueLabel]="() => vm!.t('meter')"
+      />
+    </div>
+  }
+}

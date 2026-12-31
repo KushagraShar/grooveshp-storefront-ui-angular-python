@@ -1,0 +1,1396 @@
+import { computed, signal } from '@angular/core';
+import type { Signal, WritableSignal } from '@angular/core';
+import { useApp } from '@core/app-context';
+import { useLocalePath } from '@core/i18n';
+import { onDestroy } from '@core/lifecycle';
+import { log } from '@core/log';
+import { isClient } from '@core/platform';
+import { reactiveState, watch } from '@core/reactivity';
+import { useRequestHeaders } from '@core/request';
+import { navigateTo } from '@core/routing/navigation';
+import { useToast } from '@ui/toast/use-toast';
+import { UNREADABLE_ANSWER } from '@shared/constants/index';
+import type {
+  Country,
+  Ga4ContextRequest,
+  OrderCreateFromCartRequestWritable,
+  OrderDetail,
+  PayWay,
+  ShownLegalDocumentRequest,
+} from '@shared/openapi/types.gen';
+import { zPaymentProviderEnum, zSettlementEnum } from '@shared/openapi/zod.gen';
+import { IDEMPOTENCY_KEY_HEADER } from '@shared/schemas/idempotency-key';
+import type { ShippingOverWeight } from '@shared/shipping/index';
+import type { FailedStockItem } from '@shared/types/checkout';
+import type { Pagination } from '@shared/types/pagination';
+import { normalizePostcode } from '@shared/utils/postal-code';
+import { useCartStore } from '@app/stores/cart';
+import { useCheckoutReminderStore } from '@app/stores/checkout-reminder';
+import { useTenantStore } from '@app/stores/tenant';
+import { $api } from '@app/utils/api';
+import { describeApiError, openAfter } from '@app/utils/api-error';
+import type { DescribeApiErrorOptions, DescribedApiError } from '@app/utils/api-error';
+import { cartContentIds, cartGa4Items, cartOpenAIContents, cartTikTokContents } from '@app/utils/checkout-analytics';
+import { writeCheckoutArrival } from '@app/utils/checkout-arrival';
+import type { CheckoutFormState } from '@app/utils/checkout-form';
+import {
+  acceptedQuoteChange,
+  acceptedQuoteOf,
+  buildOrderCreateBody,
+  CHECKOUT_STEP,
+  classifyOrderError,
+  clearPickupPoint,
+  deliveryStreetOf,
+  describeCartChange,
+  describeLegalTextsChanged,
+  describeLegalTextUnavailable,
+  describeTotalChange,
+  orderMaybePlaced,
+  orderStillPlaced,
+  PICKUP_FORM_KEYS,
+  PICKUP_POINT_REFUSALS,
+  placeOrderAt,
+  quoteRequestOf,
+  refusedResponseOf,
+} from '@app/utils/checkout-order';
+import type {
+  AcceptedQuote,
+  CheckoutFailure,
+  CheckoutStep,
+  RefusedResponse,
+  StepFieldErrors,
+} from '@app/utils/checkout-order';
+import { isOrderPaid, offersPaymentLink, rememberAwaitingPaymentOrder } from '@app/utils/order-payment';
+import { letOrderedCartGo } from '@app/utils/ordered-cart';
+import { normalizePhone } from '@app/utils/phone';
+import { goToPageTop } from '@app/utils/place-in-page';
+import { retryAfterSeconds } from '@app/utils/retry-after';
+import { shippingMethodLabel } from '@app/utils/shipping-methods';
+import { useCheckout } from './use-checkout';
+import { useCheckoutLegalTexts } from './use-checkout-legal-texts';
+import type { ShownLegalTexts } from './use-checkout-legal-texts';
+import { useCheckoutQuote } from './use-checkout-quote';
+import { useClarity } from './use-clarity';
+import { useGA4 } from './use-ga4';
+import type { AppliedGiftCard } from './use-gift-card-input';
+import { useGoogleAds } from './use-google-ads';
+import { useGoogleAdsClickId } from './use-google-ads-click-id';
+import { useMetaPixel } from './use-meta-pixel';
+import { useOpenAIPixel } from './use-open-ai-pixel';
+import { useOrderAttribution } from './use-order-attribution';
+import { usePageHold } from './use-page-hold';
+import { usePaymentMethod } from './use-payment-method';
+import { useStillOnPage } from './use-still-headed-to';
+import { useStorageConsent } from './use-storage-consent';
+import { useTikTokPixel } from './use-tik-tok-pixel';
+import { useWaitCountdown } from './use-wait-countdown';
+
+export function useCheckoutSubmit({
+  formState,
+  selectedPayWay,
+  payWays,
+  selectedCountry,
+  refetchShippingOptions,
+  shippingOverWeight,
+  onOrderCreated,
+}: {
+  /** The reactive form of ``useCheckoutForm``. */
+  formState: CheckoutFormState;
+  selectedPayWay: WritableSignal<PayWay | null>;
+  payWays: Signal<Pagination<PayWay> | null | undefined>;
+  /** The ``Country`` row matching ``formState.country`` — drives phone normalization. */
+  selectedCountry: Signal<Country | undefined>;
+  /** Resolves whether the selected method still has a live price. */
+  refetchShippingOptions?: () => Promise<boolean>;
+  /** Set when the cart is over every offered method's weight cap. */
+  shippingOverWeight?: Signal<ShippingOverWeight | null>;
+  /**
+   * What follows the order once Django has created it, started before the
+   * shopper moves on and never waited for: the newsletter request the
+   * checkout's box asked for (`useNewsletterOptIn`'s `subscribeIfAsked`),
+   * whose answer must not hold up the order's confirmation. It must never
+   * reject: the order is placed, and nothing after it may report it as failed.
+   */
+  onOrderCreated: (order: OrderDetail) => Promise<void>;
+}) {
+  const localePath = useLocalePath();
+  const { $i18n } = useApp();
+  const t = $i18n.t.bind($i18n);
+  const n = $i18n.n.bind($i18n);
+  const toast = useToast();
+
+  const cartStore = useCartStore();
+  const { cart } = cartStore;
+  const tenantStore = useTenantStore();
+  const checkoutReminder = useCheckoutReminderStore();
+
+  // Django forgets a guest's checkout reminder with the order it becomes,
+  // so the tick goes too; what else follows the order is the page's. The cart
+  // of an order still to be paid online stays, and a request on its way may
+  // reach it yet.
+  function afterOrderCreated(order: OrderDetail) {
+    if (awaitsOnlinePayment()) void checkoutReminder.resetOnceSettled();
+    else checkoutReminder.reset();
+    void onOrderCreated(order);
+  }
+
+  const { reserveStock, releaseReservations } = useCheckout();
+  // The terms of use and the privacy policy the notice beside the order
+  // button links: the order names the version of each it was placed under.
+  const legalTexts = useCheckoutLegalTexts();
+  const orderAttribution = useOrderAttribution();
+  const googleAdsClickId = useGoogleAdsClickId();
+
+  // State management
+  const currentStep = signal(0);
+  const createdOrder = signal<OrderDetail | null>(null);
+
+  // The checkout stays open, until there is an order, only for a cart it takes,
+  // as it opened for one (`middleware/checkout-admission.ts`): whichever read
+  // finds that another tab emptied it, or that a line would be refused, the cart
+  // page says what is wrong. The server has judged it at the door.
+  const stillOnPage = useStillOnPage();
+  if (isClient) {
+    watch(
+      () => createdOrder() === null && !cartStore.canCheckOut(),
+      async (refused) => {
+        if (refused && stillOnPage()) await navigateTo(localePath('cart'));
+      },
+      { immediate: true },
+    );
+  }
+  // An order placed to be paid on the provider's page is remembered in this
+  // browser: Django keeps the cart until it is paid, and a shopper who comes
+  // back without paying is shown the order on the cart and the checkout
+  // (`useAwaitingPaymentOrder`) rather than ordering the same items again.
+  watch(createdOrder, (order) => {
+    if (order?.paymentHoldExpiresAt && offersPaymentLink(order)) {
+      rememberAwaitingPaymentOrder(order.uuid, order.paymentHoldExpiresAt);
+    }
+  });
+  const isSubmitting = signal(false);
+  const reservationIds = signal<number[]>([]);
+  const retryCount = signal(0);
+  // Set when the retry timer re-enters onSubmit, so a fresh user-initiated
+  // submit resets the retry counter but an automatic retry keeps it.
+  const isRetryReentry = signal(false);
+  const MAX_RETRIES = 3;
+  const retryTimeoutId = signal<ReturnType<typeof setTimeout> | null>(null);
+  // The shopper has left the checkout: no retry of an attempt runs after it.
+  let checkoutLeft = false;
+  // The idempotency key of the current checkout attempt, with the
+  // fingerprint of the inputs it was minted for (`orderFingerprint`).
+  // Django replays the first outcome for a repeated key, so every submit
+  // of the same attempt (double click, retry after a dropped connection)
+  // carries the same key and can never create a second order. It is
+  // replaced when the order inputs or the cart change, and dropped once
+  // the outcome is final: the order was placed, or Django rejected it
+  // (it caches a 4xx under the key too, so a repeat would replay the
+  // rejection).
+  const orderAttempt = signal<{ key: string; fingerprint: string } | null>(null);
+  // Loaded again, the page would forget the attempt's key and the order it
+  // waits to be paid, and the next press would place a second one.
+  usePageHold().holdWhile(() => isSubmitting() || orderAttempt() !== null || createdOrder() !== null);
+  // Django's field errors by step, each handed to that step's `ui-form`
+  // (``setErrors``) when a rejected order sends the shopper back there.
+  const stepErrors = signal<StepFieldErrors>({});
+  // The quote the submit in progress places its order at: the total and
+  // the cart the shopper was shown (`onSubmit`, step 2b).
+  let accepted: AcceptedQuote | null = null;
+  // The quote the shopper's click accepted, carried into the automatic
+  // retry of an expired stock hold: the retry may only place the order
+  // at it, never at a quote reached since without a click.
+  let retryAccepted: AcceptedQuote | null = null;
+  // The version of each legal text the submit in progress places its order
+  // under, and the language they were read in, which the order is placed in
+  // (`onSubmit`, step 0).
+  let acceptedLegal: { language: string; documents: ShownLegalDocumentRequest[] } | null = null;
+
+  // Meta Pixel event_ids for browser↔server deduplication. Minted at
+  // the moment the customer enters checkout (InitiateCheckout) and
+  // persists across step navigation; submitted to Django in the
+  // order body so the server-leg uses the same id and Meta dedups.
+  // GA4 mirrors the same lifecycle but doesn't dedup against a
+  // server leg — separate analytics ecosystem.
+  const metaPixel = useMetaPixel();
+  const tiktokPixel = useTikTokPixel();
+  const openaiPixel = useOpenAIPixel();
+  const ga4 = useGA4();
+  const googleAds = useGoogleAds();
+  const { getPaymentMethodName } = usePaymentMethod();
+  // The one consent rule the GA4 context and the Google Ads click follow too.
+  const adStorageConsent = useStorageConsent('ad_storage');
+  let shippingInfoTracked = false;
+  let paymentInfoTracked = false;
+  const metaEventIds = reactiveState<{
+    initiateCheckout?: string;
+    addPaymentInfo?: string;
+    purchase?: string;
+  }>({});
+
+  /**
+   * Build the ``meta`` payload forwarded to Django at order creation.
+   * Returns ``null`` when consent isn't granted so we don't leak
+   * dedup ids server-side for customers who refused marketing
+   * cookies. FastAPI (`backend/app/api/orders/create.py`)
+   * enriches this with fbp/fbc + UA + IP before forwarding.
+   */
+  const buildMetaPayload = () => {
+    if (!adStorageConsent()) return null;
+    // Fresh Purchase id every submit so retries don't dedup against
+    // a previous (failed) attempt. The InitiateCheckout id is
+    // sticky for the lifetime of the checkout page.
+    const purchaseId = metaPixel.newEventId();
+    metaEventIds.purchase = purchaseId;
+    return {
+      consent: { ads: true },
+      event_ids: {
+        ...(metaEventIds.initiateCheckout ? { initiate_checkout: metaEventIds.initiateCheckout } : {}),
+        ...(metaEventIds.addPaymentInfo ? { add_payment_info: metaEventIds.addPaymentInfo } : {}),
+        purchase: purchaseId,
+      },
+    };
+  };
+
+  // Loyalty discount state
+  const loyaltyDiscount = signal<{ amount: number; currency: string; points: number } | null>(null);
+
+  // Gift cards the shopper wants to redeem. The widget validates each
+  // code via /api/giftcard/check for display; what they settle is the
+  // quote's (`giftCardAmount`), and Django re-validates the codes under
+  // row locks at order creation.
+  const giftCards = signal<AppliedGiftCard[]>([]);
+
+  // A failure that stops the checkout stays on the page until the shopper
+  // acts again: a toast times out, and a shopper who looked away would not
+  // know why «Pay» did nothing (`<CheckoutSubmitError>` on the checkout page).
+  const CHECKOUT_STEP_NAMES: Record<CheckoutStep, string> = {
+    [CHECKOUT_STEP.details]: 'details',
+    [CHECKOUT_STEP.delivery]: 'delivery',
+    [CHECKOUT_STEP.payment]: 'payment',
+  };
+  // Clarity's `checkout_step` tag follows the step the shopper is on, wherever
+  // it changes (the buttons, a field error that sends them back, a refused
+  // delivery), and is set again once analytics are allowed after the page
+  // opened.
+  const clarity = useClarity();
+  watch(
+    [currentStep, clarity.canTrack],
+    ([step]) => clarity.setCheckoutStep(CHECKOUT_STEP_NAMES[step as CheckoutStep]),
+    { immediate: true },
+  );
+  const trackCheckoutFailure = (code: string | undefined) => {
+    try {
+      ga4.trackCheckoutError({
+        error_code: code || 'unknown',
+        step: CHECKOUT_STEP_NAMES[currentStep() as CheckoutStep] ?? 'payment',
+      });
+    } catch (pixelErr) {
+      log.warn('checkout:ga4CheckoutError', String((pixelErr as Error)?.message ?? pixelErr));
+    }
+  };
+  const submitError = signal<CheckoutFailure | null>(null);
+  /** The alerts are at the top of the page, a phone's order button at its end. The page of a shopper who left meanwhile stays where they are. */
+  const bringAlertIntoView = () => {
+    if (!checkoutLeft) goToPageTop();
+  };
+  /** Says why the order was not placed. */
+  const showFailure = (failure: CheckoutFailure) => {
+    submitError.set(failure);
+    trackCheckoutFailure(failure.code);
+    bringAlertIntoView();
+  };
+  const failCheckout = (failure: {
+    title: string;
+    description?: string;
+    code?: string;
+    requestId?: string;
+    paymentInProgress?: CheckoutFailure['paymentInProgress'];
+  }) => {
+    showFailure({
+      title: failure.title,
+      description: failure.description ?? '',
+      code: failure.code,
+      requestId: failure.requestId,
+      fieldErrors: [],
+      serverFault: false,
+      paymentInProgress: failure.paymentInProgress,
+    });
+  };
+  const failCheckoutWith = (error: unknown, options: DescribeApiErrorOptions) => {
+    showFailure(describeApiError(error, options));
+  };
+
+  // An earlier order of the cart may already be paid: no order goes out
+  // before the time Django gave, from the alert's retry or the order button.
+  const { remaining: retryWait, start: startRetryWait } = useWaitCountdown();
+
+  // Stock error state
+  const stockError = signal<{
+    show: boolean;
+    failedItems: FailedStockItem[];
+  } | null>(null);
+
+  // Computed
+  /** The provider on whose page the chosen pay way is paid, `null` for one this build knows none of. */
+  const paymentProvider = computed(() => zPaymentProviderEnum.safeParse(selectedPayWay()?.providerCode).data ?? null);
+
+  const isOnlinePayment = computed(() => {
+    return selectedPayWay()?.settlement === zSettlementEnum.enum.online;
+  });
+
+  // The provider's payment step is for an order placed to be paid there.
+  // An order the deductions (gift cards, a promotion, points) cover whole
+  // comes back paid: Django refuses it a payment session
+  // (`order_not_payable`), and the flow goes on to the success page.
+  const awaitsOnlinePayment = computed(() => {
+    const order = createdOrder();
+    return order !== null && isOnlinePayment() && !isOrderPaid(order);
+  });
+
+  // A home delivery needs a region where its country has them.
+  const regionMissing = () =>
+    formState.shippingMethod === 'home_delivery' && Boolean(selectedCountry()?.hasRegions) && !formState.region;
+
+  /** Back to the delivery step, which asks for the region again, and says why. */
+  const askForRegionAgain = () => {
+    stepErrors.set({
+      ...stepErrors(),
+      [CHECKOUT_STEP.delivery]: [{ name: 'region', message: t('validation.required') }],
+    });
+    currentStep.set(CHECKOUT_STEP.delivery);
+    toast.add({
+      id: 'checkout:region',
+      title: t('saved_address_invalid_title'),
+      description: t('saved_address_invalid_description'),
+      color: 'warning',
+    });
+  };
+
+  // The delivery step accepted a region, and a region list read again after
+  // it (its retry) no longer holds it, so the form dropped it.
+  watch(
+    () => formState.region,
+    (region, previous) => {
+      if (previous && !region && currentStep() > CHECKOUT_STEP.delivery && !createdOrder() && regionMissing()) {
+        askForRegionAgain();
+      }
+    },
+  );
+
+  // Functions
+  const handleOrderError = (response: RefusedResponse) => {
+    const errorData = response._data;
+
+    log.info({
+      tag: 'checkout',
+      message: 'handleOrderError response',
+      status: response.status,
+      errors: errorData,
+    });
+    // When the upstream returns a non-JSON 5xx (gateway crash, Cloudflare
+    // error page, etc.) ``errorData`` is undefined and the structured
+    // branches below all miss — the user sees the generic toast and
+    // ops has no signal in the logs. Capture the raw response shape so
+    // a real outage is grep-able.
+    if (!errorData && response.status && response.status >= 500) {
+      log.error({
+        action: 'checkout:orderError:nonJson5xx',
+        status: response.status,
+        statusText: response.statusText,
+        contentType: response.headers?.get('content-type'),
+      });
+    }
+    const errorInfo =
+      response.status === 504
+        ? orderStillPlaced(t)
+        : response.status === UNREADABLE_ANSWER
+          ? orderMaybePlaced(t)
+          : classifyOrderError(errorData, t, n);
+    // The only retryable error is an expired hold: drop the dead
+    // reservation ids so the retry re-reserves stock.
+    if (errorInfo.shouldRetry) reservationIds.set([]);
+    // Django refused the order for a total or a cart that changed: show
+    // the cart's lines at their prices now and the quote the shopper's
+    // next submit accepts.
+    // Or for a line it no longer takes: the cart, read again, says which.
+    if (errorInfo.quoteChanged || errorInfo.cartRefused) void reloadCartAndQuote();
+    // Django refused the order for a legal text no longer in force: the
+    // notice links it, read again, and the next submit sends that version.
+    if (errorInfo.legalDocumentsChanged) void legalTexts.refusedAsChanged(errorInfo.legalDocumentsChanged);
+    // Django has no text of one in the order's language: the next submit
+    // reads it again rather than send the version held for the same refusal.
+    if (errorInfo.legalDocumentsUnavailable) legalTexts.refusedAsUnavailable(errorInfo.legalDocumentsUnavailable);
+    // A refused pickup point cannot take the order: it is dropped, and the
+    // message under the picker asks for another.
+    if (errorInfo.pickupPointRefused) clearPickupPoint(formState, formState.shippingMethod);
+    // Points that cannot be redeemed (spent in another tab, a tier that
+    // changed): drop the local redemption so the next attempt prices without it.
+    if (errorInfo.loyaltyRefused) loyaltyDiscount.set(null);
+    // Fields a step shows: go back to the first of those steps and show
+    // each message under its own input, not only in the alert.
+    const firstErrorStep = Math.min(...Object.keys(errorInfo.stepErrors).map(Number));
+    if (Number.isFinite(firstErrorStep)) {
+      stepErrors.set(errorInfo.stepErrors);
+      currentStep.set(firstErrorStep);
+    }
+    // What the shopper quotes to support: the refusal's stable code and
+    // the request's id (`describeApiError` reads both).
+    const { code, requestId } = describeApiError({ status: response.status, data: errorData, response }, {});
+    const paymentInProgress = errorInfo.paymentInProgress
+      ? { retryAfterSeconds: retryAfterSeconds(response.headers?.get('retry-after')) }
+      : undefined;
+    if (paymentInProgress) startRetryWait(paymentInProgress.retryAfterSeconds);
+    return { ...errorInfo, code, requestId, paymentInProgress };
+  };
+
+  /**
+   * The order body, built without a wait: the pay way that chose the flow,
+   * the form and the shopper's consent are all read at this one moment
+   * (`onSubmit` reads the GA4 ids before it picks the flow). With it, the
+   * language it is placed in: the one its legal texts were read in.
+   */
+  const buildOrderValues = (ga4Context: Ga4ContextRequest | null) => {
+    if (!formState.payWayId || !accepted || !acceptedLegal) {
+      failCheckout({ title: t('form.submit.error.general') });
+      return;
+    }
+    // Dropped after the delivery step, while this submit was on its way or
+    // behind the payment page it came back from.
+    if (regionMissing()) {
+      askForRegionAgain();
+      return;
+    }
+
+    const metaPayload = buildMetaPayload();
+    const googleAdsContext = googleAdsClickId.getContext() ?? null;
+    // Where this tab's visit came from, captured on landing by
+    // `plugins/attribution.ts`; Django classifies the source.
+    const attribution = orderAttribution.read();
+
+    return {
+      body: placeOrderAt(
+        {
+          ...buildOrderCreateBody(formState, {
+            selectedCountry: selectedCountry(),
+            loyaltyDiscount: loyaltyDiscount(),
+            giftCards: giftCards(),
+            meta: metaPayload,
+            ga4: ga4Context,
+            googleAds: googleAdsContext,
+            attribution,
+          }),
+          payWayId: formState.payWayId,
+        },
+        accepted,
+        acceptedLegal.documents,
+      ),
+      language: acceptedLegal.language,
+    };
+  };
+
+  /**
+   * Fire-and-forget persistence of the checkout address to the signed-in
+   * user's address book when they opted in via the "Save this address"
+   * checkbox. Errors are swallowed intentionally: a failed save must
+   * never block a successful purchase. The surfaced toast is friendly
+   * rather than alarming so the user knows the order went through even
+   * if the bonus bookkeeping didn't.
+   */
+  const maybeSaveDeliveryAddress = () => {
+    // The address book holds addresses delivered to: a pickup order
+    // has none of the shopper's.
+    if (!formState.saveAddress || formState.shippingMethod !== 'home_delivery') return;
+    const title = (formState.addressTitle ?? '').trim();
+    if (!title) return;
+
+    const body = {
+      title,
+      firstName: formState.firstName,
+      lastName: formState.lastName,
+      phone: normalizePhone(formState.phone, selectedCountry()),
+      ...deliveryStreetOf(formState),
+      city: formState.city,
+      zipcode: normalizePostcode(formState.zipcode),
+      country: formState.country,
+      // None for a country without regions: an empty one is refused.
+      region: formState.region || null,
+    };
+
+    $api('/api/user/addresses', {
+      method: 'POST',
+      headers: useRequestHeaders(),
+      body,
+    })
+      .then(() => {
+        toast.add({
+          title: t('form.submit.address_saved_title'),
+          description: t('form.submit.address_saved_description'),
+          color: 'success',
+          icon: 'i-heroicons-bookmark',
+        });
+      })
+      .catch((error) => {
+        log.warn({ tag: 'checkout', message: 'save address failed', error });
+        toast.add({
+          title: t('form.submit.address_save_failed_title'),
+          description: t('form.submit.address_save_failed_description'),
+          color: 'warning',
+          icon: 'i-heroicons-exclamation-triangle',
+        });
+      });
+  };
+
+  const handleRetryableError = (errorInfo: {
+    title: string;
+    description?: string;
+    shouldRetry: boolean;
+    code?: string;
+    requestId?: string;
+    paymentInProgress?: CheckoutFailure['paymentInProgress'];
+  }) => {
+    if (errorInfo.shouldRetry) {
+      // A retry reserves stock and orders again, which only a shopper still
+      // on the checkout asked for.
+      if (checkoutLeft) return;
+      if (retryCount() >= MAX_RETRIES) {
+        failCheckout({
+          title: t('form.submit.error.general'),
+          description: t('form.submit.error.max_retries'),
+          code: errorInfo.code,
+          requestId: errorInfo.requestId,
+        });
+        return;
+      }
+      retryCount.update((n) => n + 1);
+      retryAccepted = accepted;
+      // Keep isSubmitting true during the retry window to block double-submit,
+      // then release it right before re-entering onSubmit — otherwise the
+      // re-entrant call hits the `if (isSubmitting.value) return` guard and the
+      // checkout deadlocks with the CTA spinning forever.
+      isSubmitting.set(true);
+      retryTimeoutId.set(
+        setTimeout(() => {
+          retryTimeoutId.set(null);
+          isSubmitting.set(false);
+          isRetryReentry.set(true);
+          onSubmit();
+        }, 500),
+      );
+    } else {
+      failCheckout({
+        title: errorInfo.title,
+        description: errorInfo.description,
+        code: errorInfo.code,
+        requestId: errorInfo.requestId,
+        paymentInProgress: errorInfo.paymentInProgress,
+      });
+    }
+  };
+
+  /**
+   * Everything the quoted amount is computed from: the request
+   * body (pay way, shipping, destination, email, gift cards, loyalty)
+   * and the cart it prices — its lines, total, coupons and promotion.
+   */
+  const cartPricedFrom = () => ({
+    lines: cart()?.items?.map((item) => [item.product.id, item.quantity]) ?? [],
+    total: cart()?.totalPrice ?? null,
+    coupons: cart()?.appliedCouponCodes ?? [],
+    promotion: cart()?.promotionDiscount ?? null,
+  });
+
+  /**
+   * What an order submit is made of: the order body and the cart it is
+   * priced from. Left out: the Meta ``meta`` ids (a fresh Purchase id is
+   * minted per submit), the ``expectedTotal``, the
+   * ``expectedCartDigest`` and the ``legalDocuments``, which guard the
+   * order rather than make it. While an attempt's outcome is unknown (no
+   * answer, a 5xx, the same key still in flight) its retry must reuse its
+   * key, so Django answers with the order if the first request made one:
+   * a quote refreshed meanwhile must not mint a new key and place a second
+   * order. A refusal ends the attempt (``openAfter``),
+   * so a ``total_changed``, ``cart_changed`` or ``legal_document_changed``
+   * 409 still sends the revised quote or texts under a new key.
+   */
+  const orderFingerprint = (orderValues: OrderCreateFromCartRequestWritable) =>
+    JSON.stringify({
+      order: {
+        ...orderValues,
+        meta: undefined,
+        ga4: undefined,
+        googleAds: undefined,
+        expectedTotal: undefined,
+        expectedCartDigest: undefined,
+        legalDocuments: undefined,
+      },
+      ...cartPricedFrom(),
+    });
+
+  /**
+   * The idempotency key for this order submit: the current attempt's
+   * while its inputs are unchanged, else a fresh one.
+   */
+  const orderIdempotencyKey = (fingerprint: string) => {
+    if (orderAttempt()?.fingerprint !== fingerprint) {
+      orderAttempt.set({ key: crypto.randomUUID(), fingerprint });
+    }
+    return orderAttempt()!.key;
+  };
+
+  /** The headers of an order request: the shopper's own and the attempt's key. */
+  const orderRequestHeaders = (fingerprint: string) => ({
+    ...useRequestHeaders(),
+    [IDEMPOTENCY_KEY_HEADER]: orderIdempotencyKey(fingerprint),
+  });
+
+  // The cart and its quote being asked again after a quote changed under
+  // the shopper (`reloadCartAndQuote`): the order button waits for both.
+  const cartReload = signal<Promise<void> | null>(null);
+  // The last reload could not read the cart: the page may still show
+  // lines the quote is no longer for, so no quote can be accepted until a
+  // reload reads it.
+  const cartUnread = signal(false);
+
+  /**
+   * Asks Django for the cart's lines and the quote again, at once, so the
+   * quote is pending from the change on, never showing the old one as
+   * current. The page offers no order until BOTH answered
+   * (`quotePending`), and a submit meanwhile does nothing (`onSubmit`):
+   * the quote names no lines, so a click accepted while only the quote had
+   * come back would place an order of lines the page did not show yet.
+   * A reload that could not read the cart leaves `cartUnread`, and the
+   * next submit reloads instead of ordering.
+   */
+  const reloadCartAndQuote = (): Promise<void> => {
+    const reload = Promise.all([cartStore.refreshCart(), checkoutQuote.refresh()])
+      .then(([cartRead]) => {
+        cartUnread.set(cartRead === 'failed');
+      })
+      .finally(() => {
+        if (cartReload() === reload) cartReload.set(null);
+      });
+    cartReload.set(reload);
+    return reload;
+  };
+
+  // What checkout charges: Django's quote of the order this form would
+  // place, with the choices the shopper has reached (`quoteRequestOf`).
+  // The summary and «Pay …» show it; the order sends its `expectedTotal`
+  // and `cartDigest`.
+  const checkoutQuote = useCheckoutQuote({
+    request: () =>
+      quoteRequestOf(
+        buildOrderCreateBody(formState, {
+          selectedCountry: selectedCountry(),
+          loyaltyDiscount: loyaltyDiscount(),
+          giftCards: giftCards(),
+          meta: null,
+          ga4: null,
+          googleAds: null,
+          attribution: null,
+        }),
+        {
+          delivery: currentStep() >= 1,
+          payWay: currentStep() === 2,
+        },
+      ),
+    cartVersion: () => JSON.stringify(cartPricedFrom()),
+  });
+
+  // Django's quote refuses the pickup point the form names (a locker
+  // without a compartment of the cart's size, one whose sizes are not
+  // known, one gone or in another country): it is dropped, as an order's
+  // refusal drops it, so the next quote prices the delivery without it,
+  // and the delivery step says why under the picker.
+  watch(checkoutQuote.refusalCode, (code) => {
+    if (!code || !PICKUP_POINT_REFUSALS.includes(code)) return;
+    const method = formState.shippingMethod;
+    const field = PICKUP_FORM_KEYS[method]?.[0];
+    if (!field) return;
+    clearPickupPoint(formState, method);
+    stepErrors.set({
+      ...stepErrors(),
+      [CHECKOUT_STEP.delivery]: [{ name: field, message: t(`form.submit.error.${code}`) }],
+    });
+    if (currentStep() > CHECKOUT_STEP.delivery) currentStep.set(CHECKOUT_STEP.delivery);
+  });
+
+  // The offered product is being added, until its quote is back.
+  const addingOffer = signal(false);
+
+  // The page's order button waits while the quote is being asked for, the
+  // cart and the quote are asked again after a change (`reloadCartAndQuote`)
+  // or an offered product is being added.
+  const quotePending = computed(() => checkoutQuote.pending() || cartReload() !== null || addingOffer());
+
+  /**
+   * The product the summary offers to add (the quote's `checkoutOffer`).
+   * Django prices a cart and does not know the step, so what the order's
+   * state rules out is decided here. None once the order exists: it would
+   * go to the cart, not the order. None while an attempt's outcome is
+   * unknown (no answer, a 5xx): Django may hold that order, and a changed
+   * cart gets a new idempotency key, so the retry would place a second
+   * order instead of answering with the first.
+   */
+  const offer = computed(() =>
+    createdOrder() || (orderAttempt() && !isSubmitting()) ? null : (checkoutQuote.quote()?.checkoutOffer ?? null),
+  );
+
+  /**
+   * No order can be sent now: one is on its way (its automatic retry's wait
+   * included), what it would be made of or cost is being asked again, an
+   * earlier one may be paid yet, or the page shows no total to accept. The
+   * order button says so and stays where the focus is (`aria-disabled`), so
+   * it is the submit that refuses a press, or Enter in a field.
+   */
+  const orderHeld = computed(
+    () => isSubmitting() || quotePending() || retryWait() > 0 || !acceptedQuoteOf(checkoutQuote.quote()),
+  );
+
+  /** The offer cannot be added now: what the page shows, or orders, is about to change. */
+  const offerBusy = computed(() => quotePending() || isSubmitting());
+
+  /**
+   * Adds one unit of the offered product, on the shopper's press only
+   * (Directive 2011/83/EU art. 22), and resolves once its quote is back.
+   *
+   * No stock is held at this point: holds are taken inside a submit, for the
+   * whole cart as Django has it then, and end with it unless it placed the
+   * order. An add and a submit never overlap (`offerBusy`; `onSubmit` waits
+   * for `addingOffer`), so an order never goes out for a line its holds were
+   * not taken for.
+   *
+   * Rejects when the product did not get into the cart. The cart is read
+   * again first, as an answer that was lost may have added it.
+   */
+  const addOffer = async () => {
+    const offered = offer();
+    if (!offered || offerBusy()) return;
+    addingOffer.set(true);
+    try {
+      await cartStore.createCartItem({ product: offered.product.id, quantity: 1 }, { offerPrice: offered.offerPrice });
+      await checkoutQuote.current();
+    } catch (error: unknown) {
+      await reloadCartAndQuote();
+      if (!cartStore.getCartItemByProductId(offered.product.id)) throw error;
+    } finally {
+      addingOffer.set(false);
+    }
+  };
+
+  /**
+   * Posts the order, in the language its legal texts were read in (Django
+   * judges each version in the order's `X-Language`), and answers it, or
+   * `null` when Django refused it: the
+   * refusal is then classified for the shopper (`handleOrderError`), leaves
+   * open of the attempt what `openAfter` says, and is retried when retryable.
+   * `onRefused` runs first, for what the caller's flow drops on a refusal.
+   * A request that got no answer at all rejects, for the caller's catch.
+   *
+   * The answer is handled after the `await`, never in ofetch's hooks:
+   * ofetch runs `onResponseError` and THEN rejects, so a hook needed a
+   * flag to keep the catch from reporting the same failure twice.
+   */
+  const postOrder = async (
+    { body, language }: { body: OrderCreateFromCartRequestWritable; language: string },
+    fingerprint: string,
+    onRefused?: () => void,
+  ): Promise<OrderDetail | null> => {
+    const before = orderAttempt();
+    try {
+      return await $api<OrderDetail>('/api/orders', {
+        method: 'POST',
+        headers: { ...orderRequestHeaders(fingerprint), 'X-Language': language },
+        body,
+      });
+    } catch (error: unknown) {
+      const response = refusedResponseOf(error);
+      if (!response) throw error;
+      onRefused?.();
+      orderAttempt.set(openAfter(error, { before, sent: orderAttempt() }));
+      handleRetryableError(handleOrderError(response));
+      return null;
+    }
+  };
+
+  /**
+   * An online pay way (Stripe, Viva Wallet): the order is placed first, then
+   * paid on the provider's page (`CheckoutOnlinePaymentView`). An order the
+   * deductions (gift cards, a promotion, points) cover whole comes back
+   * paid, so there is nothing to pay and it finishes like the offline flow.
+   */
+  const handleOnlinePaymentFlow = async (ga4Context: Ga4ContextRequest | null) => {
+    const placement = buildOrderValues(ga4Context);
+    if (!placement) return;
+
+    try {
+      const order = await postOrder(placement, orderFingerprint(placement.body));
+      if (!order) return;
+
+      createdOrder.set(order);
+      maybeSaveDeliveryAddress();
+      orderAttempt.set(null);
+      afterOrderCreated(order);
+
+      if (isOrderPaid(order)) {
+        retryCount.set(0);
+        // No "order created" toast here — see the offline flow below.
+        await letOrderedCartGo(order.uuid);
+        if (order.uuid) {
+          writeCheckoutArrival({ orderUuid: order.uuid, placed: true });
+          await navigateTo(localePath({ name: 'checkout-success' }));
+        }
+        return;
+      }
+
+      toast.add({
+        title: t('order_created_payment_required'),
+        description: t('complete_payment_to_finish'),
+        color: 'info',
+      });
+    } catch (error: unknown) {
+      log.error({ action: 'checkout:onlineOrderCreation', error });
+      failCheckoutWith(error, { title: t('payment_intent_error'), fallback: t('payment_intent_error_description') });
+      // Release any stock reservations held for this checkout attempt
+      if (reservationIds().length > 0) {
+        releaseReservations(reservationIds()).catch((err) =>
+          log.error({ action: 'checkout:releaseReservations', error: err }),
+        );
+        reservationIds.set([]);
+      }
+    }
+  };
+
+  const handleOfflinePaymentFlow = async (ga4Context: Ga4ContextRequest | null) => {
+    const placement = buildOrderValues(ga4Context);
+    if (!placement) return;
+
+    try {
+      const order = await postOrder(placement, orderFingerprint(placement.body));
+      if (!order) return;
+
+      createdOrder.set(order);
+      maybeSaveDeliveryAddress();
+      orderAttempt.set(null);
+      afterOrderCreated(order);
+
+      // Reset retry counter on success
+      retryCount.set(0);
+
+      // Deliberately no "order created" toast. Toasts survive the navigation
+      // that follows, so it would land on the success page beside the page's
+      // own confirmation and beside the backend's live notification
+      // (`notify_order_created_live`). The success page is the confirmation
+      // surface; the live notification is the durable record for a signed-in
+      // shopper. A guest gets no live notification (`order.user_id is None`
+      // skips it) but still lands on the success page, which states the outcome
+      // in full.
+      // Clear the cart, server-side and local, once the order is confirmed.
+      await letOrderedCartGo(order.uuid);
+      if (!order.uuid) {
+        log.error({ action: 'checkout:offlinePayment', error: 'No order UUID' });
+        return;
+      }
+      // ``placed`` marks a real checkout arrival for the success
+      // page (purchase pixels + cart cleanup) — offline pay-ways
+      // have no provider redirect param (session_id / s) to key on.
+      writeCheckoutArrival({ orderUuid: order.uuid, placed: true });
+      await navigateTo(localePath({ name: 'checkout-success' }));
+    } catch (error: unknown) {
+      log.error({ action: 'checkout:orderCreation', error });
+      // An order request that got no answer: the shopper must hear that the
+      // order was not placed, not see the button do nothing.
+      failCheckoutWith(error, { title: t('form.submit.error.general'), fallback: t('error_occurred') });
+    }
+  };
+
+  const onSubmit = async () => {
+    // Capture and clear the re-entry flag first: a fresh (user-initiated)
+    // submit resets the retry counter, an automatic retry preserves it.
+    const wasRetry = isRetryReentry();
+    isRetryReentry.set(false);
+    // What the shopper was told stays. The automatic retry carries the quote
+    // its click accepted, so of the waits only a cart that is asked for again,
+    // or an offered product on its way into it, holds it too.
+    if (!wasRetry && orderHeld()) return;
+    if (cartReload() || addingOffer()) return;
+    // The cart could not be read after the change: say so and ask again;
+    // the click after the cart is back may order.
+    if (cartUnread()) {
+      failCheckout({
+        title: t('form.submit.error.cart_unread'),
+        description: t('form.submit.error.cart_unread_description'),
+      });
+      void reloadCartAndQuote();
+      return;
+    }
+
+    isSubmitting.set(true);
+
+    // A new attempt starts clean: the last failure no longer applies. Only
+    // past the guard: a duplicate click refused while an order is being
+    // placed must not drop what the active submit accepted, which its own
+    // automatic retry still needs.
+    submitError.set(null);
+    // The quote the shopper accepts: the one on the page as they clicked,
+    // or, for the automatic retry of an expired hold, the one the click
+    // that started it accepted.
+    const shown = wasRetry ? retryAccepted : acceptedQuoteOf(checkoutQuote.quote());
+    accepted = null;
+    retryAccepted = null;
+    acceptedLegal = null;
+
+    if (!wasRetry) retryCount.set(0);
+
+    log.info({
+      tag: 'checkout',
+      message: 'submit:started',
+      payWayId: formState.payWayId,
+      shippingMethod: formState.shippingMethod,
+      hasReservations: reservationIds().length > 0,
+    });
+
+    try {
+      // Step 0: the legal texts the order is placed under, in the page's
+      // language, read once here: the order is placed in it (`X-Language`),
+      // even if the shopper switches language meanwhile. Judged first, as
+      // Django judges them, so no stock is held for an order that cannot be
+      // placed. A text read again since the shopper was shown it in another
+      // version (or in no text in their language) is linked by the notice
+      // and accepted by their next submit; one the store has no text of in
+      // that language refuses the order, as Django would.
+      const language = $i18n.locale();
+      let legal: ShownLegalTexts;
+      try {
+        legal = await legalTexts.versionsFor(language);
+      } catch (error: unknown) {
+        // The texts could not be read: no order without the version of each.
+        log.error({ action: 'checkout:legalTextsUnread', error });
+        failCheckoutWith(error, {
+          title: t('form.submit.error.legal_texts_unread'),
+          fallback: t('form.submit.error.legal_texts_unread_description'),
+        });
+        return;
+      }
+      if (legal.outcome === 'unavailable') {
+        log.error({ action: 'checkout:legalTextUnavailable', document: legal.document, locale: language });
+        failCheckout({ ...describeLegalTextUnavailable(t), code: 'legal_document_unavailable' });
+        return;
+      }
+      if (legal.outcome === 'changed') {
+        failCheckout({ ...describeLegalTextsChanged(t), code: 'legal_document_changed' });
+        return;
+      }
+      acceptedLegal = { language, documents: legal.documents };
+
+      // Step 1: Reserve stock before order creation (if not already reserved)
+      if (!reservationIds().length) {
+        try {
+          const cartId = cart()?.uuid || cart()?.id;
+          if (!cartId) {
+            throw new Error('Cart not found');
+          }
+
+          const response = await reserveStock(cartId);
+          reservationIds.set(response);
+
+          // Clear any previous stock errors on success
+          stockError.set(null);
+        } catch (error: unknown) {
+          // Handle stock reservation errors with structured data
+          const e = error && typeof error === 'object' ? (error as Record<string, unknown>) : null;
+          if (e?.code === 'insufficient_stock' && Array.isArray(e.failedItems)) {
+            stockError.set({
+              show: true,
+              failedItems: e.failedItems as FailedStockItem[],
+            });
+            trackCheckoutFailure(e.code);
+            // As after a refused order: the cart, read again, says which line.
+            void reloadCartAndQuote();
+
+            bringAlertIntoView();
+            return;
+          }
+
+          // Handle other reservation errors
+          failCheckoutWith(error, {
+            title: t('form.submit.error.stock_reservation'),
+            fallback: t('form.submit.error.stock_reservation_description'),
+          });
+          return;
+        }
+      }
+
+      // Step 2a: Refetch live shipping options so the total reflects
+      // the latest server-side cost before order creation. Without a
+      // live price for the selected method (the fetch failed, the
+      // method is no longer offered, the cart is over its cap or too
+      // large for its parcels) the order would be charged a shipping
+      // cost the shopper never saw, or refused, so send them back to
+      // the shipping step instead.
+      if (refetchShippingOptions && !(await refetchShippingOptions())) {
+        log.warn({
+          tag: 'checkout',
+          message: 'submit:shipping-unavailable',
+          shippingMethod: formState.shippingMethod,
+        });
+        // A cart no method can carry is the shopper's to fix (fewer
+        // items), not a pricing hiccup to retry — say which it is.
+        const overWeight = shippingOverWeight?.();
+        failCheckout(
+          overWeight
+            ? {
+                title: t('form.submit.error.shipping_over_weight'),
+                description: t('shipping.method.over_weight_description', overWeight),
+              }
+            : {
+                title: t('form.submit.error.shipping_unavailable'),
+                description: t('form.submit.error.shipping_unavailable_description'),
+              },
+        );
+        currentStep.set(1);
+        return;
+      }
+
+      // Step 2b: the order is placed at the quote the shopper was shown,
+      // sent as its `expectedTotal` and `cartDigest`. A quote still in
+      // flight is waited for; one that differs from the quote on the page
+      // when they clicked (a price, an offer, a rate or the cart changed
+      // meanwhile, or the refetch above moved the delivery) is shown
+      // first, and their next click accepts it.
+      const { quote: pricedQuote, error: quoteError } = await checkoutQuote.current();
+      const priced = acceptedQuoteOf(pricedQuote);
+      if (!pricedQuote || !priced) {
+        failCheckoutWith(quoteError, {
+          title: t('form.submit.error.total_unavailable'),
+          fallback: t('form.submit.error.total_unavailable_description'),
+        });
+        return;
+      }
+      // No order without a quote the shopper saw and accepted. A different
+      // one is shown as changed: its total, or its cart at the same total,
+      // and the next click accepts it.
+      // A changed one is what the cart is now, so its lines are asked
+      // again with it: the page then shows what the next click orders.
+      const change = acceptedQuoteChange(priced, shown);
+      if (change) {
+        failCheckout(
+          change === 'cart'
+            ? describeCartChange(pricedQuote.amountDue, t, n)
+            : describeTotalChange(pricedQuote.amountDue, t, n),
+        );
+        void reloadCartAndQuote();
+        return;
+      }
+      accepted = priced;
+
+      // The GA4 tag's ids, the last wait before the order: from here to the
+      // order body nothing waits, so a pay way picked or consent withdrawn
+      // while the tag answered is what the flow and the body both see.
+      const ga4Context = (await ga4.getClientContext()) ?? null;
+
+      // Step 2c: Set selected payment way
+      payWays()?.results?.forEach((pw) => {
+        if (pw.id === formState.payWay) {
+          selectedPayWay.set(pw);
+        }
+      });
+
+      // Step 3: the settlement says whether money is taken here (the
+      // same flag the template reads), the provider only picks the path.
+      if (!isOnlinePayment()) {
+        trackGa4PaymentInfo();
+        await handleOfflinePaymentFlow(ga4Context);
+      } else if (paymentProvider()) {
+        trackGa4PaymentInfo();
+        await handleOnlinePaymentFlow(ga4Context);
+      } else {
+        log.error({
+          tag: 'checkout',
+          message: 'submit:online-provider-unsupported',
+          providerCode: selectedPayWay()?.providerCode,
+        });
+        failCheckout({
+          title: t('form.submit.error.general'),
+          description: t('error_occurred'),
+        });
+      }
+    } catch (error: unknown) {
+      const e = error && typeof error === 'object' ? (error as Record<string, unknown>) : null;
+      if (e && !('response' in e) && !('data' in e)) {
+        log.error({ action: 'checkout:submit', error });
+        failCheckoutWith(error, { title: t('form.submit.error.general'), fallback: t('error_occurred') });
+      }
+    } finally {
+      // Only reset isSubmitting if no retry is pending (retry keeps it
+      // true to block double-submit). When we end up here without an
+      // order created AND no retry is queued, release stock reservations
+      // so a customer who bounces away after a failed checkout doesn't
+      // hold inventory hostage for the full 15-minute TTL.
+      if (!retryTimeoutId()) {
+        isSubmitting.set(false);
+        if (!createdOrder() && reservationIds().length > 0) {
+          releaseReservations(reservationIds()).catch((err) =>
+            log.error({ action: 'checkout:releaseReservations:onSubmitFail', error: err }),
+          );
+          reservationIds.set([]);
+        }
+      }
+    }
+  };
+
+  const onPaymentError = async (failure: DescribedApiError) => {
+    failCheckout({
+      ...failure,
+      title: failure.unanswered ? failure.title : t('payment_failed'),
+    });
+
+    // Release reservations on payment failure
+    await dropReservations();
+  };
+
+  /**
+   * Releases the held stock. The ids go whether or not the release is
+   * answered: a submit that finds ids holds nothing itself, and these are of
+   * the cart as it was. Django replaces a cart's holds with the next ones.
+   */
+  const dropReservations = async () => {
+    const held = reservationIds();
+    if (!held.length) return;
+    reservationIds.set([]);
+    try {
+      await releaseReservations(held);
+    } catch (err) {
+      log.error({ action: 'checkout:releaseReservations', error: err });
+    }
+  };
+
+  const backToForm = async () => {
+    createdOrder.set(null);
+    selectedPayWay.set(null);
+    paymentInfoTracked = false;
+    // Drop the idempotency key so a resubmit places a fresh order
+    // instead of replaying the abandoned one.
+    // Release any held reservations and resync the cart. Django clears
+    // the cart on PAYMENT for online-payment orders (see
+    // Order.awaits_online_payment), so in this flow the cart is still
+    // alive server-side — the refresh reconciles whatever state the
+    // abandoned attempt left behind. The abandoned PENDING order is
+    // reaped by auto_cancel_stuck_pending_orders.
+    orderAttempt.set(null);
+    await dropReservations();
+    await cartStore.refreshCart();
+    // Payment is now step 2 in the 3-step flow (0: info, 1: shipping, 2: payment)
+    currentStep.set(2);
+  };
+
+  const onLoyaltyRedeemed = (discount: { amount: number; currency: string; points: number }) => {
+    loyaltyDiscount.set(discount);
+  };
+
+  const onLoyaltyCleared = () => {
+    loyaltyDiscount.set(null);
+  };
+
+  const onGiftCardApplied = (card: AppliedGiftCard) => {
+    if (giftCards().some((existing) => existing.code === card.code)) return;
+    giftCards.set([...giftCards(), card]);
+  };
+
+  const onGiftCardRemoved = (code: string) => {
+    giftCards.set(giftCards().filter((card) => card.code !== code));
+  };
+
+  const trackGa4PaymentInfo = () => {
+    if (paymentInfoTracked) return;
+    try {
+      const paymentType = selectedPayWay()?.key ? getPaymentMethodName(selectedPayWay()!.key) : undefined;
+      ga4.trackAddPaymentInfo({
+        currency: cart()?.currency ?? tenantStore.defaultCurrency(),
+        value: Number(cart()?.totalPrice ?? 0),
+        coupon: cart()?.appliedCouponCodes?.length ? cart()!.appliedCouponCodes.join(',') : undefined,
+        payment_type: paymentType,
+        items: cartGa4Items(cart(), $i18n.locale()),
+      });
+      paymentInfoTracked = true;
+    } catch (pixelErr) {
+      log.warn('checkout:ga4AddPaymentInfo', String((pixelErr as Error)?.message ?? pixelErr));
+    }
+  };
+
+  /**
+   * On from `leavingStep`, which validated. Nothing when the shopper is not on
+   * it any more: two submits of one step in one task both validate, and the
+   * second would skip the next step and its rules.
+   */
+  const nextStep = async (leavingStep: CheckoutStep) => {
+    if (currentStep() === leavingStep && leavingStep < CHECKOUT_STEP.payment) {
+      // Leaving a step means it validated: any server errors it was
+      // showing are answered.
+      const { [leavingStep]: _answered, ...unanswered } = stepErrors();
+      stepErrors.set(unanswered);
+      currentStep.update((n) => n + 1);
+
+      // GA4: add_shipping_info fires once when leaving the delivery step,
+      // carrying the label the shopper saw.
+      if (leavingStep === CHECKOUT_STEP.delivery && !shippingInfoTracked) {
+        try {
+          ga4.trackAddShippingInfo({
+            currency: cart()?.currency ?? tenantStore.defaultCurrency(),
+            value: Number(cart()?.totalPrice ?? 0),
+            coupon: cart()?.appliedCouponCodes?.length ? cart()!.appliedCouponCodes.join(',') : undefined,
+            shipping_tier: shippingMethodLabel(formState.shippingMethod, t),
+            items: cartGa4Items(cart(), $i18n.locale()),
+          });
+          shippingInfoTracked = true;
+        } catch (pixelErr) {
+          log.warn('checkout:ga4AddShippingInfo', String((pixelErr as Error)?.message ?? pixelErr));
+        }
+      }
+
+      // Meta Pixel: AddPaymentInfo, TikTok: AddPaymentInfo and the Google
+      // Ads add-payment-info conversion fire once when entering the
+      // payment step. GA4's add_payment_info fires on payment submit
+      // (`onSubmit`) once the shopper has chosen and submitted a method.
+      if (currentStep() === 2 && !metaEventIds.addPaymentInfo) {
+        try {
+          const value = Number(cart()?.totalPrice ?? 0);
+          const currency = cart()?.currency ?? tenantStore.defaultCurrency();
+          const productIds = cartContentIds(cart());
+          const eventId = metaPixel.trackAddPaymentInfo({
+            currency,
+            value,
+            contentType: 'product',
+            contentIds: productIds,
+            numItems: cart()?.totalItems ?? 0,
+          });
+          if (eventId) metaEventIds.addPaymentInfo = eventId;
+
+          tiktokPixel.trackAddPaymentInfo({
+            currency,
+            value,
+            contentType: 'product',
+            contents: cartTikTokContents(cart()),
+          });
+
+          googleAds.trackAddPaymentInfo({ currency, value });
+        } catch (pixelErr) {
+          log.warn('checkout:pixelAddPaymentInfo', String((pixelErr as Error)?.message ?? pixelErr));
+        }
+      }
+    }
+  };
+
+  /**
+   * Called once when the customer enters the checkout flow. Fires:
+   * * Meta InitiateCheckout (browser leg, deduped against the Django
+   *   server leg via ``metaEventIds.initiateCheckout``)
+   * * TikTok InitiateCheckout (browser-only, no dedup)
+   * * GA4 begin_checkout (browser-only, no dedup)
+   */
+  const fireInitiateCheckout = () => {
+    if (metaEventIds.initiateCheckout) return;
+    try {
+      const value = Number(cart()?.totalPrice ?? 0);
+      const currency = cart()?.currency ?? tenantStore.defaultCurrency();
+      const productIds = cartContentIds(cart());
+      const eventId = metaPixel.trackInitiateCheckout({
+        currency,
+        value,
+        contentType: 'product',
+        contentIds: productIds,
+        numItems: cart()?.totalItems ?? 0,
+      });
+      if (eventId) metaEventIds.initiateCheckout = eventId;
+
+      openaiPixel.trackCheckoutStarted({
+        currency,
+        amount: value,
+        contents: cartOpenAIContents(cart()),
+      });
+
+      tiktokPixel.trackInitiateCheckout({
+        currency,
+        value,
+        contentType: 'product',
+        contents: cartTikTokContents(cart()),
+      });
+
+      googleAds.trackBeginCheckout({ currency, value });
+
+      ga4.trackBeginCheckout({
+        currency,
+        value,
+        // The GA4 schema always had a coupon slot — populate it with
+        // the server-attached codes so campaign reporting can segment
+        // couponed checkouts.
+        coupon: cart()?.appliedCouponCodes?.length ? cart()!.appliedCouponCodes.join(',') : undefined,
+        items: cartGa4Items(cart(), $i18n.locale()),
+      });
+    } catch (pixelErr) {
+      log.warn('checkout:pixelInitiateCheckout', String((pixelErr as Error)?.message ?? pixelErr));
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep() > 0) {
+      currentStep.update((n) => n - 1);
+    }
+  };
+
+  // Leaving the checkout drops a pending retry, and releases the stock held
+  // for an order that was not placed.
+  onDestroy(() => {
+    checkoutLeft = true;
+    if (retryTimeoutId()) clearTimeout(retryTimeoutId()!);
+    if (reservationIds().length > 0 && !createdOrder()) {
+      releaseReservations(reservationIds()).catch((error) =>
+        log.error({ action: 'checkout:releaseReservations', error }),
+      );
+    }
+  });
+
+  return {
+    currentStep,
+    stepErrors,
+    quote: checkoutQuote.quote,
+    // The choices the quote on the page priced: the summary names its fee
+    // and its points after them, never after a newer selection.
+    quotedFor: checkoutQuote.quotedFor,
+    // Asks for the quote again with the same choices, after a refusal.
+    retryQuote: checkoutQuote.refresh,
+    quotePending,
+    // The summary says why when Django refuses a quote.
+    quoteRefusal: checkoutQuote.refusal,
+    offer,
+    offerBusy,
+    addOffer,
+    // The legal texts that changed since the shopper was shown them: the
+    // terms notice links them until the next submit.
+    legalTextsChanged: legalTexts.changed,
+    submitError,
+    // Seconds until an order refused for an earlier one's payment can be sent
+    // again; 0 when nothing waits.
+    retryWait,
+    createdOrder,
+    isSubmitting,
+    orderHeld,
+    loyaltyDiscount,
+    giftCards,
+    stockError,
+    paymentProvider,
+    isOnlinePayment,
+    awaitsOnlinePayment,
+    onSubmit,
+    nextStep,
+    prevStep,
+    backToForm,
+    onPaymentError,
+    onLoyaltyRedeemed,
+    onLoyaltyCleared,
+    onGiftCardApplied,
+    onGiftCardRemoved,
+    fireInitiateCheckout,
+  };
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script>
+    // Light or dark, before anything is drawn. `core/color-mode.ts` follows the visitor's choice from here on.
+    (function () {
+      var chosen = /(?:^|; )nuxt-color-mode=(light|dark)/.exec(document.cookie);
+      var dark = chosen ? chosen[1] === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.add(dark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+  <storefront-root></storefront-root>
+</body>
+</html>

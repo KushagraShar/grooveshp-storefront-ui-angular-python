@@ -1,0 +1,11 @@
+<app-img-with-fallback
+  [width]="width()"
+  [height]="height()"
+  fit="cover"
+  [sizes]="sizes()"
+  densities="x1 x2"
+  [preload]="preload()"
+  [src]="image()?.mainImagePath"
+  [rootClass]="rootClass()"
+  [rootAttrs]="{ loading: imgLoading(), alt: alt(), ...rootAttrs() }"
+/>

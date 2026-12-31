@@ -1,0 +1,56 @@
+<div class="flex flex-col gap-5">
+  <dl class="flex flex-col gap-3">
+    <div>
+      <dt class="text-sm text-muted">{{ subject().kind === 'gift_card' ? i18n.t('gift_card') : i18n.t('order') }}</dt>
+      <dd class="font-semibold"> #{{ subject().number }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">{{ i18n.t('full_name') }}</dt>
+      <dd class="font-semibold">{{ details().fullName }}</dd>
+    </div>
+    @if (refund() !== null) {
+      <div>
+        <dt class="text-sm text-muted">{{ i18n.t('refund') }}</dt>
+        <dd class="font-semibold">{{ nuxtApp.$i18n.n(refund()!, 'currency') }}</dd>
+      </div>
+    }
+    @if (details().lines.length) {
+      <div>
+        <dt class="text-sm text-muted">{{ i18n.t('items') }}</dt>
+        <dd>
+          <ul class="flex flex-col gap-1">
+            @for (line of details().lines; track line.item) {
+              <li class="font-semibold">{{ line.quantity }} × {{ line.name }}</li>
+            }
+          </ul>
+        </dd>
+      </div>
+    }
+    @if (details().reason) {
+      <div>
+        <dt class="text-sm text-muted">{{ i18n.t('reason') }}</dt>
+        <dd class="whitespace-pre-line">{{ details().reason }}</dd>
+      </div>
+    }
+  </dl>
+  <p class="text-sm text-muted">{{ email() === null ? i18n.t('acknowledgement_purchase_email') : i18n.t('acknowledgement', { email: email()! }) }}</p>
+  <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <ui-button
+      [label]="i18n.t('back')"
+      [disabled]="pending()"
+      color="neutral"
+      variant="outline"
+      size="lg"
+      rootClass="justify-center"
+      (click)="back.emit()"
+    />
+    <ui-button
+      [label]="nuxtApp.$i18n.t('withdrawal.confirm')"
+      [loading]="pending()"
+      [disabled]="pending()"
+      size="lg"
+      rootClass="justify-center"
+      (click)="confirm.emit()"
+    />
+  </div>
+</div>

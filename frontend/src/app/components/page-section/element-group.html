@@ -1,0 +1,10 @@
+@if (elements().length) {
+  <div
+    [class]="cx('flex flex-wrap items-center gap-3', ELEMENTS_FIT, rootClass())"
+    [uiAttrs]="{ ...mark(group()), ...rootAttrs() }"
+  >
+    @for (item of elements(); track item.part.nodeId) {
+      <app-page-section-element [type]="item.type" [part]="item.part" [look]="looks()![item.type]" />
+    }
+  </div>
+}

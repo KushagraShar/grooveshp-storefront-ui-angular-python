@@ -1,0 +1,59 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+<div class="relative">
+  <app-chrome-skip-link />
+  <!-- The EU co-funding strip is legally the first thing on a page, so it
+       sits before the header slot and stays whatever a page puts there.
+       After the skip link, which has to remain the first focusable
+       element. -->
+  <app-chrome-funding-banner />
+  @if (slots().header; as headerSlot) {
+    <ng-container [ngTemplateOutlet]="headerSlot" />
+  }
+  @else {
+    <!-- A tenant whose design specifies its own header ships it as a
+         chrome variant (see utils/variant-registry.ts) — the same
+         seam the page builder already has for sections. Everyone
+         else gets the platform's. -->
+    <app-chrome-section-group group="header" />
+  }
+  <ui-main as="main" [rootAttrs]="{ id: 'main-content' }">
+    @if (showUserChrome()) {
+      <ng-template #bodyTemplate>
+        <ng-container [ngTemplateOutlet]="defaultSlot()" />
+      </ng-template>
+      <ng-container [uiDynamic]="accountShell()" [uiDynamicSlots]="{ default: bodyTemplate }" />
+    }
+    @else {
+      <section class="flex w-full flex-1 flex-col">
+        @if (onAuthPageRoute()) {
+          <ng-template #bodyTemplate2>
+            <ng-container [ngTemplateOutlet]="defaultSlot()" />
+          </ng-template>
+          <ng-container [uiDynamic]="authFrame()" [uiDynamicSlots]="{ default: bodyTemplate2 }" />
+        }
+        @else {
+          <ng-container [ngTemplateOutlet]="defaultSlot()" />
+        }
+      </section>
+    }
+  </ui-main>
+  @if (slots().footer; as footerSlot) {
+    <ng-container [ngTemplateOutlet]="footerSlot" />
+  }
+  @else {
+    <div [class]="cx(footerClass())">
+      <app-chrome-section-group group="footer" />
+    </div>
+  }
+  @if (mobileBottomNavEnabled()) {
+    <ng-container [uiDynamic]="mobileNav()" [uiDynamicProps]="{ includeCart: tabBarCart() }" />
+  }
+  <!-- Every design's cart controls open the one cart drawer. -->
+  <app-cart-drawer-host />
+  @if (mounted()) {
+    <ng-container [uiDynamic]="assistant()" />
+  }
+</div>

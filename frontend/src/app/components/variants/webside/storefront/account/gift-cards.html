@@ -1,0 +1,52 @@
+<app-webside-account-area-page-wrapper
+  [rootClass]="cx('flex flex-col gap-4 md:mt-1 md:gap-8 md:p-0!', rootClass())"
+  [rootAttrs]="rootAttrs()"
+>
+  <app-webside-page-title [text]="i18n.t('title')" rootClass="md:mt-0" />
+  @if (loading()) {
+    <div class="grid gap-4">
+      <ui-skeleton rootClass="h-28 w-full rounded-lg" />
+      <ui-skeleton rootClass="h-28 w-full rounded-lg" />
+    </div>
+  }
+  @else if (myGiftCards.status() === 'error') {
+    <!-- A list that could not load is said as that, never as "no
+         cards": a shopper with cards must not read that they have none. -->
+    <ui-card>
+      <div role="alert" class="space-y-3 py-6 text-center">
+        <ui-icon [name]="'i-heroicons-exclamation-triangle'" rootClass="mx-auto size-10 text-error" />
+        <p class="text-muted">{{ loadError() }}</p>
+        <ui-button color="neutral" variant="soft" icon="i-heroicons-arrow-path" (click)="myGiftCards.refresh()">{{ i18n.t('retry') }}</ui-button>
+      </div>
+    </ui-card>
+  }
+  @else if (cards().length) {
+    <div class="grid gap-4">
+      @for (card of cards(); track card.uuid) {
+        <ui-card>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="space-y-1">
+              <p class="font-mono text-lg font-semibold tracking-wide">{{ card.code }}</p>
+              @if (card.expiresAt) {
+                <p class="text-xs text-primary-600 dark:text-primary-400">{{ i18n.t('valid_until', { date: shopDate.formatDate(lastMoment(card.expiresAt), { day: 'numeric', month: 'numeric', year: 'numeric' }) }) }}</p>
+              }
+            </div>
+            <div class="text-right">
+              <p class="text-sm text-muted">{{ i18n.t('balance') }}</p>
+              <p class="text-xl font-bold text-primary-950 dark:text-primary-50">{{ nuxtApp.$i18n.n(Number(card.balance), 'currency') }}</p>
+            </div>
+          </div>
+        </ui-card>
+      }
+    </div>
+  }
+  @else {
+    <ui-card>
+      <div class="space-y-3 py-6 text-center">
+        <ui-icon [name]="'i-heroicons-gift'" rootClass="mx-auto size-10 text-primary-400 dark:text-primary-600" />
+        <p class="text-muted">{{ i18n.t('empty') }}</p>
+        <ui-button [to]="localePath('gift-cards')" color="secondary" variant="soft">{{ i18n.t('buy_one') }}</ui-button>
+      </div>
+    </ui-card>
+  }
+</app-webside-account-area-page-wrapper>

@@ -1,0 +1,28 @@
+<div
+  class="mx-auto w-full max-w-2xl"
+  [class]="cx(pageAnchor.position() === 0 && 'pt-4 md:pt-8', rootClass())"
+  [uiAttrs]="rootAttrs()"
+>
+  @if (pageAnchor.heading()) {
+    <app-webside-page-title
+      [level]="pageAnchor.heading()!"
+      [text]="i18n.t('title')"
+      rootClass="mb-4 text-center capitalize"
+    />
+  }
+  <!-- The frame of webside's contact form. -->
+  <div class="container mx-auto sm:p-6 lg:px-8">
+    <div class="mx-auto flex max-w-xl flex-col gap-4">
+      <div class="flex flex-col gap-2 text-sm text-muted">
+        <p>{{ i18n.t('lead') }}</p>
+        @if (customerAccounts()) {
+          <p>{{ i18n.t('account_holders') }}
+            <ui-link [to]="localePath('account-orders')" rootClass="font-medium text-default underline">{{ i18n.t('sign_in') }}</ui-link></p>
+        }
+      </div>
+      <ui-card rootClass="shadow-lg">
+        <app-withdrawal-flow />
+      </ui-card>
+    </div>
+  </div>
+</div>

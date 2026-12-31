@@ -1,0 +1,48 @@
+export const MESSAGES = {
+  el: {
+    choose: 'Επιλογή εικονιδίου',
+    chooseOf: 'Επιλογή εικονιδίου: {name}',
+    changeOf: 'Αλλαγή εικονιδίου: {name}, {icon}',
+    clearOf: 'Αφαίρεση εικονιδίου: {name}',
+    title: 'Εικονίδια',
+    description: 'Διαλέξτε ένα εικονίδιο ή ψάξτε το με μια λέξη, στα ελληνικά ή στα αγγλικά.',
+    search: 'Αναζήτηση, π.χ. καλάθι ή cart',
+    list: 'Εικονίδια',
+    count: 'Εικονίδια: {count}',
+    loading: 'Φόρτωση εικονιδίων…',
+    failed: 'Τα εικονίδια δεν φορτώθηκαν.',
+    retry: 'Δοκιμάστε ξανά',
+    groups: {
+      usual: 'Συνηθισμένα',
+      all: 'Όλα τα άλλα',
+      found: 'Αποτελέσματα',
+    },
+    none: {
+      title: 'Δεν βρέθηκε εικονίδιο',
+      description: 'Δοκιμάστε μια πιο απλή λέξη ή την ίδια στα αγγλικά.',
+    },
+  },
+  en: {
+    choose: 'Choose an icon',
+    chooseOf: 'Choose an icon: {name}',
+    changeOf: 'Change the icon: {name}, {icon}',
+    clearOf: 'Remove the icon: {name}',
+    title: 'Icons',
+    description: 'Pick an icon, or find one by a word, in Greek or in English.',
+    search: 'Search, for example cart',
+    list: 'Icons',
+    count: 'Icons: {count}',
+    loading: 'Loading the icons…',
+    failed: 'The icons did not load.',
+    retry: 'Try again',
+    groups: {
+      usual: 'Usual',
+      all: 'All the others',
+      found: 'Results',
+    },
+    none: {
+      title: 'No icon found',
+      description: 'Try a simpler word.',
+    },
+  },
+};

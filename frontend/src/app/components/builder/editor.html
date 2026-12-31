@@ -1,0 +1,149 @@
+@if (vm(); as vm) {
+  <app-builder-top-bar
+    [session]="session()"
+    (signOut)="signOut.emit()"
+    (openOutline)="vm.outlineOpen.set(true)"
+    (openSettings)="vm.settingsOpen.set(true)"
+  />
+  <ui-dashboard-group [ui]="{ base: 'relative flex min-h-0 flex-1 overflow-hidden' }">
+    <ui-dashboard-sidebar
+      [id]="'builder-outline'"
+      [resizable]="true"
+      [minSize]="BUILDER_OUTLINE_PANE.min"
+      [defaultSize]="BUILDER_OUTLINE_PANE.default"
+      [maxSize]="BUILDER_OUTLINE_PANE.max"
+      [ui]="{ root: 'min-h-0', header: 'h-12 justify-between', body: 'px-2 py-3' }"
+      [(open)]="vm.outlineOpen"
+    >
+      <ng-template uiSlot="header">
+        <h2 class="text-sm font-semibold">{{ vm.t('outline.title') }}</h2>
+        <ui-button
+          icon="i-lucide-x"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          rootClass="lg:hidden"
+          [rootAttrs]="{ 'aria-label': vm.t('outline.close') }"
+          (click)="vm.outlineOpen.set(false)"
+        />
+      </ng-template>
+      <ng-template uiSlot="footer">
+        <div class="flex w-full flex-col gap-2">
+          <app-builder-node-actions />
+          <app-builder-whats-new />
+        </div>
+      </ng-template>
+      <ng-template uiSlot="default">
+        @if (vm.store.status() === 'ready') {
+          <app-builder-outline />
+        }
+      </ng-template>
+    </ui-dashboard-sidebar>
+    <ui-dashboard-panel [id]="'builder-preview'" [ui]="vm.previewPanelUi()">
+      <ng-template uiSlot="header">
+        @if (vm.autosave.overall() === 'signedOut') {
+          <ui-alert
+            icon="i-lucide-log-out"
+            color="error"
+            variant="subtle"
+            [title]="vm.t('signedOut.title')"
+            [description]="vm.t('signedOut.description')"
+            rootClass="rounded-none"
+          />
+        }
+        <app-builder-presence-notice />
+        @if (vm.store.status() === 'ready') {
+          <app-builder-recovery-notice />
+        }
+      </ng-template>
+      <ng-template uiSlot="body">
+        @if (vm.store.status() === 'ready') {
+          <app-builder-canvas [documentKey]="vm.documentKey()" (step)="vm.step($event)" />
+        }
+        @else {
+          <div class="flex flex-1 items-center justify-center" role="status">
+            @if (vm.store.status() === 'idle' || vm.store.status() === 'loading') {
+              <ui-empty [loading]="true" variant="naked" [title]="vm.t('loading')" />
+            }
+            @else if (vm.store.status() === 'notFound') {
+              <ui-empty
+                icon="i-lucide-file-question"
+                [title]="vm.t('notFound.title')"
+                [description]="vm.t('notFound.description')"
+                [actions]="vm.documentKey() === BUILDER_EDITOR_HOME_DOCUMENT ? [] : [{ label: vm.t('notFound.home'), color: 'neutral', variant: 'outline', onClick: () => vm.openDocument(BUILDER_EDITOR_HOME_DOCUMENT) }]"
+              />
+            }
+            @else if (vm.store.status() === 'unreadable') {
+              <ui-empty
+                icon="i-lucide-file-warning"
+                [title]="vm.t('unreadable.title')"
+                [description]="vm.t('unreadable.description')"
+              />
+            }
+            @else if (vm.store.status() === 'error') {
+              <ui-empty
+                icon="i-lucide-cloud-off"
+                [title]="vm.t('error.title')"
+                [description]="vm.t('error.description')"
+                [actions]="[
+                  {
+                    label: vm.t('error.retry'),
+                    color: 'neutral',
+                    variant: 'outline',
+                    onClick: () => vm.store.open(vm.documentKey())
+                  }
+                ]"
+              />
+            }
+          </div>
+        }
+      </ng-template>
+    </ui-dashboard-panel>
+    <ui-dashboard-sidebar
+      [id]="'builder-settings'"
+      side="right"
+      [resizable]="true"
+      [minSize]="BUILDER_SETTINGS_PANE.min"
+      [defaultSize]="BUILDER_SETTINGS_PANE.default"
+      [maxSize]="BUILDER_SETTINGS_PANE.max"
+      [ui]="{ root: 'min-h-0', header: 'h-12 justify-between', body: vm.assistant.open() ? `p-0` : `px-4 py-3` }"
+      [(open)]="vm.settingsOpen"
+    >
+      <ng-template uiSlot="header">
+        @if (vm.store.canEdit()) {
+          <ui-tabs
+            [items]="vm.paneTabs()"
+            [content]="false"
+            size="sm"
+            rootClass="min-w-0 flex-1"
+            [(modelValue)]="vm.pane"
+          />
+        }
+        @else {
+          <h2 class="text-sm font-semibold">{{ vm.t('settings.title') }}</h2>
+        }
+        <ui-button
+          icon="i-lucide-x"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          rootClass="lg:hidden"
+          [rootAttrs]="{ 'aria-label': vm.t('settings.close') }"
+          (click)="vm.settingsOpen.set(false)"
+        />
+      </ng-template>
+      <ng-template uiSlot="default">
+        @if (vm.assistant.open() && vm.store.canEdit()) {
+          <app-builder-assistant />
+        }
+        @else if (vm.store.status() === 'ready') {
+          <app-builder-inspector />
+        }
+      </ng-template>
+    </ui-dashboard-sidebar>
+  </ui-dashboard-group>
+  <app-builder-conflict-dialog />
+  @if (vm.store.status() === 'ready') {
+    <app-builder-library />
+  }
+}

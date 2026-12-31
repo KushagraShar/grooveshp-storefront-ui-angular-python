@@ -1,0 +1,26 @@
+export const MESSAGES = {
+  el: {
+    eyebrow: 'Επιβράβευση {store}',
+    earn: '{n} πόντος για κάθε ευρώ. | {n} πόντοι για κάθε ευρώ.',
+    redeem: '{ratio} πόντοι = {amount}.',
+    join: 'Γίνε μέλος δωρεάν και εξαργύρωσε τους πόντους σου στο ταμείο.',
+    bonus: 'Με την πρώτη σου παραγγελία παίρνεις {points} πόντους καλωσορίσματος.',
+    climb: 'Ανέβαινε βαθμίδες για να κερδίζεις πιο γρήγορα.',
+    cta_join: 'Γίνε μέλος δωρεάν',
+    cta_how: 'Πώς λειτουργεί',
+    multiplier: '×{n} πόντοι',
+    from_level: 'Από το επίπεδο {level}',
+  },
+  en: {
+    eyebrow: '{store} Rewards',
+    earn: '{n} point for every euro. | {n} points for every euro.',
+    redeem: '{ratio} points = {amount}.',
+    join: 'Join free and redeem your points at checkout.',
+    bonus: 'Your first order earns a {points}-point welcome bonus.',
+    climb: 'Climb tiers to earn faster.',
+    cta_join: 'Join free',
+    cta_how: 'How it works',
+    multiplier: '×{n} points',
+    from_level: 'From level {level}',
+  },
+};

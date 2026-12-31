@@ -1,0 +1,97 @@
+<ui-footer
+  [ui]="{ bottom: 'pt-0 pb-7 lg:pt-0 lg:pb-7' }"
+  rootClass="mt-6 hidden border-t-2 border-primary-500 bg-primary-50 md:block dark:bg-primary-900"
+  [rootAttrs]="rootAttrs()"
+>
+  <ng-template uiSlot="top">
+    <ui-container>
+      <ui-footer-columns [ui]="{ root: 'grid gap-8 lg:grid-cols-5', left: 'mb-0', center: 'lg:col-span-4' }">
+        @if (!hideIntro()) {
+          <ng-template uiSlot="left">
+            <div class="flex flex-col items-start gap-3">
+              <app-tenant-logo [width]="120" [height]="28" />
+              @if (storeDescription()) {
+                <p class="text-sm/relaxed text-muted">{{ storeDescription() }}</p>
+              }
+            </div>
+          </ng-template>
+        }
+        <!-- `ui-footer-columns` draws only links under a column, so the columns
+             are drawn here, with its classes: the seller identity sits
+             under the column the operator marked for them. -->
+        @for (column of footerLinks.columns(); track index; let index = $index) {
+          <div [uiAttrs]="mark(column)">
+            <h2 [attr.data-builder-text]="mark.text('/label')" class="text-sm font-semibold">{{ column.label }}</h2>
+            <ul class="mt-6 space-y-4">
+              @for (link of column.children; track link.to) {
+                <li [uiAttrs]="mark(link)" class="relative">
+                  <ui-link
+                    [to]="link.to"
+                    activeClass="font-medium text-primary"
+                    inactiveClass="
+                    text-muted transition-colors
+                    hover:text-default
+                  "
+                    rootClass="group flex items-center gap-1.5 rounded-sm text-sm outline-primary/25 focus-visible:outline-3"
+                  >
+                    @if (link.icon) {
+                      <ui-icon [name]="link.icon" rootClass="size-4 shrink-0" />
+                    }
+                    <span [attr.data-builder-text]="mark.text('/label')" class="truncate">{{ link.label }}</span>
+                  </ui-link>
+                </li>
+              }
+            </ul>
+            <!-- Seller identity: N. 4919/2022 art. 22 §4 requires it "σε
+                 εμφανές σημείο"; the footer is on every page, which is also
+                 what makes it "permanently accessible" under ECD art. 5. -->
+            @if (index === footerLinks.merchantIdentityColumnIndex()) {
+              <app-webside-merchant-identity rootClass="mt-6" />
+            }
+          </div>
+        }
+      </ui-footer-columns>
+      <!-- Its own band under the link columns: the two halves of its grid
+           start where the columns' first and third start. The band's rule
+           and spacing ride on the form's root, so a store with the
+           newsletter off draws neither. -->
+      @if (!hideNewsletter()) {
+        <app-webside-footer-newsletter rootClass="mt-12 border-t border-primary-200 pt-10 dark:border-primary-700" />
+      }
+    </ui-container>
+  </ng-template>
+  <ng-template uiSlot="left">
+    <div class="flex w-full flex-col gap-1">
+      <!-- A footer with no marked column keeps the seller identity here:
+           the law wants it on every page whichever way the footer is laid
+           out. -->
+      @if (footerLinks.merchantIdentityColumnIndex() === -1) {
+        <app-webside-merchant-identity />
+      }
+      <!-- Beside the identity and outside the store's menu columns, which
+           the operator edits. -->
+      <app-withdrawal-link rootClass="self-start text-sm font-medium text-default underline underline-offset-4" />
+      @if (!hideHours()) {
+        <app-webside-footer-hours-badge />
+      }
+    </div>
+  </ng-template>
+  <ng-template uiSlot="right">
+    @if (!hideSocials()) {
+      <app-webside-socials [buttonSize]="'sm'" [iconClass]="'text-xl'" />
+    }
+  </ng-template>
+  <ng-template uiSlot="bottom">
+    <ui-container>
+      <app-webside-footer-legal
+        [hidePayments]="hidePayments()"
+        rootClass="border-t border-primary-200 pt-5 dark:border-primary-700"
+      />
+    </ui-container>
+  </ng-template>
+  <!-- Not on the board, kept: the newsletter sits above the store's social
+       links on every footer. -->
+  <!-- The footer's last row, the full width of the page: the copyright at
+       the left end, the ways to pay, the carriers and the cookie settings
+       at the right (read from the store's data). -->
+</ui-footer>

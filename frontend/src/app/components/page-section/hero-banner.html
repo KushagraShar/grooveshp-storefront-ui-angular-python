@@ -1,0 +1,137 @@
+@if (vm(); as vm) {
+  @if (layout() && vm.hasContent()) {
+    <app-page-section-hero-banner-layout
+      [heading]="heading()"
+      [subheading]="subheading()"
+      [eyebrow]="eyebrow()"
+      [image]="image()"
+      [primaryButton]="primaryButton()"
+      [secondaryButton]="secondaryButton()"
+      [stats]="stats()"
+      [decor]="decor()"
+      [theme]="theme()"
+      [imagePosition]="imagePosition()"
+      [backdropLetter]="backdropLetter()"
+      [layout]="layout()!"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    />
+  }
+  @else if (vm.hasContent()) {
+    <!-- The photograph spans the viewport, so `sizes` is the full width
+         and the browser picks its `srcset` candidate by device pixels;
+         the device class only chooses the crop (a phone frames it 4:5, a
+         desk 12:5) and the artwork (`mobileImage`). -->
+    <section
+      [class]="cx(
+        'relative isolate w-full overflow-hidden',
+        vm.hasImage() ? 'bg-inverted' : BAND_MUTED,
+        vm.scheme(),
+        rootClass()
+      )"
+      [uiAttrs]="{ ...vm.promotion(), ...rootAttrs() }"
+    >
+      @if (vm.hasImage()) {
+        <ng-container
+          [uiDynamic]="ImgWithFallback"
+          [uiDynamicProps]="{
+            ...vm.picture()?.mark,
+            src: vm.artwork(),
+            width: vm.isMobileOrTablet() ? 768 : 1536,
+            height: vm.isMobileOrTablet() ? 960 : 640,
+            sizes: 'xs:100vw',
+            fit: 'cover',
+            densities: 'x1 x2',
+            preload: vm.leadsPage,
+            alt: vm.alt(),
+            loading: vm.leadsPage ? 'eager' : 'lazy',
+            fetchpriority: vm.leadsPage ? 'high' : undefined,
+            class: 'absolute inset-0 size-full object-cover'
+          }"
+        />
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 bg-black"
+          [style]="{ opacity: overlayOpacity() ?? 0.4 }"
+        ></div>
+      }
+      @else if (decor() === 'orbs') {
+        <div aria-hidden="true" class="absolute -top-24 -left-20 size-80 rounded-full bg-primary/20 blur-3xl"></div>
+        <div aria-hidden="true" class="absolute -right-16 -bottom-28 size-72 rounded-full bg-secondary/20 blur-3xl"></div>
+      }
+      @else if (decor() === 'gradient') {
+        <div aria-hidden="true" class="absolute inset-0 bg-linear-to-b from-primary/10 to-transparent"></div>
+      }
+      <!-- `pointer-events-none` lets clicks outside the copy pass through to the
+           photograph underneath (so the builder canvas picks the image part),
+           while `*:pointer-events-auto` keeps the copy selectable and the buttons
+           clickable. -->
+      <ui-container
+        [rootClass]="cx(
+          'pointer-events-none relative flex flex-col gap-5 py-16 *:pointer-events-auto md:py-24 lg:py-28',
+          vm.centred() ? 'items-center text-center' : 'items-start text-start'
+        )"
+      >
+        <!-- Sentence case, as the operator typed it — the same eyebrow
+             the carousel hero and every band use. -->
+        @if (eyebrow()) {
+          <p
+            [attr.data-builder-text]="vm.mark.text('/eyebrow')"
+            [class]="cx('text-sm font-medium', vm.inverted() ? 'text-white/85' : 'text-accent')"
+          >{{ eyebrow()! }}</p>
+        }
+        @if (heading()) {
+          <ui-primitive
+            [as]="vm.headingTag()"
+            [rootClass]="cx(
+              'max-w-3xl font-display text-4xl font-semibold tracking-tight text-balance md:text-5xl lg:text-6xl',
+              vm.inverted() ? 'text-white' : 'text-highlighted'
+            )"
+            [rootAttrs]="{ 'data-builder-text': vm.mark.text('/heading') }"
+          >{{ heading()! }}</ui-primitive>
+        }
+        @if (subheading()) {
+          <p
+            [attr.data-builder-text]="vm.mark.text('/subheading')"
+            [class]="cx('max-w-2xl text-base text-pretty md:text-lg', vm.inverted() ? 'text-white/85' : 'text-muted')"
+          >{{ subheading()! }}</p>
+        }
+        @if (vm.primary() || vm.secondary()) {
+          <div class="mt-2 flex flex-wrap gap-3" [class]="vm.centred() ? 'justify-center' : ''">
+            @if (vm.primary()) {
+              <app-page-section-button [button]="vm.primary()!" />
+            }
+            @if (vm.secondary()) {
+              <app-page-section-button
+                [button]="vm.secondary()!"
+                [rootClass]="vm.inverted() && vm.secondary()!.ownLook && 'bg-transparent text-white ring-white/40 hover:bg-white/10'"
+              />
+            }
+          </div>
+        }
+        @if (stats()?.length) {
+          <dl class="mt-4 flex flex-wrap gap-x-10 gap-y-4" [class]="vm.centred() ? 'justify-center' : ''">
+            <!-- The label is the term, the figure its description — the
+                 same structure as `stats_strip`; `flex-col-reverse` puts
+                 the figure on top on screen. -->
+            @for (stat of stats()!; track idx; let idx = $index) {
+              <div [uiAttrs]="vm.mark(stat)" class="flex flex-col-reverse" [class]="vm.centred() ? 'items-center' : ''">
+                <dt
+                  [attr.data-builder-text]="vm.mark.text('/label')"
+                  [class]="cx('text-sm', vm.inverted() ? 'text-white/80' : 'text-muted')"
+                >{{ stat.label }}</dt>
+                <dd
+                  [attr.data-builder-text]="vm.mark.text('/value')"
+                  [class]="cx(
+                    'font-display text-2xl font-semibold tabular-nums md:text-3xl',
+                    vm.inverted() ? 'text-white' : 'text-highlighted'
+                  )"
+                >{{ stat.value }}</dd>
+              </div>
+            }
+          </dl>
+        }
+      </ui-container>
+    </section>
+  }
+}

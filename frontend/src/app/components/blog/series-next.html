@@ -1,0 +1,10 @@
+<nav [attr.aria-label]="i18n.t('label', { series: series().name })" [class]="cx(rootClass())">
+  <a
+    [uiLinkTo]="next().to"
+    class="group flex items-center justify-between gap-4 rounded-[inherit] p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+  >
+    <span class="flex min-w-0 flex-col gap-1"><span class="text-sm">{{ i18n.t('part', { position: series().position + 1, total: series().total }) }}</span>
+      {{ ' ' }}<span class="font-display text-lg/snug font-bold wrap-anywhere group-hover:underline">{{ next().title }}</span></span>
+    <ui-icon [name]="'i-lucide-arrow-right'" rootClass="size-5 shrink-0" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+  </a>
+</nav>

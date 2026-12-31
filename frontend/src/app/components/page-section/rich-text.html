@@ -1,0 +1,14 @@
+@if (sanitizedContent()) {
+  <app-page-section-band
+    [heading]="title()"
+    [surface]="surface()"
+    [width]="width()"
+    [texts]="{ heading: '/title' }"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <div class="article max-w-none" [innerHTML]="trustedHtml(sanitizedContent())"></div>
+    </ng-template>
+  </app-page-section-band>
+}

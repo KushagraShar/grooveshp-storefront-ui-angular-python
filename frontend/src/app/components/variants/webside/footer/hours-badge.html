@@ -1,0 +1,13 @@
+@if (businessHours.hasData() && businessHours.isOpen() !== null) {
+  <div class="flex items-center gap-2 text-sm text-primary-950 dark:text-primary-100">
+    <ui-badge
+      [color]="businessHours.isOpen()! ? 'success' : 'error'"
+      variant="subtle"
+      size="sm"
+      rootClass="text-inherit"
+    >{{ businessHours.isOpen()! ? i18n.t('open_now') : i18n.t('closed_now') }}</ui-badge>
+    @if (businessHours.todayHours()) {
+      <span class="tabular-nums">{{ i18n.t('today') }} {{ businessHours.todayHours()!.opens }}–{{ businessHours.todayHours()!.closes }}</span>
+    }
+  </div>
+}

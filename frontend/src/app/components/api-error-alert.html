@@ -1,0 +1,30 @@
+@if (error()) {
+  <ui-alert
+    color="error"
+    variant="subtle"
+    icon="i-lucide-circle-alert"
+    [title]="title() ?? error()!.title"
+    [description]="error()!.description"
+    [rootAttrs]="{ role: 'alert' }"
+  >
+    @if (details().length) {
+      <ng-template uiSlot="actions">
+        <ui-collapsible [(open)]="open">
+          <ng-template uiSlot="content">
+            @for (line of details(); track line) {
+              <p class="font-mono text-xs break-all">{{ line }}</p>
+            }
+          </ng-template>
+          <ui-button
+            color="neutral"
+            variant="link"
+            size="sm"
+            [label]="i18n.t('error.details')"
+            [trailingIcon]="open() ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+            rootClass="text-toned"
+          />
+        </ui-collapsible>
+      </ng-template>
+    }
+  </ui-alert>
+}

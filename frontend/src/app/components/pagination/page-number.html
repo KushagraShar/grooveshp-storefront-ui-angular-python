@@ -1,0 +1,26 @@
+<!-- One page is not a pagination. `/blog` opened on a disabled
+     first/prev/1/next/last row above its eight posts, which reads as a
+     broken control rather than as navigation. The `rel=prev/next`
+     links above are already null in that case, so nothing is lost. -->
+@if (totalPages() > 1) {
+  <ui-pagination
+    [page]="page()"
+    [total]="count()"
+    [itemsPerPage]="pageSize()"
+    [to]="to"
+    [disabled]="loading()"
+    [size]="size()"
+    [showEdges]="device.isMobileOrTablet() ? false : true"
+    color="neutral"
+    [ui]="{
+      list: 'flex-wrap justify-center',
+      item: `max-sm:min-h-11 max-sm:min-w-11`,
+      prev: `max-sm:min-h-11 max-sm:min-w-11`,
+      next: `max-sm:min-h-11 max-sm:min-w-11`,
+      first: `max-sm:min-h-11 max-sm:min-w-11`,
+      last: `max-sm:min-h-11 max-sm:min-w-11`
+    }"
+    [rootClass]="rootClass()"
+    [rootAttrs]="{ ...rootAttrs(), max: maxVisibleButtons() }"
+  />
+}

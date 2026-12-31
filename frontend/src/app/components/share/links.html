@@ -1,0 +1,16 @@
+<div class="flex items-center gap-2">
+  @for (link of links(); track link.href) {
+    <ui-button
+      [to]="link.href"
+      [external]="true"
+      target="_blank"
+      rel="noopener noreferrer"
+      [icon]="link.icon"
+      [square]="true"
+      color="neutral"
+      [variant]="variant()"
+      [size]="size()"
+      [rootAttrs]="{ 'aria-label': link.label }"
+    />
+  }
+</div>

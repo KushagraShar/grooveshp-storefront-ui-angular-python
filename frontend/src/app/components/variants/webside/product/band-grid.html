@@ -1,0 +1,17 @@
+<ol
+  class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,16.25rem),1fr))] sm:gap-6"
+  [class]="cx(rootClass())"
+  [uiAttrs]="rootAttrs()"
+>
+  @for (product of items(); track product.id; let index = $index) {
+    <app-webside-product-card
+      [product]="product"
+      [showAddToCartButton]="showAddToCart()"
+      [rootAttrs]="{ 'data-phone-hidden': phoneHidden(phoneLimit(), index) }"
+    />
+  }
+  <ng-container
+    [uiDynamic]="PageSectionProductsCategoryTile"
+    [uiDynamicProps]="{ ...tile(), categories: categories() }"
+  />
+</ol>

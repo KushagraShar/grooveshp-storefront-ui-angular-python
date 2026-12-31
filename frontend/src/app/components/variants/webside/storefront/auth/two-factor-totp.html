@@ -1,0 +1,33 @@
+@if (state(); as vm) {
+  <div
+    class="flex min-h-[calc(100dvh-4rem)] items-start justify-center p-4"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ui-container rootClass="max-w-2xl">
+      <ui-breadcrumb
+        [items]="vm.items()"
+        [ui]="{ item: 'text-primary-950 dark:text-primary-50', root: 'text-xs md:text-base' }"
+        rootClass="mb-6"
+      />
+      <ui-page-card variant="outline">
+        <div class="space-y-6">
+          <div class="text-center">
+            <div class="mb-4 inline-flex items-center justify-center">
+              <ui-icon [name]="'i-heroicons-device-phone-mobile'" rootClass="size-12 text-primary" />
+            </div>
+            <h1 class="text-2xl font-bold text-highlighted">{{ vm.t('authenticate.totp') }}</h1>
+            <p class="mt-2 text-sm text-muted">{{ vm.t('description') }}</p>
+          </div>
+          <ui-alert
+            color="info"
+            variant="soft"
+            icon="i-heroicons-information-circle"
+            [description]="vm.t('info_text')"
+          />
+          <app-webside-account2-fa-authenticate-code [authenticatorType]="AuthenticatorType.TOTP" />
+        </div>
+      </ui-page-card>
+    </ui-container>
+  </div>
+}

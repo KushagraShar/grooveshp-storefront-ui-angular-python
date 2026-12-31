@@ -1,0 +1,163 @@
+<!-- What it holds bare, in the component's own places. -->
+<ng-template #cells let-items>
+  @for (item of items; track item.part.nodeId) {
+    <app-page-section-element [type]="item.type" [part]="item.part" [look]="lookOf(item.type)" [noted]="true" />
+  }
+</ng-template>
+<ng-template #logos>
+  <app-page-section-element-logos [logos]="logoList()" [logoClass]="logoClass()" />
+</ng-template>
+<!-- What a moving row holds, given as many times as the row asks for it: the first is for everyone, each other for the eye alone. -->
+<ng-template #repeated let-nodes="nodes" let-items="items" let-index="index">
+  @if (index === 0) {
+    <ng-container [ngTemplateOutlet]="nodes" [ngTemplateOutletContext]="{ $implicit: items }" ngTemplateOutletInjector="outlet" />
+  } @else {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-page-section-element-copy>
+        <ng-container [ngTemplateOutlet]="nodes" [ngTemplateOutletContext]="{ $implicit: items }" ngTemplateOutletInjector="outlet" />
+      </app-page-section-element-copy>
+    }
+  }
+</ng-template>
+
+<!-- The places of the component that hold something, a slot each. What they hold is written above, and with the
+     injector of the outlet it still finds the component it stands in (the group of a button). -->
+@for (place of places(); track place.slot) {
+  <ng-template #placeTemplate let-index="index">
+    @switch (place.holds) {
+      @case ('cells') {
+        <ng-container [ngTemplateOutlet]="cells" [ngTemplateOutletContext]="{ $implicit: place.elements }" ngTemplateOutletInjector="outlet" />
+      }
+      @case ('copies') {
+        <ng-container
+          [ngTemplateOutlet]="repeated"
+          [ngTemplateOutletContext]="{ nodes: cells, items: place.elements, index }"
+          ngTemplateOutletInjector="outlet"
+        />
+      }
+      @case ('list') {
+        <!-- A list's items stand apart, and hold the line between two of them. -->
+        @for (item of place.elements; track item.part.nodeId) {
+          <div role="listitem" [class]="cx('relative py-3 first:pt-0 last:pb-0', ELEMENTS_FIT)">
+            <app-page-section-element [type]="item.type" [part]="item.part" [look]="lookOf(item.type)" [noted]="true" />
+          </div>
+        }
+      }
+      @default {
+        <app-page-section-elements [elements]="place.elements" [gap]="place.gap" [rootAttrs]="mark(place.part)" />
+      }
+    }
+  </ng-template>
+}
+<!-- `UiAvatarGroup` counts what it holds, so each stands in a template of its own. -->
+@for (item of avatars(); track item.part.nodeId) {
+  <ng-template #avatarTemplate>
+    <app-page-section-element [type]="item.type" [part]="item.part" [noted]="true" />
+  </ng-template>
+}
+<ng-template #logosTemplate let-index="index">
+  @if (part()?.marquee === true) {
+    <ng-container [ngTemplateOutlet]="repeated" [ngTemplateOutletContext]="{ nodes: logos, index }" />
+  } @else {
+    <ng-container [ngTemplateOutlet]="logos" />
+  }
+</ng-template>
+<!-- One slide each, laid out as anything alone in its place. -->
+<ng-template #slideTemplate let-item="item">
+  @for (one of [item]; track one.part.nodeId) {
+    <app-page-section-elements [elements]="[one]" [rootAttrs]="SLIDE_KEYS" />
+  }
+</ng-template>
+<ng-template #linkTemplate>
+  <span
+    [class]="cx('inline-flex max-w-full flex-wrap items-center gap-2 underline underline-offset-4', ELEMENTS_FIT)"
+    [attr.data-builder-text]="mark.text('/label')"
+  >{{ part()?.label }}<ng-container [ngTemplateOutlet]="cells" [ngTemplateOutletContext]="{ $implicit: own() }" /></span>
+</ng-template>
+
+<!-- On the editor's preview, the slots that mark the texts of the component, as it would draw them. -->
+@for (text of texts(); track text.slot) {
+  <ng-template #textTemplate>
+    <span [attr.data-builder-text]="mark.text(text.pointer)">{{ text.words }}</span>
+  </ng-template>
+}
+<ng-template #labelTemplate let-ui="ui">
+  <span
+    data-slot="label"
+    [class]="ui.label({ class: styles()?.['label'] })"
+    [attr.data-builder-text]="mark.text('/label')"
+  >{{ part()?.label }}</span>
+</ng-template>
+<ng-template #messageTemplate>
+  <span
+    data-slot="text"
+    [class]="cx(MESSAGE_TEXT, styles()?.['text'])"
+    [attr.data-builder-text]="mark.text('/parts')"
+  >{{ part()?.parts }}</span>
+</ng-template>
+
+<ng-template #drawn>
+  <ng-container
+    #drawnRef="uiDynamic"
+    [uiDynamic]="component()"
+    [uiDynamicProps]="props()"
+    [uiDynamicSlots]="slots()"
+  />
+</ng-template>
+@switch (kind()) {
+  @case ('opener') {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-page-section-element-opener
+        [type]="type()"
+        [part]="part()!"
+        [rootClass]="rootClass()"
+        [rootAttrs]="rootAttrs()"
+      />
+    }
+  }
+  @case ('items') {
+    <app-page-section-element-items
+      [type]="type()"
+      [part]="part()!"
+      [look]="look()"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    />
+  }
+  @case ('data') {
+    <app-page-section-element-data
+      [type]="type()"
+      [part]="part()!"
+      [look]="look()"
+      [level]="level()"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    />
+  }
+  @case ('moving') {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-page-section-element-moving [(paused)]="stopped" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+        @if (type() === 'carousel') {
+          <div class="@container w-full"><ng-container [ngTemplateOutlet]="drawn" /></div>
+        } @else {
+          <ng-container [ngTemplateOutlet]="drawn" />
+        }
+      </app-page-section-element-moving>
+    }
+  }
+  <!-- The two sides of a section stand by the room they have, and so do slides. -->
+  @case ('boxed') {
+    <div class="@container w-full" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <ng-container [ngTemplateOutlet]="drawn" />
+    </div>
+  }
+  <!-- A chip's attributes go on what it holds, which has a mark of its own: on the editor's preview the chip gets a box to carry its mark. -->
+  @case ('marked') {
+    <span class="inline-flex" [class]="cx(rootClass())" [uiAttrs]="{ ...mark(part()), ...rootAttrs() }">
+      <ng-container [ngTemplateOutlet]="drawn" />
+    </span>
+  }
+  @case ('bare') {
+    <ng-container [ngTemplateOutlet]="drawn" />
+  }
+}

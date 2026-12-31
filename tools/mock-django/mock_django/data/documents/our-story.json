@@ -1,0 +1,148 @@
+{
+  "document": {
+    "sections": {
+      "hero": {
+        "type": "hero_banner@5",
+        "settings": {
+          "layout": "split",
+          "eyebrow": "Η ιστορία μας",
+          "heading": "Δέκα χρόνια δοκιμές",
+          "subheading": "Οι σταθμοί μας, με λίγα λόγια."
+        },
+        "blocks": {
+          "hero-primaryButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Δες τα προϊόντα",
+              "to": {
+                "route": "/products"
+              }
+            }
+          },
+          "hero-secondaryButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Επικοινωνία",
+              "to": {
+                "route": "/contact"
+              }
+            }
+          },
+          "hero-image": {
+            "type": "image@1",
+            "settings": {
+              "image": 5
+            }
+          }
+        },
+        "blockOrder": [
+          "hero-primaryButton",
+          "hero-secondaryButton",
+          "hero-image"
+        ]
+      },
+      "years": {
+        "type": "story_timeline@3",
+        "settings": {
+          "surface": "muted",
+          "heading": "Οι σταθμοί μας"
+        },
+        "blocks": {
+          "years-start": {
+            "type": "timeline_entry@2",
+            "settings": {
+              "icon": "i-heroicons-building-storefront",
+              "date": "2016",
+              "title": "Το ξεκίνημα",
+              "text": "Ανοίγουμε με δέκα προϊόντα."
+            }
+          },
+          "years-online": {
+            "type": "timeline_entry@2",
+            "settings": {
+              "date": "2019",
+              "title": "Στο διαδίκτυο",
+              "text": "Η πρώτη παραγγελία εκτός πόλης."
+            }
+          },
+          "years-points": {
+            "type": "timeline_entry@2",
+            "settings": {
+              "date": "2024",
+              "title": "Πρόγραμμα πόντων",
+              "text": "Κάθε αγορά γίνεται πόντοι."
+            }
+          }
+        },
+        "blockOrder": [
+          "years-start",
+          "years-online",
+          "years-points"
+        ]
+      },
+      "more": {
+        "type": "cta_banner@5",
+        "settings": {
+          "heading": "Έχεις απορίες;",
+          "description": "Γράψε μας και απαντάμε την ίδια μέρα."
+        },
+        "blocks": {
+          "more-primaryButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Επικοινωνία",
+              "to": {
+                "route": "/contact"
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "more-primaryButton"
+        ]
+      }
+    },
+    "order": [
+      "hero",
+      "years",
+      "more"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "hero": {
+        "/eyebrow": "Our story",
+        "/heading": "Ten years of trials",
+        "/subheading": "Our milestones in a few words."
+      },
+      "hero-primaryButton": {
+        "/label": "See the products"
+      },
+      "hero-secondaryButton": {
+        "/label": "Contact"
+      },
+      "years": {
+        "/heading": "Our milestones"
+      },
+      "years-start": {
+        "/title": "The start",
+        "/text": "We open with ten products."
+      },
+      "years-online": {
+        "/title": "Online",
+        "/text": "The first order from out of town."
+      },
+      "years-points": {
+        "/title": "Loyalty programme",
+        "/text": "Every purchase becomes points."
+      },
+      "more": {
+        "/heading": "Any questions?",
+        "/description": "Write to us and we answer the same day."
+      },
+      "more-primaryButton": {
+        "/label": "Contact"
+      }
+    }
+  }
+}

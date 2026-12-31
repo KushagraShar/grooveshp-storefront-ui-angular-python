@@ -1,0 +1,93 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-8">
+    <!-- The category filter: pills that link to the same page filtered,
+         so the filter is a URL like every other. -->
+    @if (vm.pills().length) {
+      <nav
+        [attr.aria-label]="vm.t('filter_label')"
+        class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+      >
+        <ui-button
+          [to]="vm.allPill().to"
+          [label]="vm.t('all')"
+          color="neutral"
+          [variant]="vm.allPill().active ? 'solid' : 'outline'"
+          size="sm"
+          rootClass="shrink-0 rounded-full"
+          [rootAttrs]="{ 'aria-current': vm.allPill().active ? 'page' : undefined }"
+        />
+        @for (pill of vm.pills(); track pill.id) {
+          <ui-button
+            [to]="pill.to"
+            [label]="pill.label"
+            color="neutral"
+            [variant]="pill.active ? 'solid' : 'outline'"
+            size="sm"
+            rootClass="shrink-0 rounded-full"
+            [rootAttrs]="{ 'aria-current': pill.active ? 'page' : undefined }"
+          />
+        }
+      </nav>
+    }
+    @if (vm.featuredPost() && vm.showResults()) {
+      <app-blog-featured-post
+        [post]="vm.featuredPost()!"
+        [categoryName]="vm.categoryNames().get(vm.featuredPost()!.category)"
+      />
+    }
+    @if (vm.showResults() && vm.gridPosts().length) {
+      <ol class="grid w-full grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+        @for (post of vm.gridPosts(); track post.id; let index = $index) {
+          <app-blog-post-card
+            [imgLoading]="vm.imgLoading(index + (vm.featuredPost() ? 1 : 0))"
+            [imgFetchPriority]="vm.imgFetchPriority(index + (vm.featuredPost() ? 1 : 0))"
+            [preload]="vm.shouldPreload(index + (vm.featuredPost() ? 1 : 0))"
+            [post]="post"
+            [categoryName]="vm.categoryNames().get(post.category)"
+          />
+        }
+      </ol>
+    }
+    @if (vm.status() === 'pending' && paginationType() !== PaginationTypeEnum.CURSOR) {
+      <div class="grid w-full grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+        @for (i of countTo(3); track i) {
+          <ui-skeleton rootClass="aspect-4/3 w-full rounded-[1.25rem]" />
+        }
+      </div>
+    }
+    @else if (vm.status() === 'success' && !vm.allPosts().length) {
+      <!-- A blog with no published posts says so; a search or filter with
+                 no match says that, not "no articles yet". -->
+      <ui-empty
+        icon="i-lucide-newspaper"
+        [title]="vm.isFiltered() ? vm.t('empty_filtered.title') : vm.t('empty.title')"
+        [description]="vm.isFiltered() ? vm.t('empty_filtered.description') : vm.t('empty.description')"
+        [actions]="vm.isFiltered() ? [{ label: vm.t('all'), color: 'neutral', to: vm.unfilteredTo() }] : []"
+        rootClass="py-12"
+      />
+    }
+    <ui-transition>
+      @if (vm.status() === 'pending' && paginationType() === PaginationTypeEnum.CURSOR) {
+        <div class="grid items-center justify-items-center pt-4">
+          <ui-skeleton rootClass="h-6 w-32" />
+          <span class="sr-only">{{ vm.t('loading') }}</span>
+        </div>
+      }
+    </ui-transition>
+    @if (vm.pagination() && vm.pagination()!.count > 0) {
+      <div class="flex justify-center">
+        <app-pagination
+          [loading]="vm.status() === 'pending'"
+          [paginationType]="paginationType()"
+          [count]="vm.pagination()!.count"
+          [cursorKey]="PaginationCursorStateEnum.BLOG_POSTS"
+          [links]="vm.pagination()!.links"
+          [page]="vm.pagination()!.page"
+          [pageSize]="vm.pagination()!.pageSize"
+          [strategy]="paginationStrategy()"
+          [totalPages]="vm.pagination()!.totalPages"
+        />
+      </div>
+    }
+  </div>
+}

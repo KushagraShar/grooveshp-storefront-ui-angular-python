@@ -1,0 +1,17 @@
+<span
+  class="flex flex-wrap items-baseline gap-x-2 font-bold"
+  [class]="cx(rootClass())"
+  data-slot="price-per-unit"
+  [uiAttrs]="rootAttrs()"
+>
+  <span>
+    <span aria-hidden="true">{{ i18n.t(`short.${per()}`, { price: i18n.n(amount(), 'currency') }) }}</span>
+    <span [class]="SAID">{{ i18n.t(`said.${per()}`, { price: inWords(amount()) }) }}</span>
+  </span>
+  @if (priorAmount() !== undefined) {
+    <span class="font-normal" [class]="priorClass()">
+      <s aria-hidden="true">{{ i18n.t(`short.${per()}`, { price: i18n.n(priorAmount()!, 'currency') }) }}</s>
+      <span [class]="SAID">{{ i18n.t('instead_of', { price: i18n.t(`said.${per()}`, { price: inWords(priorAmount()!) }) }) }}</span>
+    </span>
+  }
+</span>

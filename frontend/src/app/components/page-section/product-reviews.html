@@ -1,0 +1,12 @@
+@if (productPage.product() && productPage.productReviewsEnabled()) {
+  <app-page-section-band surface="muted" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+    <ng-template uiSlot="default">
+      <app-product-reviews-section
+        [product]="productPage.product()!"
+        [productName]="productPage.productName()"
+        [firstPage]="productPage.productReviews()"
+        (changed)="productPage.onReviewChanged()"
+      />
+    </ng-template>
+  </app-page-section-band>
+}

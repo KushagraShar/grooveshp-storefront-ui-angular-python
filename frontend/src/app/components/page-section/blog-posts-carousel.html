@@ -1,0 +1,27 @@
+@if (posts().items.length) {
+  <app-page-section-band
+    [heading]="heading() || title() || i18n.t('heading')"
+    [subheading]="subheading()"
+    [button]="seeAll()"
+    [surface]="surface()"
+    [colorScheme]="colorScheme()"
+    [texts]="BAND_TEXTS"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <ui-carousel
+        [items]="[...posts().items]"
+        [arrows]="!device.isMobileOrTablet()"
+        [ui]="carouselUi"
+        [prev]="arrowButton"
+        [next]="arrowButton"
+        rootClass="-mx-2"
+      >
+        <ng-template uiSlot="default" let-item="item">
+          <app-blog-post-card as="div" headingLevel="h3" [post]="item" [showShareButton]="false" />
+        </ng-template>
+      </ui-carousel>
+    </ng-template>
+  </app-page-section-band>
+}

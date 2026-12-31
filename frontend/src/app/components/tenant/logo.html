@@ -1,0 +1,52 @@
+<!-- Unbranded non-platform tenant: text wordmark, never another
+     store's logo asset (useTenantBranding returns '' in that case).
+     `width` is the IMG's fit box and is NOT a cap on the wordmark:
+     capping it there cut the demo store's own name down to
+     "GrooveSho…" in its own header, because 132px of box cannot hold
+     178px of "GrooveShop Demo" — and most store names are longer
+     than a logo is wide. The HEIGHT is still reserved, so the header
+     does not jump.
+     `min-w-0` is what lets `truncate` work at all: a flex item will
+     not shrink below its content unless it is allowed to, so without
+     it a long name pushes the header wider than the viewport instead
+     of ellipsing. Measured with a 46-character store name at 390px:
+     the document stays 390px and the wordmark ellipses at 218px. The
+     parent must also be shrinkable — see `ChromeNavbar`. -->
+@if (!tenantBranding.logoLightUrl()) {
+  <span
+    [class]="cx('min-w-0 truncate text-xl font-bold', inverted() ? 'text-inverted' : 'text-highlighted')"
+    [style]="{ lineHeight: `${height()!}px` }"
+  >{{ tenantStore.storeName() }}</span>
+}
+@else {
+  <ng-container
+    [uiDynamic]="UiImage"
+    [uiDynamicProps]="{
+      ...priorityAttrs(),
+      src: lightSrc(),
+      width: width()!,
+      height: height()!,
+      fit: 'inside',
+      alt: '',
+      quality: '90',
+      style: styleText(fitBox()),
+      class: cx(imgClass()!, hasDistinctDark() ? (inverted() ? 'hidden dark:block' : `dark:hidden`) : '')
+    }"
+  />
+}
+@if (hasDistinctDark()) {
+  <ng-container
+    [uiDynamic]="UiImage"
+    [uiDynamicProps]="{
+      ...priorityAttrs(),
+      src: darkSrc(),
+      width: width()!,
+      height: height()!,
+      fit: 'inside',
+      alt: '',
+      quality: '90',
+      style: styleText(fitBox()),
+      class: cx(imgClass()!, inverted() ? 'dark:hidden' : 'hidden dark:block')
+    }"
+  />
+}

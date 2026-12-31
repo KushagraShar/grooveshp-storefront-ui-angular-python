@@ -1,0 +1,91 @@
+@if (showEmbed() || showCanvas() || address() || links()) {
+  <app-page-section-band
+    [heading]="title()"
+    [surface]="surface()"
+    padding="sm"
+    [texts]="{ heading: '/title' }"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      @if (showEmbed()) {
+        <div class="h-64 overflow-hidden rounded-xl ring ring-default md:h-72">
+          <iframe
+            [src]="trustedUrl(embedUrl())"
+            [attr.title]="i18n.t('title')"
+            class="size-full border-0"
+            loading="lazy"
+            allowfullscreen
+          ></iframe>
+        </div>
+      }
+      @else if (showCanvas()) {
+        <!-- MapLibre needs a browser, so the canvas is client-only and
+             lazy — the same shape the locker picker uses — and it mounts
+             only once the visitor has asked for the map. One frame holds the
+             placeholder, the skeleton and the map, so the band keeps its
+             height when the map opens. -->
+        <div class="h-64 md:h-72">
+          @if (!mapRequested()) {
+            <div class="flex size-full items-center justify-center rounded-xl bg-default ring ring-default">
+              <ui-button
+                color="neutral"
+                variant="outline"
+                icon="i-heroicons-map-pin"
+                [label]="i18n.t('show_map')"
+                (click)="mapRequested.set(true)"
+              />
+            </div>
+          }
+          @else {
+            @if (mounted()) {
+              @if (location()) {
+                @defer (on immediate; hydrate on interaction; hydrate when true) {
+                  <app-page-section-location-canvas
+                    [lat]="location()!.lat"
+                    [lng]="location()!.lng"
+                    [address]="address()"
+                  />
+                }
+              }
+            }
+            @else {
+              <ui-skeleton rootClass="size-full rounded-xl" />
+            }
+          }
+        </div>
+      }
+      @if (address() || links()) {
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          @if (address()) {
+            <p [attr.data-builder-text]="mark.text('/address')" class="flex items-center gap-2 text-muted"><ui-icon [name]="'i-heroicons-map-pin'" rootClass="size-5 shrink-0 text-secondary" /> {{ address()! }}</p>
+          }
+          @if (links()) {
+            <ul class="flex flex-wrap gap-2" [attr.aria-label]="i18n.t('open_in')">
+              <li>
+                <ui-button
+                  [to]="links()!.google"
+                  target="_blank"
+                  color="neutral"
+                  variant="outline"
+                  icon="i-mdi-google-maps"
+                  trailingIcon="i-heroicons-arrow-up-right-20-solid"
+                >{{ i18n.t('google_maps') }}<span class="sr-only"> ({{ i18n.t('new_tab') }})</span></ui-button>
+              </li>
+              <li>
+                <ui-button
+                  [to]="links()!.apple"
+                  target="_blank"
+                  color="neutral"
+                  variant="outline"
+                  icon="i-mdi-apple"
+                  trailingIcon="i-heroicons-arrow-up-right-20-solid"
+                >{{ i18n.t('apple_maps') }}<span class="sr-only"> ({{ i18n.t('new_tab') }})</span></ui-button>
+              </li>
+            </ul>
+          }
+        </div>
+      }
+    </ng-template>
+  </app-page-section-band>
+}

@@ -1,0 +1,60 @@
+@if (enabled()) {
+  <div class="flex flex-col gap-3 rounded-xl bg-(--ui-secondary-soft) p-4">
+    <div class="flex items-center justify-between gap-3 text-sm">
+      <span class="flex items-center gap-2 font-semibold text-highlighted"><ui-icon [name]="'i-lucide-sparkles'" rootClass="size-4 shrink-0" /> {{ i18n.t('title') }}</span>
+      @if (values.status() === 'pending' && !values.data()) {
+        <ui-skeleton rootClass="h-4 w-16" />
+      }
+      @else {
+        <span class="font-mono font-bold text-highlighted">{{ i18n.t('balance', { points: i18n.n(balance() - (redemption()?.points ?? 0)) }) }}</span>
+      }
+    </div>
+    @if (redemption()) {
+      <div role="status" class="flex items-center gap-3 rounded-lg bg-default px-3 py-2.5 text-sm text-highlighted">
+        <ui-icon [name]="'i-lucide-check'" rootClass="size-4 shrink-0 text-success" />
+        <span class="min-w-0 flex-1">{{ i18n.t('redeemed', { points: i18n.n(redemption()!.points), amount: i18n.n(redemption()!.amount, 'currency') }) }}</span>
+        <ui-button
+          [label]="i18n.t('remove')"
+          color="neutral"
+          variant="link"
+          size="sm"
+          rootClass="shrink-0 p-0"
+          (click)="cleared.emit()"
+        />
+      </div>
+    }
+    @else {
+      <ui-form
+        [state]="state"
+        [schema]="schema()"
+        [handleSubmit]="event => redeem(event)"
+        (errored)="scrollToFirstFormError($event)"
+      >
+        <div class="flex items-start gap-2">
+          <ui-form-field [name]="'points'" [label]="i18n.t('points')" [ui]="HIDDEN_LABEL_FIELD_UI" rootClass="flex-1">
+            <ui-input-number
+              [min]="0"
+              [max]="maxPoints()"
+              [step]="1"
+              [increment]="false"
+              [decrement]="false"
+              [disabled]="maxPoints() === 0"
+              [placeholder]="i18n.t('points')"
+              rootClass="w-full"
+              [(modelValue)]="state.points"
+            />
+          </ui-form-field>
+          <ui-button
+            type="submit"
+            [label]="i18n.t('redeem')"
+            color="neutral"
+            [disabled]="maxPoints() === 0 || !state.points"
+          />
+        </div>
+      </ui-form>
+    }
+    @if (ratio() !== null) {
+      <p class="text-xs text-toned">{{ maxDiscountAmount() === null ? i18n.t('awaiting_quote', { ratio: i18n.n(ratio()!) }) : i18n.t('worth', { ratio: i18n.n(ratio()!), max: i18n.n(worth(maxPoints()), 'currency') }) }}</p>
+    }
+  </div>
+}

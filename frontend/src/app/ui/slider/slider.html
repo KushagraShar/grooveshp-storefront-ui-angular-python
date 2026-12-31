@@ -1,0 +1,46 @@
+<span
+  data-slot="root"
+  data-orientation="horizontal"
+  [attr.id]="field.id()"
+  [attr.role]="isLabelledGroup() ? 'group' : null"
+  [attr.aria-disabled]="field.disabled()"
+  [attr.data-disabled]="off()"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [uiAttrs]="attrs().root"
+  (keydown)="onKeydown($event)"
+  (pointerdown)="onPointerdown($event)"
+  (pointermove)="onPointermove($event)"
+  (pointerup)="onPointerup($event)"
+>
+  <span data-slot="track" data-orientation="horizontal" [attr.data-disabled]="off()" [class]="styles().track({ class: ui()?.['track'] })">
+    <span
+      data-slot="range"
+      data-orientation="horizontal"
+      [attr.data-disabled]="off()"
+      [class]="styles().range({ class: ui()?.['range'] })"
+      [style.left.%]="range().start"
+      [style.right.%]="100 - range().end"
+    ></span>
+  </span>
+  @for (percent of percents(); track $index) {
+    <!-- The thumb keeps within the scale at both ends: at 0 it stands after its place, at 100 before it. -->
+    <span
+      #thumb
+      role="slider"
+      data-slot="thumb"
+      data-orientation="horizontal"
+      aria-orientation="horizontal"
+      style="position: absolute"
+      [attr.tabindex]="field.disabled() ? null : 0"
+      [attr.aria-valuenow]="values()[$index]"
+      [attr.aria-valuemin]="min()"
+      [attr.aria-valuemax]="max()"
+      [attr.data-disabled]="off()"
+      [class]="styles().thumb({ class: ui()?.['thumb'] })"
+      [style.left.%]="percent"
+      [style.transform]="'translateX(-' + percent + '%)'"
+      [uiAttrs]="{ 'aria-label': thumbLabel($index), ...attrs().thumb }"
+      (focus)="moved = $index"
+    ></span>
+  }
+</span>

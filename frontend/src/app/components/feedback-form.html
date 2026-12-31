@@ -1,0 +1,129 @@
+<section class="flex flex-col gap-6 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6">
+  @if (sent()) {
+    <div class="flex flex-col items-start gap-3 py-4">
+      <span class="flex size-12 items-center justify-center rounded-xl bg-(--ui-success-soft)">
+        <ui-icon
+          [name]="'i-lucide-check'"
+          rootClass="size-6 text-highlighted"
+          [rootAttrs]="{ 'aria-hidden': 'true' }"
+        />
+      </span>
+      <h2 class="font-display text-2xl font-bold text-highlighted">{{ i18n.t('success.title') }}</h2>
+      <p class="text-toned">{{ i18n.t('success.description') }}</p>
+      <ui-button color="neutral" variant="outline" [label]="i18n.t('again')" (click)="again()" />
+    </div>
+  }
+  @else {
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center justify-between text-sm font-medium text-highlighted">
+        <span>{{ i18n.t('progress', { current: index() + 1, total: STEPS.length }) }}</span>
+        <span class="font-mono text-xs text-toned">{{ percent() }}%</span>
+      </div>
+      <ui-progress
+        [modelValue]="percent()"
+        size="sm"
+        color="secondary"
+        [rootAttrs]="{ 'aria-label': i18n.t('progress', { current: index() + 1, total: STEPS.length }) }"
+      />
+    </div>
+    <ui-form
+      #formRefRef
+      [state]="state"
+      [schema]="feedbackSubmit.schema"
+      rootClass="flex flex-col gap-6"
+      (keydown)="$event.key === 'Enter' && onEnter($event)"
+      (submit)="$event.preventDefault()"
+    >
+      <h2 #questionHeadingRef tabindex="-1" class="font-display text-2xl font-bold text-highlighted focus:outline-none">{{ i18n.t(`questions.${step()}`) }}</h2>
+      @if (step() === 'category') {
+        <ui-form-field [name]="'category'">
+          <ui-radio-group
+            [items]="categoryItems()"
+            variant="card"
+            indicator="hidden"
+            [legend]="i18n.t('questions.category')"
+            [ui]="{ legend: 'sr-only', fieldset: 'grid gap-2 sm:grid-cols-2' }"
+            [(modelValue)]="state.category"
+          />
+        </ui-form-field>
+      }
+      @else if (step() === 'rating') {
+        <ui-form-field [name]="'rating'">
+          <ui-radio-group
+            [items]="ratingItems()"
+            variant="card"
+            indicator="hidden"
+            orientation="horizontal"
+            [legend]="i18n.t('questions.rating')"
+            [ui]="{ legend: 'sr-only', fieldset: 'grid grid-cols-5 gap-2', item: 'justify-center p-3 text-center' }"
+            [(modelValue)]="ratingChoice"
+          >
+            <ng-template uiSlot="label" let-item="item">
+              <span class="flex flex-col items-center gap-1">
+                <span class="font-mono text-xl font-semibold text-highlighted">{{ item.label }}</span>
+                <span class="text-xs font-semibold text-toned">{{ (item).word }}</span>
+              </span>
+            </ng-template>
+          </ui-radio-group>
+        </ui-form-field>
+      }
+      @else if (step() === 'message') {
+        <ui-form-field [name]="'message'">
+          <ui-textarea
+            [rows]="5"
+            [placeholder]="i18n.t('message_placeholder')"
+            rootClass="w-full"
+            [rootAttrs]="{ 'aria-label': i18n.t('questions.message') }"
+            [(modelValue)]="state.message"
+          />
+        </ui-form-field>
+      }
+      @else if (step() === 'name') {
+        <ui-form-field [name]="'name'">
+          <ui-input
+            autocomplete="name"
+            [placeholder]="i18n.t('name_placeholder')"
+            rootClass="w-full"
+            [rootAttrs]="{ 'aria-label': i18n.t('questions.name') }"
+            [(modelValue)]="state.name"
+          />
+        </ui-form-field>
+      }
+      @else {
+        <ui-form-field [name]="'email'">
+          <ui-input
+            type="email"
+            autocomplete="email"
+            [placeholder]="i18n.t('email_placeholder')"
+            rootClass="w-full"
+            [rootAttrs]="{ 'aria-label': i18n.t('questions.email') }"
+            [(modelValue)]="state.email"
+          />
+        </ui-form-field>
+      }
+      <div class="flex items-center justify-between gap-3">
+        @if (index() > 0) {
+          <ui-button
+            color="neutral"
+            variant="ghost"
+            size="lg"
+            icon="i-lucide-chevron-left"
+            [label]="i18n.t('back')"
+            (click)="back()"
+          />
+        }
+        @else {
+          <span></span>
+        }
+        <ui-button
+          color="neutral"
+          size="lg"
+          [loading]="feedbackSubmit.loading()"
+          [trailingIcon]="isLast() ? undefined : 'i-lucide-arrow-right'"
+          [label]="isLast() ? i18n.t('submit') : i18n.t('next')"
+          (click)="next()"
+        />
+      </div>
+    </ui-form>
+  }
+</section>

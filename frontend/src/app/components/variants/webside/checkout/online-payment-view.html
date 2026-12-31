@@ -1,0 +1,32 @@
+<ui-card variant="soft">
+  <ng-template uiSlot="header">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 #headingRef class="text-lg font-semibold">{{ i18n.t('complete_payment') }}</h2>
+        <p class="text-sm text-primary-950 dark:text-primary-50">{{ i18n.t('order_created_complete_payment') }}</p>
+      </div>
+      <ui-button variant="ghost" icon="i-heroicons-arrow-left" size="sm" (click)="backToForm.emit()">{{ i18n.t('back_to_form') }}</ui-button>
+    </div>
+  </ng-template>
+  <div class="space-y-6">
+    <div class="rounded-lg bg-elevated/70 p-4">
+      <h3 class="mb-2 font-medium">{{ i18n.t('order_summary') }}</h3>
+      <div class="space-y-1 text-sm">
+        <div class="flex justify-between">
+          <span>{{ i18n.t('order_number') }}:</span>
+          <span class="font-medium">#{{ order().id }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span>{{ i18n.t('total_amount') }}:</span>
+          <span class="font-medium">{{ order().pricingBreakdown?.grandTotal }} {{ order().pricingBreakdown?.currency }}</span>
+        </div>
+      </div>
+    </div>
+    <app-checkout-hosted-payment
+      [order]="order()"
+      [provider]="provider()"
+      (errored)="paymentError.emit($event)"
+      (redirecting)="onRedirecting()"
+    />
+  </div>
+</ui-card>

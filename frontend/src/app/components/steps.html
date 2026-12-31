@@ -1,0 +1,15 @@
+<ui-stepper
+  [items]="items()"
+  [modelValue]="modelValue()"
+  [size]="size()"
+  [color]="color()"
+  [orientation]="orientation()"
+  [linear]="linear()"
+  [disabled]="disabled()"
+  [ui]="ui()"
+  [rootClass]="cx(ENGLISH_STEP_HIDDEN, rootClass())"
+  [rootAttrs]="rootAttrs()"
+  [slotTemplates]="slots()"
+  (modelValueChange)="modelValueChange.emit($event)"
+/>
+<p role="status" class="sr-only">{{ said() }}</p>

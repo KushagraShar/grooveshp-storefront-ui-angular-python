@@ -1,0 +1,46 @@
+@if (mounted()) {
+  @if (userSession.loggedIn() && userSession.user()) {
+    <ui-dropdown-menu [items]="items()" [ui]="MENU_UI" (openChange)="onOpenChange($event)">
+      <ng-template uiSlot="account">
+        <div data-clarity-mask="true" class="flex min-w-0 flex-col gap-2.5 py-1">
+          <div class="flex min-w-0 items-center gap-3">
+            <ui-avatar [src]="menu.avatarSrc()" [alt]="menu.name()" size="lg" [ui]="MENU_AVATAR_UI" />
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-highlighted">{{ menu.name() }}</p>
+              <p class="truncate text-xs text-muted">{{ menu.email() }}</p>
+            </div>
+          </div>
+          @if (menu.pointsBalance() !== null || menu.isBusiness()) {
+            <div class="flex flex-wrap items-center gap-1.5">
+              @if (menu.pointsBalance() !== null) {
+                <ui-badge color="neutral" rootClass="bg-volt text-on-volt ring-0">@if (menu.tierName()) {{{ menu.tierName()! }} · }
+                  {{ i18n.t('points', { count: i18n.n(menu.pointsBalance()!) }, menu.pointsBalance()!) }}</ui-badge>
+              }
+              @if (menu.isBusiness()) {
+                <ui-badge [label]="i18n.t('business')" color="neutral" rootClass="bg-inverted text-inverted ring-0" />
+              }
+            </div>
+          }
+        </div>
+      </ng-template>
+      <ui-button
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        trailingIcon="i-lucide-chevron-down"
+        rootClass="ps-1 pe-1.5"
+        [rootAttrs]="{ 'aria-label': i18n.t('account_menu') }"
+      >
+        <span data-clarity-mask="true" class="contents">
+          <ui-avatar [src]="menu.avatarSrc()" [alt]="menu.name()" size="md" [ui]="AVATAR_UI" />
+        </span>
+      </ui-button>
+    </ui-dropdown-menu>
+  }
+  @else {
+    <ui-button [to]="localePath(authLinks.signIn())" [label]="i18n.t('login')" size="sm" />
+  }
+}
+@else {
+  <ui-button [to]="localePath(authLinks.signIn())" [label]="i18n.t('login')" size="sm" />
+}

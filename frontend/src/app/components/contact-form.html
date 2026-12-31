@@ -1,0 +1,152 @@
+<ui-form
+  [schema]="schema"
+  [state]="state"
+  [handleSubmit]="event => onSubmit(event)"
+  rootClass="flex flex-col gap-5 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+  (errored)="scrollToFirstFormError($event)"
+>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <ui-form-field [label]="i18n.t('name')" [name]="'name'" [required]="true">
+      <ui-input autocomplete="name" rootClass="w-full" [(modelValue)]="state.name" />
+    </ui-form-field>
+    <ui-form-field [label]="i18n.t('email.title')" [name]="'email'" [required]="true">
+      <ui-input type="email" autocomplete="email" rootClass="w-full" [(modelValue)]="state.email" />
+    </ui-form-field>
+  </div>
+  <!-- The form is sent from `state`, never natively, so the topic and
+       the consent tick carry an empty `name` (HTML's "not submitted").
+       Given the field's name, the control renders an unlabelled hidden
+       native select / checkbox beside each for native submission,
+       which WAVE reports as "Missing form label". Validation keys on
+       the `ui-form-field`'s `name`, which stays. -->
+  <ui-form-field [label]="i18n.t('topic')" [name]="'topic'">
+    <ui-select
+      [name]="''"
+      [items]="topicItems()"
+      [placeholder]="i18n.t('topic_placeholder')"
+      rootClass="w-full"
+      [(modelValue)]="state.topic"
+    />
+  </ui-form-field>
+  <ui-form-field [label]="i18n.t('message')" [name]="'message'" [required]="true">
+    <ui-textarea [rows]="6" rootClass="w-full" [(modelValue)]="state.message" />
+  </ui-form-field>
+  <!-- Rendered only while the store accepts uploads; the endpoint 404s
+       when it does not. The input is hidden and out of the tab order:
+       the button is the labelled control. -->
+  @if (contactAttachmentsControl.attachments.enabled()) {
+    <div class="flex flex-col gap-3">
+      <input
+        #filePickerRef
+        type="file"
+        class="sr-only"
+        [attr.accept]="contactAttachmentsControl.attachments.accept() || undefined"
+        multiple
+        tabindex="-1"
+        aria-hidden="true"
+        (change)="contactAttachmentsControl.onFilesPicked(($event.target).files)"
+      >
+      <div
+        class="flex items-center gap-3 rounded-xl border border-dashed p-4 transition-colors"
+        [class]="contactAttachmentsControl.isDropTarget() ? 'border-inverted bg-elevated' : 'border-accented'"
+        (dragover)="$event.preventDefault(); contactAttachmentsControl.isDropTarget.set(true)"
+        (dragenter)="$event.preventDefault(); contactAttachmentsControl.isDropTarget.set(true)"
+        (dragleave)="contactAttachmentsControl.isDropTarget.set(false)"
+        (drop)="$event.preventDefault(); contactAttachmentsControl.onDrop($event)"
+      >
+        <ui-icon
+          [name]="'i-lucide-paperclip'"
+          rootClass="size-5 shrink-0 text-highlighted"
+          [rootAttrs]="{ 'aria-hidden': 'true' }"
+        />
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-highlighted">{{ i18n.t('files.prompt') }}</p>
+          @if (contactAttachmentsControl.attachments.maxMegabytes() !== null) {
+            <p class="text-xs text-toned">{{ i18n.t('files.limit', { count: contactAttachmentsControl.attachments.maxCount(), mb: contactAttachmentsControl.attachments.maxMegabytes()! }) }}</p>
+          }
+        </div>
+        <ui-button
+          type="button"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          [label]="i18n.t('files.browse')"
+          [disabled]="!contactAttachmentsControl.attachments.canAddMore()"
+          (click)="filePicker()?.nativeElement.click()"
+        />
+      </div>
+      @if (contactAttachmentsControl.attachments.uploads().length) {
+        <ul class="flex flex-col gap-2">
+          @for (upload of contactAttachmentsControl.attachments.uploads(); track upload.key) {
+            <li class="rounded-xl p-3 ring ring-default">
+              <p class="flex items-center gap-3 text-sm">
+                <ui-icon
+                  [name]="upload.status === 'done' ? 'i-lucide-check' : upload.status === 'error' ? 'i-lucide-triangle-alert' : 'i-lucide-loader-circle'"
+                  [rootClass]="cx(
+                    'size-4 shrink-0 text-highlighted',
+                    upload.status === 'uploading' ? 'animate-spin' : ''
+                  )"
+                  [rootAttrs]="{ 'aria-hidden': 'true' }"
+                />
+                <span class="min-w-0 flex-1 truncate text-highlighted">{{ upload.name }}</span>
+                <span class="shrink-0 font-mono text-xs text-toned">{{ formatAttachmentSize(upload.size, i18n.locale()) }}</span>
+                @if (upload.status === 'error') {
+                  <ui-button
+                    type="button"
+                    color="neutral"
+                    variant="link"
+                    size="xs"
+                    [label]="i18n.t('files.retry')"
+                    (click)="contactAttachmentsControl.attachments.retry(upload.key)"
+                  />
+                }
+                <ui-button
+                  type="button"
+                  color="neutral"
+                  variant="ghost"
+                  size="xs"
+                  icon="i-lucide-x"
+                  [square]="true"
+                  [rootAttrs]="{ 'aria-label': i18n.t('files.remove', { name: upload.name }) }"
+                  (click)="contactAttachmentsControl.attachments.remove(upload.key)"
+                />
+              </p>
+              @if (upload.status === 'uploading') {
+                <ui-progress
+                  [modelValue]="upload.progress"
+                  size="sm"
+                  rootClass="mt-2"
+                  [rootAttrs]="{ 'aria-label': i18n.t('files.uploading_name', { name: upload.name }) }"
+                />
+              }
+              @else if (upload.status === 'error' && upload.error) {
+                <p class="mt-2 text-xs text-toned">{{ contactAttachmentsControl.attachmentMessage(upload.error) }}</p>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+  <ui-form-field [name]="'consent'">
+    <ui-checkbox [name]="''" color="neutral" [(modelValue)]="state.consent">
+      <ng-template uiSlot="label">{{ i18n.t('consent') }} <a
+          [uiLinkTo]="localePath('privacy-policy')"
+          class="text-highlighted underline underline-offset-4 hover:no-underline"
+        >{{ i18n.t('privacy') }}</a>. </ng-template>
+    </ui-checkbox>
+  </ui-form-field>
+  <!-- The label is the default slot, not the `label` prop: the prop's
+       slot is `truncate`, which cannot wrap, so a fit-content button
+       grew past the form under enlarged text and pushed a phone page
+       sideways. -->
+  <ui-button
+    type="submit"
+    color="neutral"
+    size="lg"
+    icon="i-lucide-send"
+    [loading]="contactEnquiry.isSubmitting()"
+    [disabled]="contactEnquiry.isSubmitting() || contactAttachmentsControl.attachments.isUploading()"
+    rootClass="w-fit"
+  >{{ i18n.t('submit') }}</ui-button>
+</ui-form>

@@ -1,0 +1,142 @@
+<!-- Two rows below `lg`: one row of every control is wider than a phone or a tablet. -->
+<header
+  class="flex shrink-0 flex-wrap items-center gap-2 border-b border-default px-3 py-2 lg:h-14 lg:flex-nowrap lg:py-0"
+>
+  <ui-tooltip [text]="i18n.t('exit')">
+    <!-- A full page load: the storefront gets its own palette back. -->
+    <ui-button
+      [to]="localePath('index')"
+      [external]="true"
+      icon="i-lucide-arrow-left"
+      color="neutral"
+      variant="ghost"
+      [rootAttrs]="{ 'aria-label': i18n.t('exit') }"
+    />
+  </ui-tooltip>
+  <span
+    class="hidden truncate font-semibold max-lg:max-w-48 sm:inline lg:max-w-max lg:shrink-0 lg:grow-100 lg:basis-32"
+  >{{ tenantStore.storeName() }}</span>
+  <ui-separator orientation="vertical" rootClass="hidden h-6 sm:flex" />
+  <ui-button
+    icon="i-lucide-list-tree"
+    color="neutral"
+    variant="ghost"
+    rootClass="lg:hidden"
+    [rootAttrs]="{ 'aria-label': i18n.t('outline') }"
+    (click)="openOutline.emit()"
+  />
+  <div class="flex min-w-0 flex-1 items-center gap-1 lg:min-w-40 lg:shrink-100 lg:grow-0 lg:basis-64">
+    <app-builder-document-switcher rootClass="min-w-0" />
+    @if (store.canEdit()) {
+      <app-builder-new-page [inMenu]="narrow()" [(open)]="newPageOpen" />
+    }
+  </div>
+  <app-builder-locale-switcher />
+  <!-- The bar is one line from `lg`. This half asks for 44rem, so that the save status is whole (offline, with
+       the assistant's word and its mark, it needs 43.9rem): the page picker gives way for it, then the store's
+       name down to 8rem, then the half itself, down to 28rem. It
+       lets go of the rest by the room it has, and the person's name takes only what is left over. Who only
+       looks has few controls, and keeps the name.
+       Its thresholds, here and in `components/builder/history.ts`, measured in Greek, whose texts are the longest:
+       Each figure includes the 2.25rem of the assistant's mark while it works.
+       33rem, the status's text: the bar with "saved" needs 32.4rem.
+       48rem (`3xl`), the shortcut's keys: with them, the bar offline needs 47.9rem.
+       53rem, Retry's word: after a failed save, with it and the keys, the bar needs 52.8rem.
+       52rem, the person's name and role: under it, too little is left over to read them. -->
+  <div
+    class="ms-auto flex flex-wrap items-center justify-end gap-1 max-lg:w-full lg:flex-nowrap"
+    [class]="store.canEdit() ? '@container/actions lg:min-w-md lg:grow lg:basis-176' : 'min-w-0'"
+  >
+    @if (!store.canEdit()) {
+      <ui-popover>
+        <ng-template uiSlot="content">
+          <p class="max-w-xs p-3 text-sm">{{ i18n.t('viewOnly.reason', { role: i18n.t(`role.${session().staff.role}`) }) }}</p>
+        </ng-template>
+        <ui-button
+          icon="i-lucide-eye"
+          color="neutral"
+          variant="soft"
+          size="sm"
+          [label]="i18n.t('viewOnly.label')"
+          rootClass="max-lg:me-auto lg:shrink-0"
+        />
+      </ui-popover>
+    }
+    @if (assistant.working()) {
+      <ui-avatar
+        icon="i-lucide-sparkles"
+        size="sm"
+        rootClass="ring-2 ring-primary motion-safe:animate-pulse"
+        [rootAttrs]="{ role: 'img', 'aria-label': i18n.t('assistantWorking') }"
+      />
+    }
+    <app-builder-history />
+    <!-- The assistant's entry: labelled, with its shortcut, before Share so Publish stays the rightmost action. -->
+    @if (store.canEdit() && !narrow()) {
+      <ui-chip [show]="Boolean(assistant.review())" color="warning" [inset]="true">
+        <ui-tooltip [text]="assistantName()" [kbds]="['meta', 'k']" [content]="{ side: 'bottom' }">
+          <ui-button
+            icon="i-lucide-sparkles"
+            color="neutral"
+            variant="soft"
+            [rootAttrs]="{ 'aria-keyshortcuts': 'Meta+K Control+K', 'aria-label': assistantName() }"
+            (click)="assistant.show()"
+          >
+            <span class="max-lg:sr-only @max-xl/actions:sr-only">{{ i18n.t('assistant') }}</span>
+            <span class="flex items-center gap-0.5 max-lg:hidden @max-3xl/actions:hidden">
+              <ui-kbd value="meta" />
+              <ui-kbd value="k" />
+            </span>
+          </ui-button>
+        </ui-tooltip>
+      </ui-chip>
+    }
+    @if (shares()) {
+      <app-builder-share-dialog [inMenu]="narrow()" [(open)]="shareOpen" />
+    }
+    @if (store.status() === 'ready') {
+      <app-builder-version-history [inMenu]="narrow()" [(open)]="historyOpen" />
+    }
+    <app-builder-publish />
+    <ui-button
+      icon="i-lucide-sliders-horizontal"
+      color="neutral"
+      variant="ghost"
+      rootClass="lg:hidden"
+      [rootAttrs]="{ 'aria-label': i18n.t('settings') }"
+      (click)="openSettings.emit()"
+    />
+    <ui-chip
+      [show]="narrow() && Boolean(assistant.review())"
+      color="warning"
+      [inset]="true"
+      [ui]="narrow() ? undefined : { root: store.canEdit() ? 'max-w-max min-w-12 grow basis-12' : `min-w-12 shrink-100` }"
+    >
+      <ui-dropdown-menu [items]="menu()" [content]="{ align: 'end', onCloseAutoFocus: onMenuClosed }">
+        @if (narrow()) {
+          <ui-button
+            #moreRef
+            icon="i-lucide-ellipsis-vertical"
+            color="neutral"
+            variant="ghost"
+            [rootAttrs]="{ 'aria-label': i18n.t('more') }"
+          />
+        }
+        @else {
+          <ui-button
+            color="neutral"
+            variant="ghost"
+            rootClass="min-w-0"
+            [rootAttrs]="{ 'aria-label': i18n.t('account', { name: session().staff.name }) }"
+          >
+            <ui-avatar [alt]="session().staff.name" size="sm" />
+            <span class="hidden min-w-0 text-start lg:block @max-[52rem]/actions:hidden">
+              <span class="block truncate text-sm font-medium">{{ session().staff.name }}</span>
+              <span class="block truncate text-xs text-muted">{{ i18n.t(`role.${session().staff.role}`) }}</span>
+            </span>
+          </ui-button>
+        }
+      </ui-dropdown-menu>
+    </ui-chip>
+  </div>
+</header>

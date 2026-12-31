@@ -1,0 +1,34 @@
+@if (tiles().length) {
+  <app-page-section-band
+    [heading]="title()"
+    [surface]="surface()"
+    [look]="look()"
+    [texts]="{ heading: '/title' }"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <div class="grid gap-4" [class]="cx(gridClass())">
+        @for (item of tiles(); track idx; let idx = $index) {
+          <figure [uiAttrs]="mark(item)" class="m-0">
+            <app-img-with-fallback
+              [src]="item.src"
+              [width]="600"
+              [height]="600"
+              [sizes]="sizes()"
+              fit="cover"
+              [rootClass]="cx(
+                'aspect-square w-full bg-elevated object-cover',
+                magazine() ? 'rounded-3xl' : 'rounded-xl'
+              )"
+              [rootAttrs]="{ alt: item.alt, loading: 'lazy' }"
+            />
+            @if (item.caption) {
+              <figcaption [attr.data-builder-text]="mark.text('/caption')" class="mt-2 text-sm text-muted">{{ item.caption }}</figcaption>
+            }
+          </figure>
+        }
+      </div>
+    </ng-template>
+  </app-page-section-band>
+}

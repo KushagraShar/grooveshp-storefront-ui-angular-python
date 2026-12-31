@@ -1,0 +1,91 @@
+@if (vm(); as vm) {
+  @if (compact()) {
+    <div class="relative flex items-center md:w-full" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <ui-button
+        [label]="vm.isMobileOrTablet() ? undefined : vm.placeholder()"
+        color="neutral"
+        [variant]="vm.isMobileOrTablet() ? 'ghost' : 'outline'"
+        size="md"
+        [block]="true"
+        [ui]="{
+          base: 'p-0 text-primary-800 hover:text-primary-950 md:px-2.5 md:py-1.5 dark:text-primary-200 dark:hover:text-primary-50',
+          label: 'font-normal'
+        }"
+        rootClass="relative max-lg:after:absolute max-lg:after:-inset-2.5 md:max-w-md"
+        [rootAttrs]="{ 'aria-label': vm.isMobileOrTablet() ? vm.placeholder() : undefined }"
+        (click)="vm.openSearchModal()"
+      >
+        @if (!vm.isMobileOrTablet()) {
+          <div class="flex w-full items-center justify-between">
+            <div class="flex items-center gap-2">
+              <ui-icon [name]="'i-heroicons-magnifying-glass'" rootClass="size-5" />
+              <span>{{ vm.placeholder() }}</span>
+            </div>
+            <div class="hidden items-center gap-1 sm:flex">
+              <ui-kbd size="sm"> Ctrl </ui-kbd>
+              <ui-kbd size="sm"> K </ui-kbd>
+            </div>
+          </div>
+        }
+        @else {
+          <ui-icon [name]="'i-heroicons-magnifying-glass'" rootClass="size-6 md:size-5" />
+        }
+      </ui-button>
+      @if (vm.modalMounted()) {
+        @defer (on immediate; hydrate on interaction; hydrate when true) {
+          <app-webside-search-modal [(open)]="vm.isModalOpen" [(query)]="vm.searchQuery" />
+        }
+      }
+    </div>
+  }
+  @else {
+    <!-- A section's field: always the field, never the header's icon, the
+         same on every device. A hero's (`lg`) is white on any band, in
+         body-size type, with its own button beside it from `sm` up; the field
+         is the one control a keyboard or a screen reader meets, so the button
+         takes no tab stop and is hidden from assistive tech. -->
+    <div
+      class="flex w-full items-center"
+      [class]="cx(size()! === 'lg' && 'gap-2', rootClass())"
+      [uiAttrs]="rootAttrs()"
+    >
+      <ui-button
+        color="neutral"
+        [variant]="size()! === 'lg' ? 'solid' : 'outline'"
+        [rootClass]="cx(
+          'min-w-0 flex-1 justify-start font-normal text-muted',
+          size()! === 'lg' ? 'h-12.5 gap-2.5 bg-default ps-3.5 text-base hover:bg-default sm:h-13 sm:ps-4' : 'h-11 gap-2 px-3.5 text-sm sm:h-10.5'
+        )"
+        [rootAttrs]="{ 'aria-keyshortcuts': vm.owner() ? KEY_SHORTCUTS : undefined }"
+        (click)="vm.openSearchModal()"
+      >
+        <ui-icon
+          [name]="'i-heroicons-magnifying-glass'"
+          [rootClass]="cx('shrink-0', size()! === 'lg' ? 'size-5' : 'size-4')"
+        />
+        <span class="flex-1 truncate text-start">{{ vm.placeholder() }}</span>
+        @if (vm.owner()) {
+          <span class="flex shrink-0 items-center gap-0.5">
+            <ui-kbd value="meta" />
+            <ui-kbd value="K" />
+          </span>
+        }
+      </ui-button>
+      @if (size()! === 'lg') {
+        <ui-button
+          [label]="vm.t('search.submit')"
+          color="secondary"
+          size="xl"
+          rootClass="h-13 shrink-0 px-5.5 text-base font-semibold max-sm:hidden"
+          [rootAttrs]="{ tabindex: '-1', 'aria-hidden': 'true' }"
+          (click)="vm.openSearchModal()"
+        />
+      }
+      @if (vm.modalMounted()) {
+        @defer (on immediate; hydrate on interaction; hydrate when true) {
+          <app-webside-search-modal [(open)]="vm.isModalOpen" [(query)]="vm.searchQuery" />
+        }
+      }
+    </div>
+  }
+}

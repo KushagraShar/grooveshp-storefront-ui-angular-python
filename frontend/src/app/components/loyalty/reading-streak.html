@@ -1,0 +1,64 @@
+@if (streak()) {
+  <ui-card as="section" [rootAttrs]="{ 'aria-labelledby': headingId }">
+    <div class="flex flex-col gap-4">
+      <h2 [attr.id]="headingId" class="font-semibold text-highlighted">{{ i18n.t('title') }}</h2>
+      <div class="flex flex-col gap-2">
+        <p class="text-sm font-semibold text-highlighted">{{ progress() }}</p>
+        <!-- A run can be longer than a target the store has since lowered. -->
+        <ui-progress
+          [modelValue]="Math.min(streak()!.days, streak()!.target)"
+          [max]="streak()!.target"
+          [getValueLabel]="() => progress()"
+          color="secondary"
+        />
+        @if (streak()!.longest > streak()!.days) {
+          <p class="text-xs text-muted">{{ i18n.t('longest', { days: dayCount(streak()!.longest) }) }}</p>
+        }
+      </div>
+      <div class="flex flex-col gap-1 text-sm text-toned">
+        <p>{{ i18n.t('reward', { days: dayCount(streak()!.target), points: pointCount(streak()!.points) }) }}</p>
+        @if (streak()!.graceDays > 0) {
+          <p>{{ i18n.t('grace', { days: dayCount(streak()!.graceDays) }) }}</p>
+        }
+      </div>
+      @if (streak()!.completed || streak()!.readToday) {
+        <p class="flex items-start gap-2 text-sm text-default"><ui-icon
+            [name]="'i-lucide-circle-check'"
+            rootClass="mt-0.5 size-4 shrink-0 text-success"
+            [rootAttrs]="{ 'aria-hidden': 'true' }"
+          /> {{ i18n.t(streak()!.completed ? 'completed' : 'read_today') }}</p>
+      }
+      @else {
+        <ui-button
+          [to]="localePath('blog')"
+          [label]="i18n.t('read')"
+          icon="i-lucide-book-open"
+          color="neutral"
+          variant="outline"
+          rootClass="self-start"
+        />
+      }
+      @if (streak()!.badge !== null) {
+        <div class="border-t border-default pt-4">
+          <!-- `aria-disabled`, never `disabled` or `loading`: those drop the focus. -->
+          <ui-switch
+            [modelValue]="streak()!.showBadge"
+            [label]="i18n.t('badge.label', { badge: streak()!.badge })"
+            color="secondary"
+            [ui]="{
+              base: 'aria-disabled:cursor-progress aria-disabled:opacity-75',
+              wrapper: 'min-w-0',
+              label: 'wrap-anywhere'
+            }"
+            [rootAttrs]="{ 'aria-disabled': saving() || undefined, 'aria-describedby': noteId }"
+            (modelValueChange)="toggleBadge($event)"
+          >
+            <ng-template uiSlot="description">
+              <span [attr.id]="noteId">{{ i18n.t('badge.note') }}</span>
+            </ng-template>
+          </ui-switch>
+        </div>
+      }
+    </div>
+  </ui-card>
+}

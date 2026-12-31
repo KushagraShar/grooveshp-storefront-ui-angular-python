@@ -1,0 +1,18 @@
+@if (asNote()) {
+  <ng-container
+    [uiDynamic]="PageSectionElementEmptyNote"
+    [uiDynamicProps]="{ ...mark(part()), class: rootClass(), ...rootAttrs() }"
+  />
+}
+@else if (own()) {
+  <ng-container
+    [uiDynamic]="own()!"
+    [uiDynamicProps]="{ part: part(), look: look(), class: rootClass(), ...rootAttrs() }"
+  />
+}
+@else {
+  <ng-container
+    [uiDynamic]="elementRegistry.ui"
+    [uiDynamicProps]="{ type: type(), part: part(), look: look(), class: rootClass(), ...rootAttrs() }"
+  />
+}

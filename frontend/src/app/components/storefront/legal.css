@@ -1,0 +1,81 @@
+/* The document's own prose, not `.article`: that class is the CMS pages'
+   and the webside store's, and a change there reaches both. */
+.legal-prose {
+  color: var(--ui-text-toned);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.legal-prose ::ng-deep p,
+.legal-prose ::ng-deep ul,
+.legal-prose ::ng-deep ol,
+.legal-prose ::ng-deep blockquote,
+.legal-prose ::ng-deep .rich-table {
+  margin-block-end: 1.25rem;
+}
+
+.legal-prose ::ng-deep h1,
+.legal-prose ::ng-deep h2,
+.legal-prose ::ng-deep h3 {
+  color: var(--ui-text-highlighted);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* An editor's h1 is a section heading: the page has its own. */
+.legal-prose ::ng-deep h1,
+.legal-prose ::ng-deep h2 {
+  font-size: 1.75rem;
+  margin-block: 2rem 1rem;
+}
+
+.legal-prose ::ng-deep h2:first-child,
+.legal-prose ::ng-deep div > h2:first-child {
+  margin-block-start: 0;
+}
+
+.legal-prose ::ng-deep h3 {
+  font-size: 1.25rem;
+  margin-block: 1.75rem 0.75rem;
+}
+
+.legal-prose ::ng-deep ul,
+.legal-prose ::ng-deep ol {
+  padding-inline-start: 1.5rem;
+}
+
+.legal-prose ::ng-deep ul {
+  list-style: disc;
+}
+
+.legal-prose ::ng-deep ol {
+  list-style: decimal;
+}
+
+.legal-prose ::ng-deep li {
+  margin-block-end: 0.375rem;
+}
+
+.legal-prose ::ng-deep a {
+  color: var(--ui-text-highlighted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-prose ::ng-deep strong {
+  color: var(--ui-text-highlighted);
+}
+
+.legal-prose ::ng-deep table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.legal-prose ::ng-deep th,
+.legal-prose ::ng-deep td {
+  border: 1px solid var(--ui-border);
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+}

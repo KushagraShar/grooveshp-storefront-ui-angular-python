@@ -1,0 +1,69 @@
+<ng-content select="[uiSlot]" />
+<ui-primitive as="nav" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="{ 'data-slot': 'root', ...rootAttrs() }">
+  <div data-slot="list" [class]="styles().list({ class: ui()?.['list'] })">
+    @for (step of stepsBefore(); track step.slot) {
+      <ng-container [ngTemplateOutlet]="stepButton" [ngTemplateOutletContext]="{ $implicit: step }" />
+    }
+    @for (item of items(); track $index) {
+      @if (item.type === 'page') {
+        @if (slots()['item']; as own) {
+          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ item, index: $index, page: currentPage(), pageCount: pageCount() }" />
+        } @else {
+          @let selected = item.value === currentPage();
+          <ui-button
+            [color]="selected ? activeColor() : color()"
+            [variant]="selected ? activeVariant() : variant()"
+            [size]="size()"
+            [label]="'' + item.value"
+            [ui]="{ label: styles().label() }"
+            [to]="to()?.(item.value)"
+            [square]="true"
+            [disabled]="disabled()"
+            [press]="goTo(item.value)"
+            [rootClass]="styles().item({ class: ui()?.['item'] })"
+            [rootAttrs]="{
+              'data-type': 'page',
+              'aria-label': pageLabel(item.value),
+              'aria-current': selected ? 'page' : undefined,
+              'data-selected': selected ? 'true' : undefined,
+              'data-slot': 'item',
+            }"
+          />
+        }
+      } @else if (slots()['ellipsis']; as own) {
+        <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+      } @else {
+        <ui-button
+          as="div"
+          [color]="color()"
+          [variant]="variant()"
+          [size]="size()"
+          [icon]="ellipsisIconName()"
+          [rootClass]="styles().ellipsis({ class: ui()?.['ellipsis'] })"
+          [rootAttrs]="{ 'data-type': 'ellipsis', 'data-slot': 'ellipsis' }"
+        />
+      }
+    }
+    @for (step of stepsAfter(); track step.slot) {
+      <ng-container [ngTemplateOutlet]="stepButton" [ngTemplateOutletContext]="{ $implicit: step }" />
+    }
+  </div>
+</ui-primitive>
+
+<ng-template #stepButton let-step>
+  @if (slots()[step.slot]; as own) {
+    <ng-container [ngTemplateOutlet]="own" />
+  } @else {
+    <ui-button
+      [color]="color()"
+      [variant]="variant()"
+      [size]="size()"
+      [icon]="step.icon"
+      [to]="step.to"
+      [disabled]="step.disabled"
+      [press]="step.press"
+      [rootClass]="step.classes"
+      [rootAttrs]="{ 'aria-label': step.label, 'data-slot': step.slot }"
+    />
+  }
+</ng-template>

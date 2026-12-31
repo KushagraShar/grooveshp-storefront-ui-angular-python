@@ -1,0 +1,98 @@
+@if (state(); as vm) {
+  <div class="flex w-full flex-col gap-6" [uiAttrs]="{ ...rootAttrs(), ref: vm.productGridRef.set }">
+    <!-- The results' own heading, for the outline: the cards' titles are
+         h3s, and the page's h1 is the listing's name. -->
+    <h2 class="sr-only">{{ vm.t('heading') }}</h2>
+    <!-- Toolbar with sort, view options, and filter toggle -->
+    <app-webside-products-toolbar
+      [totalResults]="vm.totalResults()"
+      [currentSort]="vm.filters().sort"
+      [itemsPerPage]="vm.limit()"
+      [hasActiveFilters]="vm.hasActiveFilters()"
+      [activeFilterCount]="vm.activeFilterCount()"
+      (sortChange)="vm.handleSortChange($event)"
+      (itemsPerPageChange)="vm.handleItemsPerPageChange($event)"
+      (toggleFilters)="toggleFilters.emit()"
+    />
+    <!-- Loading state -->
+    @if (vm.status() === 'pending') {
+      <ol
+        aria-hidden="true"
+        class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6"
+        [style]="vm.loadingGridStyle()"
+      >
+        @for (i of countTo(vm.limit()); track i) {
+          <app-webside-product-card-skeleton />
+        }
+      </ol>
+    }
+    @else if (!vm.products()?.results?.length) {
+      <!-- Empty state -->
+      <ui-empty
+        icon="i-heroicons-magnifying-glass-minus"
+        [title]="vm.t('products.no_results.title')"
+        [description]="vm.emptyStateDescription()"
+        [actions]="vm.hasActiveFilters() ? [{ label: vm.t('products.no_results.clear_filters'), size: 'xl', color: 'primary', variant: 'solid', leadingIcon: 'i-heroicons-arrow-path', block: false, onClick: vm.clearFilters }] : undefined"
+      />
+    }
+    @else {
+      <!-- Product grid -->
+      <ui-transition-group
+        #listElementRef
+        [name]="'product-fade'"
+        tag="ol"
+        rootClass="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6"
+      >
+        @for (product of vm.products()!.results; track product.id; let index = $index) {
+          <app-webside-product-card
+            [imgLoading]="index > 7 ? 'lazy' : 'eager'"
+            [imgFetchPriority]="index === 0 ? 'high' : undefined"
+            [preload]="index === 0"
+            [product]="product"
+          />
+        }
+      </ui-transition-group>
+    }
+    <!-- Pagination -->
+    @if (vm.showPagination()) {
+      <div class="flex flex-col items-center gap-4 pt-8">
+        <!-- Page info -->
+        <div class="text-sm text-gray-600 dark:text-gray-200">{{ vm.t('pagination.page_info', { current: vm.page(), total: vm.totalPages() }) }}</div>
+        <!-- Pagination controls: every page a real link (`pageLink`, the
+             address with the page set), so a crawler can walk the
+             catalogue and a shopper can open a page in a new tab; a click
+             still updates the listing in place. -->
+        <ui-pagination
+          [page]="vm.page()"
+          [total]="vm.totalResults()"
+          [itemsPerPage]="vm.limit()"
+          [to]="vm.pageLink"
+          [size]="vm.isMobile() ? 'lg' : 'md'"
+          color="neutral"
+          variant="outline"
+          activeColor="primary"
+          activeVariant="solid"
+          [siblingCount]="vm.isMobile() ? 0 : 1"
+          [showEdges]="false"
+          [ui]="{
+            root: 'flex items-center gap-2',
+            list: 'flex items-center gap-1.5',
+            item: 'min-h-[44px] min-w-[44px] transition-all duration-200 hover:scale-105',
+            first: 'min-h-[44px] min-w-[44px] transition-all duration-200 hover:scale-105',
+            prev: 'min-h-[44px] min-w-[44px] transition-all duration-200 hover:scale-105',
+            next: 'min-h-[44px] min-w-[44px] transition-all duration-200 hover:scale-105',
+            last: 'min-h-[44px] min-w-[44px] transition-all duration-200 hover:scale-105'
+          }"
+          [rootAttrs]="{
+            'show-first': !vm.isMobile(),
+            'show-last': !vm.isMobile(),
+            'aria-label': vm.t('pagination.navigation')
+          }"
+          (pageChange)="vm.handlePageChange($event)"
+        />
+      </div>
+    }
+    <!-- Live region for screen readers -->
+    <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">{{ vm.t('products.results_count', { count: vm.totalResults() }) }}</div>
+  </div>
+}

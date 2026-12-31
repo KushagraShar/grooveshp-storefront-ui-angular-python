@@ -1,0 +1,34 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (page()) {
+  @defer (on immediate; hydrate on interaction; hydrate when true) {
+    <app-storefront-saved-page
+      [pageType]="pageType()"
+      [sections]="sections()"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    >
+      <ng-template uiSlot="trail">
+        <ng-container [ngTemplateOutlet]="slots().trail" />
+      </ng-template>
+    </app-storefront-saved-page>
+  }
+}
+@else {
+  <div [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    @if (contained() && slots().trail) {
+      <ui-container>
+        <ng-container [ngTemplateOutlet]="slots().trail" />
+      </ui-container>
+    }
+    @else {
+      <ng-container [ngTemplateOutlet]="slots().trail" />
+    }
+    <ng-container
+      [ngTemplateOutlet]="defaultSlot()"
+      [ngTemplateOutletContext]="{ heading: 'h1', above: false, below: false }"
+    />
+  </div>
+}

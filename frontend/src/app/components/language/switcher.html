@@ -1,0 +1,21 @@
+@if (tenantLocales().length > 1) {
+  <ui-select-menu
+    [items]="tenantLocales()"
+    valueKey="code"
+    [labelKey]="compact() ? 'code' : 'name'"
+    [searchInput]="false"
+    [variant]="compact() ? 'ghost' : 'outline'"
+    [trailingIcon]="compact() ? '' : undefined"
+    leadingIcon="i-heroicons-globe-alt"
+    color="neutral"
+    size="sm"
+    [ui]="{
+      base: 'w-auto rounded-full font-semibold max-sm:min-h-11',
+      value: compact() ? 'uppercase' : '',
+      content: 'min-w-40'
+    }"
+    [rootClass]="rootClass()"
+    [rootAttrs]="{ ...rootAttrs(), 'aria-label': accessibleName() }"
+    [(modelValue)]="currentLocale"
+  />
+}

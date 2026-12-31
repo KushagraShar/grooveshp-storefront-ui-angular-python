@@ -1,0 +1,35 @@
+<div data-clarity-mask="true" class="grid grid-cols-1 gap-2 md:gap-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+  <div class="bg-primary-100 md:rounded-b-[94px] dark:bg-primary-900">
+    @if (userSession.user()) {
+      <app-webside-user-account-info
+        [account]="userSession.user()!"
+        [ordersCount]="0"
+        [productFavouritesCount]="0"
+        [productReviewsCount]="0"
+      />
+    }
+  </div>
+  <div class="mx-auto w-full max-w-main md:p-0! xl:max-w-300 2xl:max-w-375">
+    <div class="relative mb-12 md:mb-20">
+      <div class="flex-1 flex-col md:flex md:w-full md:gap-4">
+        <div class="relative mx-auto flex h-full flex-1 flex-col md:w-full lg:flex-row lg:gap-8 xl:gap-4">
+          <aside class="relative hidden py-4 pl-0 lg:block xl:pl-8">
+            <app-webside-user-sidebar />
+          </aside>
+          <!-- `min-w-0`: a flex item defaults to
+               `min-width: auto`, so it cannot shrink below the
+               min-content width of what it holds. The sessions
+               table floored this column at 964px beside a 320px
+               sidebar and pushed the page 65px past a 1280
+               viewport — a horizontal scrollbar on every
+               account page holding a wide table. -->
+          <div class="flex w-full min-w-0 flex-col">
+            <app-storefront-account-page>
+              <ng-container [ngTemplateOutlet]="slotTemplates().default" />
+            </app-storefront-account-page>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

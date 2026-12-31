@@ -1,0 +1,15 @@
+{
+  "freeFrom": 50,
+  "services": [
+    {"provider": "acs", "name": "ACS Courier", "kind": "home_delivery", "price": 2.99, "priority": 10, "days": [1, 3], "maxWeightGrams": 30000, "countries": ["GR", "CY"]},
+    {"provider": "acs", "name": "ACS Smartpoint", "kind": "pickup_point", "price": 2.49, "priority": 15, "days": [1, 3], "maxWeightGrams": 10000, "countries": ["GR"]},
+    {"provider": "boxnow", "name": "BOX NOW", "kind": "pickup_point", "price": 1.99, "priority": 5, "days": [1, 2], "maxWeightGrams": 20000, "countries": ["GR"]}
+  ],
+  "payWays": [
+    {"id": 1, "key": "PAY_ON_DELIVERY", "cost": 1.5, "freeThreshold": 0, "provider": "cash_on_delivery", "settlement": "courier_cash", "services": ["acs:home_delivery"], "el": "Μετρητά ή κάρτα στον διανομέα.", "en": "Cash or card to the courier.", "instructionsEl": "Έχε έτοιμο το ποσό της παραγγελίας.", "instructionsEn": "Have the order's amount ready."},
+    {"id": 2, "key": "STRIPE", "cost": 0, "freeThreshold": 0, "provider": "stripe", "settlement": "online", "services": ["acs:home_delivery", "acs:pickup_point", "boxnow:pickup_point"], "el": "Χρεωστική ή πιστωτική κάρτα.", "en": "Debit or credit card.", "instructionsEl": "", "instructionsEn": ""},
+    {"id": 3, "key": "VIVA_WALLET", "cost": 0, "freeThreshold": 0, "provider": "viva_wallet", "settlement": "online", "services": ["acs:home_delivery", "acs:pickup_point", "boxnow:pickup_point"], "el": "Κάρτα ή IRIS στη σελίδα της Viva.", "en": "Card or IRIS on Viva's page.", "instructionsEl": "", "instructionsEn": ""},
+    {"id": 4, "key": "BANK_TRANSFER", "cost": 0, "freeThreshold": 0, "provider": "bank_transfer", "settlement": "offline_transfer", "services": ["acs:home_delivery", "acs:pickup_point", "boxnow:pickup_point"], "el": "Κατάθεση σε λογαριασμό του καταστήματος.", "en": "A transfer to the store's account.", "instructionsEl": "<p>IBAN GR00 0000 0000 0000 0000 0000 000. Γράψε στην αιτιολογία τον αριθμό της παραγγελίας.</p>", "instructionsEn": "<p>IBAN GR00 0000 0000 0000 0000 0000 000. Give the order's number as the reference.</p>"},
+    {"id": 5, "key": "BOX_NOW_PAY_ON_THE_GO", "cost": 1, "freeThreshold": 0, "provider": "boxnow", "settlement": "carrier_terminal", "services": ["boxnow:pickup_point"], "el": "Κάρτα στον σύνδεσμο που στέλνει η BOX NOW πριν την παραλαβή.", "en": "By card, on the link BOX NOW sends before collection.", "instructionsEl": "", "instructionsEn": ""}
+  ]
+}

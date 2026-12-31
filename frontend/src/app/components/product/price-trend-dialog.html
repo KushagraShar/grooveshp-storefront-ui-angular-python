@@ -1,0 +1,15 @@
+<ng-template #bodyTemplate>
+  <app-product-price-trend [productId]="productId()" [productName]="productName()" />
+</ng-template>
+<ng-container
+  [uiDynamic]="device.isMobile() ? UiDrawer : UiModal"
+  [uiDynamicProps]="{
+    ...(device.isMobile() ? { direction: 'bottom', handle: true } : {}),
+    title: i18n.t('title'),
+    description: i18n.t('description', { product: productName() }),
+    ui: device.isMobile() ? sheetUi : modalUi,
+    open: open(),
+    'onUpdate:open': event => open.set(event)
+  }"
+  [uiDynamicSlots]="{ body: bodyTemplate }"
+/>

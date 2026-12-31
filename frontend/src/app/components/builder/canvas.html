@@ -1,0 +1,217 @@
+@if (vm(); as vm) {
+  <section class="flex h-full min-h-0 flex-col" [attr.aria-label]="vm.t('label')">
+    <div class="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-default px-3">
+      <div class="flex min-w-0 items-center gap-2">
+        <p class="min-w-0 truncate text-sm text-muted">{{ vm.pageName() }}</p>
+        @if (vm.isPrivate()) {
+          <ui-badge [label]="vm.t('sample')" color="neutral" variant="subtle" rootClass="shrink-0" />
+        }
+        @if (vm.pageStateItems().length) {
+          <ui-select
+            [items]="vm.pageStateItems()"
+            size="sm"
+            rootClass="shrink-0"
+            [rootAttrs]="{ 'aria-label': vm.t('states.label') }"
+            [(modelValue)]="vm.pageState"
+          />
+        }
+      </div>
+      <ui-field-group [rootAttrs]="{ role: 'group', 'aria-label': vm.t('devices.label') }">
+        @for (name of vm.devices; track name) {
+          <ui-tooltip [text]="vm.t(`devices.${name}`)">
+            <ui-button
+              [icon]="DEVICE_ICONS[name]"
+              color="neutral"
+              [variant]="vm.device() === name ? 'soft' : 'ghost'"
+              size="sm"
+              [rootAttrs]="{ 'aria-label': vm.t(`devices.${name}`), 'aria-pressed': vm.device() === name }"
+              (click)="vm.setDevice(name)"
+            />
+          </ui-tooltip>
+        }
+      </ui-field-group>
+    </div>
+    @if (vm.oneOfMany()) {
+      <p class="shrink-0 border-b border-default px-3 py-2 text-sm text-toned">{{ vm.t(`oneOfMany.${vm.oneOfMany()!}`) }}</p>
+    }
+    @if (vm.refusals().length) {
+      <ui-alert
+        color="error"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        [title]="vm.t('refused.title')"
+        rootClass="m-3 mb-0 shrink-0"
+      >
+        <ng-template uiSlot="description">
+          <ul class="flex flex-col gap-1">
+            @for (reason of vm.refusals(); track index; let index = $index) {
+              <li>{{ reason }}</li>
+            }
+          </ul>
+        </ng-template>
+      </ui-alert>
+    }
+    @if (vm.state() === 'failed' && !preview()) {
+      <ui-alert
+        color="warning"
+        variant="subtle"
+        icon="i-lucide-triangle-alert"
+        [title]="vm.t('failed.title')"
+        [description]="vm.saving() ? vm.t('failed.description') : vm.t('failed.notSaved')"
+        [actions]="[{ label: vm.t('failed.retry'), color: 'warning', variant: 'outline', onClick: vm.send }]"
+        rootClass="m-3 shrink-0"
+      />
+    }
+    @else if (vm.state() === 'drawn' && vm.readFailed()) {
+      <ui-alert
+        color="warning"
+        variant="subtle"
+        icon="i-lucide-triangle-alert"
+        [title]="vm.t('readFailed.title')"
+        [description]="vm.t('readFailed.description')"
+        [actions]="[{ label: vm.t('failed.retry'), color: 'warning', variant: 'outline', onClick: vm.send }]"
+        rootClass="m-3 shrink-0"
+      />
+    }
+    @if (vm.refusedRequests().length) {
+      <ui-alert
+        color="warning"
+        variant="subtle"
+        icon="i-lucide-triangle-alert"
+        [title]="vm.t('unanswered.title')"
+        rootClass="m-3 mb-0 shrink-0"
+      >
+        <ng-template uiSlot="description">
+          <p>{{ vm.t('unanswered.description') }}</p>
+          <ul class="font-mono text-xs">
+            @for (request of vm.refusedRequests(); track request) {
+              <li>{{ request }}</li>
+            }
+          </ul>
+        </ng-template>
+      </ui-alert>
+    }
+    <div #paneRef class="relative min-h-0 flex-1 overflow-hidden bg-muted">
+      @if (vm.src()) {
+        <div class="flex h-full justify-center">
+          @for (key of [vm.src()!]; track key) {
+            <iframe
+              #frameRef
+              [src]="trustedUrl(vm.src()!)"
+              [attr.title]="vm.t('frame', { name: vm.pageName() })"
+              sandbox="allow-same-origin allow-scripts"
+              class="shrink-0 origin-top border-0 bg-default"
+              [class]="vm.notDrawn() ? 'invisible' : ''"
+              [style]="vm.frameStyle()"
+            ></iframe>
+          }
+        </div>
+        @if (vm.hoverOutline() && !preview() && !vm.editing()) {
+          <div
+            class="pointer-events-none absolute rounded-sm border-2 border-dashed border-primary/60"
+            [style]="{
+              left: vm.pixels(vm.hoverOutline()!.left),
+              top: vm.pixels(vm.hoverOutline()!.top),
+              width: vm.pixels(vm.hoverOutline()!.width),
+              height: vm.pixels(vm.hoverOutline()!.height)
+            }"
+            data-builder-outline="hover"
+          ></div>
+        }
+        @for (outline of vm.changedOutlines(); track outline.node) {
+          <div
+            class="pointer-events-none absolute rounded-sm border-2 border-dashed border-warning"
+            [style]="{
+              left: vm.pixels(outline.left),
+              top: vm.pixels(outline.top),
+              width: vm.pixels(outline.width),
+              height: vm.pixels(outline.height)
+            }"
+            data-builder-outline="assistant"
+          ></div>
+        }
+        @if (vm.proposed() && vm.documents()[vm.proposed()!.documentKey]) {
+          <ui-badge
+            icon="i-lucide-eye"
+            [label]="vm.t('assistantPreview')"
+            color="warning"
+            variant="solid"
+            size="lg"
+            rootClass="absolute bottom-3 left-3 shadow-md"
+          />
+        }
+        @if (vm.selectedOutline() && !vm.editing()) {
+          <div
+            class="pointer-events-none absolute rounded-sm border-2 border-primary"
+            [style]="{
+              left: vm.pixels(vm.selectedOutline()!.left),
+              top: vm.pixels(vm.selectedOutline()!.top),
+              width: vm.pixels(vm.selectedOutline()!.width),
+              height: vm.pixels(vm.selectedOutline()!.height)
+            }"
+            data-builder-outline="selected"
+          ></div>
+        }
+        @for (point of vm.insertPoints(); track point.key) {
+          <ui-tooltip [text]="point.label">
+            <ui-button
+              icon="i-lucide-plus"
+              color="primary"
+              size="xs"
+              rootClass="absolute -translate-1/2 rounded-full shadow-md"
+              [rootAttrs]="{
+                style: styleText({ left: vm.pixels(point.left), top: vm.pixels(point.top) }),
+                'aria-label': point.label,
+                'data-builder-insert': ''
+              }"
+              (mouseenter)="vm.onInsertPoint.set(true)"
+              (mouseleave)="vm.leaveInsertPoint()"
+              (click)="vm.insertAt(point.index)"
+            />
+          </ui-tooltip>
+        }
+        @if (vm.toolbarStyle() && vm.store.canEdit() && !preview() && !vm.editing()) {
+          <div class="absolute rounded-md bg-default p-2 shadow-lg ring ring-default" [style]="vm.toolbarStyle()!">
+            <app-builder-node-actions />
+          </div>
+        }
+        @if (vm.editingNote()) {
+          <p
+            class="pointer-events-none absolute inset-x-3 bottom-3 mx-auto w-fit max-w-full rounded-md bg-inverted px-3 py-2 text-sm text-inverted shadow-lg"
+          >{{ vm.editingNote() }}</p>
+        }
+        @if (preview() && vm.state() === 'failed') {
+          <ui-empty
+            icon="i-lucide-monitor-off"
+            variant="naked"
+            [title]="vm.t('failed.preview.title')"
+            [description]="vm.t('failed.preview.description')"
+            [actions]="[{ label: vm.t('failed.retry'), color: 'neutral', variant: 'outline', onClick: vm.retryPreview }]"
+            rootClass="absolute inset-0"
+            [rootAttrs]="{ role: 'alert' }"
+          />
+        }
+        @if (vm.state() === 'loading') {
+          <div class="absolute inset-0 grid place-items-center bg-default/80" role="status">
+            <span class="flex items-center gap-2 text-sm text-muted"><ui-icon [name]="'i-lucide-loader-circle'" rootClass="size-5 animate-spin" /> {{ vm.t('loading') }}</span>
+          </div>
+        }
+      }
+      @else if (vm.missing() === 'finding') {
+        <div class="grid h-full place-items-center" role="status">
+          <span class="flex items-center gap-2 text-sm text-muted"><ui-icon [name]="'i-lucide-loader-circle'" rootClass="size-5 animate-spin" /> {{ vm.t('loading') }}</span>
+        </div>
+      }
+      @else {
+        <ui-empty
+          icon="i-lucide-monitor-off"
+          variant="naked"
+          [title]="vm.t(`${vm.missingTexts()}.title`)"
+          [description]="vm.t(`${vm.missingTexts()}.description`)"
+          [actions]="vm.missing() === 'failed' ? [{ label: vm.t('failed.retry'), color: 'neutral', variant: 'outline', onClick: vm.refreshRecord }] : undefined"
+          rootClass="h-full"
+        />
+      }
+    </div>
+  </section>
+}

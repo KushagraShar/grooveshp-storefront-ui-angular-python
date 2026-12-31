@@ -1,0 +1,36 @@
+<!-- The FORM is what wants a narrow measure — not the page: on
+     `app-page-wrapper` it would also squeeze the breadcrumb and the
+     branded band. -->
+<div
+  class="mx-auto w-full"
+  [class]="cx(hasSide() ? 'max-w-5xl' : 'max-w-2xl', pageAnchor.position() === 0 && 'pt-4 md:pt-8', rootClass())"
+  [uiAttrs]="rootAttrs()"
+>
+  @if (pageAnchor.heading()) {
+    <app-webside-page-title
+      [level]="pageAnchor.heading()!"
+      [text]="i18n.t('title')"
+      rootClass="mb-4 text-center capitalize"
+    />
+  }
+  <div
+    class="grid grid-cols-1 gap-6"
+    [class]="hasSide() ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start' : ''"
+  >
+    <app-webside-contact-form />
+    <!-- The form's own frame (`container`, its `sm:px-6`, a card at most
+         `max-w-xl`), so below `lg` the cards line up with the form above
+         them; from `lg` they fill the column beside it, level with the
+         form card (which sits under its `sm:py-6`). -->
+    @if (hasSide()) {
+      <div class="container mx-auto sm:px-6 lg:px-0 lg:pt-6">
+        <div class="mx-auto flex max-w-xl flex-col gap-6 lg:max-w-none">
+          <app-webside-contact-methods-card />
+          @if (!layoutHasHours()) {
+            <app-webside-contact-hours-card />
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,35 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content><ng-content /></ng-template>
+<ng-template #words let-text>{{ text }}</ng-template>
+<ui-primitive [as]="tags().root" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="outerAttrs()">
+  @if (icon() || slots()['leading']) {
+    <div data-slot="leading" [class]="styles().leading({ class: ui()?.['leading'] })">
+      @if (slots()['leading']; as own) {
+        <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+      } @else if (icon(); as name) {
+        <ui-icon [name]="name" [rootClass]="styles().leadingIcon({ class: ui()?.['leadingIcon'] })" [rootAttrs]="{ 'data-slot': 'leadingIcon' }" />
+      }
+    </div>
+  }
+  <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+    @if (destination(); as to) {
+      <a class="focus:outline-none peer" [uiLinkTo]="to" [target]="target()" [ariaCurrentValue]="null" [uiAttrs]="linkAttrs()"
+        ><span class="absolute inset-0" aria-hidden="true"></span
+      ></a>
+    }
+    @if (defaultSlot(); as own) {
+      <ng-container [ngTemplateOutlet]="own" />
+    } @else {
+      @if (title() || slots()['title']) {
+        <ui-primitive [as]="tags().title" [rootClass]="styles().title({ class: ui()?.['title'] })" [rootAttrs]="{ 'data-slot': 'title' }">
+          <ng-container [ngTemplateOutlet]="slots()['title'] ?? words" [ngTemplateOutletContext]="{ $implicit: title() }" />
+        </ui-primitive>
+      }
+      @if (description() || slots()['description']) {
+        <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+          <ng-container [ngTemplateOutlet]="slots()['description'] ?? words" [ngTemplateOutletContext]="{ $implicit: description() }" />
+        </div>
+      }
+    }
+  </div>
+</ui-primitive>

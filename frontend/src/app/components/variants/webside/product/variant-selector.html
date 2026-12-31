@@ -1,0 +1,73 @@
+@if (state(); as vm) {
+  @if (vm.hasVariants()) {
+    <div class="flex flex-col gap-6" data-testid="variant-selector">
+      @for (group of vm.axisGroups(); track group.id) {
+        <div class="flex flex-col gap-2">
+          <span class="text-sm font-semibold text-highlighted">{{ group.name }}: </span>
+          <!-- Mobile renders as a swipe strip: snap-aligned cards, hidden
+               scrollbar. The scroll container is this wrapper div, NOT the
+               `ui-radio-group`'s <fieldset>: Chromium lays fieldset content out
+               in a special anonymous box that neither shrinks nor clips
+               reliably, so overflow-x:auto on the fieldset itself computed
+               but its content still painted past it and stretched the whole
+               page sideways (min-w-0 does not defeat it). Radiogroup semantics and arrow-key
+               navigation live on the fieldset inside, unaffected. -->
+          <div
+            class="max-sm:snap-x max-sm:snap-mandatory max-sm:scrollbar-none max-sm:overflow-x-auto max-sm:[&::-webkit-scrollbar]:hidden"
+          >
+            <ui-radio-group
+              [defaultValue]="vm.currentValueFor(group.id)"
+              [items]="group.items"
+              variant="card"
+              orientation="horizontal"
+              indicator="hidden"
+              [ui]="{
+                fieldset: 'flex gap-3 max-sm:w-max sm:flex-wrap',
+                item: 'p-3 max-sm:w-28 max-sm:shrink-0 max-sm:snap-start'
+              }"
+              (modelValueChange)="vm.onSelect(group.id, $event)"
+            >
+              <ng-template uiSlot="label" let-item="item">
+                <span class="relative flex w-full flex-col gap-1" [class]="group.visual ? 'sm:w-24' : 'sm:min-w-28'">
+                  @if (vm.isCurrentValue(group.id, Number(item.value))) {
+                    <ui-icon
+                      [name]="'i-lucide-circle-check'"
+                      rootClass="absolute inset-e-0 top-0 size-5 text-primary"
+                    />
+                  }
+                  @if (group.visual && item.image) {
+                    <app-img-with-fallback
+                      [src]="item.image"
+                      [width]="96"
+                      [height]="96"
+                      fit="contain"
+                      background="transparent"
+                      rootClass="aspect-square w-full rounded-md bg-white object-contain"
+                      [rootAttrs]="{ alt: item.alt }"
+                    />
+                  }
+                  <span class="truncate text-sm font-medium text-highlighted">{{ item.label }}</span>
+                  <!-- Muted text falls under 4.5:1 on the chosen card's tint. -->
+                  <span
+                    class="text-xs"
+                    [class]="vm.isCurrentValue(group.id, Number(item.value)) ? 'text-toned' : 'text-muted'"
+                  >{{ item.showFrom ? vm.t('from_price', { price: vm.formatPrice(item.price) }) : vm.formatPrice(item.price) }}</span>
+                  @if (item.perUnit) {
+                    <app-product-price-per-unit
+                      [amount]="item.perUnit.amount"
+                      [per]="item.perUnit.per"
+                      [rootClass]="cx(
+                        'text-xs',
+                        vm.isCurrentValue(group.id, Number(item.value)) ? 'text-toned' : 'text-muted'
+                      )"
+                    />
+                  }
+                </span>
+              </ng-template>
+            </ui-radio-group>
+          </div>
+        </div>
+      }
+    </div>
+  }
+}

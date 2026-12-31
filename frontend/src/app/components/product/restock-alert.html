@@ -1,0 +1,34 @@
+@if (vm(); as vm) {
+  <!-- A 44px target on a phone (WCAG 2.5.5), as the design draws it from
+       `sm` up. Outlined in both states: it sits on the photograph's tile,
+       where a soft fill would vanish. -->
+  <ui-button
+    [icon]="vm.activeAlert() ? 'i-lucide-bell-ring' : 'i-lucide-bell'"
+    [label]="iconOnly() ? undefined : vm.activeAlert() ? vm.t('active') : vm.t('notify')"
+    [square]="iconOnly()"
+    [ui]="iconOnly() ? { base: 'justify-center' } : undefined"
+    color="neutral"
+    variant="outline"
+    size="sm"
+    [rootClass]="cx('min-h-11 sm:min-h-0', rootClass())"
+    [rootAttrs]="{
+      ...rootAttrs(),
+      'aria-label': vm.accessibleName(),
+      title: iconOnly() ? vm.accessibleName() : undefined
+    }"
+    (click)="vm.notify.mounted = true; vm.notify.open = true"
+  />
+  @if (vm.notify.mounted) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-product-notify-me
+        [productId]="productId()"
+        [productName]="productName()"
+        [productImage]="productImage()"
+        [soldOut]="true"
+        [priceDrop]="false"
+        [(open)]="vm.notify.open"
+        [(kind)]="vm.notify.kind"
+      />
+    }
+  }
+}

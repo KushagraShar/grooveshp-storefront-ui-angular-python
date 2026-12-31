@@ -1,0 +1,11 @@
+@if (state(); as vm) {
+  <app-auth-panel
+    icon="i-lucide-shield-check"
+    [title]="vm.t('title')"
+    [lead]="vm.t('lead', { store: vm.tenantStore.storeName() })"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-account2-fa-authenticate-code [authenticatorType]="AuthenticatorType.TOTP" />
+  </app-auth-panel>
+}

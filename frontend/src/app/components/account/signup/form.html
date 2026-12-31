@@ -1,0 +1,67 @@
+@if (state(); as vm) {
+  <div class="flex flex-col gap-6">
+    <!-- allauth signs up by passkey only where passkeys are a supported second factor. -->
+    @if (vm.config()?.mfa?.supported_types.includes('webauthn')) {
+      <ui-button
+        [label]="vm.t('passkey')"
+        [to]="vm.localePath(vm.authLink('account-signup-passkey'))"
+        icon="i-lucide-key-round"
+        color="neutral"
+        variant="outline"
+        size="lg"
+        [block]="true"
+      />
+      <ui-separator [label]="vm.t('or_email')" />
+    }
+    @else if (vm.status().config === 'pending') {
+      <ui-skeleton rootClass="h-13 w-full rounded-full" />
+    }
+    <ui-form
+      [id]="'SignupForm'"
+      [schema]="vm.schema"
+      [state]="vm.state"
+      [handleSubmit]="vm.onSubmit"
+      rootClass="flex flex-col gap-4"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <ui-form-field [label]="vm.t('email')" [name]="'email'" [required]="true">
+        <ui-input
+          type="email"
+          autocomplete="email"
+          icon="i-lucide-mail"
+          rootClass="w-full"
+          [rootAttrs]="{ inputmode: 'email' }"
+          [(modelValue)]="vm.state.email"
+        />
+      </ui-form-field>
+      <app-marketing-opt-out [(modelValue)]="vm.marketingOptOut" />
+      <ui-form-field [label]="vm.t('password')" [name]="'password'" [required]="true">
+        <app-form-password-input [rootAttrs]="{ autocomplete: 'new-password' }" [(modelValue)]="vm.state.password" />
+        <app-form-password-strength-meter [password]="vm.state.password ?? ''" />
+      </ui-form-field>
+      <ui-checkbox [name]="'terms'" [(modelValue)]="vm.acceptedTerms">
+        <ng-template uiSlot="label">{{ vm.t('terms.before') }}<ui-link [to]="vm.localePath('terms-of-use')" target="_blank" rootClass="font-semibold text-accent">{{ vm.t('terms.terms') }}</ui-link>{{ vm.t('terms.middle') }}<ui-link [to]="vm.localePath('privacy-policy')" target="_blank" rootClass="font-semibold text-accent">{{ vm.t('terms.privacy') }}</ui-link>{{ vm.t('terms.after') }}</ng-template>
+      </ui-checkbox>
+      @if (vm.newsletter.available()) {
+        <ui-checkbox [name]="'newsletter'" [(modelValue)]="vm.newsletter.wants">
+          <ng-template uiSlot="label">{{ vm.newsletter.consent().before }}<ui-link [to]="vm.localePath('privacy-policy')" target="_blank" rootClass="font-semibold text-accent">{{ vm.newsletter.consent().privacy }}</ui-link>{{ vm.newsletter.consent().after }}
+            <span class="text-muted">{{ vm.t('optional') }}</span></ng-template>
+        </ui-checkbox>
+      }
+      <ui-button
+        [label]="vm.t('submit')"
+        [disabled]="!vm.acceptedTerms()"
+        [loading]="vm.isSubmitting()"
+        size="lg"
+        [block]="true"
+        type="submit"
+      />
+    </ui-form>
+    @if (vm.hasProviders()) {
+      <ui-separator [label]="vm.t('or')" />
+      <app-account-provider-list />
+    }
+    <p class="text-center text-sm text-muted">{{ vm.t('have_account') }}
+      <ui-link [to]="vm.localePath(vm.authLink('account-login'))" rootClass="font-semibold text-accent">{{ vm.t('login') }}</ui-link></p>
+  </div>
+}

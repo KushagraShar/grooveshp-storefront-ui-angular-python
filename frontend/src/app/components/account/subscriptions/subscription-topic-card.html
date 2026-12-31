@@ -1,0 +1,19 @@
+<div class="flex items-center justify-between gap-4 py-4">
+  <div class="flex min-w-0 flex-col gap-0.5">
+    <h3 class="font-semibold wrap-anywhere text-highlighted">{{ name() }}</h3>
+    @if (description()) {
+      <p class="text-sm text-toned">{{ description()! }}</p>
+    }
+    @if (topic().requiresConfirmation) {
+      <p class="text-xs text-toned">{{ i18n.t('requiresConfirmation') }}</p>
+    }
+  </div>
+  <ui-switch
+    [modelValue]="isSubscribed()"
+    [loading]="isToggling()"
+    [disabled]="isToggling()"
+    color="secondary"
+    [rootAttrs]="{ 'aria-label': name() }"
+    (modelValueChange)="handleToggle($event)"
+  />
+</div>

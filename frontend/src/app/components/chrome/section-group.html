@@ -1,0 +1,20 @@
+@if (vm(); as vm) {
+  @if (vm.above().length) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-chrome-group-sections [sections]="vm.above()" [place]="`${group()}_above`" />
+    }
+  }
+  @if (vm.mark()) {
+    <div [uiAttrs]="vm.mark()!" class="contents">
+      <ng-container [uiDynamic]="vm.part()" [uiDynamicProps]="vm.partProps()" />
+    </div>
+  }
+  @else {
+    <ng-container [uiDynamic]="vm.part()" [uiDynamicProps]="vm.partProps()" />
+  }
+  @if (vm.below().length) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-chrome-group-sections [sections]="vm.below()" [place]="`${group()}_below`" />
+    }
+  }
+}

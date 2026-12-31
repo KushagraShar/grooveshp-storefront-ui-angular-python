@@ -1,0 +1,15 @@
+@if (specifications().length > 0) {
+  <table class="w-full border-collapse text-sm">
+    <tbody>
+      @for (spec of specifications(); track spec.label) {
+        <tr class="border-b border-default">
+          <th scope="row" class="w-2/5 px-4 py-3.5 text-start font-semibold text-muted">{{ spec.label }}</th>
+          <td class="px-4 py-3.5 font-semibold text-highlighted">{{ spec.value }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+@else {
+  <p class="text-muted">{{ i18n.t('no_specifications_available') }}</p>
+}

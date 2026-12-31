@@ -1,0 +1,13 @@
+@if (summary()) {
+  <ui-chip [show]="summary()!.unread > 0" [text]="summary()!.unread" color="warning" [inset]="true">
+    <ui-button
+      [to]="summary()!.url"
+      target="_blank"
+      icon="i-lucide-megaphone"
+      [label]="i18n.t('label')"
+      color="neutral"
+      variant="ghost"
+      size="xs"
+    />
+  </ui-chip>
+}

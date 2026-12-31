@@ -1,0 +1,18 @@
+<ui-modal
+  [fullscreen]="true"
+  [title]="title()"
+  [description]="builderLabels.documentLabel(documentKey())"
+  [ui]="modalUi"
+  [(open)]="open"
+>
+  <ng-template uiSlot="body">
+    <app-builder-canvas [documentKey]="pageKey()" [preview]="preview()" />
+  </ng-template>
+  <ng-template uiSlot="footer">
+    <p class="me-auto text-sm text-toned">{{ i18n.t('kept') }} <app-time-text [datetime]="at()" [locale]="i18n.locale()" dateStyle="medium" timeStyle="short" /></p>
+    <ui-button color="neutral" variant="outline" [label]="i18n.t('close')" (click)="open.set(false)" />
+    @if (canRestore()) {
+      <ui-button icon="i-lucide-undo-2" [label]="i18n.t('restore')" (click)="restore.emit()" />
+    }
+  </ng-template>
+</ui-modal>

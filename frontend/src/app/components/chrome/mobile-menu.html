@@ -1,0 +1,86 @@
+<ng-template #titleTemplate>
+  <app-tenant-logo [width]="132" [height]="30" />
+  <span class="sr-only">{{ i18n.t('menu') }}</span>
+</ng-template>
+<ng-template #bodyTemplate>
+  <div class="flex flex-col gap-4">
+    @if (userSession.loggedIn()) {
+      @if (opened()) {
+        <app-chrome-mobile-menu-account />
+      }
+    }
+    @else if (accountServing()) {
+      <ui-button [to]="localePath(authLinks.signIn())" [label]="i18n.t('login')" [block]="true" />
+    }
+    @if (categoryMenu.hasCategories()) {
+      <p class="text-xs font-bold tracking-wider text-muted uppercase">{{ i18n.t('shop') }}</p>
+      <!-- A category row is text and a chevron: no folder icons. -->
+      <ui-tree
+        [items]="categoryTree()"
+        color="neutral"
+        size="lg"
+        [ui]="{
+          listWithChildren: 'ms-4 border-s-0',
+          itemWithChildren: 'ms-0 ps-0',
+          linkLeadingIcon: 'hidden',
+          link: 'h-11 rounded-sm px-3.5 text-[0.9375rem] font-semibold text-toned before:rounded-sm data-expanded:before:bg-muted'
+        }"
+      />
+    }
+    @if (blogCategoryMenu.hasBlogCategories()) {
+      <p class="text-xs font-bold tracking-wider text-muted uppercase">{{ i18n.t('blog') }}</p>
+      <ui-navigation-menu
+        [items]="blogLinks()"
+        orientation="vertical"
+        color="neutral"
+        [ui]="{ link: 'h-11 px-3.5 text-[0.9375rem] font-semibold text-toned' }"
+        [rootAttrs]="{ 'aria-label': i18n.t('blog') }"
+      />
+    }
+    @if (links().length) {
+      <ui-separator />
+      <ui-navigation-menu
+        [items]="links()"
+        orientation="vertical"
+        color="neutral"
+        [ui]="{ link: 'min-h-11 px-0 py-1.5 text-base font-bold text-default' }"
+        [rootAttrs]="{ 'aria-label': i18n.t('navigation') }"
+      >
+        @if (mark.onCanvas) {
+          <ng-template uiSlot="item-label" let-item="item">
+            <span [attr.data-builder-text]="mark.text('/label')">{{ item.label }}</span>
+          </ng-template>
+        }
+      </ui-navigation-menu>
+    }
+  </div>
+</ng-template>
+<ng-template #footerTemplate>
+  @if (tenantStore.availableLocales().length > 1) {
+    <app-language-switcher rootClass="w-full" />
+  }
+  <ui-color-mode-select
+    color="neutral"
+    size="sm"
+    [ui]="{ base: 'min-h-11 rounded-full font-semibold' }"
+    rootClass="w-full"
+  />
+</ng-template>
+<ng-container
+  [uiDynamic]="UiSlideover"
+  [uiDynamicProps]="{
+    ...phoneMenuPanel.panel(),
+    close: phoneMenuPanel.close(),
+    unmountOnHide: !premount(),
+    side: 'left',
+    ui: {
+      content: 'w-85 max-w-[calc(100vw-3rem)]',
+      header: 'min-h-15 border-b border-default py-0 ps-4 pe-2',
+      body: 'p-4 sm:p-4',
+      footer: 'grid grid-cols-2 gap-2 border-t border-default px-4 py-3.5'
+    },
+    open: open(),
+    'onUpdate:open': event => open.set(event)
+  }"
+  [uiDynamicSlots]="{ title: titleTemplate, body: bodyTemplate, footer: footerTemplate }"
+/>

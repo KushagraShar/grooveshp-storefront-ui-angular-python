@@ -1,0 +1,20 @@
+<div class="flex flex-col gap-6">
+  <ng-content />
+  <!-- The other ways this account can confirm it is the shopper; the
+       page on screen is one of them and is left out. -->
+  @if (otherMethods().length) {
+    <div class="flex flex-col gap-2.5">
+      <ui-separator [label]="i18n.t('alternative_options')" />
+      @for (method of otherMethods(); track method.path) {
+        <ui-button
+          [label]="method.label"
+          [icon]="method.icon"
+          [to]="localePath({ name: method.path, query: { next: mfaReauthenticationMethods.next } })"
+          color="neutral"
+          variant="ghost"
+          [block]="true"
+        />
+      }
+    </div>
+  }
+</div>

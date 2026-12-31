@@ -1,0 +1,215 @@
+<ng-content select="[uiSlot]" />
+<ng-template #inner let-entry="entry" let-active="active" let-index="index">
+  @let item = entry.item;
+  @let state = { active, disabled: !!item.disabled };
+  @if (item.avatar) {
+    <ng-container
+      [uiDynamic]="Avatar"
+      [uiDynamicProps]="{
+        size: styles().linkLeadingAvatarSize(),
+        ...item.avatar,
+        'data-slot': 'linkLeadingAvatar',
+        class: styles().linkLeadingAvatar({ class: [ui()?.['linkLeadingAvatar'], item.ui?.linkLeadingAvatar], ...state }),
+      }"
+    />
+  } @else if (item.icon) {
+    @let iconClass = styles().linkLeadingIcon({ class: [ui()?.['linkLeadingIcon'], item.ui?.linkLeadingIcon], ...state });
+    @if (item.chip; as chip) {
+      <ui-chip
+        [text]="chip.text"
+        [color]="chip.color"
+        [size]="chip.size ?? styles().linkLeadingChipSize()"
+        [inset]="chip.inset ?? true"
+        [rootAttrs]="{ 'data-slot': 'linkLeadingChip' }"
+      >
+        <ui-icon [name]="item.icon" [rootClass]="iconClass" [rootAttrs]="{ 'data-slot': 'linkLeadingIcon' }" />
+      </ui-chip>
+    } @else {
+      <ui-icon [name]="item.icon" [rootClass]="iconClass" [rootAttrs]="{ 'data-slot': 'linkLeadingIcon' }" />
+    }
+  }
+
+  @let label = itemSlot(item, 'label');
+  @if (item.label || label) {
+    <span data-slot="linkLabel" [class]="styles().linkLabel({ class: [ui()?.['linkLabel'], item.ui?.linkLabel] })">
+      @if (label) {
+        <ng-container [ngTemplateOutlet]="label" [ngTemplateOutletContext]="{ item, active, index }" />
+      } @else {
+        {{ item.label }}
+      }
+      @if (item.target === '_blank') {
+        <ui-icon
+          [name]="icons['external']"
+          [rootClass]="styles().linkLabelExternalIcon({ class: [ui()?.['linkLabelExternalIcon'], item.ui?.linkLabelExternalIcon], active })"
+          [rootAttrs]="{ 'data-slot': 'linkLabelExternalIcon' }"
+        />
+      }
+    </span>
+  }
+
+  @if (entry.hasPanel || entry.badge) {
+    <span data-slot="linkTrailing" [class]="styles().linkTrailing({ class: [ui()?.['linkTrailing'], item.ui?.linkTrailing] })">
+      @if (entry.badge) {
+        <ng-container
+          [uiDynamic]="Badge"
+          [uiDynamicProps]="{
+            color: 'neutral',
+            variant: 'outline',
+            size: styles().linkTrailingBadgeSize(),
+            ...entry.badge,
+            'data-slot': 'linkTrailingBadge',
+            class: styles().linkTrailingBadge({ class: [ui()?.['linkTrailingBadge'], item.ui?.linkTrailingBadge] }),
+          }"
+        />
+      }
+      @if (entry.hasPanel) {
+        <ui-icon
+          [name]="icons['chevronDown']"
+          [rootClass]="styles().linkTrailingIcon({ class: [ui()?.['linkTrailingIcon'], item.ui?.linkTrailingIcon], active })"
+          [rootAttrs]="{ 'data-slot': 'linkTrailingIcon' }"
+        />
+      }
+    </span>
+  }
+</ng-template>
+
+<ng-template #list>
+  <ul data-slot="list" [attr.data-orientation]="orientation()" [class]="styles().list({ class: ui()?.['list'] })">
+    @for (entry of entries(); track $index) {
+      @let item = entry.item;
+      @let active = isActive(item);
+      @let linkClass = styles().link({ class: [ui()?.['link'], item.ui?.['link'], item.class], active, disabled: !!item.disabled, level: isHorizontal() });
+      <li
+        data-slot="item"
+        [attr.data-menu-item]="isHorizontal() ? '' : null"
+        [class]="styles().item({ class: [ui()?.['item'], item.ui?.['item']] })"
+        (keydown)="onItemKey(entry, $event)"
+      >
+        @if (entry.hasPanel) {
+          @let isOpen = entry === opened();
+          <button
+            type="button"
+            data-slot="link"
+            data-navigation-menu-trigger
+            [id]="entry.triggerId"
+            [disabled]="item.disabled ?? false"
+            [attr.data-state]="isOpen ? 'open' : 'closed'"
+            [attr.aria-expanded]="isOpen"
+            [attr.aria-controls]="isOpen ? entry.panelId : null"
+            [class]="linkClass"
+            [uiAttrs]="triggerAttrs(item)"
+            (click)="toggle(entry, $event)"
+          >
+            <ng-container [ngTemplateOutlet]="inner" [ngTemplateOutletContext]="{ entry, active, index: $index }" />
+          </button>
+          @if (isOpen) {
+            <span #gate uiVisuallyHidden tabindex="0" (focus)="onGate($event)"></span>
+            <span [attr.aria-owns]="entry.panelId"></span>
+          }
+        } @else if (target(item); as to) {
+          <a
+            data-slot="link"
+            [uiLinkTo]="to"
+            [target]="item.target"
+            [rel]="item.rel"
+            [noRel]="item.noRel"
+            [external]="item.external"
+            [replace]="item.replace"
+            [linkDisabled]="item.disabled"
+            [ariaCurrentValue]="null"
+            [attr.data-active]="active ? '' : null"
+            [class]="linkClass"
+            [uiAttrs]="linkAttrs(item, active)"
+            (click)="follow(item, $event)"
+          >
+            <ng-container [ngTemplateOutlet]="inner" [ngTemplateOutletContext]="{ entry, active, index: $index }" />
+          </a>
+        } @else {
+          <button
+            type="button"
+            data-slot="link"
+            [disabled]="item.disabled ?? false"
+            [attr.data-active]="active ? '' : null"
+            [class]="linkClass"
+            [uiAttrs]="linkAttrs(item, active)"
+            (click)="follow(item, $event)"
+          >
+            <ng-container [ngTemplateOutlet]="inner" [ngTemplateOutletContext]="{ entry, active, index: $index }" />
+          </button>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<nav
+  #root
+  data-slot="root"
+  [attr.data-orientation]="orientation()"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [uiAttrs]="rootAttrs()"
+>
+  @if (isHorizontal()) {
+    <div style="position: relative"><ng-container [ngTemplateOutlet]="list" /></div>
+    <div data-slot="viewportWrapper" [class]="styles().viewportWrapper({ class: ui()?.['viewportWrapper'] })">
+      @if (presence.present()) {
+        <div
+          #viewport
+          data-slot="viewport"
+          data-orientation="horizontal"
+          [attr.data-state]="opened() ? 'open' : 'closed'"
+          [style.pointer-events]="opened() ? null : 'none'"
+          [style.--reka-navigation-menu-viewport-height.px]="height()"
+          [uiPresence]="presence"
+          [class]="styles().viewport({ class: ui()?.['viewport'] })"
+        >
+          @for (entry of drawn() ? [drawn()!] : []; track entry.value) {
+            @let item = entry.item;
+            <div
+              #panel
+              data-slot="content"
+              data-orientation="horizontal"
+              [id]="entry.panelId"
+              [attr.aria-labelledby]="entry.triggerId"
+              [attr.data-state]="opened() ? 'open' : 'closed'"
+              [class]="styles().content({ class: [ui()?.['content'], item.ui?.['content']] })"
+              (keydown)="onPanelKey($event)"
+            >
+              @if (itemSlot(item, 'content'); as own) {
+                <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ item, active: isActive(item), ui: styles() }" />
+              } @else {
+                <ul data-slot="childList" [class]="styles().childList({ class: [ui()?.['childList'], item.ui?.['childList']] })">
+                  @for (child of item.children; track $index) {
+                    @let active = isActive(child);
+                    <li data-slot="childItem" [class]="styles().childItem({ class: [ui()?.['childItem'], item.ui?.['childItem']] })">
+                      <a
+                        data-slot="childLink"
+                        [uiLinkTo]="target(child)"
+                        [target]="child.target"
+                        [external]="child.external"
+                        [ariaCurrentValue]="null"
+                        [attr.data-active]="active ? '' : null"
+                        [class]="styles().childLink({ class: [ui()?.['childLink'], item.ui?.['childLink'], child.class], active })"
+                        [uiAttrs]="linkAttrs(child, active)"
+                        (click)="follow(child, $event)"
+                      >
+                        <div data-slot="childLinkWrapper" [class]="styles().childLinkWrapper({ class: [ui()?.['childLinkWrapper'], item.ui?.['childLinkWrapper']] })">
+                          <p data-slot="childLinkLabel" [class]="styles().childLinkLabel({ class: [ui()?.['childLinkLabel'], item.ui?.['childLinkLabel']], active })">{{ child.label }}</p>
+                          @if (child.description) {
+                            <p data-slot="childLinkDescription" [class]="styles().childLinkDescription({ class: [ui()?.['childLinkDescription'], item.ui?.['childLinkDescription']], active })">{{ child.description }}</p>
+                          }
+                        </div>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <ng-container [ngTemplateOutlet]="list" />
+  }
+</nav>

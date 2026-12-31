@@ -1,0 +1,24 @@
+@if (part() && entries().length > 1) {
+  <nav
+    [attr.aria-label]="title()"
+    class="w-full text-start"
+    [class]="cx(rootClass())"
+    [uiAttrs]="{ ...mark(part()), ...rootAttrs() }"
+  >
+    <p
+      [attr.aria-hidden]="mark.onCanvas ? undefined : 'true'"
+      [attr.data-builder-text]="mark.text('/title')"
+      class="mb-2 text-sm font-semibold text-highlighted"
+    >{{ title() }}</p>
+    <ul class="flex flex-col gap-1 border-s border-default">
+      @for (entry of entries(); track entry.id) {
+        <li>
+          <a
+            [attr.href]="`#${entry.id}`"
+            class="-ms-px block border-s border-transparent py-1 ps-3 text-sm wrap-anywhere text-toned hover:border-accented hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+          >{{ entry.label }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+}

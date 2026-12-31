@@ -1,0 +1,46 @@
+<div
+  data-slot="root"
+  [attr.data-banner-id]="key()"
+  [style.display]="isVisible() ? null : 'none'"
+  [class]="styles().root({ class: ['banner', ui()?.['root'], rootClass()] })"
+  [uiAttrs]="target() ? undefined : rootAttrs()"
+>
+  @if (target(); as to) {
+    <a class="focus:outline-none" [uiLinkTo]="to" [ariaCurrentValue]="null" [attr.aria-label]="title()" [uiAttrs]="rootAttrs()">
+      <span class="absolute inset-0" aria-hidden="true"></span>
+    </a>
+  }
+
+  <ui-container [rootClass]="styles().container({ class: ui()?.['container'] })" [rootAttrs]="{ 'data-slot': 'container' }">
+    <div data-slot="left" [class]="styles().left({ class: ui()?.['left'] })"></div>
+
+    <div data-slot="center" [class]="styles().center({ class: ui()?.['center'] })">
+      @if (icon()) {
+        <ui-icon [name]="icon()" [rootClass]="styles().icon({ class: ui()?.['icon'] })" [rootAttrs]="{ 'data-slot': 'icon' }" />
+      }
+      @if (title() || slots()['title']) {
+        <div data-slot="title" [class]="styles().title({ class: ui()?.['title'] })">
+          @if (slots()['title']; as own) {
+            <ng-container [ngTemplateOutlet]="own" />
+          } @else {
+            {{ title() }}
+          }
+        </div>
+      }
+    </div>
+
+    <div data-slot="right" [class]="styles().right({ class: ui()?.['right'] })">
+      @if (close()) {
+        <ui-button
+          size="md"
+          color="neutral"
+          variant="ghost"
+          [icon]="closeIcon"
+          [rootClass]="styles().close({ class: ui()?.['close'] })"
+          [rootAttrs]="{ 'aria-label': t('banner.close'), 'data-slot': 'close' }"
+          (click)="onClose()"
+        />
+      }
+    </div>
+  </ui-container>
+</div>

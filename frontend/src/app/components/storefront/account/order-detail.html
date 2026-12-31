@@ -1,0 +1,259 @@
+@if (state(); as vm) {
+  @if (vm.order()) {
+    <div class="flex flex-col gap-5" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <app-account-page-header [title]="vm.t('title', { id: vm.order()!.id })">
+        <ng-template uiSlot="lead">
+          <app-translated-text [i18n]="vm.i18n" keypath="placed">
+            <ng-template uiSlot="date">
+              <app-shop-time
+                [datetime]="vm.order()!.createdAt"
+                [locale]="vm.locale()"
+                day="numeric"
+                month="short"
+                year="numeric"
+              />
+            </ng-template>
+            <ng-template uiSlot="time">
+              <app-shop-time
+                [datetime]="vm.order()!.createdAt"
+                [locale]="vm.locale()"
+                hour="2-digit"
+                minute="2-digit"
+              />
+            </ng-template>
+          </app-translated-text>
+        </ng-template>
+        <ng-template uiSlot="actions">
+          @if (vm.order()!.hasInvoice) {
+            <ui-button
+              [label]="vm.t('invoice.cta')"
+              [loading]="vm.fetchingInvoice()"
+              icon="i-lucide-download"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              (click)="vm.openInvoice()"
+            />
+          }
+          @if (vm.order()!.hasSpecimenReceipt) {
+            <app-order-specimen-button [orderId]="vm.order()!.id" variant="ghost" />
+          }
+          @if (vm.cartEnabled()) {
+            <ui-button
+              [label]="vm.t('reorder.cta')"
+              [loading]="vm.reordering() === vm.order()!.id"
+              icon="i-lucide-refresh-cw"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              (click)="vm.reorder(vm.order()!.id)"
+            />
+          }
+          @if (vm.order()!.canBeCanceled) {
+            <ui-button
+              [label]="vm.t('cancel.cta')"
+              color="error"
+              variant="ghost"
+              size="sm"
+              (click)="vm.cancelOpen.set(true)"
+            />
+          }
+        </ng-template>
+      </app-account-page-header>
+      @if (vm.alert()) {
+        <ui-alert
+          [color]="vm.alert()!.color"
+          [icon]="vm.alert()!.icon"
+          [title]="vm.alert()!.title"
+          [description]="vm.alert()!.description"
+          variant="subtle"
+        />
+      }
+      <!-- A read that failed leaves the order as it was: say so, since a
+           change just made (a cancel) is not on the page yet. -->
+      @if (vm.stale()) {
+        <ui-alert
+          color="warning"
+          variant="subtle"
+          icon="i-lucide-refresh-cw"
+          [title]="vm.t('stale.title')"
+          [description]="vm.t('stale.description')"
+          [rootAttrs]="{ role: 'status' }"
+        >
+          <ng-template uiSlot="actions">
+            <ui-button
+              [label]="vm.t('stale.retry')"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              (click)="vm.refreshOrder()"
+            />
+          </ng-template>
+        </ui-alert>
+      }
+      <app-order-pay-now [order]="vm.order()!" (closed)="vm.refreshOrder()" />
+      <app-order-withdrawal [order]="vm.order()!" />
+      <section [attr.aria-label]="vm.t('progress')" class="flex flex-col gap-6" [class]="CARD">
+        <app-order-progress [status]="vm.order()!.status" [labels]="true" />
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          @if (vm.timeline().length || vm.estimatedDelivery()) {
+            <ol class="flex flex-col gap-5">
+              <!-- Not happened yet: a hollow dot, the way the board draws the
+                   step to come. -->
+              @if (vm.estimatedDelivery()) {
+                <li class="relative flex gap-3">
+                  <span class="mt-1.5 size-2.5 shrink-0 rounded-full ring-1 ring-accented" aria-hidden="true"></span>
+                  <p class="min-w-0 flex-1 font-semibold text-highlighted">{{ vm.t(vm.parcel()?.point ? 'estimated_pickup' : 'estimated_delivery') }}</p>
+                  <app-shop-time
+                    [datetime]="vm.estimatedDelivery()!"
+                    [locale]="vm.locale()"
+                    weekday="short"
+                    day="numeric"
+                    month="short"
+                    rootClass="shrink-0 font-mono text-xs text-toned"
+                  />
+                </li>
+              }
+              @for (entry of vm.timeline(); track entry.key) {
+                <li class="relative flex gap-3">
+                  <span class="mt-1.5 size-2.5 shrink-0 rounded-full bg-secondary" aria-hidden="true"></span>
+                  <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <p class="font-semibold text-highlighted">{{ entry.title }}</p>
+                    @if (entry.description) {
+                      <p class="text-sm text-toned">{{ entry.description }}</p>
+                    }
+                  </div>
+                  <app-shop-time
+                    [datetime]="entry.date"
+                    [locale]="vm.locale()"
+                    day="numeric"
+                    month="short"
+                    hour="2-digit"
+                    minute="2-digit"
+                    rootClass="shrink-0 font-mono text-xs text-toned"
+                  />
+                </li>
+              }
+            </ol>
+          }
+          @if (vm.deliveryAddress() || vm.parcel()) {
+            <div class="flex flex-col gap-3">
+              @if (vm.deliveryAddress()) {
+                <div class="flex flex-col gap-1 rounded-[0.875rem] bg-elevated p-4">
+                  <p class="text-xs font-semibold tracking-[0.08em] text-toned uppercase">{{ vm.t('delivery_address') }}</p>
+                  <p class="font-semibold text-highlighted">{{ vm.deliveryAddress()!.name }}</p>
+                  <p class="text-sm text-toned">{{ vm.deliveryAddress()!.address }}</p>
+                </div>
+              }
+              @if (vm.parcel()) {
+                <div class="rounded-[0.875rem] bg-elevated p-4">
+                  <app-order-parcel [parcel]="vm.parcel()!" [withLabel]="true" />
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+      <section aria-labelledby="order-items-title" class="flex flex-col gap-4" [class]="CARD">
+        <h2 id="order-items-title" class="font-semibold text-highlighted">{{ vm.t('items') }}</h2>
+        <ul class="flex flex-col divide-y divide-default">
+          @for (item of vm.order()!.items; track item.id) {
+            <li class="flex items-center gap-4 py-3 first:pt-0">
+              <span class="size-14 shrink-0 overflow-hidden rounded-[0.875rem] bg-elevated">
+                <app-img-with-fallback
+                  [src]="item.product.mainImagePath"
+                  [width]="112"
+                  [height]="112"
+                  fit="cover"
+                  rootClass="size-full object-cover"
+                  [rootAttrs]="{ alt: '', loading: 'lazy' }"
+                />
+              </span>
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p class="font-medium text-highlighted">{{ item.productName }}</p>
+                <p class="text-sm text-toned">{{ vm.t('quantity', { quantity: item.quantity ?? 0 }) }}</p>
+              </div>
+              <p class="font-mono font-semibold text-highlighted">{{ vm.n(item.totalPrice, 'currency') }}</p>
+            </li>
+          }
+        </ul>
+        <dl class="flex flex-col gap-2 border-t border-default pt-4">
+          @for (row of vm.totals(); track row.key) {
+            <div class="flex justify-between gap-4">
+              <dt class="text-toned">{{ row.label }}</dt>
+              <dd class="font-mono text-highlighted">{{ row.value }}</dd>
+            </div>
+          }
+          <div class="flex justify-between gap-4 pt-1">
+            <dt class="font-semibold text-highlighted">{{ isOrderPaid(vm.order()!) ? vm.t('totals.paid') : vm.t('totals.total') }}</dt>
+            <dd class="font-mono font-bold text-highlighted">{{ vm.n(vm.order()!.pricingBreakdown?.grandTotal ?? vm.order()!.amountDue, 'currency') }}</dd>
+          </div>
+        </dl>
+        @if (vm.pointsToEarn() > 0) {
+          <p class="flex items-center gap-2 text-sm text-toned"><ui-icon [name]="'i-lucide-star'" rootClass="size-4" />
+            {{ vm.t('points_to_earn', { points: vm.n(vm.pointsToEarn()) }, vm.pointsToEarn()) }}</p>
+        }
+      </section>
+      <div class="grid gap-5 sm:grid-cols-2">
+        @if (vm.order()!.documentType === 'INVOICE') {
+          <section class="flex flex-col gap-2" [class]="CARD">
+            <h2 class="text-xs font-semibold tracking-[0.08em] text-toned uppercase">{{ vm.t('invoice.details') }}</h2>
+            <p class="text-highlighted">{{ vm.order()!.billingCompanyName }}</p>
+            <p class="text-sm text-toned">{{ vm.t('invoice.vat', { vat: vm.order()!.billingVatId, office: vm.order()!.billingTaxOffice }) }}</p>
+            <p class="text-sm text-toned">{{ joinStreetNumber(vm.order()!.billingStreet, vm.order()!.billingStreetNumber) }}, {{ vm.order()!.billingZipcode }}
+              {{ vm.order()!.billingCity }}</p>
+          </section>
+        }
+        <section class="flex flex-col items-start gap-2" [class]="CARD">
+          <h2 class="text-xs font-semibold tracking-[0.08em] text-toned uppercase">{{ vm.t('payment') }}</h2>
+          @if (vm.paymentLabel()) {
+            <p class="text-highlighted">{{ vm.paymentLabel() }}</p>
+          }
+          @if (vm.order()!.paymentStatusDisplay) {
+            <ui-badge
+              [label]="vm.order()!.paymentStatusDisplay"
+              [color]="isOrderPaid(vm.order()!) ? 'success' : 'warning'"
+              variant="soft"
+            />
+          }
+        </section>
+        @if (vm.order()!.customerNotes) {
+          <section class="flex flex-col gap-2 sm:col-span-2" [class]="CARD">
+            <h2 class="text-xs font-semibold tracking-[0.08em] text-toned uppercase">{{ vm.t('notes') }}</h2>
+            <p class="whitespace-pre-line text-highlighted">{{ vm.order()!.customerNotes }}</p>
+          </section>
+        }
+      </div>
+      <ui-modal
+        [title]="vm.t('cancel.confirm_title', { id: vm.order()!.id })"
+        [ui]="{ ...DIALOG_UI, content: ` ${DIALOG_UI.content} max-w-110 ` }"
+        [(open)]="vm.cancelOpen"
+      >
+        <ng-template uiSlot="body">
+          <p class="text-toned">{{ vm.t('cancel.confirm_body') }}</p>
+        </ng-template>
+        <ng-template uiSlot="footer">
+          <ui-button
+            [label]="vm.t('cancel.keep')"
+            color="neutral"
+            variant="outline"
+            (click)="vm.cancelOpen.set(false)"
+          />
+          <ui-button
+            [label]="vm.t('cancel.confirm')"
+            [loading]="vm.canceling()"
+            color="error"
+            (click)="vm.confirmCancel()"
+          />
+        </ng-template>
+      </ui-modal>
+    </div>
+  }
+  @else if (vm.stillChecking()) {
+    <app-checkout-still-checking
+      [again]="vm.localePath({ name: 'account-orders-id', params: { id: String(vm.orderId) } })"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    />
+  }
+}

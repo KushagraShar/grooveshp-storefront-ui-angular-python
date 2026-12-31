@@ -1,0 +1,22 @@
+<ui-link
+  [to]="localePath('account')"
+  rootClass="flex items-center gap-3 rounded-md border border-default bg-default p-3.5"
+>
+  <span data-clarity-mask="true" class="contents">
+    <ui-avatar
+      [alt]="name() || userSession.user()?.email"
+      size="xl"
+      [ui]="{ root: 'bg-volt', fallback: 'font-extrabold text-on-volt' }"
+    />
+    <span class="flex min-w-0 flex-1 flex-col">
+      <strong class="truncate text-[0.9375rem] text-highlighted">{{ name() || i18n.t('account') }}</strong>
+      @if (loyaltyEnabled()) {
+        <app-chrome-mobile-menu-loyalty />
+      }
+      @else {
+        <span class="truncate text-xs text-muted">{{ userSession.user()?.email }}</span>
+      }
+    </span>
+  </span>
+  <ui-icon [name]="'i-heroicons-chevron-right'" rootClass="size-5 text-muted" />
+</ui-link>

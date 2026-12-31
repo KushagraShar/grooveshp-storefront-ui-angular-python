@@ -1,0 +1,87 @@
+<div
+  #root
+  data-slot="root"
+  [attr.aria-label]="label() + ', ' + heading()"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [uiAttrs]="rootAttrs()"
+>
+  <div data-slot="header" [class]="styles().header({ class: ui()?.['header'] })">
+    @let isDays = view() === 'day';
+    @if (isDays) {
+      <ui-button
+        color="neutral"
+        variant="ghost"
+        [icon]="icons['chevronDoubleLeft']"
+        [size]="size()"
+        [rootAttrs]="{ 'aria-label': t('calendar.prevYear') }"
+        (click)="turn(-1, { years: 1 })"
+      />
+    }
+    <ui-button
+      color="neutral"
+      variant="ghost"
+      [icon]="icons['chevronLeft']"
+      [size]="size()"
+      [rootAttrs]="{ 'aria-label': t(isDays ? 'calendar.prevMonth' : 'calendar.prevYear') }"
+      (click)="turn(-1)"
+    />
+    <div data-slot="heading" [class]="styles().heading({ class: ui()?.['heading'] })">
+      <ui-button color="neutral" variant="ghost" [block]="true" [label]="heading()" [size]="size()" (click)="showNextView()" />
+    </div>
+    <ui-button
+      color="neutral"
+      variant="ghost"
+      [icon]="icons['chevronRight']"
+      [size]="size()"
+      [rootAttrs]="{ 'aria-label': t(isDays ? 'calendar.nextMonth' : 'calendar.nextYear') }"
+      (click)="turn(1)"
+    />
+    @if (isDays) {
+      <ui-button
+        color="neutral"
+        variant="ghost"
+        [icon]="icons['chevronDoubleRight']"
+        [size]="size()"
+        [rootAttrs]="{ 'aria-label': t('calendar.nextYear') }"
+        (click)="turn(1, { years: 1 })"
+      />
+    }
+  </div>
+  <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })">
+    <table role="application" tabindex="-1" data-slot="grid" [class]="styles().grid({ class: ui()?.['grid'] })">
+      @if (isDays) {
+        <thead aria-hidden="true">
+          <tr data-slot="gridWeekDaysRow" [class]="styles().gridWeekDaysRow({ class: ui()?.['gridWeekDaysRow'] })">
+            @for (day of weekDays(); track $index) {
+              <th data-slot="headCell" [class]="styles().headCell({ class: ui()?.['headCell'] })">{{ day }}</th>
+            }
+          </tr>
+        </thead>
+      }
+      <tbody data-slot="gridBody" [class]="styles().gridBody({ class: ui()?.['gridBody'] })">
+        @for (row of rows(); track $index) {
+          <tr data-slot="gridRow" [class]="styles().gridRow({ class: ui()?.['gridRow'] })">
+            @for (cell of row; track cell.key) {
+              <td role="gridcell" data-slot="cell" [attr.aria-selected]="cell.isSelected || null" [class]="styles().cell({ class: ui()?.['cell'] })">
+                <div
+                  role="button"
+                  data-slot="cellTrigger"
+                  [attr.aria-label]="cell.label"
+                  [attr.data-value]="cell.key"
+                  [attr.data-selected]="cell.isSelected || null"
+                  [attr.data-today]="cell.isNow ? '' : null"
+                  [attr.data-outside-view]="cell.isOutside ? '' : null"
+                  [attr.data-focused]="cell.isCurrent ? '' : null"
+                  [attr.tabindex]="cell.isCurrent ? 0 : cell.isOutside ? null : -1"
+                  [class]="styles().cellTrigger({ class: ui()?.['cellTrigger'] })"
+                  (click)="pick(cell.date)"
+                  (keydown)="onKeydown($event)"
+                >{{ cell.text }}</div>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

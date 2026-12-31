@@ -1,0 +1,13 @@
+@if (state(); as vm) {
+  <app-webside-page-sections-shell [sections]="vm.sections()" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+    <ng-template uiSlot="title">
+      <!-- Every page owns exactly one h1. The homepage's is the heading
+           the store set in the editor's page settings, or else its name.
+           Visually hidden: the hero sections own the visible top of the
+           page. -->
+      @if (!sectionsProvideHeading(vm.sections())) {
+        <app-webside-page-title [text]="vm.pageHeading()" rootClass="sr-only" />
+      }
+    </ng-template>
+  </app-webside-page-sections-shell>
+}

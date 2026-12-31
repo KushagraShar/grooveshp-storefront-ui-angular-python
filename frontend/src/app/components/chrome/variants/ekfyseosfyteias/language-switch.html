@@ -1,0 +1,10 @@
+@for (other of others(); track other.code) {
+  <a
+    [uiLinkTo]="other.to"
+    [attr.hreflang]="other.code"
+    [attr.lang]="other.code"
+    [attr.aria-label]="`${other.code.toUpperCase()}, ${other.name}`"
+    class="inline-flex size-11 items-center justify-center rounded-full border-2 border-(--fy-text) text-sm font-bold tracking-[0.04em] text-(--fy-text) uppercase hover:bg-(--fy-chip) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--fy-focus)"
+    (click)="userLanguage.saveLanguage(other.code)"
+  >{{ other.code }}</a>
+}

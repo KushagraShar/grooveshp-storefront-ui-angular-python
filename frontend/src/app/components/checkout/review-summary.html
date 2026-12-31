@@ -1,0 +1,19 @@
+<dl class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+  <div class="flex flex-col gap-1">
+    <dt class="text-xs font-semibold tracking-wider text-muted uppercase">{{ i18n.t('contact') }}</dt>
+    @for (line of contact(); track line) {
+      <dd class="text-highlighted">{{ line }}</dd>
+    }
+  </div>
+  <div class="flex flex-col gap-1">
+    <dt class="text-xs font-semibold tracking-wider text-muted uppercase">{{ i18n.t('delivery') }}</dt>
+    <dd class="text-highlighted">{{ deliveryTitle() }}</dd>
+    @if (deliveryDetail()) {
+      <dd class="text-highlighted">{{ deliveryDetail() }}</dd>
+    }
+  </div>
+  <div class="flex flex-col gap-1 sm:col-span-2">
+    <dt class="text-xs font-semibold tracking-wider text-muted uppercase">{{ isInvoice() ? i18n.t('invoice') : i18n.t('receipt') }}</dt>
+    <dd class="text-highlighted">{{ documentLine() }}</dd>
+  </div>
+</dl>

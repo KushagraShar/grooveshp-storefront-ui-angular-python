@@ -1,0 +1,15 @@
+<section
+  [attr.aria-labelledby]="titleId"
+  class="mx-auto flex max-w-xl flex-col items-start gap-4 rounded-[1.25rem] bg-default p-6 ring ring-default sm:p-8"
+  [class]="cx(rootClass())"
+  [uiAttrs]="rootAttrs()"
+>
+  <ui-icon [name]="icon()" rootClass="size-8 text-highlighted" />
+  <ui-primitive
+    [as]="heading()!"
+    rootClass="text-2xl font-bold text-balance text-highlighted"
+    [rootAttrs]="{ id: titleId }"
+  >{{ title() }}</ui-primitive>
+  <p class="text-toned">{{ lead() }}</p>
+  <ng-content />
+</section>

@@ -1,0 +1,57 @@
+@if (vm(); as vm) {
+  @if (vm.giftCardsEnabled()) {
+    <div class="flex flex-col gap-3">
+      @for (card of appliedCards(); track card.code) {
+        <div class="flex items-center gap-3 rounded-xl bg-(--ui-success-soft) px-3 py-2.5 text-sm text-highlighted">
+          <ui-icon [name]="'i-lucide-gift'" rootClass="size-4 shrink-0" />
+          <p class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+            <span class="font-mono font-semibold">{{ card.code }}</span>
+            <span>{{ vm.t('balance', { amount: vm.n(card.balance, 'currency') }) }}</span>
+          </p>
+          <ui-button
+            [label]="vm.t('remove')"
+            color="neutral"
+            variant="link"
+            size="sm"
+            rootClass="shrink-0 p-0"
+            [rootAttrs]="{ 'aria-label': vm.t('remove_card', { code: card.code }) }"
+            (click)="removed.emit(card.code)"
+          />
+        </div>
+      }
+      @if (appliedCards().length < vm.maxCards) {
+        <ui-form
+          [state]="vm.formState"
+          [schema]="vm.cardSchema"
+          [handleSubmit]="event => vm.applyCard()"
+          (errored)="scrollToFirstFormError($event)"
+        >
+          <div class="flex items-start gap-2">
+            <ui-form-field
+              [name]="'code'"
+              [label]="vm.t('label')"
+              [error]="vm.cardError() ?? undefined"
+              [ui]="HIDDEN_LABEL_FIELD_UI"
+              rootClass="flex-1"
+            >
+              <ui-input
+                [placeholder]="vm.t('label')"
+                [disabled]="vm.submitting()"
+                autocomplete="off"
+                [rootAttrs]="{ autocapitalize: 'characters', spellcheck: 'false' }"
+                [(modelValue)]="vm.formState.code"
+              />
+            </ui-form-field>
+            <ui-button
+              type="submit"
+              color="neutral"
+              variant="outline"
+              [loading]="vm.submitting()"
+              [disabled]="!vm.formState.code.trim()"
+            >{{ vm.t('apply') }}</ui-button>
+          </div>
+        </ui-form>
+      }
+    </div>
+  }
+}

@@ -1,0 +1,22 @@
+@if (vm(); as vm) {
+  @if (vm.offered()) {
+    <ng-container
+      [uiDynamic]="UiButton"
+      [uiDynamicProps]="{
+        ...({ ...attrsOf(rootClass(), rootAttrs()), ...vm.buttonLabel() }),
+        icon: vm.liked() ? 'i-heroicons-hand-thumb-up-solid' : 'i-heroicons-hand-thumb-up',
+        size: size(),
+        color: vm.getColor(),
+        variant: variant(),
+        square: true,
+        ui: vm.mergedUI(),
+        onClick: () => vm.toggleFavourite()
+      }"
+    />
+  }
+  @if (vm.signInOpen()) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-account-login-form-modal [(modelValue)]="vm.signInOpen" />
+    }
+  }
+}

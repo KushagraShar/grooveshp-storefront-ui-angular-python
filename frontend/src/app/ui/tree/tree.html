@@ -1,0 +1,100 @@
+<ng-content select="[uiSlot]" />
+<ul
+  uiRovingFocus="vertical"
+  role="tree"
+  data-slot="root"
+  [rovingLoop]="loop()"
+  [rovingWithShift]="true"
+  [rovingEmpty]="!hasEnabled()"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [uiAttrs]="rootAttrs()"
+  (itemFocus)="onRowFocus($event)"
+  (click)="onClick($event)"
+  (keydown)="onKeyDown($event)"
+>
+  @if (nested()) {
+    <ng-container [ngTemplateOutlet]="level" [ngTemplateOutletContext]="{ $implicit: rows() }" />
+  } @else {
+    @for (row of shown(); track row.key) {
+      <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: row }" />
+    }
+  }
+</ul>
+
+<ng-template #level let-rows>
+  @for (row of rows; track row.index) {
+    <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: row }" />
+  }
+</ng-template>
+
+<ng-template #entry let-given>
+  @let row = asRow(given);
+  @let item = row.item;
+  @let own = item.ui;
+  @let scope = scopes().get(row)!;
+  <li
+    role="presentation"
+    [class]="
+      nested() && row.level > 1
+        ? styles().itemWithChildren({ class: [ui()?.['itemWithChildren'], own?.['itemWithChildren']] })
+        : styles().item({ class: [ui()?.['item'], own?.['item']] })
+    "
+  >
+    @if (slots()[slotName(item, 'wrapper')]; as wrapper) {
+      <ng-container [ngTemplateOutlet]="wrapper" [ngTemplateOutletContext]="scope" />
+    } @else {
+      <button
+        type="button"
+        data-slot="link"
+        [disabled]="row.disabled"
+        [class]="styles().link({ class: [ui()?.['link'], own?.['link'], item.class], selected: row.selected, disabled: row.disabled })"
+        [style.padding-inline-start]="!nested() && row.level > 1 ? indentOf(row.level) : null"
+        [uiAttrs]="scope.attrs"
+      >
+        @if (slots()[item.slot || 'item']; as whole) {
+          <ng-container [ngTemplateOutlet]="whole" [ngTemplateOutletContext]="scope" />
+        } @else {
+          @if (slots()[slotName(item, 'leading')]; as leading) {
+            <ng-container [ngTemplateOutlet]="leading" [ngTemplateOutletContext]="scope" />
+          } @else if (item.icon || (item.children?.length && (row.expanded ? openIcon() : closedIcon())); as name) {
+            <ui-icon
+              [name]="name"
+              [rootClass]="styles().linkLeadingIcon({ class: [ui()?.['linkLeadingIcon'], own?.['linkLeadingIcon']] })"
+              [rootAttrs]="{ 'data-slot': 'linkLeadingIcon' }"
+            />
+          }
+          @let label = slots()[slotName(item, 'label')];
+          @if (row.label || label) {
+            <span data-slot="linkLabel" [class]="styles().linkLabel({ class: [ui()?.['linkLabel'], own?.['linkLabel']] })">
+              @if (label) {
+                <ng-container [ngTemplateOutlet]="label" [ngTemplateOutletContext]="scope" />
+              } @else {
+                {{ row.label }}
+              }
+            </span>
+          }
+          @let trailing = slots()[slotName(item, 'trailing')];
+          @let trailingName = item.trailingIcon || (item.children?.length ? toggleIcon() : undefined);
+          @if (trailingName || trailing) {
+            <span data-slot="linkTrailing" [class]="styles().linkTrailing({ class: [ui()?.['linkTrailing'], own?.['linkTrailing']] })">
+              @if (trailing) {
+                <ng-container [ngTemplateOutlet]="trailing" [ngTemplateOutletContext]="scope" />
+              } @else if (trailingName) {
+                <ui-icon
+                  [name]="trailingName"
+                  [rootClass]="styles().linkTrailingIcon({ class: [ui()?.['linkTrailingIcon'], own?.['linkTrailingIcon']] })"
+                  [rootAttrs]="{ 'data-slot': 'linkTrailingIcon' }"
+                />
+              }
+            </span>
+          }
+        }
+      </button>
+    }
+    @if (nested() && row.children.length) {
+      <ul role="group" data-slot="listWithChildren" [class]="styles().listWithChildren({ class: [ui()?.['listWithChildren'], own?.['listWithChildren']] })">
+        <ng-container [ngTemplateOutlet]="level" [ngTemplateOutletContext]="{ $implicit: row.children }" />
+      </ul>
+    }
+  </li>
+</ng-template>

@@ -1,0 +1,140 @@
+<!-- On the editor's preview the words of an item are what picks it, and its text mark lets it be typed over. -->
+<ng-template #headerTemplate let-column="column">
+  <span [attr.data-builder-text]="mark.text('/label')" [uiAttrs]="mark(column.source)">{{ column.header }}</span>
+</ng-template>
+<ng-template #cellTemplate let-row="row" let-column="column">
+  <span
+    [attr.data-builder-text]="mark.text(data.cellPointer(column))"
+    [uiAttrs]="mark(row.original)"
+  >{{ data.cellOf(row.original, column) }}</span>
+</ng-template>
+<ng-template #captionTemplate>
+  <span [attr.data-builder-text]="mark.text('/caption')">{{ part().caption }}</span>
+</ng-template>
+<ng-template #barLabelTemplate let-item="item">
+  <span [attr.data-builder-text]="mark.text('/label')" [uiAttrs]="mark(item.source)">{{ item.label }}</span>
+</ng-template>
+
+<ng-template #plansTemplate>
+  @for (plan of data.plans(); track plan.nodeId) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-page-section-element-plan [plan]="plan" [across]="data.across()" [level]="level()" />
+    }
+  }
+</ng-template>
+
+<ng-template #treeWords let-item="item" let-expanded="expanded" let-ui="ui">
+  @let tree = data.tree();
+  @let leading = item.icon ?? (item.children && (expanded ? tree.expandedIcon : tree.collapsedIcon));
+  @let trailing = item.trailingIcon ?? (item.children && tree.trailingIcon);
+  @if (leading) {
+    <ui-icon [name]="leading" [rootClass]="ui.linkLeadingIcon({ class: tree.ui?.['linkLeadingIcon'] })" />
+  }
+  <span
+    [class]="ui.linkLabel({ class: ['whitespace-normal wrap-anywhere', tree.ui?.['linkLabel']] })"
+    [attr.data-builder-text]="mark.text('/label')"
+    [uiAttrs]="mark(item.source)"
+  >{{ item.label }}</span>
+  <span [class]="ui.linkTrailing({ class: tree.ui?.['linkTrailing'] })">
+    @if (trailing) {
+      <ui-icon [name]="trailing" [rootClass]="ui.linkTrailingIcon({ class: tree.ui?.['linkTrailingIcon'] })" />
+    }
+  </span>
+</ng-template>
+<!-- One that holds others opens them; one that holds none is a link where it leads somewhere, and else a line of text: no button that does nothing. -->
+<ng-template #treeRow let-item="item" let-expanded="expanded" let-ui="ui" let-attrs="attrs" let-opens="opens">
+  @let off = !!item.disabled || data.tree().disabled;
+  @let linked = !item.children && item.to !== undefined && !off;
+  @let classes = ui.link({
+    class: ['text-start', linked && 'underline underline-offset-4', data.tree().ui?.['link']],
+    selected: false,
+    disabled: off
+  });
+  @if (linked) {
+    <a [uiLinkTo]="item.to" [class]="classes" [uiAttrs]="attrs">
+      <ng-container [ngTemplateOutlet]="treeWords" [ngTemplateOutletContext]="{ item, expanded, ui }" />
+    </a>
+  } @else if (opens) {
+    <button type="button" [disabled]="off" [class]="classes" [uiAttrs]="attrs">
+      <ng-container [ngTemplateOutlet]="treeWords" [ngTemplateOutletContext]="{ item, expanded, ui }" />
+    </button>
+  } @else {
+    <div [class]="classes" [uiAttrs]="attrs">
+      <ng-container [ngTemplateOutlet]="treeWords" [ngTemplateOutletContext]="{ item, expanded, ui }" />
+    </div>
+  }
+</ng-template>
+<!-- A level that is closed stays in the page, hidden, as the closed panels of tabs do. It is no part of the tree until it is opened. -->
+<ng-template #treeLevel let-item="item" let-ui="ui">
+  <ul role="presentation" hidden [appFindable]="true" [attr.data-level]="item.value">
+    @for (inner of item.children; track inner.value) {
+      <li>
+        <ng-container [ngTemplateOutlet]="treeRow" [ngTemplateOutletContext]="{ item: inner, ui, opens: false }" />
+        @if (inner.children) {
+          <ng-container [ngTemplateOutlet]="treeLevel" [ngTemplateOutletContext]="{ item: inner, ui }" />
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+<ng-template #treeItemTemplate let-item="item" let-expanded="expanded" let-ui="ui" let-attrs="attrs">
+  <ng-container
+    [ngTemplateOutlet]="treeRow"
+    [ngTemplateOutletContext]="{ item, expanded, ui, attrs, opens: item.children !== undefined }"
+  />
+  @if (item.children && !expanded) {
+    <ng-container [ngTemplateOutlet]="treeLevel" [ngTemplateOutletContext]="{ item, ui }" />
+  }
+</ng-template>
+
+<ng-template #drawn>
+  <ng-container [uiDynamic]="component()" [uiDynamicProps]="props()" [uiDynamicSlots]="slots()" />
+</ng-template>
+@switch (type()) {
+  @case ('table') {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-page-section-element-scroll [label]="tableLabel()" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+        <ng-container [ngTemplateOutlet]="drawn" />
+      </app-page-section-element-scroll>
+    }
+  }
+  @case ('chart') {
+    @let chart = data.chart();
+    <div class="flex w-full flex-col gap-3" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      @if (part().ariaLabel) {
+        <p
+          class="text-sm font-medium text-highlighted"
+          [uiAttrs]="mark.textOf(part(), '/ariaLabel')"
+        >{{ chart.label }}</p>
+      }
+      <ng-container [ngTemplateOutlet]="drawn" />
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-page-section-element-numbers
+          [series]="chart.all"
+          [points]="chart.points"
+          [label]="chart.label"
+          [chart]="part()"
+        />
+      }
+    </div>
+  }
+  @case ('pricing_plans') {
+    <div class="@container w-full" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <ng-container [ngTemplateOutlet]="drawn" />
+    </div>
+  }
+  @case ('progress') {
+    <div class="flex w-full flex-col gap-2" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <p class="flex justify-between gap-4 text-sm text-toned">
+        <span [uiAttrs]="mark.textOf(part(), '/label')">{{ part().label }}</span>
+        @if (part().status !== false) {
+          <span class="shrink-0 tabular-nums">{{ data.percent() }}</span>
+        }
+      </p>
+      <ng-container [ngTemplateOutlet]="drawn" />
+    </div>
+  }
+  @default {
+    <ng-container [ngTemplateOutlet]="drawn" />
+  }
+}

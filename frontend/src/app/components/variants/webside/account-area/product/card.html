@@ -1,0 +1,121 @@
+@if (vm(); as vm) {
+  <ui-primitive
+    [as]="this.as()"
+    rootClass="group relative flex size-full max-w-full flex-col overflow-hidden rounded-xl bg-default ring ring-default transition focus-within:ring-2 focus-within:ring-secondary hover:ring-accented"
+  >
+    <div class="relative bg-elevated">
+      <!-- ONE badge, by priority. Stacked, they competed for the same
+           corner and said two things about one product; and on a
+           freshly seeded catalogue every card was "new", which is the
+           same as none of them being. -->
+      @if (vm.badge()) {
+        <ng-container
+          [uiDynamic]="UiBadge"
+          [uiDynamicProps]="{ ...vm.badge()!, size: 'sm', variant: 'solid', class: 'absolute inset-s-3 top-3 z-10' }"
+        />
+      }
+      <!-- Per-visitor controls: a cached anonymous card must not carry
+           this shopper's favourites, and Web Share support is only
+           knowable in the browser. -->
+      @if (mounted()) {
+        <div class="absolute inset-e-3 top-3 z-10 flex gap-1.5">
+          @if (vm.isSupported() && showShareButton()) {
+            <ui-button
+              icon="i-heroicons-share"
+              size="sm"
+              color="neutral"
+              variant="soft"
+              [square]="true"
+              [rootAttrs]="{ 'aria-label': vm.t('share') }"
+              (click)="$event.stopPropagation(); vm.startShare()"
+            />
+          }
+          @if (showAddToFavouriteButton()) {
+            @defer (on immediate; hydrate on interaction; hydrate when true) {
+              <app-webside-button-product-add-to-favourite
+                [productId]="vm.productId()"
+                [productName]="vm.productName() ?? ''"
+                [userId]="vm.user()?.id"
+                [favouriteId]="vm.favouriteId()"
+                size="sm"
+                (favouriteDelete)="vm.onFavouriteDelete()"
+              />
+            }
+          }
+        </div>
+      }
+      <!-- Not a link of its own: the title's stretched link already
+           covers the whole card, and a second one here would be a
+           second tab stop to the same page. -->
+      <div class="aspect-4/3 max-w-full overflow-hidden" [class]="vm.outOfStock() ? 'opacity-60 grayscale' : ''">
+        <app-img-with-fallback
+          [src]="product().mainImagePath"
+          [width]="imgWidth()"
+          [height]="imgHeight()"
+          fit="contain"
+          background="transparent"
+          densities="x1"
+          sizes="xs:50vw md:33vw lg:25vw"
+          rootClass="size-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+          [rootAttrs]="{ loading: imgLoading(), alt: vm.productName() }"
+        />
+      </div>
+    </div>
+    <div class="flex flex-1 flex-col gap-3 p-4">
+      @if (product().brandName) {
+        <p class="text-xs font-medium tracking-wide text-muted uppercase">{{ product().brandName }}</p>
+      }
+      <a
+        [uiLinkTo]="vm.to()"
+        [attr.aria-label]="`${vm.t('view_product')}: ${vm.productName()}`"
+        class="text-highlighted after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-secondary"
+        (click)="vm.selectProduct?.(product().id)"
+      >
+        <!-- The link stretches over the whole card, so the card is one
+             target instead of three. The controls above it sit on a
+             higher layer and stay clickable. -->
+        <h3 class="line-clamp-2 text-sm font-medium text-pretty wrap-anywhere md:text-base">{{ vm.productName() }}</h3>
+      </a>
+      @if (showDescription()) {
+        <p class="line-clamp-2 text-sm text-muted">{{ vm.contentShorten(vm.productDescription(), 0, 100) }}</p>
+      }
+      @if (vm.productReviewsEnabled()) {
+        <app-product-rating [average]="product().reviewAverage" [count]="product().reviewCount" />
+      }
+      <div class="mt-auto flex flex-col gap-1 pt-1">
+        <div class="flex flex-wrap items-baseline gap-x-2">
+          <span class="font-mono text-xl font-semibold text-highlighted tabular-nums">{{ vm.$i18n.n(vm.displayFinalPrice(), 'currency') }}</span>
+          @if (vm.announcement()) {
+            <app-product-prior-price
+              [price]="vm.announcement()!.priorPrice"
+              rootClass="font-mono text-sm text-muted tabular-nums"
+            />
+          }
+          @else if (vm.wasPrice()) {
+            <span class="font-mono text-sm text-muted tabular-nums line-through">{{ vm.$i18n.n(vm.wasPrice()!, 'currency') }}</span>
+          }
+        </div>
+        @if (vm.perUnit()) {
+          <app-product-price-per-unit
+            [amount]="vm.perUnit()!.amount"
+            [priorAmount]="vm.perUnit()!.priorAmount"
+            [per]="vm.perUnit()!.per"
+            priorClass="text-sm text-muted"
+            rootClass="font-mono text-xl text-highlighted tabular-nums"
+          />
+        }
+      </div>
+      @if (showAddToCartButton()) {
+        @defer (on immediate; hydrate on interaction; hydrate when true) {
+          <app-webside-button-product-add-to-cart
+            [product]="product()"
+            [quantity]="1"
+            [text]="vm.t('add_to_cart')"
+            size="lg"
+            rootClass="relative z-10 w-full"
+          />
+        }
+      }
+    </div>
+  </ui-primitive>
+}

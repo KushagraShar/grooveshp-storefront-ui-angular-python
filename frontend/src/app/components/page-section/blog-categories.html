@@ -1,0 +1,31 @@
+@if (layout()! === 'tiles') {
+  <app-page-section-blog-category-tiles
+    [eyebrow]="eyebrow()"
+    [title]="title()"
+    [subheading]="subheading()"
+    [seeAllButton]="seeAllButton()"
+    [categories]="categories()"
+    [look]="look()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  />
+}
+@else if (categories().items.length) {
+  <app-page-section-band
+    [eyebrow]="eyebrow()"
+    [heading]="title()"
+    [subheading]="subheading()"
+    [texts]="{ ...BAND_TEXTS, heading: '/title' }"
+    [button]="seeAll()"
+    padding="sm"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <ng-container
+        [uiDynamic]="slider().component"
+        [uiDynamicProps]="{ ...(slider().props({ categories: [...categories().items] })), class: 'w-full p-0!' }"
+      />
+    </ng-template>
+  </app-page-section-band>
+}

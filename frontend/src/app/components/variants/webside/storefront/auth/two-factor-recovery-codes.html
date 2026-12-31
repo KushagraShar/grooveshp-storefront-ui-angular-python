@@ -1,0 +1,31 @@
+@if (state(); as vm) {
+  <div
+    class="flex min-h-[calc(100dvh-4rem)] items-start justify-center p-4"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ui-container rootClass="max-w-2xl">
+      <ui-breadcrumb
+        [items]="vm.items()"
+        [ui]="{ item: 'text-primary-950 dark:text-primary-50', root: 'text-xs md:text-base' }"
+        rootClass="mb-6"
+      />
+      <ui-page-card variant="outline">
+        <div class="space-y-6">
+          <div class="text-center">
+            <div class="mb-4 inline-flex items-center justify-center">
+              <ui-icon [name]="'i-heroicons-key'" rootClass="size-12 text-warning" />
+            </div>
+            <h1 class="text-2xl font-bold text-highlighted">{{ vm.t('authenticate.recovery_code') }}</h1>
+            <p class="mt-2 text-sm text-muted">{{ vm.t('description') }}</p>
+          </div>
+          <ui-alert color="warning" variant="soft" icon="i-heroicons-exclamation-triangle">
+            <ng-template uiSlot="title">{{ vm.t('warning.title') }}</ng-template>
+            <ng-template uiSlot="description">{{ vm.t('warning.description') }}</ng-template>
+          </ui-alert>
+          <app-webside-account2-fa-authenticate-code [authenticatorType]="AuthenticatorType.RECOVERY_CODES" />
+        </div>
+      </ui-page-card>
+    </ui-container>
+  </div>
+}

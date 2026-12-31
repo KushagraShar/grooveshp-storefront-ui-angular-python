@@ -1,0 +1,56 @@
+@if (state(); as vm) {
+  <div
+    class="flex min-h-[60vh] items-center justify-center px-4 py-12"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ui-card [ui]="{ body: 'space-y-6' }" rootClass="w-full max-w-lg">
+      <ng-template uiSlot="header">
+        <div class="space-y-2 text-center">
+          <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-secondary/10">
+            <ui-icon [name]="'i-heroicons-finger-print'" rootClass="size-6 text-secondary" />
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight">{{ vm.t('title') }}</h2>
+          <p class="text-sm text-muted">{{ vm.t('description') }}</p>
+        </div>
+      </ng-template>
+      <ng-template uiSlot="footer">
+        <ui-alert
+          color="info"
+          variant="soft"
+          icon="i-heroicons-information-circle"
+          [title]="vm.t('info.title')"
+          [description]="vm.t('info.description')"
+        />
+      </ng-template>
+      <app-webside-account2-fa-reauthenticate-flow [flow]="Flows.MFA_REAUTHENTICATE">
+        <div class="space-y-6">
+          <div class="flex flex-col items-center space-y-4">
+            <div class="cursor-pointer rounded-lg border border-dashed border-default p-4" (click)="vm.onSubmit()">
+              <ui-icon [name]="'i-heroicons-cpu-chip'" rootClass="size-8 text-info" />
+            </div>
+            <div class="space-y-2 text-center">
+              <p class="text-sm font-medium">{{ vm.t('instructions.title') }}</p>
+              <ul class="space-y-1 text-xs text-muted">
+                <li>{{ vm.t('instructions.step1') }}</li>
+                <li>{{ vm.t('instructions.step2') }}</li>
+                <li>{{ vm.t('instructions.step3') }}</li>
+              </ul>
+            </div>
+          </div>
+          @if (vm.error()) {
+            <ui-alert color="error" variant="soft" icon="i-heroicons-exclamation-circle" [description]="vm.error()!" />
+          }
+          <ui-button
+            size="lg"
+            color="neutral"
+            [block]="true"
+            [loading]="vm.loading()"
+            icon="i-heroicons-finger-print"
+            (click)="vm.onSubmit()"
+          >{{ vm.t('button.label') }}</ui-button>
+        </div>
+      </app-webside-account2-fa-reauthenticate-flow>
+    </ui-card>
+  </div>
+}

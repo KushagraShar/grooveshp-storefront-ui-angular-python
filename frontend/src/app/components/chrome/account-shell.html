@@ -1,0 +1,105 @@
+<div data-clarity-mask="true" class="flex flex-col" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+  <section
+    [attr.aria-label]="i18n.t('band_label')"
+    class="bg-inverted text-inverted"
+    [class]="onOverview() ? '' : 'max-lg:hidden'"
+  >
+    <ui-container rootClass="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-6 lg:py-8">
+      <div class="flex min-w-0 items-center gap-4 lg:gap-5">
+        <ui-avatar
+          [src]="avatarSrc()"
+          [alt]="name()"
+          [ui]="{ root: 'bg-volt', fallback: 'font-display font-bold text-on-volt' }"
+          rootClass="size-12 shrink-0 text-lg lg:size-18 lg:text-[1.75rem]"
+        />
+        <div class="flex min-w-0 flex-col gap-2">
+          <p class="truncate font-display text-xl/tight font-bold lg:text-[2rem]/tight">{{ name() }}</p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            @if (tierName()) {
+              <ui-badge [label]="tierName()!" icon="i-lucide-hourglass" rootClass="bg-volt text-on-volt ring-0" />
+            }
+            @if (isBusiness()) {
+              <ui-badge [label]="i18n.t('business')" icon="i-lucide-building-2" [rootClass]="CHIP" />
+            }
+            @if (userSession.user()?.createdAt) {
+              <ui-badge [rootClass]="cx('max-sm:hidden', CHIP)">
+                <app-translated-text [i18n]="i18n" keypath="member_since">
+                  <ng-template uiSlot="date">
+                    <app-shop-time
+                      [datetime]="userSession.user()!.createdAt"
+                      [locale]="i18n.locale()"
+                      month="short"
+                      year="numeric"
+                    />
+                  </ng-template>
+                </app-translated-text>
+              </ui-badge>
+            }
+          </div>
+        </div>
+      </div>
+      @if (stats().length) {
+        <dl class="flex gap-8 max-lg:hidden">
+          @for (stat of stats(); track stat.key) {
+            <div class="flex flex-col-reverse items-end gap-1">
+              <dt class="text-sm text-inverted/70">{{ stat.label }}</dt>
+              <dd class="font-mono text-[1.75rem]/none font-bold">{{ stat.figure }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </ui-container>
+  </section>
+  <ui-container rootClass="grid gap-8 py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-10">
+    <nav [attr.aria-label]="i18n.t('nav_label')" class="max-lg:hidden">
+      <ul class="flex flex-col gap-1">
+        @for (item of accountNavigation.items(); track item.key) {
+          <li>
+            <ui-link
+              [to]="item.to"
+              [raw]="true"
+              [rootClass]="cx(
+                'flex items-center gap-3 rounded-[0.875rem] px-3.5 py-3 text-[0.9375rem] font-medium transition-colors',
+                item.active ? 'bg-default text-highlighted ring ring-default' : 'text-toned hover:bg-elevated/60 hover:text-highlighted'
+              )"
+              [rootAttrs]="{ 'aria-current': item.current }"
+            >
+              <ui-icon [name]="item.icon" rootClass="size-4 shrink-0" />
+              <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+              @if (item.badge) {
+                <ui-badge
+                  [label]="String(item.badge)"
+                  color="secondary"
+                  variant="soft"
+                  size="sm"
+                  rootClass="rounded-full"
+                />
+              }
+            </ui-link>
+          </li>
+        }
+      </ul>
+      <ui-separator rootClass="my-4" />
+      <button
+        type="button"
+        [disabled]="signOut.signingOut()"
+        class="flex w-full items-center gap-3 rounded-[0.875rem] px-3.5 py-3 text-[0.9375rem] font-medium text-toned transition-colors hover:bg-elevated/60 hover:text-highlighted disabled:opacity-60"
+        (click)="signOut.signOut()"
+      ><ui-icon [name]="'i-lucide-log-out'" rootClass="size-4 shrink-0" /> {{ i18n.t('account_nav.sign_out') }}</button>
+    </nav>
+    <!-- `min-w-0`: a grid item defaults to `min-width: auto`, so a wide
+         table inside would floor this column at its own width and push
+         the page sideways. -->
+    <div class="flex min-w-0 flex-col gap-6">
+      @if (!onOverview()) {
+        <ui-link
+          [to]="localePath('account')"
+          rootClass="inline-flex items-center gap-1 self-start text-sm font-medium text-toned lg:hidden"
+        ><ui-icon [name]="'i-lucide-chevron-left'" rootClass="size-4" /> {{ i18n.t('account_nav.back') }}</ui-link>
+      }
+      <app-storefront-account-page>
+        <ng-container [ngTemplateOutlet]="slotTemplates().default" />
+      </app-storefront-account-page>
+    </div>
+  </ui-container>
+</div>

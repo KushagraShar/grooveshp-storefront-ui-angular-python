@@ -1,0 +1,76 @@
+<ui-container [rootClass]="cx('flex justify-center py-12 lg:py-20', rootClass())" [rootAttrs]="rootAttrs()">
+  <section
+    class="flex w-full max-w-xl flex-col items-start gap-5 rounded-[1.5rem] bg-default p-6 ring ring-default sm:p-10"
+  >
+    <!-- The tile is lime while the news is good and neutral while it is
+         not, so the state reads before the words do. -->
+    <span
+      class="flex size-16 items-center justify-center rounded-2xl"
+      [class]="newsletterConfirm.phase() === 'expired' || newsletterConfirm.phase() === 'invalid' ? 'bg-elevated text-highlighted' : `bg-volt text-on-volt`"
+    >
+      <ui-icon
+        [name]="newsletterConfirm.phase() === 'expired' || newsletterConfirm.phase() === 'invalid' ? 'i-lucide-mail-x' : newsletterConfirm.phase() === 'confirmed' ? 'i-lucide-mail-check' : 'i-lucide-mail'"
+        rootClass="size-7"
+        [rootAttrs]="{ 'aria-hidden': 'true' }"
+      />
+    </span>
+    @if (newsletterConfirm.phase() === 'confirmed') {
+      <div role="status" class="flex flex-col gap-3">
+        <h1
+          #headingRef
+          tabindex="-1"
+          class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted sm:text-[2.25rem]/[1.1]"
+        >{{ i18n.t('confirmed.title') }}</h1>
+        <p class="text-toned">{{ newsletterConfirm.topic() ? i18n.t('confirmed.topic', { topic: newsletterConfirm.topic() }) : i18n.t('confirmed.description') }}</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <ui-button [to]="localePath('products')" color="neutral" size="lg" rootClass="rounded-full">{{ i18n.t('shop') }}</ui-button>
+        @if (userSession.loggedIn()) {
+          <ui-button
+            [to]="localePath('account-subscriptions')"
+            color="neutral"
+            variant="outline"
+            size="lg"
+            rootClass="rounded-full"
+          >{{ i18n.t('topics') }}</ui-button>
+        }
+      </div>
+    }
+    @else if (newsletterConfirm.phase() === 'expired' || newsletterConfirm.phase() === 'invalid') {
+      <div role="alert" class="flex flex-col gap-3">
+        <h1
+          #headingRef
+          tabindex="-1"
+          class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted sm:text-[2.25rem]/[1.1]"
+        >{{ i18n.t(`${newsletterConfirm.phase()}.title`) }}</h1>
+        <p class="text-toned">{{ i18n.t(`${newsletterConfirm.phase()}.description`) }}</p>
+      </div>
+      <ui-button [to]="localePath('index')" color="neutral" size="lg" rootClass="rounded-full">{{ i18n.t('home') }}</ui-button>
+    }
+    @else {
+      <div class="flex flex-col gap-3">
+        <h1
+          #headingRef
+          tabindex="-1"
+          class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted sm:text-[2.25rem]/[1.1]"
+        >{{ i18n.t('title') }}</h1>
+        <p class="text-toned">{{ i18n.t('prompt') }}</p>
+        @if (newsletterConfirm.phase() === 'failed') {
+          <p
+            #failureRef
+            tabindex="-1"
+            role="alert"
+            class="rounded-xl bg-(--ui-error-soft) px-4 py-3 text-sm text-highlighted"
+          >{{ i18n.t('failed') }}</p>
+        }
+      </div>
+      <ui-button
+        color="neutral"
+        size="lg"
+        [loading]="newsletterConfirm.confirming()"
+        rootClass="rounded-full"
+        (click)="confirm()"
+      >{{ i18n.t('confirm') }}</ui-button>
+    }
+  </section>
+</ui-container>

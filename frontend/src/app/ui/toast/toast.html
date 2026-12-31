@@ -1,0 +1,60 @@
+<li
+  #root
+  tabindex="0"
+  data-slot="root"
+  data-orientation="vertical"
+  [attr.data-state]="open() ? 'open' : 'closed'"
+  [uiToastSwipe]="swipeDirection()"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [style]="{ 'user-select': 'none', 'touch-action': 'none', ...rootStyle() }"
+  [uiAttrs]="rootAttrs()"
+  (swiped)="openChange.emit(false)"
+>
+  @if (avatar(); as avatar) {
+    <ng-container
+      [uiDynamic]="Avatar"
+      [uiDynamicProps]="{ size: ui()?.['avatarSize'] || styles().avatarSize(), ...avatar, 'data-slot': 'avatar', class: styles().avatar({ class: ui()?.['avatar'] }) }"
+    />
+  } @else if (icon()) {
+    <ui-icon [name]="icon()" [rootClass]="styles().icon({ class: ui()?.['icon'] })" [rootAttrs]="{ 'data-slot': 'icon' }" />
+  }
+
+  <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+    @if (titleText()) {
+      <div data-slot="title" [class]="styles().title({ class: ui()?.['title'] })">{{ titleText() }}</div>
+    }
+    @if (description()) {
+      <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">{{ description() }}</div>
+    }
+    @if (buttons().length) {
+      <div data-slot="actions" [class]="styles().actions({ class: ui()?.['actions'] })">
+        @for (button of buttons(); track $index) {
+          <ng-container [uiDynamic]="Button" [uiDynamicProps]="button" />
+        }
+      </div>
+    }
+  </div>
+
+  @if (close()) {
+    <div data-slot="actions" [class]="styles().actions({ class: ui()?.['actions'], orientation: 'horizontal' })">
+      <ui-button
+        color="neutral"
+        variant="link"
+        [icon]="closeIcon"
+        [rootClass]="styles().close({ class: ui()?.['close'] })"
+        [rootAttrs]="{ 'aria-label': t('toast.close'), 'data-slot': 'close' }"
+        (click)="dismiss($event)"
+      />
+    </div>
+  }
+
+  @if (hasProgress()) {
+    <ui-progress
+      size="sm"
+      [modelValue]="percentLeft()"
+      [color]="color()"
+      [rootClass]="styles().progress({ class: ui()?.['progress'] })"
+      [rootAttrs]="{ 'data-slot': 'progress' }"
+    />
+  }
+</li>

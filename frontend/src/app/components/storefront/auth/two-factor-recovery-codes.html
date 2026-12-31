@@ -1,0 +1,12 @@
+@if (state(); as vm) {
+  <app-auth-panel [title]="vm.t('title')" [lead]="vm.t('lead')" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+    <app-account2-fa-authenticate-code [authenticatorType]="AuthenticatorType.RECOVERY_CODES" />
+    <ui-alert
+      color="warning"
+      variant="soft"
+      icon="i-lucide-life-buoy"
+      [title]="vm.t('low.title')"
+      [description]="vm.t('low.description')"
+    />
+  </app-auth-panel>
+}

@@ -1,0 +1,73 @@
+@if (loading() && !values.data()) {
+  <div>
+    <ui-skeleton rootClass="h-48 rounded-xl" />
+  </div>
+}
+@else if (ready()) {
+  <ui-card
+    [ui]="{
+      root: 'bg-linear-to-br from-primary-50 via-secondary-50 to-primary-50 dark:from-primary-950/40 dark:via-secondary-950/30 dark:to-primary-950/40',
+      body: 'sm:p-6'
+    }"
+    variant="subtle"
+    rootClass="overflow-hidden"
+  >
+    <div class="flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:gap-6">
+      <!-- Tier Icon -->
+      <div class="relative shrink-0">
+        <div
+          class="flex size-20 items-center justify-center rounded-2xl bg-linear-to-br from-primary-500 to-secondary-500 shadow-lg sm:size-24"
+        >
+          <app-img-with-fallback
+            [src]="values.data()?.tier?.mainImagePath"
+            [width]="48"
+            [height]="48"
+            fit="contain"
+            [background]="'transparent'"
+            rootClass="size-10 object-contain sm:size-12"
+            [rootAttrs]="{ alt: currentTierName() }"
+          />
+        </div>
+        <ui-badge
+          [label]="String(values.data()!.level)"
+          color="primary"
+          size="lg"
+          rootClass="absolute -right-1.5 -bottom-1.5 font-bold ring-2 ring-white dark:ring-neutral-900"
+        />
+      </div>
+      <!-- Info -->
+      <div class="flex-1 text-center sm:text-left">
+        <h3 class="text-xl font-bold text-primary-950 sm:text-2xl dark:text-primary-50">{{ currentTierName() }}</h3>
+        <p class="mt-0.5 text-sm text-neutral-600 dark:text-neutral-300">{{ i18n.t('level_display', { level: values.data()!.level }) }} &middot;
+          {{ values.data()!.totalXp.toLocaleString(i18n.locale()) }} XP </p>
+        <!-- XP Progress -->
+        <div class="mt-4 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium text-neutral-600 dark:text-neutral-300">{{ i18n.t('xp_progress') }}</span>
+            <span class="text-lg font-bold text-primary-900 dark:text-primary-100">{{ values.data()!.totalXp.toLocaleString(i18n.locale()) }} / {{ nextTierXp().toLocaleString(i18n.locale()) }} XP </span>
+          </div>
+          <ui-progress [modelValue]="xpProgress()" [max]="100" size="lg" color="secondary" />
+          @if (values.data()!.pointsToNextTier !== null) {
+            <p class="text-xs text-neutral-700 dark:text-neutral-300">{{ i18n.t('xp_to_next_tier', { xp: values.data()!.pointsToNextTier!.toLocaleString(i18n.locale()) }) }}</p>
+          }
+          @else {
+            <p class="text-xs font-medium text-success-700 dark:text-success-400">{{ i18n.t('max_tier_reached') }}</p>
+          }
+        </div>
+        <!-- Quick Stats -->
+        <div class="mt-4 flex justify-center gap-4 sm:justify-start">
+          <div class="flex items-center gap-2 rounded-lg bg-white/60 px-3 py-1.5 dark:bg-neutral-900/40">
+            <ui-icon [name]="'i-heroicons-star'" rootClass="size-5 text-primary-900 dark:text-primary-100" />
+            <span class="text-sm font-semibold text-primary-950 dark:text-primary-50">{{ values.data()!.level }}</span>
+            <span class="text-xs text-neutral-900 dark:text-neutral-100">{{ i18n.t('level') }}</span>
+          </div>
+          <div class="flex items-center gap-2 rounded-lg bg-white/60 px-3 py-1.5 dark:bg-neutral-900/40">
+            <ui-icon [name]="'i-heroicons-currency-dollar'" rootClass="size-5 text-warning-500" />
+            <span class="text-sm font-semibold text-primary-950 dark:text-primary-50">{{ values.data()!.pointsBalance.toLocaleString(i18n.locale()) }}</span>
+            <span class="text-xs text-neutral-900 dark:text-neutral-100">{{ i18n.t('points') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ui-card>
+}

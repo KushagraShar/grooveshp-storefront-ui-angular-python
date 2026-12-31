@@ -1,0 +1,26 @@
+export const MESSAGES = {
+  el: {
+    default: 'Προεπιλογή',
+    edit: 'Επεξεργασία',
+    edit_named: 'Επεξεργασία της διεύθυνσης «{name}»',
+    make_default: 'Ορισμός ως προεπιλογή',
+    delete_named: 'Διαγραφή της διεύθυνσης «{name}»',
+    default_set: 'Η προεπιλεγμένη διεύθυνση άλλαξε',
+    default_error: 'Η προεπιλεγμένη διεύθυνση δεν άλλαξε',
+    deleted: 'Η διεύθυνση διαγράφηκε',
+    delete_error: 'Η διεύθυνση δεν διαγράφηκε',
+    not_served: 'Δεν παραδίδουμε πια σε αυτή τη διεύθυνση',
+  },
+  en: {
+    default: 'Default',
+    edit: 'Edit',
+    edit_named: 'Edit the address “{name}”',
+    make_default: 'Set as default',
+    delete_named: 'Delete the address “{name}”',
+    default_set: 'Your default address changed',
+    default_error: 'Your default address did not change',
+    deleted: 'Address deleted',
+    delete_error: 'The address could not be deleted',
+    not_served: 'We no longer deliver to this address',
+  },
+};

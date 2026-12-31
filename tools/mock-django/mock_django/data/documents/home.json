@@ -1,0 +1,553 @@
+{
+  "document": {
+    "sections": {
+      "hero": {
+        "type": "hero_carousel@4",
+        "settings": {
+          "autoplayMs": 7000
+        },
+        "blocks": {
+          "hero-charging": {
+            "type": "hero_slide@4",
+            "settings": {
+              "eyebrow": "Νέα συλλογή",
+              "heading": "Φόρτιση χωρίς καλώδια",
+              "subheading": "Βάσεις για το γραφείο, το κομοδίνο και το αυτοκίνητο."
+            },
+            "blocks": {
+              "hero-charging-primaryButton": {
+                "type": "button@1",
+                "settings": {
+                  "label": "Δες τους φορτιστές",
+                  "to": {
+                    "ref": {
+                      "kind": "category",
+                      "id": 5
+                    }
+                  }
+                }
+              },
+              "hero-charging-secondaryButton": {
+                "type": "button@1",
+                "settings": {
+                  "label": "Όλα τα προϊόντα",
+                  "to": {
+                    "route": "/products"
+                  }
+                }
+              },
+              "hero-charging-image": {
+                "type": "image@1",
+                "settings": {
+                  "image": 1
+                }
+              }
+            },
+            "blockOrder": [
+              "hero-charging-primaryButton",
+              "hero-charging-secondaryButton",
+              "hero-charging-image"
+            ]
+          },
+          "hero-audio": {
+            "type": "hero_slide@4",
+            "settings": {
+              "eyebrow": "Έως −25%",
+              "heading": "Ήχος που σε ακολουθεί",
+              "subheading": "Aurora One με ακύρωση θορύβου και 40 ώρες αυτονομία.",
+              "product": 8
+            },
+            "blocks": {
+              "hero-audio-primaryButton": {
+                "type": "button@1",
+                "settings": {
+                  "label": "Δες τα Aurora One",
+                  "to": {
+                    "ref": {
+                      "kind": "product",
+                      "id": 8
+                    }
+                  }
+                }
+              },
+              "hero-audio-secondaryButton": {
+                "type": "button@1",
+                "settings": {}
+              },
+              "hero-audio-image": {
+                "type": "image@1",
+                "settings": {
+                  "image": 2
+                }
+              }
+            },
+            "blockOrder": [
+              "hero-audio-primaryButton",
+              "hero-audio-secondaryButton",
+              "hero-audio-image"
+            ]
+          },
+          "hero-home": {
+            "type": "hero_slide@4",
+            "settings": {
+              "eyebrow": "Έξυπνο σπίτι",
+              "heading": "Φως στην ώρα του",
+              "subheading": "Λάμπες, αισθητήρες και κάμερες που συνεργάζονται."
+            },
+            "blocks": {
+              "hero-home-primaryButton": {
+                "type": "button@1",
+                "settings": {
+                  "label": "Δες τη συλλογή",
+                  "to": {
+                    "ref": {
+                      "kind": "category",
+                      "id": 3
+                    }
+                  }
+                }
+              },
+              "hero-home-secondaryButton": {
+                "type": "button@1",
+                "settings": {}
+              },
+              "hero-home-image": {
+                "type": "image@1",
+                "settings": {
+                  "image": 3
+                }
+              }
+            },
+            "blockOrder": [
+              "hero-home-primaryButton",
+              "hero-home-secondaryButton",
+              "hero-home-image"
+            ]
+          }
+        },
+        "blockOrder": [
+          "hero-charging",
+          "hero-audio",
+          "hero-home"
+        ]
+      },
+      "badges": {
+        "type": "trust_badges@3",
+        "settings": {},
+        "blocks": {
+          "badges-delivery": {
+            "type": "trust_badge@3",
+            "settings": {
+              "kind": "shipping",
+              "label": "Δωρεάν μεταφορικά από 50 €",
+              "icon": "i-heroicons-truck"
+            }
+          },
+          "badges-payment": {
+            "type": "trust_badge@3",
+            "settings": {
+              "kind": "payment",
+              "label": "Ασφαλείς πληρωμές",
+              "icon": "i-lucide-credit-card"
+            }
+          },
+          "badges-returns": {
+            "type": "trust_badge@3",
+            "settings": {
+              "kind": "custom",
+              "label": "Επιστροφές σε 30 ημέρες",
+              "icon": "i-heroicons-arrow-uturn-left"
+            }
+          }
+        },
+        "blockOrder": [
+          "badges-delivery",
+          "badges-payment",
+          "badges-returns"
+        ]
+      },
+      "categories": {
+        "type": "product_categories@4",
+        "settings": {
+          "heading": "Κατηγορίες",
+          "categories": {
+            "mode": "roots",
+            "limit": 8
+          }
+        },
+        "blocks": {
+          "categories-seeAllButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Δες τα όλα",
+              "to": {
+                "route": "/products"
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "categories-seeAllButton"
+        ]
+      },
+      "newest": {
+        "type": "products_grid@5",
+        "settings": {
+          "surface": "muted",
+          "heading": "Νέες αφίξεις",
+          "products": {
+            "mode": "filter",
+            "ordering": "newest",
+            "limit": 8
+          }
+        },
+        "blocks": {
+          "newest-seeAllButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Δες τα όλα",
+              "to": {
+                "route": "/products"
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "newest-seeAllButton"
+        ]
+      },
+      "offers": {
+        "type": "offers_preview@5",
+        "settings": {
+          "heading": "Προσφορές",
+          "offers": {
+            "limit": 3
+          }
+        },
+        "blocks": {
+          "offers-seeAllButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Όλες οι προσφορές",
+              "to": {
+                "route": "/offers"
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "offers-seeAllButton"
+        ]
+      },
+      "liked": {
+        "type": "featured_products@5",
+        "settings": {
+          "heading": "Τα αγαπημένα σας",
+          "products": {
+            "mode": "filter",
+            "ordering": "mostLiked",
+            "limit": 8
+          }
+        },
+        "blocks": {
+          "liked-seeAllButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Δες τα όλα",
+              "to": {
+                "route": "/products"
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "liked-seeAllButton"
+        ]
+      },
+      "loyalty": {
+        "type": "loyalty_hero@2",
+        "settings": {
+          "surface": "default"
+        },
+        "blocks": {
+          "loyalty-primaryButton": {
+            "type": "button@1",
+            "settings": {}
+          },
+          "loyalty-secondaryButton": {
+            "type": "button@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "loyalty-primaryButton",
+          "loyalty-secondaryButton"
+        ]
+      },
+      "stats": {
+        "type": "stats_strip@2",
+        "settings": {
+          "surface": "default"
+        },
+        "blocks": {
+          "stats-orders": {
+            "type": "stat@1",
+            "settings": {
+              "value": "12.000+",
+              "label": "παραγγελίες"
+            }
+          },
+          "stats-rating": {
+            "type": "stat@1",
+            "settings": {
+              "value": "4,8 / 5",
+              "label": "μέση αξιολόγηση"
+            }
+          },
+          "stats-days": {
+            "type": "stat@1",
+            "settings": {
+              "value": "1–3",
+              "label": "ημέρες για παράδοση"
+            }
+          }
+        },
+        "blockOrder": [
+          "stats-orders",
+          "stats-rating",
+          "stats-days"
+        ]
+      },
+      "blog": {
+        "type": "blog_posts_grid@5",
+        "settings": {
+          "surface": "muted",
+          "heading": "Από το blog",
+          "posts": {
+            "mode": "filter",
+            "ordering": "newest",
+            "limit": 3
+          }
+        },
+        "blocks": {
+          "blog-seeAllButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Όλα τα άρθρα",
+              "to": {
+                "route": "/blog"
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "blog-seeAllButton"
+        ]
+      },
+      "words": {
+        "type": "testimonials@3",
+        "settings": {
+          "heading": "Τι λένε οι πελάτες μας"
+        },
+        "blocks": {
+          "words-kostas": {
+            "type": "testimonial@2",
+            "settings": {
+              "name": "Κώστας Δ.",
+              "role": "Αθήνα",
+              "text": "Ήρθε την επόμενη μέρα και η βάση δουλεύει άψογα.",
+              "rating": 5,
+              "avatarImage": 6
+            }
+          },
+          "words-sofia": {
+            "type": "testimonial@2",
+            "settings": {
+              "name": "Σοφία Ν.",
+              "role": "Θεσσαλονίκη",
+              "text": "Ρώτησα πριν αγοράσω και μου απάντησαν σε δέκα λεπτά.",
+              "rating": 5
+            }
+          },
+          "words-petros": {
+            "type": "testimonial@2",
+            "settings": {
+              "name": "Πέτρος Α.",
+              "role": "Πάτρα",
+              "text": "Η επιστροφή ήταν απλή και τα χρήματα γύρισαν αμέσως.",
+              "rating": 4
+            }
+          }
+        },
+        "blockOrder": [
+          "words-kostas",
+          "words-sofia",
+          "words-petros"
+        ]
+      },
+      "faq": {
+        "type": "faq@3",
+        "settings": {
+          "surface": "muted",
+          "heading": "Συχνές ερωτήσεις"
+        },
+        "blocks": {
+          "faq-delivery": {
+            "type": "faq_item@1",
+            "settings": {
+              "question": "Σε πόσες ημέρες παραδίδετε;",
+              "answer": "Σε 1 έως 3 εργάσιμες, σε όλη την Ελλάδα."
+            }
+          },
+          "faq-returns": {
+            "type": "faq_item@1",
+            "settings": {
+              "question": "Μπορώ να επιστρέψω κάτι;",
+              "answer": "Ναι, μέσα σε 30 ημέρες από την παραλαβή."
+            }
+          },
+          "faq-contactButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Επικοινωνία",
+              "to": {
+                "route": "/contact"
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "faq-delivery",
+          "faq-returns",
+          "faq-contactButton"
+        ]
+      }
+    },
+    "order": [
+      "hero",
+      "badges",
+      "categories",
+      "newest",
+      "offers",
+      "liked",
+      "loyalty",
+      "stats",
+      "blog",
+      "words",
+      "faq"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "hero-charging": {
+        "/eyebrow": "New collection",
+        "/heading": "Charging without cables",
+        "/subheading": "Stands for the desk, the nightstand and the car."
+      },
+      "hero-charging-primaryButton": {
+        "/label": "See the chargers"
+      },
+      "hero-charging-secondaryButton": {
+        "/label": "All products"
+      },
+      "hero-audio": {
+        "/eyebrow": "Up to −25%",
+        "/heading": "Sound that follows you",
+        "/subheading": "Aurora One with noise cancelling and 40 hours of battery."
+      },
+      "hero-audio-primaryButton": {
+        "/label": "See Aurora One"
+      },
+      "hero-home": {
+        "/eyebrow": "Smart home",
+        "/heading": "Light when you need it",
+        "/subheading": "Bulbs, sensors and cameras that work together."
+      },
+      "hero-home-primaryButton": {
+        "/label": "See the collection"
+      },
+      "badges-delivery": {
+        "/label": "Free delivery from 50 €"
+      },
+      "badges-payment": {
+        "/label": "Secure payments"
+      },
+      "badges-returns": {
+        "/label": "Returns within 30 days"
+      },
+      "categories": {
+        "/heading": "Categories"
+      },
+      "categories-seeAllButton": {
+        "/label": "See all"
+      },
+      "newest": {
+        "/heading": "New arrivals"
+      },
+      "newest-seeAllButton": {
+        "/label": "See all"
+      },
+      "offers": {
+        "/heading": "Offers"
+      },
+      "offers-seeAllButton": {
+        "/label": "All offers"
+      },
+      "liked": {
+        "/heading": "Your favourites"
+      },
+      "liked-seeAllButton": {
+        "/label": "See all"
+      },
+      "stats-orders": {
+        "/value": "12,000+",
+        "/label": "orders"
+      },
+      "stats-rating": {
+        "/value": "4.8 / 5",
+        "/label": "average rating"
+      },
+      "stats-days": {
+        "/label": "days to deliver"
+      },
+      "blog": {
+        "/heading": "From the blog"
+      },
+      "blog-seeAllButton": {
+        "/label": "All articles"
+      },
+      "words": {
+        "/heading": "What our customers say"
+      },
+      "words-kostas": {
+        "/name": "Kostas D.",
+        "/role": "Athens",
+        "/text": "It came the next day and the stand works perfectly."
+      },
+      "words-sofia": {
+        "/name": "Sofia N.",
+        "/role": "Thessaloniki",
+        "/text": "I asked before buying and had an answer in ten minutes."
+      },
+      "words-petros": {
+        "/name": "Petros A.",
+        "/role": "Patras",
+        "/text": "The return was simple and the money came back at once."
+      },
+      "faq": {
+        "/heading": "Frequent questions"
+      },
+      "faq-delivery": {
+        "/question": "How long does delivery take?",
+        "/answer": "1 to 3 working days, anywhere in Greece."
+      },
+      "faq-returns": {
+        "/question": "Can I return something?",
+        "/answer": "Yes, within 30 days of receiving it."
+      },
+      "faq-contactButton": {
+        "/label": "Contact us"
+      }
+    }
+  }
+}

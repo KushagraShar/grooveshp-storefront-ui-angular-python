@@ -1,0 +1,48 @@
+@if (state(); as vm) {
+  <app-webside-account-area-page-wrapper
+    [rootClass]="cx('flex flex-col gap-4 md:mt-1 md:gap-8 md:p-0!', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-webside-page-title [text]="vm.t('title')" rootClass="md:mt-0" />
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-webside-user-account-favourites-navbar />
+    }
+    <div class="flex flex-row flex-wrap items-center gap-2">
+      @if (vm.pagination()) {
+        <app-webside-account-area-pagination-page-number
+          [count]="vm.pagination()!.count"
+          [page]="vm.pagination()!.page"
+          [pageSize]="vm.pagination()!.pageSize"
+        />
+      }
+      <app-webside-ordering
+        [ordering]="String(vm.ordering())"
+        [orderingOptions]="vm.orderingOptions().orderingOptionsArray()"
+      />
+    </div>
+    @if (vm.status() === 'success' && vm.favourites()?.count) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-webside-blog-post-favourites-list
+          [favourites]="vm.favourites()?.results ?? null"
+          [favouritesCount]="vm.favourites()?.count"
+        />
+      }
+    }
+    @else if (vm.status() === 'pending' || !vm.favourites()) {
+      <div class="grid w-full items-start gap-4">
+        <ui-skeleton rootClass="flex h-4 w-full items-center justify-center" />
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          @for (i of countTo(4); track i) {
+            <ui-skeleton rootClass="h-72 w-full" />
+          }
+        </div>
+      </div>
+    }
+    @else if (vm.status() === 'success' && !vm.favourites()?.count) {
+      <div class="flex flex-col items-center justify-center gap-4 py-12">
+        <ui-icon [name]="'i-heroicons-heart'" rootClass="size-16 text-dimmed" />
+        <p class="text-muted">{{ vm.t('no_favourites') }}</p>
+      </div>
+    }
+  </app-webside-account-area-page-wrapper>
+}

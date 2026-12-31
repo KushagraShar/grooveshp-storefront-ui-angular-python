@@ -1,0 +1,81 @@
+<ng-content select="[uiSlot]" />
+<ng-content />
+<ng-container [ngTemplateOutlet]="slots()['default']" />
+
+@if (dialog.isMounted()) {
+  <ng-template uiPortal>
+    @if (dialog.modal() && dialog.overlay.present()) {
+      <div data-slot="overlay" data-vaul-overlay [uiDialogOverlay]="dialog" [class]="styles().overlay({ class: ui()?.['overlay'] })"></div>
+    }
+    @if (dialog.panel.present()) {
+      <div
+        data-slot="content"
+        data-vaul-drawer
+        [attr.data-vaul-drawer-direction]="direction()"
+        [uiDialogContent]="dialog"
+        [uiDrawerDrag]="dialog"
+        [dismissible]="dismissible()"
+        [class]="styles().content({ class: [!dialog.trigger() && rootClass(), ui()?.['content']] })"
+        [uiAttrs]="attrs()"
+      >
+        @if (handle()) {
+          <div data-slot="handle" data-vaul-handle aria-hidden="true" [class]="styles().handle({ class: ui()?.['handle'] })">
+            <span data-vaul-handle-hitarea aria-hidden="true"></span>
+          </div>
+        }
+        <ui-dialog-names [dialog]="dialog" [slots]="slots()" [title]="title()" [description]="description()" />
+
+        @if (slots()['content']; as content) {
+          <ng-container [ngTemplateOutlet]="content" />
+        } @else {
+          <div data-slot="container" [class]="styles().container({ class: ui()?.['container'] })">
+            @if (slots()['header'] || hasTitle() || hasDescription() || closeProps() || slots()['actions']) {
+              <div data-slot="header" [class]="styles().header({ class: ui()?.['header'] })">
+                @if (slots()['header']; as header) {
+                  <ng-container [ngTemplateOutlet]="header" />
+                } @else {
+                  @if (hasTitle() || hasDescription()) {
+                    <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+                      @if (hasTitle()) {
+                        <h2 data-slot="title" [id]="dialog.ids.title" [class]="styles().title({ class: ui()?.['title'] })">
+                          @if (slots()['title']; as own) {
+                            <ng-container [ngTemplateOutlet]="own" />
+                          } @else {
+                            {{ title() }}
+                          }
+                        </h2>
+                      }
+                      @if (hasDescription()) {
+                        <p data-slot="description" [id]="dialog.ids.description" [class]="styles().description({ class: ui()?.['description'] })">
+                          @if (slots()['description']; as own) {
+                            <ng-container [ngTemplateOutlet]="own" />
+                          } @else {
+                            {{ description() }}
+                          }
+                        </p>
+                      }
+                    </div>
+                  }
+                  @if (slots()['actions'] || closeProps()) {
+                    <div data-slot="actions" [class]="styles().actions({ class: ui()?.['actions'] })">
+                      <ng-container [ngTemplateOutlet]="slots()['actions'] ?? null" />
+                      @if (closeProps(); as props) {
+                        <ng-container [uiDynamic]="UiButton" [uiDynamicProps]="props" />
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+            @if (slots()['body']; as body) {
+              <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })"><ng-container [ngTemplateOutlet]="body" /></div>
+            }
+            @if (slots()['footer']; as footer) {
+              <div data-slot="footer" [class]="styles().footer({ class: ui()?.['footer'] })"><ng-container [ngTemplateOutlet]="footer" /></div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </ng-template>
+}

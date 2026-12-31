@@ -1,0 +1,127 @@
+@if (vm(); as vm) {
+  @if (vm.hasContent()) {
+    <section
+      [class]="cx(
+        'relative isolate w-full bg-default bg-(image:--ds-lattice-accent) bg-size-[1.5rem_1.5rem]',
+        colorSchemeClass(colorScheme()),
+        rootClass()
+      )"
+      [uiAttrs]="{ ...vm.promotion(), ...rootAttrs() }"
+    >
+      <!-- One column of the container's width on a phone (`minmax(0, 1fr)`,
+           not the implicit `auto` track, which grows to the min-content of
+           the widest part and pushed the page sideways); two from `lg`. -->
+      <ui-container
+        [rootClass]="cx(
+          'grid grid-cols-[minmax(0,1fr)] gap-4.5 pt-7 pb-6 lg:gap-x-12 lg:gap-y-0 lg:pt-18 lg:pb-20',
+          vm.twoColumns() && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:grid-rows-[1fr_auto_auto_auto_1fr]'
+        )"
+      >
+        @if (vm.hasCopy()) {
+          <div class="flex flex-col gap-4.5 lg:col-start-1 lg:row-start-2 lg:gap-6">
+            @if (eyebrow()) {
+              <p [attr.data-builder-text]="vm.mark.text('/eyebrow')" class="text-sm font-medium text-accent">{{ eyebrow()! }}</p>
+            }
+            @if (vm.hasHeading()) {
+              <ui-primitive
+                [as]="vm.headingTag()"
+                rootClass="max-w-3xl font-display text-4xl/[1.08] font-extrabold tracking-[-0.02em] text-balance wrap-break-word text-highlighted md:text-5xl/[1.04] lg:text-[3.5rem]/[1.04]"
+                [rootAttrs]="{ 'data-builder-text': vm.mark.text('/heading') }"
+              >{{ heading() }} @if (headingAccent()) {
+                  <span [attr.data-builder-text]="vm.mark.text('/headingAccent')" class="block text-accent">{{ headingAccent()! }}</span>
+                }</ui-primitive>
+            }
+            @if (subheading()) {
+              <p
+                [attr.data-builder-text]="vm.mark.text('/subheading')"
+                class="max-w-130 text-base/normal text-pretty text-toned md:text-lg/[1.55]"
+              >{{ subheading()! }}</p>
+            }
+          </div>
+        }
+        @if (vm.shown()) {
+          <ng-template #bodyTemplate>
+            <app-img-with-fallback
+              [src]="vm.shown()!.path"
+              [width]="vm.shown()!.width"
+              [height]="vm.shown()!.height"
+              sizes="xs:100vw lg:50vw xl:720px"
+              densities="x1 x2"
+              [preload]="vm.leadsPage"
+              rootClass="block h-auto w-full"
+              [rootAttrs]="{
+                alt: vm.alt(),
+                loading: vm.leadsPage ? 'eager' : 'lazy',
+                fetchpriority: vm.leadsPage ? 'high' : undefined
+              }"
+            />
+          </ng-template>
+          @if (vm.pictureLink()) {
+            <a
+              [uiLinkTo]="vm.pictureLink()!"
+              [attr.aria-label]="vm.alt() ? undefined : vm.linkName()"
+              class="block overflow-hidden rounded-lg border border-default lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-end lg:rounded-xl lg:shadow-(--ds-picture-shadow)"
+              [uiAttrs]="vm.picture()?.mark"
+            ><ng-container [ngTemplateOutlet]="bodyTemplate" /></a>
+          }
+          @else {
+            <div class="block overflow-hidden rounded-lg border border-default lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-end lg:rounded-xl lg:shadow-(--ds-picture-shadow)" [uiAttrs]="vm.picture()?.mark">
+              <ng-container [ngTemplateOutlet]="bodyTemplate" />
+            </div>
+          }
+        }
+        <!-- White on a dark band as on a light one (`light`). -->
+        @if (vm.search()) {
+          <div
+            [uiAttrs]="vm.search()!.mark"
+            class="w-full max-w-140 lg:col-start-1 lg:row-start-3 lg:mt-6"
+            [class]="colorSchemeClass('light')"
+          >
+            <ng-container
+              [uiDynamic]="vm.searchField().component"
+              [uiDynamicProps]="vm.searchField().props({ placeholder: vm.search()!.placeholder, size: 'lg' })"
+            />
+          </div>
+        }
+        <!-- Two equal 48px columns on a phone (a target of at least 44px,
+             WCAG 2.5.5); a label wraps inside its button rather than
+             widening the row. From `sm` up, the size their labels make them. -->
+        @if (vm.buttons().length) {
+          <div
+            class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3 lg:col-start-1 lg:row-start-4 lg:mt-6 lg:self-start"
+          >
+            @for (button of vm.buttons(); track button.slot) {
+              <!-- The look's own type and padding only for a size left to it: a size the merchant chose is drawn as it is. -->
+              <app-page-section-button
+                [button]="button"
+                [rootClass]="cx(
+                  'min-h-12 min-w-0 justify-center sm:flex-none',
+                  button.ownSize ? 'px-2 text-[0.9375rem] sm:px-5' : undefined,
+                  !button.ownLook ? undefined : button.slot === 'primaryButton' ? 'bg-(--ui-secondary-deep) font-bold text-(--ui-on-secondary-deep) hover:bg-(--ui-secondary-deep)/90' : 'font-semibold text-accent ring-accented'
+                )"
+                [trailingIcon]="button.slot === 'primaryButton' && button.arrow ? 'i-lucide-arrow-right' : undefined"
+                [ui]="{ trailingIcon: 'max-sm:hidden' }"
+              >
+                <ng-template uiSlot="default" let-label="label">
+                  <span [attr.data-builder-text]="vm.mark.text('/label')" class="text-center text-balance">{{ label }}</span>
+                </ng-template>
+              </app-page-section-button>
+            }
+          </div>
+        }
+        <app-page-section-element-group
+          [group]="extras()"
+          rootClass="lg:col-start-1 lg:row-start-5 lg:mt-6 lg:self-start"
+        />
+        @if (vm.spotlight()) {
+          <app-product-spotlight
+            [product]="vm.spotlight()!"
+            [showAddToCart]="showAddToCart()"
+            look="bold"
+            [rootClass]="vm.shown() ? 'mt-1.5 lg:col-start-2 lg:row-span-3 lg:row-start-3 lg:mt-4 lg:self-start' : 'lg:col-start-2 lg:row-span-5 lg:row-start-1 lg:self-center'"
+          />
+        }
+      </ui-container>
+    </section>
+  }
+}

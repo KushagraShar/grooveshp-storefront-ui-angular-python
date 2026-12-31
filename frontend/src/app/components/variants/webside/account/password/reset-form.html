@@ -1,0 +1,35 @@
+<div>
+  <ui-auth-form
+    #authFormRef
+    [schema]="passwordResetRequest.schema"
+    [fields]="fields"
+    [loading]="passwordResetRequest.loading()"
+    [submit]="{
+      label: i18n.t('reset'),
+      icon: 'i-heroicons-paper-airplane',
+      block: true,
+      size: 'lg',
+      color: 'neutral',
+      variant: 'subtle'
+    }"
+    [handleSubmit]="event => onSubmit(event)"
+  >
+    <ng-template uiSlot="validation">
+      @if (passwordResetRequest.hasError()) {
+        <ui-alert
+          color="error"
+          variant="soft"
+          icon="i-heroicons-exclamation-circle"
+          [title]="i18n.t('error.title')"
+          [description]="i18n.t('error.description')"
+        />
+      }
+    </ng-template>
+    <ng-template uiSlot="footer">
+      <div class="text-center text-sm text-muted">{{ i18n.t('footer.text') }} <ui-link
+          [to]="localePath(authLinks.authLink('account-login'))"
+          rootClass="font-medium text-primary hover:underline"
+        >{{ i18n.t('footer.link') }}</ui-link></div>
+    </ng-template>
+  </ui-auth-form>
+</div>

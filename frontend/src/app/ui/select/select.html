@@ -1,0 +1,120 @@
+<button
+  #button
+  type="button"
+  role="combobox"
+  aria-autocomplete="none"
+  data-slot="base"
+  [attr.id]="field.id()"
+  [attr.aria-controls]="isOpen() ? contentId : null"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-required]="required() ?? null"
+  [attr.data-state]="isOpen() ? 'open' : 'closed'"
+  [attr.data-disabled]="field.disabled() ? '' : null"
+  [attr.data-placeholder]="shown() === undefined ? '' : null"
+  [disabled]="field.disabled()"
+  [class]="styles().base({ class: [ui()?.['base'], rootClass()] })"
+  [uiAttrs]="buttonAttrs()"
+  (pointerdown)="onPointerDown($event)"
+  (mousedown)="$event.button === 0 && $event.preventDefault()"
+  (click)="open()"
+  (keydown)="onKey($event)"
+>
+  @if (slots()['leading'] || startIcon()) {
+    <span data-slot="leading" [class]="styles().leading({ class: ui()?.['leading'] })">
+      @if (slots()['leading']; as leading) {
+        <ng-container [ngTemplateOutlet]="leading" [ngTemplateOutletContext]="{ ...buttonContext(), ui: styles() }" />
+      } @else {
+        <ui-icon [name]="startIcon()" [rootClass]="styles().leadingIcon({ class: ui()?.['leadingIcon'] })" [rootAttrs]="{ 'data-slot': 'leadingIcon' }" />
+      }
+    </span>
+  }
+  @let part = shown() === undefined ? 'placeholder' : 'value';
+  <span style="pointer-events: none" [attr.data-slot]="part" [class]="styles()[part]({ class: ui()?.[part] })">
+    @if (slots()['default']; as own) {
+      <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ...buttonContext(), ui: styles() }" />
+    } @else {
+      {{ shown() ?? placeholder() ?? '\u00A0' }}
+    }
+  </span>
+  @if (slots()['trailing'] || endIcon()) {
+    <span data-slot="trailing" [class]="styles().trailing({ class: ui()?.['trailing'] })">
+      @if (slots()['trailing']; as trailing) {
+        <ng-container [ngTemplateOutlet]="trailing" [ngTemplateOutletContext]="{ ...buttonContext(), ui: styles() }" />
+      } @else {
+        <ui-icon [name]="endIcon()" [rootClass]="styles().trailingIcon({ class: ui()?.['trailingIcon'] })" [rootAttrs]="{ 'data-slot': 'trailingIcon' }" />
+      }
+    </span>
+  }
+</button>
+
+@if (inForm() && field.name()) {
+  <select
+    uiVisuallyHidden
+    aria-hidden="true"
+    tabindex="-1"
+    [attr.name]="field.name()"
+    [attr.autocomplete]="autocomplete()"
+    [required]="required() ?? false"
+    [disabled]="field.disabled()"
+    (input)="onAutofill($event)"
+  >
+    <option value="" [selected]="!selected()"></option>
+    @for (item of choices(); track $index) {
+      <option [value]="asText(item.value)" [selected]="item === selected()" [disabled]="item.option?.disabled">{{ item.label }}</option>
+    }
+  </select>
+}
+
+@if (presence.present()) {
+  <ng-template uiPortal>
+    <div [uiPopper]="button" uiPopperName="select" [uiPopperPlacement]="placement()" (placed)="onPlaced()">
+      <div
+        #panel
+        role="listbox"
+        tabindex="-1"
+        data-slot="content"
+        style="outline: none"
+        [id]="contentId"
+        [attr.data-state]="isOpen() ? 'open' : 'closed'"
+        [uiPresence]="presence"
+        [class]="styles().content({ class: ui()?.['content'] })"
+        [uiAttrs]="attrs()"
+        (keydown)="onListKey($event)"
+        (contextmenu)="$event.preventDefault()"
+      >
+        <div role="presentation" data-slot="viewport" [class]="styles().viewport({ class: ui()?.['viewport'] })">
+          @for (group of groups(); track $index) {
+            @let groupId = contentId + '-' + $index;
+            <div role="group" data-slot="group" [class]="styles().group({ class: ui()?.['group'] })">
+              @for (item of group; track $index) {
+                @let labelId = groupId + '-' + $index;
+                @if (item.option?.type === 'label') {
+                  <div data-slot="label" [class]="styles().label({ class: [ui()?.['label'], item.option?.ui?.['label'], item.option?.class] })">{{ item.label }}</div>
+                } @else if (item.option?.type === 'separator') {
+                  <div aria-hidden="true" data-slot="separator" [class]="styles().separator({ class: [ui()?.['separator'], item.option?.ui?.['separator'], item.option?.class] })"></div>
+                } @else {
+                  @let isChosen = isSelected(item);
+                  <div
+                    role="option"
+                    data-slot="item"
+                    [uiListItem]="list"
+                    [itemDisabled]="item.option?.disabled"
+                    [attr.aria-labelledby]="labelId"
+                    [attr.aria-selected]="isChosen"
+                    [attr.data-state]="isChosen ? 'checked' : 'unchecked'"
+                    [class]="styles().item({ class: [ui()?.['item'], item.option?.ui?.['item'], item.option?.class] })"
+                    (pointerup)="choose(item, $event)"
+                    (click)="choose(item, $event)"
+                    (touchend)="$event.preventDefault()"
+                  >
+                    <ui-option-content [item]="item" [index]="$index" [labelId]="labelId" [selected]="isChosen" [styles]="styles()" [ui]="ui()" [slots]="slots()" />
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </ng-template>
+}

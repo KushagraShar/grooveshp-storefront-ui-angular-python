@@ -1,0 +1,41 @@
+<div class="flex flex-col gap-2">
+  <ui-select
+    [modelValue]="mode()"
+    [items]="modeItems()"
+    [disabled]="disabled()"
+    rootClass="w-full"
+    [rootAttrs]="{ 'aria-label': i18n.t('modeLabel', { name: label() }) }"
+    (modelValueChange)="setMode($event)"
+  />
+  @if (mode() === 'route') {
+    <ui-select
+      [modelValue]="route()"
+      [items]="routeItems()"
+      [disabled]="disabled()"
+      rootClass="w-full"
+      [rootAttrs]="{ 'aria-label': i18n.t('routeLabel', { name: label() }) }"
+      (modelValueChange)="setRoute($event)"
+    />
+  }
+  @else if (mode() === 'href') {
+    <ui-input
+      [modelValue]="href()"
+      type="url"
+      placeholder="https://"
+      [disabled]="disabled()"
+      rootClass="w-full"
+      [rootAttrs]="{ 'aria-label': i18n.t('hrefLabel', { name: label() }) }"
+      (modelValueChange)="setHref($event)"
+    />
+  }
+  @else if (mode() === 'ref') {
+    <app-builder-record-picker
+      [kinds]="LINK_REF_KINDS"
+      [value]="recordLink()"
+      [label]="i18n.t('refLabel', { name: label() })"
+      [clearable]="false"
+      [disabled]="disabled()"
+      (update)="setRecord($event)"
+    />
+  }
+</div>

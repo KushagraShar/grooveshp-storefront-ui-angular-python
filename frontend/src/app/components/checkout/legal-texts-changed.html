@@ -1,0 +1,19 @@
+@if (links().length) {
+  <ui-alert
+    color="warning"
+    variant="subtle"
+    icon="i-lucide-file-pen-line"
+    [title]="purchase() === 'gift_card' ? i18n.t('changed_gift_card') : i18n.t('changed')"
+    [rootAttrs]="{ 'data-testid': 'checkout-legal-changed' }"
+  >
+    <ng-template uiSlot="description">
+      <ul class="flex flex-col gap-1">
+        @for (link of links(); track link.slug) {
+          <li>
+            <ui-link [to]="link.to" target="_blank" rootClass="font-medium text-highlighted underline">{{ link.name }}</ui-link>
+          </li>
+        }
+      </ul>
+    </ng-template>
+  </ui-alert>
+}

@@ -1,0 +1,17 @@
+/**
+ * Reduced motion support for Product Images
+ * Disables animations and transitions for users who prefer reduced motion
+ */
+@media (prefers-reduced-motion: reduce) {
+  ::ng-deep .transition-all,
+  ::ng-deep .transition-transform,
+  ::ng-deep .transition-colors,
+  ::ng-deep .transition-opacity {
+    transition: none;
+  }
+
+  /* Disable hover effects */
+  ::ng-deep .group:hover {
+    transform: none;
+  }
+}

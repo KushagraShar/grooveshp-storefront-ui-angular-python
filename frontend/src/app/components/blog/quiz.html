@@ -1,0 +1,118 @@
+@if (vm(); as vm) {
+  <section
+    [attr.aria-labelledby]="`${vm.id}-title`"
+    data-clarity-mask="true"
+    class="flex flex-col gap-6"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <div class="flex flex-col gap-1">
+      <h2 [attr.id]="`${vm.id}-title`" class="font-display text-2xl/tight font-bold text-highlighted">{{ vm.t('title') }}</h2>
+      <p class="text-sm text-toned">{{ vm.t('private') }}</p>
+    </div>
+    @if (!vm.finished()) {
+      @for (question of questions(); track question.id; let index = $index) {
+        <div #groupsRef [attr.lang]="question.lang">
+          <ui-radio-group
+            [legend]="`${index + 1}. ${question.question}`"
+            [items]="question.options.map((label, value) => ({ label, value }))"
+            variant="card"
+            color="neutral"
+            size="lg"
+            [ui]="{
+              fieldset: 'gap-y-2',
+              legend: 'mb-3 text-base font-semibold wrap-anywhere text-highlighted',
+              label: 'font-normal wrap-anywhere'
+            }"
+            [(modelValue)]="vm.answers()[question.id]"
+          />
+        </div>
+      }
+      <div class="flex flex-col items-start gap-3">
+        <!-- In the page before its text, or it would not be announced. -->
+        <p role="alert" class="font-semibold text-highlighted">{{ vm.missing().length ? vm.t('missing', { numbers: vm.missing().join(', ') }, vm.missing().length) : '' }}</p>
+        <ui-button [label]="vm.t('show')" size="lg" color="neutral" rootClass="min-h-11" (click)="vm.showAnswers()" />
+      </div>
+    }
+    @else {
+      <div class="flex flex-col items-start gap-3">
+        <p #resultRef tabindex="-1" class="scroll-mt-28 text-lg font-bold text-highlighted outline-none">{{ vm.t('score', { score: vm.score(), total: questions().length }) }}</p>
+        <!-- In the page before Django answers, so what it says is announced. -->
+        <p role="status" class="text-toned empty:hidden">{{ vm.rewardText() }}</p>
+        @if (vm.needsVerifiedEmail()) {
+          <ui-button
+            [to]="vm.localePath('account-email')"
+            [label]="vm.t('verify_email')"
+            color="neutral"
+            variant="outline"
+            rootClass="min-h-11"
+          />
+        }
+        @if (vm.failure()) {
+          <app-api-error-alert [error]="vm.failure()!" [title]="vm.t('reward.failed')" />
+          @if (!vm.signedOut()) {
+            <ui-button
+              [label]="vm.t('retry')"
+              color="neutral"
+              variant="outline"
+              rootClass="min-h-11"
+              (click)="vm.askAgain()"
+            />
+          }
+        }
+        @if (vm.offer()) {
+          <p class="text-toned">{{ vm.t('offer', { points: vm.n(vm.offer()!.points), limit: vm.n(vm.offer()!.dailyLimit) }, vm.offer()!.points) }}</p>
+          <ui-button
+            [label]="vm.t('sign_in')"
+            color="neutral"
+            variant="outline"
+            rootClass="min-h-11"
+            (click)="signInOpen.set(true)"
+          />
+        }
+      </div>
+      <ol class="flex list-none flex-col gap-6 p-0">
+        @for (question of questions(); track question.id; let index = $index) {
+          <li class="flex flex-col gap-3">
+            <h3 [attr.lang]="question.lang" class="font-semibold wrap-anywhere text-highlighted">{{ index + 1 }}. {{ question.question }}</h3>
+            <ul class="flex list-none flex-col gap-2 p-0">
+              @for (option of question.options; track place; let place = $index) {
+                <li
+                  class="flex items-start gap-2.5 rounded-lg border border-default p-3"
+                  [class]="cx(place === question.correct && 'border-success')"
+                >
+                  @if (place === question.correct) {
+                    <ui-icon
+                      [name]="'i-lucide-circle-check'"
+                      rootClass="mt-0.5 size-5 shrink-0 text-success"
+                      [rootAttrs]="{ 'aria-hidden': 'true' }"
+                    />
+                  }
+                  @else {
+                    <ui-icon
+                      [name]="place === vm.answers()[question.id] ? 'i-lucide-circle-x' : 'i-lucide-circle'"
+                      [rootClass]="cx(
+                        'mt-0.5 size-5 shrink-0',
+                        place === vm.answers()[question.id] ? 'text-error' : 'text-muted'
+                      )"
+                      [rootAttrs]="{ 'aria-hidden': 'true' }"
+                    />
+                  }
+                  <span class="flex min-w-0 flex-col">
+                    <span [attr.lang]="question.lang" class="wrap-anywhere text-default">{{ option }}</span>
+                    @if (place === question.correct || place === vm.answers()[question.id]) {
+                      <span class="text-sm font-semibold text-toned">{{ place !== question.correct ? vm.t('mark.yours') : place === vm.answers()[question.id] ? vm.t('mark.yours_right') : vm.t('mark.right') }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+            @if (question.explanation) {
+              <p [attr.lang]="question.lang" class="wrap-anywhere whitespace-pre-line text-toned">{{ question.explanation }}</p>
+            }
+          </li>
+        }
+      </ol>
+    }
+  </section>
+}

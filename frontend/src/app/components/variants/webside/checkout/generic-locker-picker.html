@@ -1,0 +1,214 @@
+@if (vm(); as vm) {
+  <!-- ``dvh``, not ``h-screen``/100vh: on mobile 100vh is the
+       viewport with the browser chrome HIDDEN, so a modal sized to
+       it is taller than the visible area and its body — the map
+       iframe — is pushed under the toolbar. Same unit the chat
+       widget and the product image modal already use. -->
+  <ui-modal
+    [title]="vm.t('shipping.locker_picker.modal_title', { carrier: carrier().label })"
+    [dismissible]="vm.dismissible()"
+    [close]="false"
+    [ui]="{
+      wrapper: 'flex-1',
+      title: 'text-lg text-default',
+      content: 'h-dvh max-w-4xl',
+      body: 'min-h-0 flex-1 overflow-y-auto p-0'
+    }"
+    [(open)]="open"
+  >
+    <ng-template uiSlot="actions">
+      <ui-button
+        variant="ghost"
+        icon="i-lucide-x"
+        size="sm"
+        [rootAttrs]="{ 'aria-label': vm.t('close') }"
+        (click)="vm.onClose()"
+      />
+    </ng-template>
+    <ng-template uiSlot="body">
+      <div class="flex h-full flex-col">
+        <!-- Search and location: above both views, so the first screen
+             (the map) can already be searched. -->
+        <div class="flex flex-col gap-2 border-b border-neutral-200 p-3 dark:border-neutral-800">
+          <div class="flex gap-2">
+            <ui-input
+              type="search"
+              autocomplete="off"
+              icon="i-lucide-search"
+              [loading]="vm.placing()"
+              [placeholder]="vm.t('shipping.locker_picker.search_placeholder')"
+              rootClass="min-w-0 flex-1"
+              [rootAttrs]="{ 'aria-label': vm.t('shipping.locker_picker.search_label') }"
+              [(modelValue)]="vm.query"
+            />
+            @if (vm.canLocate()) {
+              <ui-button
+                color="neutral"
+                variant="outline"
+                icon="i-lucide-locate-fixed"
+                [loading]="vm.locating()"
+                [label]="vm.t('shipping.locker_picker.use_location')"
+                [ui]="{ label: 'hidden sm:inline' }"
+                [rootAttrs]="{ 'aria-label': vm.t('shipping.locker_picker.use_location') }"
+                (click)="vm.locate()"
+              />
+            }
+          </div>
+          @if (vm.locationMessage()) {
+            <p role="status" class="text-sm text-neutral-700 dark:text-neutral-200">{{ vm.locationMessage()! }}</p>
+          }
+        </div>
+        @if (vm.errorMessage()) {
+          <ui-alert
+            color="error"
+            variant="subtle"
+            icon="i-lucide-circle-alert"
+            [title]="vm.t('shipping.locker_picker.error_title')"
+            [description]="vm.errorMessage()!"
+            [actions]="[
+              {
+                label: vm.t('shipping.locker_picker.retry'),
+                color: 'neutral',
+                variant: 'outline',
+                onClick: () => vm.retry()
+              }
+            ]"
+            rootClass="m-3"
+          />
+        }
+        <!-- View toggle: Map ↔ List. Tabs keep their content mounted, so
+             the map keeps its camera while the list is shown. -->
+        <ui-tabs
+          [items]="vm.tabs()"
+          variant="pill"
+          size="sm"
+          [unmountOnHide]="false"
+          [ui]="{
+            list: 'm-2',
+            root: 'flex h-full min-h-0 flex-col',
+            content: 'flex size-full min-h-0 flex-col focus:outline-none'
+          }"
+          rootClass="min-h-0 flex-1"
+          [(modelValue)]="vm.activeTab"
+        >
+          <ng-template uiSlot="content" let-item="item">
+            @if (item.value === 'map') {
+              <div id="locker-map" class="size-full min-h-80 flex-1 sm:min-h-104">
+                @if (mounted()) {
+                  @defer (on immediate; hydrate on interaction; hydrate when true) {
+                    <app-checkout-smartpoint-map
+                      [lockers]="vm.lockers()"
+                      [loading]="vm.loading()"
+                      [focus]="vm.focus()"
+                      [here]="vm.here()"
+                      (selected)="vm.selectLocker($event)"
+                      (showList)="vm.activeTab.set('list')"
+                    />
+                  }
+                }
+                @else {
+                  <div class="flex size-full items-center justify-center">
+                    <ui-skeleton rootClass="size-full" />
+                  </div>
+                }
+              </div>
+            }
+            @else {
+              <div id="locker-list" class="relative min-h-0 flex-1 overflow-y-auto" [attr.aria-busy]="vm.loading()">
+                <!-- Loading skeleton — five rows matching the row geometry
+                     so there's no layout shift when results arrive. -->
+                @if (vm.loading() || (vm.placing() && vm.results().length === 0)) {
+                  <ul class="flex flex-col gap-2 p-4" [attr.aria-label]="vm.t('shipping.locker_picker.loading')">
+                    @for (i of countTo(5); track i) {
+                      <li
+                        class="flex items-start gap-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-800"
+                      >
+                        <ui-skeleton rootClass="size-10 rounded-full" />
+                        <div class="flex-1 space-y-2">
+                          <ui-skeleton rootClass="h-4 w-3/4" />
+                          <ui-skeleton rootClass="h-3 w-1/2" />
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                }
+                @else if (vm.lockers().length === 0 && !vm.errorMessage()) {
+                  <!-- A list of the cart's size that has no locker at all -->
+                  <div class="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
+                    <ui-icon [name]="'i-lucide-package-x'" rootClass="size-10 text-neutral-400" />
+                    <p class="text-base font-medium">{{ vm.t('shipping.locker_picker.none_fit_title') }}</p>
+                    <p class="text-sm text-neutral-700 dark:text-neutral-200">{{ vm.t('shipping.locker_picker.none_fit_description') }}</p>
+                  </div>
+                }
+                @else if (vm.searching() && vm.results().length === 0) {
+                  <!-- No match for what the shopper typed -->
+                  <div role="status" class="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
+                    <ui-icon [name]="'i-lucide-map-pin-off'" rootClass="size-10 text-neutral-400" />
+                    <p class="text-base font-medium">{{ vm.t('shipping.locker_picker.empty_title') }}</p>
+                    <p class="text-sm text-neutral-700 dark:text-neutral-200">{{ vm.t('shipping.locker_picker.empty_description') }}</p>
+                  </div>
+                }
+                @else if (vm.results().length === 0) {
+                  <!-- Nothing to start from yet: no search, no area -->
+                  <div class="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
+                    <ui-icon [name]="'i-lucide-search'" rootClass="size-10 text-neutral-400" />
+                    <p class="text-base font-medium">{{ vm.t('shipping.locker_picker.search_prompt_title') }}</p>
+                    <p class="text-sm text-neutral-700 dark:text-neutral-200">{{ vm.t('shipping.locker_picker.search_prompt_description') }}</p>
+                  </div>
+                }
+                @else {
+                  <!-- Results -->
+                  @if (vm.resultsCaption()) {
+                    <p role="status" class="px-4 pt-3 text-sm text-neutral-700 dark:text-neutral-200">{{ vm.resultsCaption()! }}</p>
+                  }
+                  <ul class="flex flex-col gap-2 p-4">
+                    @for (entry of vm.results(); track entry.locker.key) {
+                      @let station = entry.locker;
+                      @let distanceKm = entry.distanceKm;
+                      <li>
+                        <button
+                          type="button"
+                          class="flex w-full items-start gap-3 rounded-lg border border-neutral-200 p-3 text-left transition-colors hover:border-primary-500 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-neutral-800 dark:hover:border-primary-400 dark:hover:bg-primary-950"
+                          (click)="vm.selectLocker(station)"
+                        >
+                          <ui-icon
+                            [name]="'i-lucide-package'"
+                            rootClass="mt-1 size-5 shrink-0 text-primary-600 dark:text-primary-400"
+                          />
+                          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span class="font-semibold wrap-break-word">{{ station.name }}</span>
+                            <span class="text-sm text-neutral-700 dark:text-neutral-200">{{ station.addressLine1 }}@if (station.addressLine2) {
+                                <span>, {{ station.addressLine2 }}</span>
+                              }</span>
+                            <span class="text-xs text-neutral-600 dark:text-neutral-300">{{ station.postalCode }} {{ station.city }}</span>
+                            @if (station.workingHours) {
+                              <span class="mt-1 text-xs text-neutral-600 dark:text-neutral-300"><ui-icon [name]="'i-lucide-clock'" rootClass="-mt-0.5 size-3" /> {{ station.workingHours }}</span>
+                            }
+                            @if (station.limitedAvailability) {
+                              <span class="mt-1 text-xs font-medium text-warning"><ui-icon [name]="'i-lucide-triangle-alert'" rootClass="-mt-0.5 size-3" />
+                                {{ vm.t('shipping.locker_picker.limited_availability') }}</span>
+                            }
+                          </div>
+                          @if (distanceKm !== null) {
+                            <span class="mt-1 shrink-0 text-xs font-medium text-neutral-600 dark:text-neutral-300">{{ vm.formatDistance(distanceKm) }}</span>
+                          }
+                          <ui-icon
+                            [name]="'i-lucide-chevron-right'"
+                            rootClass="mt-1 size-5 shrink-0 text-neutral-400"
+                            [rootAttrs]="{ 'aria-hidden': 'true' }"
+                          />
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+          </ng-template>
+        </ui-tabs>
+      </div>
+    </ng-template>
+    <!-- `#actions`, not `#header`: a header slot drops the title that names
+         the dialog for a screen reader. -->
+  </ui-modal>
+}

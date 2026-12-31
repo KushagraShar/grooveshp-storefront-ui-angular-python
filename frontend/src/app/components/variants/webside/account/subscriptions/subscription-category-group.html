@@ -1,0 +1,17 @@
+<div class="space-y-4">
+  <div class="flex items-center gap-3">
+    <ui-icon [name]="categoryIcon()" rootClass="size-6 text-primary" />
+    <h3 class="text-lg font-semibold text-default">{{ categoryLabel() }}</h3>
+    <ui-badge variant="soft" color="neutral" size="sm">{{ topics().length }}</ui-badge>
+  </div>
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    @for (topic of topics(); track topic.id) {
+      <app-webside-account-subscriptions-subscription-topic-card
+        [topic]="topic"
+        [isSubscribed]="isTopicSubscribed(topic.id)"
+        (subscribe)="handleSubscribe(topic.id)"
+        (unsubscribe)="handleUnsubscribe(topic.id)"
+      />
+    }
+  </div>
+</div>

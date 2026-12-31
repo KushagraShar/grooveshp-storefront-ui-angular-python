@@ -1,0 +1,86 @@
+@if (vm(); as vm) {
+  <div class="z-20 mx-auto grid w-full max-w-7xl items-center p-0 md:w-[calc(100%-8rem)]">
+    <div class="flex items-center justify-center gap-4 px-2 py-4 md:justify-start md:gap-8 md:py-6">
+      <div class="grid w-auto justify-start px-0 md:px-4">
+        <app-user-avatar [changeAvatar]="true" size="7xl" [showName]="false" [userAccount]="account()" />
+      </div>
+      <div class="relative flex w-full flex-col md:items-start">
+        <div class="flex w-full items-center">
+          <ui-button
+            [icon]="vm.userNameEditing() ? 'i-heroicons-check' : 'i-heroicons-pencil'"
+            color="neutral"
+            variant="ghost"
+            size="lg"
+            [ui]="{ base: 'cursor-pointer p-0 hover:bg-transparent' }"
+            [rootAttrs]="{
+              'aria-label': vm.userNameEditing() ? vm.t('save') : vm.t('edit.title'),
+              title: vm.userNameEditing() ? vm.t('save') : vm.t('edit.title')
+            }"
+            (click)="vm.onEditUserName()"
+          />
+          <ui-input
+            [disabled]="!vm.userNameEditing()"
+            size="xl"
+            variant="none"
+            [rootClass]="cx('font-bold', !vm.userNameEditing() ? 'text-primary-950 dark:text-primary-50' : '')"
+            [rootAttrs]="{ 'aria-label': vm.t('username.label') }"
+            [(modelValue)]="vm.username"
+            (keydown.enter)="vm.onEditUserName()"
+          />
+        </div>
+        <span class="w-0 min-w-full cursor-text items-center truncate p-1.5 text-sm font-medium text-toned select-text">{{ account().email }}</span>
+      </div>
+      @if (ordersCount() || productFavouritesCount() || productReviewsCount()) {
+        <div
+          class="flex w-full grid-cols-1 flex-wrap gap-4 md:ml-auto md:grid md:w-auto md:min-w-[330px] md:grid-cols-3 md:items-center"
+        >
+          @if (ordersCount()) {
+            <div class="flex-1 md:flex-none">
+              <app-anchor
+                [to]="'account-orders'"
+                rootClass="ml-0 flex flex-col items-center p-2 first:ml-0"
+                [rootAttrs]="{ title: vm.t('orders') }"
+              >
+                <ng-template uiSlot="default">
+                  <ui-icon [name]="'i-heroicons-cube'" rootClass="m-0 size-6" />
+                  <span class="text-primary-950 dark:text-primary-50">{{ vm.t('orders') }}</span>
+                  <span class="text-2xl font-bold text-primary-950 dark:text-primary-50">{{ ordersCount() }}</span>
+                </ng-template>
+              </app-anchor>
+            </div>
+          }
+          @if (productFavouritesCount()) {
+            <div class="flex-1 md:flex-none">
+              <app-anchor
+                [to]="'account-favourites-products'"
+                rootClass="ml-0 flex flex-col items-center p-2 first:ml-0 md:ml-4"
+                [rootAttrs]="{ title: vm.t('favourite.products') }"
+              >
+                <ng-template uiSlot="default">
+                  <ui-icon [name]="'i-heroicons-heart'" rootClass="m-0 size-6" />
+                  <span class="text-primary-950 dark:text-primary-50">{{ vm.t('favourite.products') }}</span>
+                  <span class="text-2xl font-bold text-primary-950 dark:text-primary-50">{{ productFavouritesCount() }}</span>
+                </ng-template>
+              </app-anchor>
+            </div>
+          }
+          @if (productReviewsCount()) {
+            <div class="flex-1 md:flex-none">
+              <app-anchor
+                [to]="'account-reviews'"
+                rootClass="ml-0 flex flex-col items-center p-2 first:ml-0 md:ml-4"
+                [rootAttrs]="{ title: vm.t('reviews') }"
+              >
+                <ng-template uiSlot="default">
+                  <ui-icon [name]="'i-heroicons-star'" rootClass="m-0 size-6" />
+                  <span class="text-primary-950 dark:text-primary-50">{{ vm.t('reviews') }}</span>
+                  <span class="text-2xl font-bold text-primary-950 dark:text-primary-50">{{ productReviewsCount() }}</span>
+                </ng-template>
+              </app-anchor>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

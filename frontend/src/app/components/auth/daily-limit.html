@@ -1,0 +1,11 @@
+<span role="status" class="sr-only">{{ words() ? `${words()!.title}. ${words()!.description}` : '' }}</span>
+@if (words()) {
+  <ui-alert
+    color="warning"
+    variant="soft"
+    icon="i-lucide-circle-alert"
+    [title]="words()!.title"
+    [description]="words()!.description"
+    [actions]="actions()"
+  />
+}

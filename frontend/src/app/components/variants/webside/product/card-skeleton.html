@@ -1,0 +1,26 @@
+<li class="relative w-full max-w-full max-sm:@container/card">
+  <div
+    class="flex size-full flex-col gap-3 rounded-lg border border-neutral-200 bg-white px-2.5 pt-2.5 pb-3.5 @max-3xs/card:gap-2 @max-3xs/card:rounded-none @max-3xs/card:border-0 @max-3xs/card:bg-transparent @max-3xs/card:p-0 dark:border-neutral-800 dark:bg-neutral-900 @max-3xs/card:dark:bg-transparent"
+  >
+    <ui-skeleton rootClass="aspect-square rounded-md @max-3xs/card:rounded-lg" />
+    <div class="flex-1 px-1 text-base/[1.35] @max-3xs/card:px-0 @max-3xs/card:text-sm/[1.3]">
+      <div class="flex h-lh items-center">
+        <ui-skeleton rootClass="h-3.5 w-full" />
+      </div>
+      <div class="flex h-lh items-center">
+        <ui-skeleton rootClass="h-3.5 w-3/4" />
+      </div>
+    </div>
+    <div
+      class="flex items-center justify-between gap-x-2.5 px-1 text-xl @max-3xs/card:px-0 @max-3xs/card:text-[1.0625rem]"
+      [class]="cartEnabled() ? 'min-h-11' : ''"
+    >
+      <div class="flex h-lh items-center">
+        <ui-skeleton rootClass="h-5 w-20" />
+      </div>
+      @if (cartEnabled()) {
+        <ui-skeleton rootClass="size-11 rounded-md" />
+      }
+    </div>
+  </div>
+</li>

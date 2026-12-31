@@ -1,0 +1,209 @@
+<div>
+  <!-- Loading State -->
+  @if (loading() && !valuesState.data()) {
+    <ui-skeleton rootClass="h-24 rounded-xl" />
+  }
+  @else if (ready()) {
+    <!-- `tap-press`: the whole card dips while its title is pressed. -->
+    <ui-card
+      [ui]="{ body: 'sm:p-5' }"
+      variant="subtle"
+      rootClass="tap-press group relative isolate cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+    >
+      <div class="flex items-center gap-4">
+        <div
+          class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-secondary-100 to-secondary-200 transition-transform duration-200 group-hover:scale-105 dark:from-secondary-900 dark:to-secondary-800"
+        >
+          <ui-icon [name]="'i-heroicons-map'" rootClass="size-6 text-secondary-700 dark:text-secondary-300" />
+        </div>
+        <div class="flex-1">
+          <h3 class="font-semibold text-primary-950 dark:text-primary-50">
+            <!-- The card's one action, laid over all of it (as `PageSection/CardTitle`'s link is).
+                 It must not dip or darken itself while pressed (`main.css` does that to every
+                 button): either makes it the box of its own overlay, and the release lands beside it. -->
+            <button
+              #titleButtonRef
+              type="button"
+              aria-haspopup="dialog"
+              class="cursor-pointer text-left after:absolute after:inset-0 after:z-1 after:rounded-lg after:outline-primary focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-4 active:transform-none! active:filter-none!"
+              (click)="open.set(true)"
+            >{{ i18n.t('tier_journey') }}</button>
+          </h3>
+          <p class="mt-0.5 text-sm text-neutral-600 dark:text-neutral-300">{{ i18n.t('current_tier_label', { tier: currentTierName() }) }} &middot;
+            {{ i18n.t('view_all_tiers', { count: tiersWithXpRange().length }) }}</p>
+        </div>
+        <ui-icon
+          [name]="'i-heroicons-chevron-right'"
+          rootClass="size-5 text-neutral-400 transition-transform duration-200 group-hover:translate-x-1"
+        />
+      </div>
+    </ui-card>
+    <ui-slideover
+      [title]="i18n.t('tier_journey')"
+      [description]="i18n.t('slideover_description')"
+      side="right"
+      [ui]="{ content: 'max-w-lg', body: 'space-y-6' }"
+      [content]="{ onCloseAutoFocus: focusTitle }"
+      [(open)]="open"
+    >
+      <ng-template uiSlot="body">
+        <!-- Tier Progression Stepper -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <ui-icon [name]="'i-heroicons-map'" rootClass="size-5 text-primary-600 dark:text-primary-400" />
+            <h4 class="font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('tier_progression') }}</h4>
+          </div>
+          <!-- Where the shopper stands, which a press does not change: the tiers' details are the list under it. -->
+          @if (tierStepperItems().length > 0) {
+            <app-steps
+              [items]="tierStepperItems()"
+              [modelValue]="currentTierIndex()"
+              rootClass="w-full"
+              [disabled]="true"
+              orientation="vertical"
+              color="secondary"
+              size="lg"
+            />
+          }
+        </div>
+        <ui-separator />
+        <!-- Tier Details Accordion -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <ui-icon
+              [name]="'i-heroicons-information-circle'"
+              rootClass="size-5 text-secondary-600 dark:text-secondary-400"
+            />
+            <h4 class="font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('tier_details') }}</h4>
+          </div>
+          @if (tierAccordionItems().length > 0) {
+            <ui-accordion
+              [items]="tierAccordionItems()"
+              [defaultValue]="values.data()?.tier?.id.toString()"
+              type="single"
+              [collapsible]="true"
+            >
+              <ng-template uiSlot="default" let-item="item">
+                <div class="flex items-center gap-3">
+                  @if (hasTierImage(item.tier)) {
+                    <app-img-with-fallback
+                      [src]="getTierImageUrl(item.tier)"
+                      [width]="24"
+                      [height]="24"
+                      fit="contain"
+                      [background]="'transparent'"
+                      rootClass="size-6 shrink-0 object-contain"
+                      [rootAttrs]="{ alt: item.label }"
+                    />
+                  }
+                  <span class="font-medium">{{ item.label }}</span>
+                  @if (isCurrentTier(item.tier)) {
+                    <ui-badge [label]="i18n.t('current')" color="secondary" size="sm" variant="soft" />
+                  }
+                  @else if (isTierUnlocked(item.tier)) {
+                    <ui-badge [label]="i18n.t('unlocked')" color="success" size="sm" variant="soft" />
+                  }
+                  @else {
+                    <ui-badge [label]="i18n.t('locked')" color="neutral" size="sm" variant="soft" />
+                  }
+                </div>
+              </ng-template>
+              <ng-template uiSlot="content" let-item="item">
+                <div class="space-y-4 py-2">
+                  <p class="text-sm text-neutral-700 dark:text-neutral-300">{{ getTierDescription(item.tier) }}</p>
+                  <!-- Requirements -->
+                  <div class="rounded-lg bg-neutral-50 p-4 dark:bg-neutral-900">
+                    <h5
+                      class="mb-3 flex items-center gap-2 text-sm font-semibold text-primary-950 dark:text-primary-50"
+                    ><ui-icon [name]="'i-heroicons-key'" rootClass="size-4" /> {{ i18n.t('requirements') }}</h5>
+                    <div class="space-y-2 text-sm">
+                      <div class="flex items-center justify-between">
+                        <span class="text-neutral-600 dark:text-neutral-300">{{ i18n.t('required_level') }}</span>
+                        <span class="font-semibold">{{ i18n.t('level_value', { level: item.tier.requiredLevel }) }}</span>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <span class="text-neutral-600 dark:text-neutral-300">{{ i18n.t('min_xp') }}</span>
+                        <span class="font-semibold">{{ item.tier.minXp.toLocaleString(i18n.locale()) }} XP</span>
+                      </div>
+                      @if (item.tier.maxXp !== null) {
+                        <div class="flex items-center justify-between">
+                          <span class="text-neutral-600 dark:text-neutral-300">{{ i18n.t('max_xp') }}</span>
+                          <span class="font-semibold">{{ item.tier.maxXp.toLocaleString(i18n.locale()) }} XP</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  <!-- Benefits: the tier's multiplier, while the store runs them. -->
+                  @if (getMultiplierBonus(item.tier.pointsMultiplier)) {
+                    <div class="rounded-lg bg-success-50 p-4 dark:bg-success-950">
+                      <h5
+                        class="mb-3 flex items-center gap-2 text-sm font-semibold text-primary-950 dark:text-primary-50"
+                      ><ui-icon [name]="'i-heroicons-gift'" rootClass="size-4" /> {{ i18n.t('benefits') }}</h5>
+                      <div class="space-y-2">
+                        <div class="flex items-start gap-2 text-sm">
+                          <ui-icon
+                            [name]="'i-heroicons-check-circle'"
+                            rootClass="mt-0.5 size-4 shrink-0 text-success-600 dark:text-success-400"
+                          />
+                          <span class="text-neutral-700 dark:text-neutral-300">{{ i18n.t('points_multiplier', { bonus: getMultiplierBonus(item.tier.pointsMultiplier) }) }}</span>
+                        </div>
+                        <div class="flex items-start gap-2 text-sm">
+                          <ui-icon
+                            [name]="'i-heroicons-check-circle'"
+                            rootClass="mt-0.5 size-4 shrink-0 text-success-600 dark:text-success-400"
+                          />
+                          <span class="text-neutral-700 dark:text-neutral-300">{{ i18n.t('faster_earning') }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </ng-template>
+            </ui-accordion>
+          }
+        </div>
+        <ui-separator />
+        <!-- How It Works -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <ui-icon [name]="'i-heroicons-question-mark-circle'" rootClass="size-5 text-info-600 dark:text-info-400" />
+            <h4 class="font-semibold text-primary-950 dark:text-primary-50">{{ i18n.t('how_it_works_title') }}</h4>
+          </div>
+          <ul class="space-y-2 text-sm text-neutral-700 dark:text-neutral-300">
+            <li class="flex items-start gap-2">
+              <ui-icon
+                [name]="'i-heroicons-check'"
+                rootClass="mt-0.5 size-4 shrink-0 text-primary-600 dark:text-primary-400"
+              />
+              <span>{{ i18n.t('how_it_works_1', { xp: xpPerLevelText() }) }}</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <ui-icon
+                [name]="'i-heroicons-check'"
+                rootClass="mt-0.5 size-4 shrink-0 text-primary-600 dark:text-primary-400"
+              />
+              <span>{{ i18n.t('how_it_works_2') }}</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <ui-icon
+                [name]="'i-heroicons-check'"
+                rootClass="mt-0.5 size-4 shrink-0 text-primary-600 dark:text-primary-400"
+              />
+              <span>{{ i18n.t('how_it_works_3') }}</span>
+            </li>
+          </ul>
+          <!-- Level Formula -->
+          <div class="rounded-lg bg-secondary-50 p-4 dark:bg-secondary-950">
+            <p class="mb-2 text-sm font-medium text-primary-950 dark:text-primary-50">{{ i18n.t('formula') }}: </p>
+            <code class="block rounded-[0.25rem] bg-neutral-900 p-2 text-xs text-neutral-100 dark:bg-neutral-800"> Level = 1 + (Total XP / {{ xpPerLevelText() }}) </code>
+            <div class="mt-3 space-y-1 text-xs text-neutral-600 dark:text-neutral-300">
+              <div>0 XP = {{ i18n.t('level_value', { level: 1 }) }}</div>
+              <div>{{ xpPerLevelText() }} XP = {{ i18n.t('level_value', { level: 2 }) }}</div>
+              <div>{{ xpPerFiveLevelsText() }} XP = {{ i18n.t('level_value', { level: 6 }) }}</div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </ui-slideover>
+  }
+</div>

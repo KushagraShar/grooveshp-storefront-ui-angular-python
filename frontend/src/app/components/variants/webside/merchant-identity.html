@@ -1,0 +1,34 @@
+@if (merchantIdentity.hasIdentity()) {
+  <address
+    class="flex flex-col gap-0.5 text-xs text-primary-700 not-italic dark:text-primary-300"
+    [class]="cx(rootClass())"
+  >
+    <span class="font-medium">{{ merchantIdentity.displayName() }}</span>
+    @if (merchantIdentity.registeredSeat()) {
+      <span>{{ merchantIdentity.registeredSeat() }}</span>
+    }
+    <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+      @if (merchantIdentity.identity()?.registrationNumber) {
+        <span>{{ i18n.t('gemi') }}: {{ merchantIdentity.identity()!.registrationNumber }}</span>
+      }
+      @if (merchantIdentity.identity()?.vatId) {
+        <span>{{ i18n.t('vat_id') }}: {{ merchantIdentity.identity()!.vatId }}</span>
+      }
+      @if (merchantIdentity.identity()?.phone) {
+        <span>
+          <a [attr.href]="`tel:${merchantIdentity.identity()!.phone}`" class="hover:underline">{{ merchantIdentity.identity()!.phone }}</a>
+        </span>
+      }
+      @if (merchantIdentity.identity()?.email) {
+        <span>
+          <a [attr.href]="`mailto:${merchantIdentity.identity()!.email}`" class="hover:underline">{{ merchantIdentity.identity()!.email }}</a>
+        </span>
+      }
+    </span>
+    <!-- Disclosing liquidation is itself the art. 22 §4 obligation, so
+         it must be legible rather than tucked in with the rest. -->
+    @if (merchantIdentity.inLiquidation()) {
+      <span class="font-semibold text-warning-600 dark:text-warning-400">{{ i18n.t('in_liquidation') }}</span>
+    }
+  </address>
+}

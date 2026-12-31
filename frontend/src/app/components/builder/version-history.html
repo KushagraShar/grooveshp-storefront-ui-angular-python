@@ -1,0 +1,188 @@
+<ui-slideover
+  [title]="builderLabels.windowLabel('history')"
+  [description]="i18n.t('description', { document: builderLabels.documentLabel(historyKey()) })"
+  [ui]="panelUi"
+  [(open)]="open"
+>
+  @if (!inMenu()) {
+    <ng-template uiSlot="default">
+      <ui-tooltip [text]="builderLabels.windowLabel('history')">
+        <ui-button
+          icon="i-lucide-history"
+          color="neutral"
+          variant="ghost"
+          [rootAttrs]="{ 'aria-label': builderLabels.windowLabel('history') }"
+        />
+      </ui-tooltip>
+    </ng-template>
+  }
+  <ng-template uiSlot="body">
+    @if (subjects().length > 1 || store.canEdit()) {
+      <div class="flex flex-col gap-3 border-b border-default p-4">
+        @if (subjects().length > 1) {
+          <ui-select
+            [items]="subjects()"
+            icon="i-lucide-files"
+            rootClass="w-full"
+            [rootAttrs]="{ 'aria-label': i18n.t('subject') }"
+            [(modelValue)]="historyKey"
+          />
+        }
+        @if (store.canEdit()) {
+          <ui-button
+            icon="i-lucide-bookmark-plus"
+            color="neutral"
+            variant="outline"
+            [block]="true"
+            [label]="i18n.t('save.open')"
+            (click)="saveOpen.set(true)"
+          />
+        }
+      </div>
+    }
+    @if (history.status() === 'loading') {
+      <ui-empty [loading]="true" variant="naked" [title]="i18n.t('loading')" />
+    }
+    @else if (history.status() === 'error') {
+      <ui-empty
+        icon="i-lucide-cloud-off"
+        variant="naked"
+        [title]="i18n.t('error.title')"
+        [description]="i18n.t('error.description')"
+        [actions]="[
+          {
+            label: i18n.t('error.retry'),
+            color: 'neutral',
+            variant: 'outline',
+            onClick: () => history.load(historyKey())
+          }
+        ]"
+      />
+    }
+    @else if (!rows().length) {
+      <ui-empty
+        icon="i-lucide-history"
+        variant="naked"
+        [title]="i18n.t('empty.title')"
+        [description]="i18n.t('empty.description')"
+      />
+    }
+    @else {
+      @for (day of days(); track day.day) {
+        <section [attr.aria-labelledby]="`builder-history-${day.day}`">
+          <h3
+            [attr.id]="`builder-history-${day.day}`"
+            class="sticky top-0 z-10 border-b border-default bg-elevated px-4 py-2 text-xs font-semibold text-toned"
+          >
+            <app-time-text
+              [datetime]="day.at"
+              [locale]="i18n.locale()"
+              weekday="long"
+              day="numeric"
+              month="long"
+              year="numeric"
+            />
+          </h3>
+          <ul class="divide-y divide-default">
+            @for (row of day.rows; track row.id) {
+              <li class="flex items-start gap-3 px-4 py-3">
+                <ui-icon [name]="ICONS[row.kind]" rootClass="mt-0.5 size-5 shrink-0 text-muted" />
+                <div class="min-w-0 flex-1">
+                  <p class="flex flex-wrap items-center gap-2 text-sm font-medium">{{ rowTitle(row) }} @if (row.live) {
+                      <ui-badge color="success" variant="subtle" size="sm" [label]="i18n.t('live')" />
+                    }@if (row.kind === 'draft') {
+                      <ui-badge color="neutral" variant="subtle" size="sm" [label]="i18n.t('current')" />
+                    }@if (unreadableRow(row)) {
+                      <ui-badge color="warning" variant="subtle" size="sm" [label]="i18n.t('unreadableRow')" />
+                    }</p>
+                  @if (row.note) {
+                    <p class="text-sm wrap-break-word text-toned">{{ row.note }}</p>
+                  }
+                  <p class="text-xs text-muted">
+                    <app-time-text [datetime]="row.at" [locale]="i18n.locale()" timeStyle="short" />
+                    @if (row.by) { · {{ i18n.t('by', { name: row.by.name }) }}}
+                    @if (row.agent) { · {{ i18n.t('viaAgent', { agent: row.agent }) }}}
+                    @else if (row.assistant) { · {{ i18n.t('viaAssistant') }}}
+                  </p>
+                </div>
+                @if (row.number !== undefined) {
+                  <div class="flex shrink-0 gap-1">
+                    <ui-tooltip [text]="i18n.t('preview')">
+                      <ui-button
+                        icon="i-lucide-eye"
+                        color="neutral"
+                        variant="ghost"
+                        size="sm"
+                        [loading]="reading() === row.number"
+                        [rootAttrs]="{ 'aria-label': i18n.t('previewOf', { title: rowTitle(row) }) }"
+                        (click)="preview(row)"
+                      />
+                    </ui-tooltip>
+                    @if (store.canEdit()) {
+                      <ui-tooltip [text]="i18n.t('restore.action')">
+                        <ui-button
+                          icon="i-lucide-undo-2"
+                          color="neutral"
+                          variant="ghost"
+                          size="sm"
+                          [disabled]="unreadableRow(row)"
+                          [rootAttrs]="{ 'aria-label': i18n.t('restore.of', { title: rowTitle(row) }) }"
+                          (click)="restoring.set({ key: historyKey(), row })"
+                        />
+                      </ui-tooltip>
+                    }
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+    @if (history.hasMore()) {
+      <div class="p-4">
+        <ui-button
+          color="neutral"
+          variant="outline"
+          [block]="true"
+          [loading]="history.loadingMore()"
+          [label]="i18n.t('more')"
+          (click)="history.more()"
+        />
+      </div>
+    }
+  </ng-template>
+</ui-slideover>
+@if (previewing()) {
+  <app-builder-version-preview
+    [pageKey]="builderEditorView.documentKey()"
+    [documentKey]="previewing()!.key"
+    [title]="rowTitle(previewing()!.row)"
+    [at]="previewing()!.row.at"
+    [copy]="previewing()!.copy"
+    [canRestore]="store.canEdit()"
+    [(open)]="previewOpen"
+    (restore)="restoring.set(previewing() && { key: previewing()!.key, row: previewing()!.row })"
+  />
+}
+<ui-modal
+  [title]="i18n.t('restore.title', { title: restoring() ? rowTitle(restoring()!.row) : '' })"
+  [description]="i18n.t('restore.description')"
+  [(open)]="confirmOpen"
+>
+  <ng-template uiSlot="footer">
+    <ui-button color="neutral" variant="outline" [label]="i18n.t('cancel')" (click)="confirmOpen.set(false)" />
+    <ui-button icon="i-lucide-undo-2" [loading]="busy()" [label]="i18n.t('restore.confirm')" (click)="restore()" />
+  </ng-template>
+</ui-modal>
+<ui-modal [title]="i18n.t('save.title')" [description]="i18n.t('save.description')" [(open)]="saveOpen">
+  <ng-template uiSlot="body">
+    <ui-form-field [label]="i18n.t('save.note')">
+      <ui-input rootClass="w-full" [rootAttrs]="{ maxlength: 255 }" [(modelValue)]="note" (keydown.enter)="save()" />
+    </ui-form-field>
+  </ng-template>
+  <ng-template uiSlot="footer">
+    <ui-button color="neutral" variant="outline" [label]="i18n.t('cancel')" (click)="saveOpen.set(false)" />
+    <ui-button icon="i-lucide-bookmark-plus" [loading]="busy()" [label]="i18n.t('save.confirm')" (click)="save()" />
+  </ng-template>
+</ui-modal>

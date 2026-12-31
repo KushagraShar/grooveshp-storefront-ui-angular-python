@@ -1,0 +1,26 @@
+@if (state(); as vm) {
+  <div
+    class="flex gap-x-3 gap-y-1 text-muted"
+    [class]="cx(
+      stacked() ? 'flex-col items-center text-center text-xs/normal' : 'flex-wrap items-center justify-between text-[0.8125rem]',
+      rootClass()
+    )"
+  >
+    <p> &copy;
+      {{ vm.currentYear }}&nbsp;<a [uiLinkTo]="vm.localePath('index')" class="text-muted hover:text-default">{{ vm.siteConfig.name }}™</a>.
+      {{ vm.t('all_rights_reserved') }}. </p>
+    @if (vm.ways().length || vm.tenantStore.hasOptionalServices()) {
+      <p>
+        @for (way of vm.ways(); track way; let index = $index) {@if (index) { · }{{ way }}}
+        @if (vm.tenantStore.hasOptionalServices()) {
+          @if (vm.ways().length) { · }
+          <button
+            type="button"
+            class="inline-flex min-h-11 items-center text-accent hover:underline focus-visible:outline-2 focus-visible:outline-secondary sm:min-h-0"
+            (click)="vm.openCookieModal()"
+          >{{ vm.t('cookie_settings') }}</button>
+        }
+      </p>
+    }
+  </div>
+}

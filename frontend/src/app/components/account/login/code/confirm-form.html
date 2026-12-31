@@ -1,0 +1,50 @@
+<ui-form
+  [schema]="loginCodeConfirm.schema"
+  [state]="{ code: loginCodeConfirm.codeString() }"
+  [handleSubmit]="event => loginCodeConfirm.onSubmit()"
+  rootClass="flex flex-col gap-6"
+  (errored)="scrollToFirstFormError($event)"
+>
+  <app-auth-daily-limit [reached]="loginCodeConfirm.limit()" otherWay="sign-in" />
+  @if (!loginCodeConfirm.limit()) {
+    <ui-form-field [name]="'code'" [label]="i18n.t('code_label')" [ui]="HIDDEN_LABEL_FIELD_UI">
+      <ui-pin-input
+        #codeInputRef
+        [length]="6"
+        type="text"
+        [otp]="true"
+        size="xl"
+        [rootAttrs]="{ 'aria-label': i18n.t('code_label') }"
+        [(modelValue)]="loginCodeConfirm.code"
+      />
+    </ui-form-field>
+  }
+  <app-auth-step-ended [ended]="loginCodeConfirm.ended()" />
+  @if (loginCodeConfirm.hasError()) {
+    <ui-alert
+      color="error"
+      variant="soft"
+      icon="i-lucide-circle-alert"
+      [title]="i18n.t('error.title')"
+      [description]="i18n.t('error.description')"
+      [close]="true"
+      (openChange)="loginCodeConfirm.hasError.set(false)"
+    />
+  }
+  @if (!loginCodeConfirm.limit()) {
+    <ui-button
+      [label]="i18n.t('submit')"
+      [disabled]="loginCodeConfirm.codeString().length !== 6"
+      size="lg"
+      [block]="true"
+      type="submit"
+    />
+  }
+  @if (!loginCodeConfirm.limit()) {
+    <app-auth-resend-code
+      [send]="allAuthAuthentication.resendLoginCode"
+      startOver="account-login-code"
+      (limited)="loginCodeConfirm.limit.set($event)"
+    />
+  }
+</ui-form>

@@ -1,0 +1,55 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (button().action) {
+  <ng-template #bodyTemplate2 let-label="label" let-code="code" let-control="control">
+    <ng-template #bodyTemplate let-ui="ui">
+      @if (defaultSlot(); as defaultSlot2) {
+        <ng-container [ngTemplateOutlet]="defaultSlot2" [ngTemplateOutletContext]="{ label }" />
+      }
+      @else {
+        <span
+          [attr.data-builder-text]="mark.text('/label')"
+          data-slot="label"
+          [class]="ui.label({ class: labelClass() })"
+        >{{ label }}</span>
+      }
+      <!-- To read, not only to copy: never in two pieces, whatever room its label leaves. -->
+      @if (code) {
+        <span
+          class="shrink-0 rounded-sm border border-dashed border-current px-1.5 font-mono font-bold whitespace-nowrap"
+        >{{ code }}</span>
+      }
+    </ng-template>
+    <ng-container
+      [uiDynamic]="UiButton"
+      [uiDynamicProps]="{ ...({ ...drawn(), ...dressed(), ...control, ...off() }), type: 'button' }"
+      [uiDynamicSlots]="{ default: bodyTemplate }"
+    />
+  </ng-template>
+  <ng-container
+    [uiDynamic]="ACTIONS[button().action!.kind]"
+    [uiDynamicProps]="{ action: button().action!, label: button().label }"
+    [uiDynamicSlots]="{ default: bodyTemplate2 }"
+  />
+}
+@else {
+  <ng-template #bodyTemplate3 let-ui="ui">
+    @if (defaultSlot(); as defaultSlot3) {
+      <ng-container [ngTemplateOutlet]="defaultSlot3" [ngTemplateOutletContext]="{ label: button().label }" />
+    }
+    @else {
+      <span
+        [attr.data-builder-text]="mark.text('/label')"
+        data-slot="label"
+        [class]="ui.label({ class: labelClass() })"
+      >{{ words() }}</span>
+    }
+  </ng-template>
+  <ng-container
+    [uiDynamic]="UiButton"
+    [uiDynamicProps]="{ ...drawn(), ...dressed() }"
+    [uiDynamicSlots]="{ default: (defaultSlot() || (mark.onCanvas && words())) ? bodyTemplate3 : undefined }"
+  />
+}

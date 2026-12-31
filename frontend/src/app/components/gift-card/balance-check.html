@@ -1,0 +1,55 @@
+<section class="flex flex-col gap-5">
+  <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-1">
+      <h2
+        class="font-display text-[1.5rem]/[1.15] font-bold tracking-[-0.02em] text-highlighted sm:text-[1.875rem]/[1.15]"
+      >{{ i18n.t('title') }}</h2>
+      <p class="text-toned">{{ i18n.t('lead') }}</p>
+    </div>
+    <ui-form
+      [state]="formState"
+      [schema]="schema"
+      [handleSubmit]="event => checkBalance()"
+      rootClass="flex w-full items-start gap-2 md:max-w-md"
+    >
+      <ui-form-field
+        [name]="'code'"
+        [label]="i18n.t('label')"
+        [error]="checkError() ?? undefined"
+        [ui]="HIDDEN_LABEL_FIELD_UI"
+        rootClass="flex-1"
+      >
+        <ui-input
+          [placeholder]="i18n.t('placeholder')"
+          autocomplete="off"
+          rootClass="w-full"
+          [rootAttrs]="{ 'aria-label': i18n.t('label'), autocapitalize: 'characters', spellcheck: 'false' }"
+          [(modelValue)]="formState.code"
+        />
+      </ui-form-field>
+      <ui-button type="submit" color="neutral" size="lg" [loading]="checking()" [label]="i18n.t('check')" />
+    </ui-form>
+  </div>
+  @if (result()) {
+    <div
+      class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl p-4 text-highlighted"
+      [class]="result()!.isRedeemable ? 'bg-(--ui-success-soft)' : 'bg-elevated'"
+      role="status"
+    >
+      <p class="flex flex-wrap items-baseline gap-x-2">
+        <span class="font-mono font-semibold">{{ result()!.code }}</span>
+        <span class="text-sm">{{ result()!.isRedeemable ? i18n.t('balance') : i18n.t('not_redeemable') }}</span>
+      </p>
+      <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+        <strong class="font-mono text-lg">{{ nuxtApp.$i18n.n(result()!.balance, 'currency') }}</strong>
+        @if (result()!.expiresAt) {
+          <span>{{ i18n.t('expires') }} <app-shop-time
+            [datetime]="lastMoment(result()!.expiresAt!)"
+            [locale]="i18n.locale()"
+            dateStyle="long"
+          /></span>
+        }
+      </p>
+    </div>
+  }
+</section>

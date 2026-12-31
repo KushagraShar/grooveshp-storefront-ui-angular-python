@@ -1,0 +1,204 @@
+@if (state(); as vm) {
+  <section class="relative grid">
+    <!-- The phone's hero is an <img>, not a CSS background set from a
+         computed URL: the browser finds it in the server's HTML, so it can
+         be the LCP at high priority (it was undiscoverable until JS ran). -->
+    @if (vm.isMobileOrTablet() && !embedded()) {
+      <div class="absolute -top-px z-0 h-64 w-full overflow-hidden">
+        <ui-image
+          src="/img/login-background.png"
+          alt=""
+          [width]="400"
+          [height]="256"
+          fit="contain"
+          loading="eager"
+          fetchpriority="high"
+          [preload]="{ fetchPriority: 'high' }"
+          rootClass="size-full object-cover object-center"
+        />
+      </div>
+    }
+    <ui-form
+      [id]="'SignupForm'"
+      [schema]="vm.schema"
+      [state]="vm.state"
+      [handleSubmit]="vm.onSubmit"
+      rootClass="z-10 container mx-auto px-4 pt-12! pb-6! md:p-0!"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <div class="h-full flex-wrap items-center justify-center rounded-lg p-0">
+        <div class="relative grid w-full gap-4">
+          <div
+            class="grid gap-6 rounded-lg bg-primary-100 px-4 py-8 shadow-lg md:bg-transparent md:p-0! md:shadow-none dark:bg-primary-900 dark:md:bg-transparent"
+          >
+            @if (!embedded()) {
+              <div class="grid content-evenly items-center justify-center gap-1">
+                <!-- The platform's auth mark is SQUARE (1000x1000).
+                     Feeding it through TenantLogo, whose default asset is
+                     the 580x120 wordmark, letterboxed a wide image inside
+                     a square box (objectFit: contain) — so keep the square
+                     asset for the platform and give tenants their own
+                     logo at its natural wordmark aspect. -->
+                @if (vm.isPlatform()) {
+                  <ui-image
+                    [src]="'/img/logo-border.png'"
+                    [width]="vm.isMobileOrTablet() ? 100 : 140"
+                    [height]="vm.isMobileOrTablet() ? 100 : 140"
+                    [alt]="''"
+                    quality="90"
+                  />
+                }
+                @else {
+                  <app-tenant-logo
+                    [width]="vm.isMobileOrTablet() ? 160 : 220"
+                    [height]="vm.isMobileOrTablet() ? 88 : 110"
+                    imgClass="object-center"
+                  />
+                }
+                <span class="sr-only">{{ vm.t('logo_alt', { appTitle: vm.tenantStore.storeName() || vm.config.public.appTitle }) }}</span>
+              </div>
+            }
+            <ui-form-field [label]="vm.t('email.label')" [name]="'email'" [required]="true" size="xl">
+              <ui-input
+                type="email"
+                autocomplete="email"
+                icon="i-heroicons-envelope"
+                size="xl"
+                rootClass="w-full"
+                [(modelValue)]="vm.state.email"
+              />
+            </ui-form-field>
+            <app-marketing-opt-out
+              icon="i-heroicons-check"
+              color="info"
+              [ui]="{ label: 'text-sm font-medium' }"
+              [(modelValue)]="vm.marketingOptOut"
+            />
+            <ui-form-field [label]="vm.t('password1.label')" [name]="'password'" [required]="true" size="xl">
+              <app-webside-form-password-input
+                autocomplete="new-password"
+                icon="i-heroicons-key"
+                size="xl"
+                [(modelValue)]="vm.state.password"
+              />
+              <app-webside-form-password-strength-meter [password]="vm.state.password ?? ''" />
+            </ui-form-field>
+            <ui-form-field [label]="vm.t('password2.label')" [name]="'password2'" [required]="true" size="xl">
+              <app-webside-form-password-input
+                autocomplete="new-password"
+                icon="i-heroicons-check-badge"
+                size="xl"
+                [(modelValue)]="vm.state.password2"
+              />
+            </ui-form-field>
+            <div class="flex items-center gap-2">
+              <ui-checkbox
+                [name]="'consent'"
+                icon="i-heroicons-check"
+                [color]="'info'"
+                [ui]="{ label: 'text-sm font-medium' }"
+                [(modelValue)]="vm.selected"
+              >
+                <ng-template uiSlot="label">
+                  <div class="flex gap-1">
+                    <span>{{ vm.t('i_approve') }}</span>
+                    <ui-button
+                      [label]="vm.t('terms')"
+                      [to]="vm.localePath('terms-of-use')"
+                      color="secondary"
+                      type="button"
+                      variant="link"
+                      target="_blank"
+                      [ui]="{ base: 'p-0' }"
+                    />
+                  </div>
+                </ng-template>
+              </ui-checkbox>
+            </div>
+            <!-- Optional and unticked, separate from the terms: the store's
+                 consent sentence, which Django keeps as the proof. -->
+            @if (vm.newsletter.available()) {
+              <div class="flex items-center gap-2">
+                <ui-checkbox
+                  [name]="'newsletter'"
+                  icon="i-heroicons-check"
+                  [color]="'info'"
+                  [ui]="{ label: 'text-sm font-medium' }"
+                  [(modelValue)]="vm.newsletter.wants"
+                >
+                  <ng-template uiSlot="label">
+                    <span>{{ vm.newsletter.consent().before }}<ui-button
+                        [label]="vm.newsletter.consent().privacy"
+                        [to]="vm.localePath('privacy-policy')"
+                        color="secondary"
+                        type="button"
+                        variant="link"
+                        target="_blank"
+                        [ui]="{ base: 'p-0' }"
+                      />{{ vm.newsletter.consent().after }} <span class="text-muted">{{ vm.t('optional') }}</span></span>
+                  </ng-template>
+                </ui-checkbox>
+              </div>
+            }
+            <ui-button
+              [disabled]="!vm.selected()"
+              [loading]="vm.isSubmitting()"
+              [label]="vm.t('submit')"
+              [block]="true"
+              size="xl"
+              type="submit"
+              variant="solid"
+              color="secondary"
+            />
+            <div class="flex flex-col items-center gap-2 sm:flex-row sm:items-center md:justify-between">
+              <ui-button
+                [label]="vm.t('passkey_login')"
+                [to]="vm.localePath(vm.authLink('account-signup-passkey'))"
+                color="secondary"
+                size="md"
+                type="button"
+                variant="link"
+                rootClass="p-0 font-semibold"
+              />
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold">{{ vm.t('already_have_account') }}</span>
+                <ui-button
+                  [label]="vm.t('login')"
+                  [to]="vm.localePath(vm.authLink('account-login'))"
+                  size="lg"
+                  color="secondary"
+                  type="button"
+                  variant="link"
+                  rootClass="p-0 font-semibold underline"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="grid gap-4">
+            @if (vm.hasProviders() && vm.status().config === 'success') {
+              <div class="grid gap-4">
+                <div
+                  class="my-2 flex items-center before:mt-0.5 before:flex-1 before:border-t before:border-neutral-300 after:mt-0.5 after:flex-1 after:border-t after:border-neutral-300"
+                >
+                  <p class="mx-4 text-center font-semibold">{{ vm.t('or') }}</p>
+                </div>
+                <div class="grid items-center justify-center gap-4">
+                  <p class="text-sm font-semibold text-primary-950 dark:text-primary-50">{{ vm.t('social.title') }}</p>
+                  <div class="flex items-center justify-center gap-4">
+                    <app-webside-account-provider-list />
+                  </div>
+                </div>
+              </div>
+            }
+            @else if (vm.status().config === 'pending') {
+              <div class="grid gap-4">
+                <ui-skeleton rootClass="my-2 h-6 w-full" />
+                <ui-skeleton rootClass="h-20 w-full" />
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </ui-form>
+  </section>
+}

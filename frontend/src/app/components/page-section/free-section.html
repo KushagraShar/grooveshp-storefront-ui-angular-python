@@ -1,0 +1,34 @@
+@if (vm(); as vm) {
+  @if (vm.shown() && elements() && isTrailAlone(inputsOf({ eyebrow: eyebrow, heading: heading, subheading: subheading, align: align, width: width, surface: surface, elements: elements }))) {
+    <ui-container [rootClass]="cx('py-6', rootClass())" [rootAttrs]="rootAttrs()">
+      <app-page-section-elements [elements]="elements()!" [align]="align()" />
+    </ui-container>
+  }
+  @else if (vm.shown()) {
+    <app-page-section-band
+      [eyebrow]="eyebrow()"
+      [heading]="heading()"
+      [subheading]="subheading()"
+      [surface]="surface()"
+      [align]="align()"
+      [texts]="BAND_TEXTS"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    >
+      <ng-template uiSlot="default">
+        @if (elements()?.length) {
+          <app-page-section-elements
+            [elements]="elements()!"
+            [align]="align()"
+            [rootClass]="cx(width() && WIDTHS[width()!], width() && align() && PLACED[align()!])"
+          />
+        }
+        @else if (vm.onCanvas) {
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-page-section-element-empty-note rootClass="self-start" />
+          }
+        }
+      </ng-template>
+    </app-page-section-band>
+  }
+}

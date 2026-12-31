@@ -1,0 +1,56 @@
+<ng-content select="[uiSlot]" />
+<div role="toolbar" data-slot="base" [class]="styles().base({ class: [ui()?.['base'], rootClass()] })">
+  @for (group of groups(); track $index; let last = $last) {
+    <div role="group" data-slot="group" [class]="styles().group({ class: ui()?.['group'] })">
+      @for (button of group; track $index) {
+        <ng-template #trigger>
+          <ui-button
+            size="sm"
+            variant="ghost"
+            activeColor="primary"
+            activeVariant="soft"
+            [color]="button.item.color ?? 'neutral'"
+            [active]="button.active"
+            [disabled]="button.disabled"
+            [icon]="button.icon"
+            [label]="button.label"
+            [rootAttrs]="{
+              'aria-label': button.item['aria-label'] ?? (button.label ? undefined : button.item.tooltip?.text),
+              'aria-pressed': button.pressed,
+            }"
+            (click)="run(button.item)"
+          />
+        </ng-template>
+        <ng-template #described>
+          @if (button.item.tooltip; as tooltip) {
+            <ui-tooltip [text]="tooltip.text" [disabled]="button.disabled"><ng-container [ngTemplateOutlet]="trigger" /></ui-tooltip>
+          } @else {
+            <ng-container [ngTemplateOutlet]="trigger" />
+          }
+        </ng-template>
+
+        @if (slots()[button.item.slot ?? 'item']; as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot"
+            [ngTemplateOutletContext]="{ item: button.item, index: $index, isActive, isDisabled, onClick: run }"
+          />
+        } @else if (button.menu) {
+          <ui-dropdown-menu size="sm" [modal]="false" [content]="button.item.content" [items]="button.menu">
+            <ng-container [ngTemplateOutlet]="described" />
+          </ui-dropdown-menu>
+        } @else {
+          <ng-container [ngTemplateOutlet]="described" />
+        }
+      }
+    </div>
+    @if (!last) {
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        data-orientation="vertical"
+        data-slot="separator"
+        [class]="styles().separator({ class: ui()?.['separator'] })"
+      ></div>
+    }
+  }
+</div>

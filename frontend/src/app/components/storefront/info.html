@@ -1,0 +1,40 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="content-page"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail [contained]="true" rootClass="pt-2 md:pt-4">
+        <ng-template uiSlot="default">
+          <ui-breadcrumb
+            [items]="vm.items()"
+            [ui]="{ item: 'text-primary-950 dark:text-primary-50', root: 'text-xs md:text-base' }"
+            rootClass="relative mb-5 min-w-0"
+          />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default" let-above="above">
+      <ui-container [rootClass]="cx('flex flex-col pb-16', above && 'pt-6 lg:pt-8')">
+        <app-page-title [text]="vm.pageTitle()" rootClass="mb-4" />
+        @if (vm.isFallback()) {
+          <ui-alert
+            color="neutral"
+            variant="subtle"
+            icon="i-heroicons-language"
+            [title]="vm.t('document.fallbackNotice', { language: vm.fallbackLanguageName() })"
+            rootClass="mb-4"
+          />
+        }
+        <article [attr.lang]="vm.documentLocale()" class="article text-primary-950 dark:text-primary-50">
+          @defer (on immediate; hydrate never) {
+            <app-blog-content [html]="vm.pageBody()" [embeddedVideos]="vm.contentPage()?.embeddedVideos ?? []" />
+          }
+        </article>
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

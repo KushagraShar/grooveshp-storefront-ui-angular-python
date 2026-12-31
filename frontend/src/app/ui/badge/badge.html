@@ -1,0 +1,31 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content><ng-content /></ng-template>
+<ui-primitive [as]="this.as()" [rootClass]="styles().base({ class: [ui()?.['base'], rootClass()] })" [rootAttrs]="{ 'data-slot': 'base', ...rootAttrs() }">
+  @if (slots()['leading']; as leading) {
+    <ng-container [ngTemplateOutlet]="leading" [ngTemplateOutletContext]="{ ui: styles() }" />
+  } @else if (startIcon(); as name) {
+    <ui-icon [name]="name" [rootClass]="styles().leadingIcon({ class: ui()?.['leadingIcon'] })" [rootAttrs]="{ 'data-slot': 'leadingIcon' }" />
+  } @else if (avatar(); as avatar) {
+    <ng-container
+      [uiDynamic]="Avatar"
+      [uiDynamicProps]="{
+        size: ui()?.['leadingAvatarSize'] || styles().leadingAvatarSize(),
+        ...avatar,
+        'data-slot': 'leadingAvatar',
+        class: [avatar.class, styles().leadingAvatar({ class: ui()?.['leadingAvatar'] })],
+      }"
+    />
+  }
+
+  @if (defaultSlot(); as own) {
+    <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+  } @else if (label() !== undefined && label() !== null) {
+    <span data-slot="label" [class]="styles().label({ class: ui()?.['label'] })">{{ label() }}</span>
+  }
+
+  @if (slots()['trailing']; as trailing) {
+    <ng-container [ngTemplateOutlet]="trailing" [ngTemplateOutletContext]="{ ui: styles() }" />
+  } @else if (endIcon(); as name) {
+    <ui-icon [name]="name" [rootClass]="styles().trailingIcon({ class: ui()?.['trailingIcon'] })" [rootAttrs]="{ 'data-slot': 'trailingIcon' }" />
+  }
+</ui-primitive>

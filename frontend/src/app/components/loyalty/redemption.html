@@ -1,0 +1,129 @@
+@if (loyaltyEnabled()) {
+  <div class="space-y-4">
+    <!-- Loading state -->
+    @if (loading() && !values.data()) {
+      <div class="space-y-3">
+        <ui-skeleton rootClass="h-6 w-32" />
+        <ui-skeleton rootClass="h-24 w-full rounded-lg" />
+      </div>
+    }
+    @else {
+      <!-- Main content -->
+      <div class="space-y-4">
+        <!-- Header with points badge -->
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-primary-900 dark:text-primary-100">{{ i18n.t('title') }}</span>
+          <!-- Hexagonal badge with points -->
+          <div class="relative flex items-center justify-center">
+            <div class="relative flex size-16 items-center justify-center">
+              <!-- Hexagon background -->
+              <svg viewBox="0 0 100 100" class="absolute inset-0 size-full">
+                <polygon
+                  points="50 1 95 25 95 75 50 99 5 75 5 25"
+                  [class]="cx(
+                    displayedBalance() > 0 ? 'fill-primary-100 dark:fill-primary-900' : 'fill-gray-100 dark:fill-gray-800',
+                    displayedBalance() > 0 ? 'stroke-primary-500 dark:stroke-primary-400' : 'stroke-gray-300 dark:stroke-gray-600'
+                  )"
+                  stroke="currentColor"
+                  [attr.stroke-width]="displayedBalance() > 0 ? '2' : '1'"
+                ></polygon>
+              </svg>
+              <!-- Points number -->
+              <div class="relative z-10 flex flex-col items-center">
+                <span
+                  class="text-lg leading-none font-bold"
+                  [class]="displayedBalance() > 0 ? 'text-primary-700 dark:text-primary-300' : 'text-gray-400 dark:text-gray-500'"
+                >{{ displayedBalance() }}</span>
+                <span
+                  class="text-[11px] leading-none"
+                  [class]="displayedBalance() > 0 ? 'text-primary-600 dark:text-primary-400' : 'text-gray-400 dark:text-gray-500'"
+                >{{ i18n.t('points') }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Applied discount display -->
+        @if (applied()) {
+          <ui-alert
+            color="success"
+            variant="soft"
+            [title]="i18n.t('discount_applied')"
+            icon="i-heroicons-check-circle"
+            [close]="{ variant: 'link' }"
+            (openChange)="onOpenChange($event)"
+          >
+            <ng-template uiSlot="description">
+              <div class="space-y-1 text-sm">
+                <p class="flex items-center justify-between">
+                  <span>{{ i18n.t('discount_amount') }}:</span>
+                  <strong class="text-success-700 dark:text-success-300">{{ calculateDiscount(appliedPoints()) }} {{ currency() }}</strong>
+                </p>
+                <p class="flex items-center justify-between">
+                  <span>{{ i18n.t('remaining_balance') }}:</span>
+                  <strong class="text-success-700 dark:text-success-300">{{ displayedBalance() }}</strong>
+                </p>
+              </div>
+            </ng-template>
+          </ui-alert>
+        }
+        <!-- Input and redeem button -->
+        <ui-form
+          [state]="formState"
+          [schema]="redemptionSchema"
+          [handleSubmit]="event => handleRedeem()"
+          (errored)="scrollToFirstFormError($event)"
+        >
+          <div class="space-y-4">
+            <!-- Number input for points -->
+            <div class="space-y-2 md:flex md:items-center md:space-y-0">
+              <!-- Hide the label visually but keep it in the a11y tree —
+                                 `display: none` strips the label from the accessibility
+                                 mapping, leaving the `ui-input-number`'s nested native
+                                 input with no programmatic label. -->
+              <ui-form-field
+                [label]="i18n.t('points_to_redeem')"
+                [name]="'pointsToRedeem'"
+                [ui]="HIDDEN_LABEL_FIELD_UI"
+                rootClass="w-full"
+              >
+                <ui-input-number
+                  [min]="0"
+                  [max]="maxRedeemablePoints()"
+                  [step]="1"
+                  [disabled]="maxRedeemablePoints() === 0 || applied()"
+                  [placeholder]="i18n.t('enter_points')"
+                  [rootAttrs]="{ 'aria-label': i18n.t('points_to_redeem') }"
+                  [(modelValue)]="formState.pointsToRedeem"
+                />
+              </ui-form-field>
+              <!-- Quick action: Redeem All button -->
+              @if (maxRedeemablePoints() > 0) {
+                <ui-button
+                  variant="link"
+                  size="sm"
+                  [ui]="{ base: 'flex w-full md:block' }"
+                  (click)="formState.pointsToRedeem = maxRedeemablePoints()"
+                >{{ i18n.t('redeem_all') }}</ui-button>
+              }
+            </div>
+            <!-- Error message -->
+            @if (redemptionError()) {
+              <p class="text-sm text-error-600 dark:text-error-400">{{ redemptionError()! }}</p>
+            }
+            <!-- Redeem button -->
+            <ui-button
+              type="submit"
+              size="lg"
+              color="secondary"
+              [block]="true"
+              [disabled]="maxRedeemablePoints() === 0 || !formState.pointsToRedeem || formState.pointsToRedeem === 0 || applied()"
+            >{{ i18n.t('redeem_button', { amount: calculateDiscount(formState.pointsToRedeem || 0) }) }}</ui-button>
+            <!-- Info text: why nothing can be redeemed while the order
+                 total is not worked out. -->
+            <p class="text-center text-xs text-primary-600 dark:text-primary-400">{{ maxDiscountAmount() === null ? i18n.t('awaiting_quote') : i18n.t('redemption_info') }}</p>
+          </div>
+        </ui-form>
+      </div>
+    }
+  </div>
+}

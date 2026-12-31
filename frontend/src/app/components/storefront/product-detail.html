@@ -1,0 +1,15 @@
+@if (state(); as vm) {
+  @if (vm.page()) {
+    <ng-template #trailTemplate>
+      <ng-container [uiDynamic]="recordTrail()" [uiDynamicProps]="{ trail: vm.breadcrumb() }" />
+    </ng-template>
+    <ng-container
+      [uiDynamic]="StorefrontSavedPage"
+      [uiDynamicProps]="{ ...frameAttrs(), pageType: 'product', sections: vm.saved() }"
+      [uiDynamicSlots]="{ trail: trailTemplate }"
+    />
+  }
+  @else {
+    <ng-container [uiDynamic]="standardPage()" [uiDynamicProps]="{ trail: vm.breadcrumb() }" />
+  }
+}

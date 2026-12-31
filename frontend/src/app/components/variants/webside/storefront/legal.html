@@ -1,0 +1,49 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="content-page"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [contained]="true"
+    [rootClass]="cx('mt-2 mb-6 md:mt-4 md:mb-12', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail>
+        <ng-template uiSlot="default">
+          <ui-breadcrumb
+            [items]="vm.items()"
+            [ui]="{ item: 'text-primary-950 dark:text-primary-50', root: 'px-4 text-xs sm:px-6 md:text-base lg:px-8' }"
+            rootClass="relative mb-3 min-w-0"
+          />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default" let-above="above" let-below="below">
+      <!-- Room between it and a section of the store above or below it. -->
+      <ui-container [rootClass]="cx('flex flex-col', above && 'pt-4 md:pt-8', below && 'pb-4 md:pb-8')">
+        <ui-page-header [title]="vm.title()" [description]="vm.description()">
+          @if (vm.lastUpdated()) {
+            <ng-template uiSlot="headline">
+              <ui-badge color="neutral" variant="subtle" icon="i-heroicons-clock">{{ vm.t('legal.lastUpdated', { date: vm.lastUpdated() }) }}</ui-badge>
+            </ng-template>
+          }
+        </ui-page-header>
+        @if (vm.isFallback()) {
+          <ui-alert
+            color="neutral"
+            variant="subtle"
+            icon="i-heroicons-language"
+            [title]="vm.t('legal.fallbackNotice', { language: vm.fallbackLanguageName() })"
+            rootClass="mt-4"
+          />
+        }
+        <div class="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_15rem] lg:items-start lg:gap-10">
+          <article [attr.lang]="vm.documentLocale()" class="article min-w-0 text-primary-950 dark:text-primary-50">
+            <div [innerHTML]="trustedHtml(vm.body())"></div>
+          </article>
+          <app-webside-legal-toc [title]="vm.t('legal.toc.title')" [links]="vm.tocLinks()" />
+        </div>
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

@@ -1,0 +1,13 @@
+@if (picture()) {
+  <ng-container
+    [uiDynamic]="ImgWithFallback"
+    [uiDynamicProps]="{
+      ...size(),
+      src: picture()!.path,
+      sizes: sizes(),
+      alt: decorative() ? '' : picture()!.alt,
+      loading: 'lazy',
+      class: cx('block w-full bg-elevated', whole() ? 'h-auto' : 'aspect-4/3 object-cover', rootClass())
+    }"
+  />
+}

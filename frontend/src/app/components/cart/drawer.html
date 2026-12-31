@@ -1,0 +1,148 @@
+<ng-template #bodyTemplate>
+  <div class="flex items-center justify-between gap-3">
+    <!-- What the boards draw; the dialog's own (hidden) title names
+         it for a screen reader, count included. -->
+    <p aria-hidden="true" class="flex items-baseline gap-2 font-display text-2xl font-bold text-highlighted">{{ i18n.t('title') }} @if (count()) {
+        <span class="text-base font-medium text-toned">{{ count() }}</span>
+      }</p>
+    <ui-button
+      icon="i-lucide-x"
+      color="neutral"
+      variant="ghost"
+      [square]="true"
+      rootClass="max-sm:min-h-11 max-sm:min-w-11"
+      [rootAttrs]="{ 'aria-label': i18n.t('close') }"
+      (click)="cartDrawer.close()"
+    />
+  </div>
+  @if (cartDrawer.added()) {
+    <ui-alert
+      [title]="i18n.t('added', { name: cartDrawer.added()! })"
+      icon="i-lucide-check"
+      color="success"
+      variant="soft"
+    />
+  }
+  @if (!cartStore.loaded()) {
+    <div class="flex flex-col gap-3">
+      @for (index of countTo(2); track index) {
+        <ui-skeleton rootClass="h-20 rounded-[0.75rem]" />
+      }
+    </div>
+  }
+  @else if (!items().length) {
+    <div class="flex flex-col items-start gap-3 py-6">
+      <p class="text-toned">{{ i18n.t('empty') }}</p>
+      <ui-button [label]="i18n.t('continue')" [to]="localePath('products')" color="neutral" variant="outline" />
+    </div>
+  }
+  @else {
+    <app-shipping-free-shipping-notice />
+    <ul class="flex flex-col divide-y divide-default">
+      @for (item of items(); track item.id) {
+        <li class="flex flex-col gap-3 py-4 first:pt-0">
+          <app-cart-line-problem [cartItem]="item" />
+          <app-cart-item-card [cartItem]="item" [compact]="true" />
+        </li>
+      }
+    </ul>
+    @if (suggestions().length) {
+      <section #suggestionStripRef class="flex flex-col gap-3">
+        <h3 class="text-sm font-semibold text-highlighted">{{ i18n.t('finishing_touch') }}</h3>
+        <ul class="flex flex-col gap-3">
+          @for (product of suggestions(); track product.id; let index = $index) {
+            <li class="flex items-center gap-3" (click.capture)="productSuggestions.onCardClick(index)">
+              <app-img-with-fallback
+                [src]="product.mainImagePath"
+                [width]="52"
+                [height]="52"
+                fit="cover"
+                densities="x1 x2"
+                rootClass="size-13 shrink-0 rounded-[0.625rem] bg-elevated object-cover"
+                [rootAttrs]="{ alt: nameOf(product), loading: 'lazy' }"
+              />
+              <div class="flex min-w-0 flex-1 flex-col">
+                <span class="line-clamp-1 text-sm font-medium text-highlighted">{{ nameOf(product) }}</span>
+                <span class="font-mono text-sm font-bold text-highlighted">{{ i18n.n(priceOf(product), 'currency') }}</span>
+                @if (perUnitOf(product)) {
+                  <app-product-price-per-unit
+                    [amount]="perUnitOf(product)!.amount"
+                    [per]="perUnitOf(product)!.per"
+                    rootClass="font-mono text-sm text-highlighted"
+                  />
+                }
+              </div>
+              <app-button-product-add-to-cart
+                [product]="product"
+                [text]="i18n.t('add_named', { name: nameOf(product) })"
+                icon="i-lucide-plus"
+                color="neutral"
+                size="sm"
+                [iconOnly]="true"
+                rootClass="max-sm:min-h-11 max-sm:min-w-11"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</ng-template>
+<ng-template #footerTemplate>
+  <div class="flex items-baseline justify-between gap-3">
+    <span class="font-semibold text-highlighted">{{ i18n.t('subtotal') }}</span>
+    <span class="font-mono text-lg font-bold text-highlighted">{{ i18n.n(subtotal(), 'currency') }}</span>
+  </div>
+  @if (appliedNote()) {
+    <p class="-mt-2 text-xs text-toned">{{ appliedNote() }}</p>
+  }
+  @if (cartShippingFrom.from()) {
+    <p class="-mt-2 text-xs text-toned">{{ i18n.t('shipping_from', { price: i18n.n(cartShippingFrom.from()!.price, { key: 'currency', currency: cartShippingFrom.from()!.currency }) }) }}</p>
+  }
+  <!-- Decided by the footer's own width, not the viewport's. The primary button
+       needs its label «Ολοκλήρωση» (128px) + icon (20) + gap (8) + both paddings
+       (24) = 180px, and gets 1.4/2.4 of the row less the 8px gap: that is 180px
+       from a 317px row, so side by side from 336px (21rem; 11px to spare) and
+       stacked below, each full width, the primary first. «Καλάθι» needs 82px, the
+       English labels less. A word cannot wrap, so below that width it has no
+       room beside the other button. `minmax(0, …)` keeps a track from growing
+       to its button's one-line label; the labels wrap when they have words. -->
+  <div class="@container">
+    <div class="grid grid-cols-1 gap-2 @min-[21rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <ui-button [to]="localePath('cart')" color="neutral" variant="outline" size="lg" [block]="true">
+        <span class="min-w-0 text-center text-balance">{{ i18n.t('view_cart') }}</span>
+      </ui-button>
+      <!-- Blocked like the cart summary's: checkout sends a cart with a
+           stock problem straight back to the cart. -->
+      <ui-button
+        [to]="localePath('checkout')"
+        [disabled]="cartStore.hasProblems()"
+        [color]="cartStore.hasProblems() ? 'warning' : 'secondary'"
+        icon="i-lucide-lock"
+        size="lg"
+        [block]="true"
+        rootClass="order-first @min-[21rem]:order-0"
+      >
+        <span class="min-w-0 text-center text-balance">{{ cartStore.hasProblems() ? i18n.t('fix_stock_issues_first') : i18n.t('checkout') }}</span>
+      </ui-button>
+    </div>
+  </div>
+</ng-template>
+<ng-container
+  [uiDynamic]="cartDrawer.desktop() ? UiSlideover : UiDrawer"
+  [uiDynamicProps]="{
+    ...(cartDrawer.desktop() ? { side: 'right' } : { direction: 'bottom', handle: true }),
+    content: { onCloseAutoFocus: cartDrawer.restoreFocus },
+    title: count() ? i18n.t('title_count', { count: count() }, count()) : i18n.t('title'),
+    description: i18n.t('description'),
+    ui: {
+      content: cartDrawer.desktop() ? 'max-w-md' : 'max-h-[92dvh]',
+      body: 'flex flex-col gap-4 p-4 sm:p-6',
+      header: `hidden`,
+      footer: 'flex-col items-stretch gap-3 border-t border-default bg-muted p-4 sm:px-6'
+    },
+    open: cartDrawer.open(),
+    'onUpdate:open': event => cartDrawer.open.set(event)
+  }"
+  [uiDynamicSlots]="{ body: bodyTemplate, footer: items().length ? footerTemplate : undefined }"
+/>

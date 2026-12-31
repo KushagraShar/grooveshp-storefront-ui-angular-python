@@ -1,0 +1,91 @@
+<section class="w-full pt-10 pb-2 lg:pt-22 lg:pb-24" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+  <ui-container>
+    <div
+      class="grid grid-cols-1 gap-3.5 rounded-xl bg-default bg-(image:--ds-lattice-accent) bg-size-[1.5rem_1.5rem] px-4.5 py-6 lg:grid-cols-2 lg:items-center lg:gap-x-10 lg:gap-y-4 lg:p-12"
+      [class]="colorSchemeClass(colorScheme())"
+    >
+      <div class="flex flex-col gap-3.5 lg:col-start-1 lg:row-start-1 lg:gap-4 lg:self-end">
+        @if (icon()) {
+          <span class="grid size-13 place-items-center rounded-lg bg-(--ds-accent-tint) text-accent max-lg:hidden">
+            <ui-icon [name]="icon()!" rootClass="size-6.5" />
+          </span>
+        }
+        @if (eyebrow()) {
+          <p
+            [attr.data-builder-text]="mark.text('/eyebrow')"
+            class="text-xs font-bold tracking-[0.06em] text-accent uppercase lg:text-[0.8125rem]"
+          >{{ eyebrow()! }}</p>
+        }
+        <h2
+          [attr.data-builder-text]="mark.text('/heading')"
+          class="font-display text-2xl/tight font-extrabold text-balance wrap-break-word text-highlighted lg:text-[2rem]/[1.2]"
+        >{{ heading() }}</h2>
+        @if (subheading()) {
+          <p
+            [attr.data-builder-text]="mark.text('/subheading')"
+            class="text-[0.9375rem]/normal text-pretty text-toned lg:text-base/[1.55]"
+          >{{ subheading()! }}</p>
+        }
+      </div>
+      <ul
+        class="flex flex-col gap-3.5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] lg:gap-4"
+      >
+        @for (post of items(); track post.id; let index = $index) {
+          <li
+            class="group relative flex items-center gap-3 overflow-hidden rounded-lg border border-default bg-muted p-2.5 lg:flex-col lg:items-stretch lg:gap-0 lg:p-0"
+            [attr.data-phone-hidden]="phoneHidden(phoneLimit(), index)"
+          >
+            <div
+              class="h-14.5 w-22 shrink-0 overflow-hidden rounded-md bg-elevated lg:aspect-16/10 lg:h-auto lg:w-full lg:rounded-none"
+            >
+              <app-img-with-fallback
+                [src]="post.image"
+                [width]="480"
+                [height]="300"
+                fit="cover"
+                [modifiers]="{ position: coverPosition() }"
+                densities="x1 x2"
+                sizes="xs:88px lg:300px"
+                rootClass="size-full object-cover"
+                [rootAttrs]="{ alt: '', loading: 'lazy' }"
+              />
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.75 lg:gap-1.5 lg:px-4 lg:pt-3.5 lg:pb-4.5">
+              @if (post.minutes || post.level) {
+                <p class="text-xs text-muted lg:text-[0.8125rem] lg:font-semibold">
+                  @if (post.minutes) {{{ i18n.t('reading_minutes', { minutes: post.minutes }) }}}
+                  @if (post.minutes && post.level) { · }
+                  @if (post.level) {
+                    <app-blog-level [level]="post.level" />
+                  }
+                </p>
+              }
+              <h3
+                class="text-sm/[1.35] font-bold text-pretty wrap-anywhere text-highlighted group-hover:text-accent lg:text-[1.0625rem]/[1.35]"
+              >
+                <a
+                  [uiLinkTo]="post.to"
+                  class="line-clamp-3 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-secondary"
+                >{{ post.title }}</a>
+              </h3>
+            </div>
+          </li>
+        }
+      </ul>
+      <!-- The scheme's inverted surface: white on a dark card, ink on a
+           light one. Under the posts on a phone, under the copy on a desk. -->
+      @if (button()) {
+        <app-page-section-button
+          [button]="button()!"
+          [rootClass]="cx(
+            'min-h-12 w-full justify-center',
+            button()!.ownSize && 'px-5 text-[0.9375rem]',
+            button()!.ownLook && 'font-bold',
+            'lg:col-start-1 lg:row-start-2 lg:w-auto lg:self-start lg:justify-self-start'
+          )"
+          [trailingIcon]="button()!.arrow ? 'i-lucide-arrow-right' : undefined"
+        />
+      }
+    </div>
+  </ui-container>
+</section>

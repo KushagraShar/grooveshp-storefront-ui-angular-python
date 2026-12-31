@@ -1,0 +1,39 @@
+/* The editor's table, and TipTap's caret below a last one. Here and not as
+   classes in `ui`: the editor's chunk alone carries them, no page of the shop. */
+::ng-deep .tableWrapper {
+  overflow-x: auto;
+}
+
+::ng-deep table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+::ng-deep th,
+::ng-deep td {
+  border: 1px solid var(--ui-border);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
+  vertical-align: top;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+::ng-deep th {
+  background-color: var(--ui-bg-elevated);
+  text-align: start;
+  font-weight: var(--font-weight-semibold);
+}
+
+::ng-deep th p,
+::ng-deep td p {
+  margin-block: 0;
+}
+
+::ng-deep .selectedCell {
+  background-color: color-mix(in oklab, var(--ui-primary) 15%, transparent);
+}
+
+/* TipTap draws this line black, which a dark editor does not show. */
+::ng-deep .ProseMirror-gapcursor::after {
+  border-top-color: var(--ui-border-inverted);
+}

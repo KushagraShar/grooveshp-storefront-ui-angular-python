@@ -1,0 +1,53 @@
+@if (vm(); as vm) {
+  @if (vm.tiles().length) {
+    <app-page-section-band-bold
+      [eyebrow]="eyebrow()"
+      [heading]="title()"
+      [subheading]="subheading()"
+      [texts]="{ ...BAND_TEXTS, heading: '/title' }"
+      [button]="vm.seeAll()"
+      phoneCta="none"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    >
+      <ng-template uiSlot="default">
+        <ul class="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,17.5rem),1fr))] sm:gap-4">
+          @for (tile of vm.tiles(); track tile.id) {
+            <li>
+              <a
+                [uiLinkTo]="tile.to"
+                class="flex h-full min-h-15 items-center gap-2.5 rounded-lg border border-default bg-default px-2.5 py-2 text-highlighted transition-colors hover:border-accented focus-visible:outline-2 focus-visible:outline-secondary motion-reduce:transition-none sm:min-h-19 sm:gap-3.5 sm:px-4 sm:py-3.5"
+              >
+                <span
+                  class="grid size-9 shrink-0 place-items-center rounded-lg bg-(--ds-accent-tint) text-accent sm:size-11"
+                >
+                  @if (tile.icon) {
+                    <ui-icon [name]="tile.icon" rootClass="size-4.5 sm:size-5.5" />
+                  }
+                  @else {
+                    <app-img-with-fallback
+                      fit="fill"
+                      [format]="'svg'"
+                      [height]="25"
+                      [src]="tile.imagePath"
+                      [width]="25"
+                      quality="80"
+                      [modifiers]="{ position: 'entropy' }"
+                      rootClass="aspect-square size-5"
+                      [rootAttrs]="{ alt: '', loading: 'lazy' }"
+                    />
+                  }
+                </span>
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span class="text-sm font-bold wrap-break-word sm:text-base">{{ tile.name }}</span>
+                  <span class="text-xs text-muted sm:text-[0.8125rem]">{{ tile.posts }}</span>
+                </span>
+                <ui-icon [name]="'i-lucide-chevron-right'" rootClass="size-4.5 shrink-0 text-muted max-sm:hidden" />
+              </a>
+            </li>
+          }
+        </ul>
+      </ng-template>
+    </app-page-section-band-bold>
+  }
+}

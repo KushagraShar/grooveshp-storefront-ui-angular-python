@@ -1,0 +1,38 @@
+<app-webside-account-area-page-wrapper [rootClass]="cx('flex flex-col gap-6', rootClass())" [rootAttrs]="rootAttrs()">
+  <app-webside-page-title [text]="i18n.t('title')" />
+  <div class="mx-auto w-full max-w-xl">
+    <ui-card>
+      @if (productAlertConfirm.phase() === 'confirmed') {
+        <div role="status" class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-bell-alert'" rootClass="mx-auto size-12 text-success" />
+          <h2 class="text-xl font-semibold">{{ i18n.t('confirmed.title') }}</h2>
+          <p class="text-muted">{{ i18n.t(`confirmed.${productAlertConfirm.kind()}`) }}</p>
+          <ui-button [to]="localePath('products')" color="secondary">{{ i18n.t('shop') }}</ui-button>
+        </div>
+      }
+      @else if (productAlertConfirm.phase() === 'expired' || productAlertConfirm.phase() === 'invalid') {
+        <div role="alert" class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-x-circle'" rootClass="mx-auto size-12 text-error" />
+          <h2 class="text-xl font-semibold">{{ i18n.t(`${productAlertConfirm.phase()}.title`) }}</h2>
+          <p class="text-muted">{{ i18n.t(`${productAlertConfirm.phase()}.description`) }}</p>
+          <ui-button [to]="localePath('index')" color="secondary">{{ i18n.t('home') }}</ui-button>
+        </div>
+      }
+      @else {
+        <div class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-bell'" rootClass="mx-auto size-12 text-muted" />
+          <p class="text-muted">{{ i18n.t('prompt') }}</p>
+          @if (productAlertConfirm.phase() === 'failed') {
+            <p role="alert" class="text-sm text-error">{{ i18n.t('failed') }}</p>
+          }
+          <ui-button
+            color="secondary"
+            size="lg"
+            [loading]="productAlertConfirm.confirming()"
+            (click)="productAlertConfirm.confirm()"
+          >{{ i18n.t('confirm') }}</ui-button>
+        </div>
+      }
+    </ui-card>
+  </div>
+</app-webside-account-area-page-wrapper>

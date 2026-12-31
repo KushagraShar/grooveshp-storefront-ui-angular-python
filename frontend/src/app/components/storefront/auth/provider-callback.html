@@ -1,0 +1,19 @@
+<app-auth-panel
+  [icon]="providerCallback.error() ? 'i-lucide-circle-alert' : 'i-lucide-hourglass'"
+  [title]="title()"
+  [lead]="providerCallback.error() ? i18n.t('description') : undefined"
+  [rootClass]="rootClass()"
+  [rootAttrs]="rootAttrs()"
+>
+  @if (providerCallback.loading()) {
+    <p class="sr-only" role="status">{{ title() }}</p>
+  }
+  @if (providerCallback.error()) {
+    <ui-button
+      [label]="i18n.t('continue')"
+      [to]="localePath(authLinks.authLink(RedirectToURLs.LOGIN_URL))"
+      size="lg"
+      [block]="true"
+    />
+  }
+</app-auth-panel>

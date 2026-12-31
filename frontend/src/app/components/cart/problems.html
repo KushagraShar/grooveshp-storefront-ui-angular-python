@@ -1,0 +1,16 @@
+<ui-alert
+  color="warning"
+  variant="soft"
+  icon="i-lucide-triangle-alert"
+  [title]="i18n.t('title')"
+  [rootClass]="rootClass()"
+>
+  <ng-template uiSlot="description">
+    <ul class="flex flex-col gap-1">
+      @for (entry of groups(); track entry.kind) {
+        @let text = entry.text;
+        <li class="wrap-anywhere">{{ text }}</li>
+      }
+    </ul>
+  </ng-template>
+</ui-alert>

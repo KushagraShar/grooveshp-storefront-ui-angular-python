@@ -1,0 +1,145 @@
+@if (vm(); as vm) {
+  <ui-primitive
+    [as]="tag()"
+    [rootClass]="cx('group relative flex w-full max-w-full min-w-0 flex-col gap-2.5 sm:gap-3.5', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <div class="relative aspect-[4/3.4] overflow-hidden rounded-[0.875rem] bg-elevated">
+      <!-- Not a link of its own: the title's stretched link already
+           covers the whole card, and a second one here would be a
+           second tab stop to the same page. -->
+      <app-img-with-fallback
+        [preload]="preload()"
+        [src]="product().mainImagePath"
+        [width]="imgWidth()"
+        [height]="imgHeight()"
+        fit="cover"
+        densities="x1 x2"
+        sizes="xs:50vw md:33vw lg:25vw"
+        [rootClass]="cx(
+          'size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]',
+          vm.outOfStock() && 'opacity-60 grayscale'
+        )"
+        [rootAttrs]="{ loading: imgLoading(), fetchpriority: imgFetchPriority(), alt: vm.productName() }"
+      />
+      @if (vm.badge()) {
+        <ui-badge
+          [label]="vm.badge()!.label"
+          [color]="vm.badge()!.color"
+          [variant]="vm.badge()!.variant"
+          [rootClass]="cx('absolute inset-s-2.5 top-2.5 z-10', vm.badge()!.class)"
+        />
+      }
+      <!-- Per-visitor: a cached anonymous card must not carry this
+           shopper's favourites. -->
+      @if (mounted()) {
+        @if (showAddToFavouriteButton()) {
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-button-product-add-to-favourite
+              [productId]="vm.productId()"
+              [productName]="vm.productName() ?? ''"
+              [userId]="vm.user()?.id"
+              [favouriteId]="vm.favouriteId()"
+              size="sm"
+              rootClass="absolute inset-e-2 top-2 z-10 bg-default/90 ring-0 after:absolute after:-inset-2 hover:bg-default"
+              (favouriteDelete)="vm.onFavouriteDelete()"
+            />
+          }
+        }
+      }
+      <!-- Sold out, the restock alert takes the add-to-cart button's
+           places: this pill, and the icon beside the price on a phone. -->
+      @if (vm.restockAlert()) {
+        <app-product-restock-alert
+          [productId]="vm.productId()"
+          [productName]="vm.productName() ?? ''"
+          [productImage]="product().mainImagePath"
+          rootClass="absolute inset-e-2.5 bottom-2.5 z-10 hidden sm:inline-flex"
+        />
+      }
+      @else if (showAddToCartButton()) {
+        @defer (on immediate; hydrate on interaction; hydrate when true) {
+          <app-button-product-add-to-cart
+            [product]="product()"
+            [quantity]="1"
+            [text]="vm.addToCartName()"
+            [label]="vm.t('add')"
+            icon="i-heroicons-plus"
+            color="primary"
+            size="sm"
+            [block]="false"
+            rootClass="absolute inset-e-2.5 bottom-2.5 z-10 hidden sm:inline-flex"
+          />
+        }
+      }
+    </div>
+    <div class="flex flex-col gap-1 px-0.5">
+      @if (product().brandName) {
+        <p class="text-[0.6875rem] font-bold tracking-[0.08em] text-muted uppercase">{{ product().brandName }}</p>
+      }
+      <a
+        [uiLinkTo]="vm.to()"
+        [attr.aria-label]="`${vm.t('view_product')}: ${vm.productName()}`"
+        class="text-highlighted after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-secondary"
+        (click)="vm.selectProduct?.(product().id)"
+      >
+        <!-- The link stretches over the whole card, so the card is one
+             target instead of three. The controls above it sit on a
+             higher layer and stay clickable. -->
+        <h3 class="line-clamp-2 text-sm/[1.35] font-semibold text-pretty wrap-anywhere sm:text-[0.9375rem]">{{ vm.productName() }}</h3>
+      </a>
+      @if (vm.productReviewsEnabled()) {
+        <app-product-rating [average]="product().reviewAverage" [count]="product().reviewCount" />
+      }
+      <div class="mt-0.5 flex items-center justify-between gap-2">
+        <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span class="font-mono text-base font-bold text-highlighted tabular-nums sm:text-lg">{{ vm.$i18n.n(vm.displayFinalPrice(), 'currency') }}</span>
+          @if (vm.announcement()) {
+            <app-product-prior-price
+              [price]="vm.announcement()!.priorPrice"
+              rootClass="font-mono text-sm text-muted tabular-nums"
+            />
+          }
+          @else if (vm.wasPrice()) {
+            <s class="font-mono text-sm text-muted tabular-nums">{{ vm.$i18n.n(vm.wasPrice()!, 'currency') }}</s>
+          }
+        </div>
+        @if (vm.restockAlert()) {
+          <app-product-restock-alert
+            [productId]="vm.productId()"
+            [productName]="vm.productName() ?? ''"
+            [productImage]="product().mainImagePath"
+            [iconOnly]="true"
+            rootClass="relative z-10 min-w-11 shrink-0 sm:hidden"
+          />
+        }
+        @else if (showAddToCartButton()) {
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-button-product-add-to-cart
+              [product]="product()"
+              [quantity]="1"
+              [text]="vm.addToCartName()"
+              icon="i-heroicons-plus"
+              color="primary"
+              size="sm"
+              [iconOnly]="true"
+              rootClass="relative z-10 min-h-11 min-w-11 shrink-0 sm:hidden"
+            />
+          }
+        }
+      </div>
+      @if (vm.perUnit()) {
+        <app-product-price-per-unit
+          [amount]="vm.perUnit()!.amount"
+          [priorAmount]="vm.perUnit()!.priorAmount"
+          [per]="vm.perUnit()!.per"
+          priorClass="text-sm text-muted"
+          rootClass="font-mono text-base text-highlighted tabular-nums sm:text-lg"
+        />
+      }
+      @if (vm.lowStockCount()) {
+        <p class="text-xs font-bold text-default">{{ vm.t('only_n_left', { count: vm.lowStockCount()! }, vm.lowStockCount()!) }}</p>
+      }
+    </div>
+  </ui-primitive>
+}

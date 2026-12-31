@@ -1,0 +1,10 @@
+<div
+  [attr.title]="gift().name ? i18n.t('reason', { name: gift().name! }) : undefined"
+  class="flex min-w-0 justify-between gap-3"
+>
+  <dt class="flex min-w-0 items-center gap-1.5 text-toned">
+    <ui-icon [name]="'i-lucide-gift'" rootClass="size-4 shrink-0" />
+    <span class="truncate">{{ quantity() > 1 ? i18n.t('gift_many', { product: product(), quantity: quantity() }) : i18n.t('gift', { product: product() }) }}</span>
+  </dt>
+  <dd class="shrink-0 font-mono text-success">{{ i18n.t('free') }}</dd>
+</div>

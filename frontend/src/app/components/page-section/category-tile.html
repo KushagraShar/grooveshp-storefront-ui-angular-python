@@ -1,0 +1,22 @@
+<ui-link [to]="localePath(pathLocation(category().to))" rootClass="group flex h-full flex-col gap-3">
+  <div class="aspect-square overflow-hidden rounded-[0.875rem] bg-elevated">
+    <app-img-with-fallback
+      [src]="category().imagePath"
+      [width]="380"
+      [height]="380"
+      fit="cover"
+      densities="x1 x2"
+      sizes="xs:50vw sm:33vw lg:17vw xl:190px"
+      rootClass="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      [rootAttrs]="{ alt: category().imageAlt, loading: 'lazy' }"
+    />
+  </div>
+  <!-- The name is the tile's whole point — the photograph only says
+       what kind of thing. No arrow: the zoom already says the tile is
+       a link, and on a two-line name an arrow wraps onto a line of
+       its own. -->
+  <p class="flex items-baseline justify-between gap-2 px-0.5">
+    <span class="font-bold text-highlighted">{{ category().label }}</span>
+    <span class="shrink-0 font-mono text-xs text-muted">{{ category().productCount }} <span class="sr-only">{{ i18n.t('products', {}, category().productCount) }}</span></span>
+  </p>
+</ui-link>

@@ -1,0 +1,99 @@
+@if (state(); as vm) {
+  @if (error()) {
+    <div class="relative" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      @if (!bare()) {
+        <app-chrome-skip-link />
+      }
+      @if (!bare()) {
+        <app-chrome-section-group group="header" [alone]="vm.kind() !== 'not_found'" />
+      }
+      <ui-main [as]="bare() ? 'div' : 'main'" [rootAttrs]="{ id: bare() ? undefined : 'main-content' }">
+        <app-storefront-anchored-page pageType="not-found" [page]="vm.page()" [sections]="vm.sections()">
+          <ng-template uiSlot="default">
+            <section class="flex flex-col items-center gap-6 px-4 py-16 text-center sm:py-24">
+              <p
+                [attr.aria-label]="String(vm.status())"
+                class="flex font-display text-[7rem]/none font-bold text-highlighted sm:text-[11rem]/none"
+              >
+                @for (digit of vm.digits(); track $index; let index = $index) {
+                  <span aria-hidden="true" [class]="vm.digits().length === 3 && index === 1 ? 'text-accent' : ''">{{ digit }}</span>
+                }
+              </p>
+              <div class="flex max-w-xl flex-col gap-3">
+                <h1
+                  class="font-display text-[1.75rem]/[1.15] font-bold tracking-[-0.02em] text-balance text-highlighted sm:text-[2.5rem]/[1.1]"
+                >{{ vm.heading() }}</h1>
+                <p class="text-toned">{{ vm.lead() }}</p>
+              </div>
+              @if (vm.kind() === 'not_found') {
+                <form role="search" class="w-full max-w-xl" (submit)="$event.preventDefault(); vm.search()">
+                  <ui-input
+                    [name]="'term'"
+                    type="search"
+                    icon="i-lucide-search"
+                    [placeholder]="vm.t('search.placeholder')"
+                    size="lg"
+                    [ui]="{ base: 'rounded-full' }"
+                    rootClass="w-full"
+                    [rootAttrs]="{ 'aria-label': vm.t('search.label') }"
+                    [(modelValue)]="vm.term"
+                  />
+                </form>
+              }
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <ui-button
+                  color="neutral"
+                  variant="solid"
+                  size="lg"
+                  rootClass="rounded-full"
+                  (click)="vm.goTo('products')"
+                >{{ vm.t('shop') }}</ui-button>
+                <ui-button
+                  color="neutral"
+                  variant="outline"
+                  size="lg"
+                  rootClass="rounded-full"
+                  (click)="vm.goTo('contact')"
+                >{{ vm.t('contact') }}</ui-button>
+              </div>
+              @if (vm.showDebug && error()!.message) {
+                <ui-card variant="outline" rootClass="mt-4 w-full max-w-2xl text-left">
+                  <ng-template uiSlot="header">
+                    <div class="flex items-center gap-2">
+                      <ui-icon [name]="'i-lucide-code-xml'" rootClass="size-5" />
+                      <span class="font-semibold">{{ vm.t('debug.info') }}</span>
+                    </div>
+                  </ng-template>
+                  <div class="space-y-2 text-sm">
+                    <div>
+                      <span class="font-medium">{{ vm.t('debug.message') }}:</span>
+                      <code class="ms-2">{{ error()!.message }}</code>
+                    </div>
+                    @if (error()!.data) {
+                      <div>
+                        <span class="font-medium">{{ vm.t('debug.data') }}:</span>
+                        <pre class="mt-1 overflow-auto rounded-[0.25rem] bg-elevated p-2 text-xs">{{ vm.debugData() }}</pre>
+                      </div>
+                    }
+                  </div>
+                </ui-card>
+              }
+            </section>
+          </ng-template>
+        </app-storefront-anchored-page>
+      </ui-main>
+      @if (!bare()) {
+        <app-chrome-section-group group="footer" [alone]="vm.kind() !== 'not_found'" />
+      }
+      @if (vm.mobileBottomNavEnabled() && !bare()) {
+        <ng-container [uiDynamic]="vm.mobileNav()" [uiDynamicProps]="{ includeCart: true }" />
+      }
+      <!-- The app's frame does not render here: without it what a section of the
+           page or of the header or footer says (a product that was not added to the cart)
+           is never shown. -->
+      @if (vm.kind() === 'not_found' && !bare()) {
+        <ng-container [uiDynamic]="UiToaster" [uiDynamicProps]="APP_TOASTER" />
+      }
+    </div>
+  }
+}

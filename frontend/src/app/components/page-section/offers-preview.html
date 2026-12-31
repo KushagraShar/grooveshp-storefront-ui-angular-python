@@ -1,0 +1,28 @@
+@if (offers().items.length) {
+  <app-page-section-band
+    [eyebrow]="eyebrow() || i18n.t('eyebrow')"
+    [heading]="heading() || i18n.t('heading')"
+    [subheading]="subheading()"
+    [button]="seeAll()"
+    [surface]="bandSurface()"
+    headingSize="lg"
+    [texts]="BAND_TEXTS"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default">
+      <ul class="grid gap-3.5 lg:grid-cols-3 lg:gap-5">
+        @for (offer of offers().items; track offer.id) {
+          <li class="flex">
+            <app-offers-coupon
+              [offer]="offer"
+              [clipboardSupported]="copy.isSupported()"
+              rootClass="w-full"
+              (copied)="onCopy($event)"
+            />
+          </li>
+        }
+      </ul>
+    </ng-template>
+  </app-page-section-band>
+}

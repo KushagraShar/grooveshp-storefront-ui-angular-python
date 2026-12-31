@@ -1,0 +1,6 @@
+@if (!hasError() || !fallback()) {
+  <ng-container [uiDynamic]="UiImage" [uiDynamicProps]="mainImageProps()" />
+}
+@else {
+  <ng-container [uiDynamic]="UiImage" [uiDynamicProps]="fallbackImageProps()" />
+}

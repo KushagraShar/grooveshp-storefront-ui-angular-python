@@ -1,0 +1,23 @@
+@if (vm(); as vm) {
+  @if (vm.hasSuggestion()) {
+    <ui-alert
+      color="info"
+      variant="subtle"
+      icon="i-lucide-map-pin-check"
+      [title]="vm.t('shipping.acs.address_suggestion.title')"
+      [description]="vm.suggestionLine()"
+      [ui]="{ wrapper: 'flex items-start gap-3' }"
+    >
+      <ng-template uiSlot="actions">
+        <ui-button size="sm" variant="solid" color="info" icon="i-lucide-check" (click)="vm.applySuggestion()">{{ vm.t('shipping.acs.address_suggestion.apply') }}</ui-button>
+      </ng-template>
+    </ui-alert>
+  }
+  @else if (vm.isLoading() && vm.isAllFilled()) {
+    <!-- Loading sentinel — only renders when the watcher actually
+         fired (all four fields filled).  Kept tiny so it doesn't
+         distract from the form. -->
+    <p class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400"><ui-icon [name]="'i-lucide-loader-2'" rootClass="size-3 animate-spin" />
+      {{ vm.t('shipping.acs.address_suggestion.checking') }}</p>
+  }
+}

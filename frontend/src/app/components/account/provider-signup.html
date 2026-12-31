@@ -1,0 +1,30 @@
+<ui-form
+  [schema]="providerSignupState.schema"
+  [state]="providerSignupState.state"
+  [handleSubmit]="event => onSubmit(event)"
+  rootClass="flex flex-col gap-4"
+  (errored)="scrollToFirstFormError($event)"
+>
+  <ui-form-field [label]="i18n.t('email')" [name]="'email'" [required]="true">
+    <ui-input
+      type="email"
+      autocomplete="email"
+      icon="i-lucide-mail"
+      rootClass="w-full"
+      [rootAttrs]="{ inputmode: 'email' }"
+      [(modelValue)]="providerSignupState.state.email"
+    />
+  </ui-form-field>
+  <app-marketing-opt-out [(modelValue)]="providerSignupState.marketingOptOut" />
+  <ui-checkbox [name]="'terms'" [(modelValue)]="providerSignupState.acceptedTerms">
+    <ng-template uiSlot="label">{{ i18n.t('terms.before') }}<ui-link [to]="localePath('terms-of-use')" target="_blank" rootClass="font-semibold text-accent">{{ i18n.t('terms.terms') }}</ui-link>{{ i18n.t('terms.after') }}</ng-template>
+  </ui-checkbox>
+  <ui-button
+    [label]="i18n.t('submit')"
+    [disabled]="!providerSignupState.acceptedTerms()"
+    [loading]="providerSignupState.loading()"
+    size="lg"
+    [block]="true"
+    type="submit"
+  />
+</ui-form>

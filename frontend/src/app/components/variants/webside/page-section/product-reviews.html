@@ -1,0 +1,11 @@
+@if (productPage.product() && productPage.productReviewsEnabled()) {
+  <app-webside-product-band [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+    <ui-separator rootClass="my-10" />
+    <app-product-reviews-section
+      [product]="productPage.product()!"
+      [productName]="productPage.productName()"
+      [firstPage]="productPage.productReviews()"
+      (changed)="productPage.onReviewChanged()"
+    />
+  </app-webside-product-band>
+}

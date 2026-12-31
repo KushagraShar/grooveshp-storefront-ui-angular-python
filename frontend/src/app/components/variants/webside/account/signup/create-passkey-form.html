@@ -1,0 +1,50 @@
+<div class="space-y-6">
+  @if (createPasskeyAtSignup.hasError()) {
+    <ui-alert
+      color="error"
+      variant="soft"
+      icon="i-heroicons-exclamation-circle"
+      [title]="i18n.t('error.title')"
+      [description]="i18n.t('error.description')"
+      [close]="true"
+      (openChange)="createPasskeyAtSignup.hasError.set(false)"
+    />
+  }
+  <ui-form
+    [schema]="createPasskeyAtSignup.schema"
+    [state]="{ name: createPasskeyAtSignup.deviceName() }"
+    [handleSubmit]="event => createPasskeyAtSignup.onSubmit(event)"
+    rootClass="space-y-5"
+    (errored)="scrollToFirstFormError($event)"
+  >
+    <ui-form-field [name]="'name'" [label]="i18n.t('name_label')" [help]="i18n.t('name_hint')" [required]="true">
+      <ui-input
+        [placeholder]="i18n.t('name_placeholder')"
+        icon="i-heroicons-device-phone-mobile"
+        rootClass="w-full"
+        [(modelValue)]="createPasskeyAtSignup.deviceName"
+      />
+    </ui-form-field>
+    <ui-button
+      type="submit"
+      color="neutral"
+      variant="subtle"
+      [loading]="createPasskeyAtSignup.isSubmitting()"
+      [block]="true"
+      size="lg"
+      icon="i-heroicons-finger-print"
+    >{{ i18n.t('submit') }}</ui-button>
+  </ui-form>
+  <ui-alert color="info" variant="subtle" icon="i-heroicons-light-bulb" [description]="i18n.t('device_hint')" />
+  <div class="text-center">
+    <ui-separator [label]="i18n.t('or')" />
+    <div class="mt-4">
+      <ui-button
+        [label]="i18n.t('using_password')"
+        [to]="localePath(authLinks.authLink('account-signup'))"
+        color="neutral"
+        variant="link"
+      />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="blog"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail [contained]="true" rootClass="pt-6">
+        <ng-template uiSlot="default">
+          <app-page-breadcrumb [items]="vm.breadcrumb()" />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default" let-heading="heading">
+      <ui-container rootClass="flex flex-col gap-6 pt-6 pb-14 lg:gap-8 lg:pt-8 lg:pb-22">
+        <header class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div class="flex min-w-0 flex-col gap-2">
+            @if (heading) {
+              <ui-primitive
+                [as]="heading"
+                rootClass="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[2.25rem]/[1.1]"
+              >{{ vm.t('title') }}</ui-primitive>
+            }
+            <p class="max-w-prose text-toned">{{ vm.t('lead') }}</p>
+          </div>
+          <form role="search" class="w-full sm:w-72" (submit)="$event.preventDefault(); vm.onSearch()">
+            <ui-input
+              [name]="'term'"
+              type="search"
+              icon="i-lucide-search"
+              [placeholder]="vm.t('search.placeholder')"
+              rootClass="w-full"
+              [rootAttrs]="{ 'aria-label': vm.t('search.label') }"
+              [(modelValue)]="vm.term"
+            />
+          </form>
+        </header>
+        <app-blog-posts-list />
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

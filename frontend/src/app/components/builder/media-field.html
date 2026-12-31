@@ -1,0 +1,51 @@
+<div class="flex flex-col gap-2">
+  @if (id() !== undefined) {
+    <div class="flex items-center gap-3">
+      <div class="size-14 shrink-0 overflow-hidden rounded-md bg-elevated ring ring-default">
+        @if (lazyApi.data()) {
+          <app-img-with-fallback
+            [src]="lazyApi.data()!.path"
+            [width]="56"
+            [height]="56"
+            fit="cover"
+            rootClass="size-full object-cover"
+            [rootAttrs]="{ alt: '' }"
+          />
+        }
+      </div>
+      <p class="min-w-0 flex-1 truncate text-sm">{{ name() }}</p>
+    </div>
+  }
+  @if (unavailable()) {
+    <p class="flex items-center gap-1 text-xs text-warning"><ui-icon [name]="'i-lucide-triangle-alert'" rootClass="size-3.5 shrink-0" /> {{ i18n.t('unavailable') }}</p>
+  }
+  @if (failure()) {
+    <p class="flex flex-wrap items-center gap-1 text-xs text-error"><ui-icon [name]="'i-lucide-cloud-off'" rootClass="size-3.5 shrink-0" /> {{ failure()! }}
+      <ui-button color="neutral" variant="link" size="xs" [label]="i18n.t('retry')" (click)="lazyApi.refresh()" /></p>
+  }
+  <div class="flex flex-wrap gap-2">
+    <ui-button
+      icon="i-lucide-image"
+      color="neutral"
+      variant="outline"
+      size="sm"
+      [label]="id() === undefined ? i18n.t('choose') : i18n.t('change')"
+      [disabled]="disabled()"
+      [rootAttrs]="{ 'aria-label': i18n.t(id() === undefined ? 'chooseOf' : 'changeOf', { name: label() }) }"
+      (click)="open.set(true)"
+    />
+    @if (id() !== undefined && clearable()) {
+      <ui-button
+        icon="i-lucide-x"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        [label]="i18n.t('clear')"
+        [disabled]="disabled()"
+        [rootAttrs]="{ 'aria-label': i18n.t('clearOf', { name: label() }) }"
+        (click)="update.emit(undefined)"
+      />
+    }
+  </div>
+  <app-builder-media-picker [selected]="id()" [(open)]="open" (picked)="choose($event)" (remove)="forget($event)" />
+</div>

@@ -1,0 +1,139 @@
+<ui-modal
+  [title]="i18n.t('title')"
+  [description]="i18n.t('description')"
+  [fullscreen]="device.isMobileOrTablet()"
+  [ui]="MODAL_UI"
+  [(open)]="localOpen"
+>
+  <ng-template uiSlot="content">
+    <ui-command-palette
+      [groups]="groups()"
+      [loading]="quickSearch.status() === 'pending'"
+      [placeholder]="i18n.t('placeholder')"
+      [close]="device.isMobileOrTablet()"
+      [ui]="{ input: '[&>input]:h-14 [&>input]:text-base' }"
+      rootClass="max-md:h-dvh md:h-auto md:max-h-[80vh]"
+      [(searchTerm)]="localQuery"
+      [rootAttrs]="{ onKeydownCapture: onPaletteKeydown }"
+      (pointermove)="onPalettePointerMove($event)"
+      (openChange)="localOpen.set($event)"
+    >
+      <ng-template uiSlot="product-leading" let-item="item">
+        <span class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-elevated">
+          @if (item.product.mainImagePath) {
+            <app-img-with-fallback
+              [src]="item.product.mainImagePath"
+              [width]="96"
+              [height]="96"
+              fit="contain"
+              rootClass="size-full object-contain"
+              [rootAttrs]="{ alt: '', loading: 'lazy' }"
+            />
+          }
+          @else {
+            <ui-icon [name]="'i-lucide-package'" rootClass="size-5 text-muted" />
+          }
+        </span>
+      </ng-template>
+      <ng-template uiSlot="product-label" let-item="item">
+        <span class="flex min-w-0 flex-col">
+          <span class="line-clamp-2 font-medium text-highlighted">
+            @for (part of highlightSegments(item.label ?? '', localQuery()); track $index) {
+              @if (part.match) {
+                <mark class="rounded-xs bg-(--ui-volt-soft) text-highlighted">{{ part.text }}</mark>
+              }
+              @else {{{ part.text }}}
+            }
+          </span>
+          @if (item.product.categoryName) {
+            <span class="truncate text-xs text-muted">{{ item.product.categoryName }}</span>
+          }
+        </span>
+      </ng-template>
+      <ng-template uiSlot="product-trailing" let-item="item">
+        <span class="flex shrink-0 flex-col items-end gap-0.5">
+          @if (item.pricing.price != null) {
+            <span class="font-mono text-sm font-semibold text-highlighted">{{ i18n.n(item.pricing.price, 'currency') }}</span>
+          }
+          @if (item.pricing.perUnit) {
+            <app-product-price-per-unit
+              [amount]="item.pricing.perUnit.amount"
+              [per]="item.pricing.perUnit.per"
+              rootClass="max-w-32 justify-end text-end font-mono text-sm text-highlighted"
+            />
+          }
+          @if (item.pricing.announcement) {
+            <span class="rounded-full bg-volt px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-on-volt"> −{{ item.pricing.announcement.percent }}% </span>
+          }
+        </span>
+      </ng-template>
+      <ng-template uiSlot="guide-leading">
+        <ui-icon [name]="'i-lucide-file-text'" rootClass="size-5 shrink-0 text-muted" />
+      </ng-template>
+      <ng-template uiSlot="guide-label" let-item="item">
+        <span class="line-clamp-2 font-medium text-highlighted">
+          @for (part of highlightSegments(item.label ?? '', localQuery()); track $index) {
+            @if (part.match) {
+              <mark class="rounded-xs bg-(--ui-volt-soft) text-highlighted">{{ part.text }}</mark>
+            }
+            @else {{{ part.text }}}
+          }
+        </span>
+      </ng-template>
+      <ng-template uiSlot="empty">
+        <div class="flex flex-col items-center gap-2 px-6 py-10 text-center">
+          <ui-icon [name]="failed() ? 'i-lucide-triangle-alert' : 'i-lucide-search-x'" rootClass="size-8 text-muted" />
+          <p role="status" class="font-medium text-highlighted">{{ statusLine() ?? i18n.t('start_typing') }}</p>
+          @if (noResults()) {
+            <p class="text-sm text-toned">{{ i18n.t('try_different') }}</p>
+          }
+          @if (failed()) {
+            <ui-button
+              [label]="i18n.t('retry')"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              (click)="quickSearch.execute()"
+            />
+          }
+        </div>
+      </ng-template>
+      <ng-template uiSlot="footer">
+        <div class="flex w-full flex-col gap-2">
+          @if (statusLine() && groups().length) {
+            <div role="status" class="flex items-center justify-between gap-3 text-sm font-medium text-highlighted">{{ statusLine()! }} @if (failed()) {
+                <ui-button
+                  [label]="i18n.t('retry')"
+                  color="neutral"
+                  variant="outline"
+                  size="xs"
+                  (click)="quickSearch.execute()"
+                />
+              }</div>
+          }
+          @if (relaxedQuery()) {
+            <p role="status" class="flex items-center gap-1.5 text-xs text-toned"><ui-icon [name]="'i-lucide-info'" rootClass="size-3.5 shrink-0" />
+              {{ i18n.t('relaxed_notice', { query: relaxedQuery()! }) }}</p>
+          }
+          <div class="flex w-full items-center justify-between gap-3">
+            @if (localQuery().trim()) {
+              <ui-button
+                [label]="totalResults() > 0 ? i18n.t('see_all', { count: i18n.n(totalResults()) }, totalResults()) : i18n.t('see_all_query', { query: localQuery().trim() })"
+                color="neutral"
+                variant="link"
+                rootClass="px-0"
+                (click)="goToSearchPage()"
+              />
+            }
+            @else {
+              <span></span>
+            }
+            @if (!device.isMobileOrTablet()) {
+              <span class="flex items-center gap-1.5 text-xs text-muted"><ui-kbd value="arrowup" /><ui-kbd value="arrowdown" /> {{ i18n.t('to_navigate') }}</span>
+            }
+          </div>
+        </div>
+      </ng-template>
+    </ui-command-palette>
+  </ng-template>
+</ui-modal>

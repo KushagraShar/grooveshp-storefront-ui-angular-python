@@ -1,0 +1,160 @@
+@if (state(); as vm) {
+  <div
+    class="flex flex-col"
+    [class]="cx(vm.hasMultipleImages() ? 'gap-3 sm:gap-4' : '', rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ui-card variant="soft" [ui]="{ body: 'relative p-0 sm:p-0' }">
+      @if (vm.isMobile() && vm.hasMultipleImages()) {
+        <!-- Each dot is a 28px button around an 8px mark (a 20px pill for
+             the photograph shown), in a pill that wraps for a long
+             gallery. The theme's own hit area (`after:`) would overlap
+             the neighbouring dot's, so it is off. -->
+        <ui-carousel
+          #carouselRef
+          [items]="vm.slides()"
+          [dots]="true"
+          [ui]="{
+            container: 'ms-0',
+            item: 'ps-0',
+            dots: 'bottom-2 z-10 mx-auto w-fit max-w-[calc(100%-1rem)] gap-1 rounded-[1.125rem] bg-white/80 px-2 py-1 backdrop-blur-sm dark:bg-gray-900/80',
+            dot: 'flex size-7 items-center justify-center bg-transparent before:size-2 before:rounded-full before:bg-neutral-900/35 before:transition-all before:duration-200 after:hidden focus-visible:outline-2 focus-visible:outline-primary data-[state=active]:bg-transparent data-[state=active]:before:w-5 data-[state=active]:before:bg-neutral-900 motion-reduce:before:transition-none dark:before:bg-white/40 dark:data-[state=active]:before:bg-white'
+          }"
+          [rootAttrs]="{ 'aria-label': vm.t('gallery') }"
+          (selected)="vm.selectedIndex.set($event)"
+        >
+          <ng-template uiSlot="default" let-item="item" let-index="index">
+            <ui-button
+              type="button"
+              variant="ghost"
+              color="neutral"
+              [ui]="{
+                base: 'group relative flex w-full overflow-hidden rounded-md p-0 transition-all duration-200 hover:opacity-95'
+              }"
+              (click)="vm.openModal(index)"
+            >
+              <span class="sr-only">{{ vm.t('viewFullscreen') }}</span>
+              <!-- fetchpriority: the first slide is the PDP's LCP element. -->
+              <app-webside-product-image
+                [image]="item"
+                [alt]="vm.altOf(item)"
+                [imgLoading]="index === 0 ? 'eager' : 'lazy'"
+                [fetchpriority]="index === 0 ? 'high' : undefined"
+                rootClass="w-full rounded-md transition-transform duration-300"
+              />
+            </ui-button>
+          </ng-template>
+        </ui-carousel>
+        <ui-badge
+          [label]="vm.t('photosCount', { count: vm.slides().length })"
+          color="neutral"
+          variant="solid"
+          size="md"
+          icon="i-heroicons-photo"
+          rootClass="pointer-events-none absolute top-2 right-2 backdrop-blur-sm sm:top-3 sm:right-3"
+        />
+      }
+      @else {
+        <ui-tooltip [text]="vm.t('viewFullscreen')" [delayDuration]="500">
+          <ui-button
+            type="button"
+            variant="ghost"
+            color="neutral"
+            [ui]="{
+              base: 'group relative flex w-full overflow-hidden rounded-md p-0 transition-all duration-200 hover:opacity-95'
+            }"
+            (click)="vm.openModal()"
+          >
+            <!-- The button is named by its content: the picture, this action
+                 and the "6 images" badge, which is visible text and so part
+                 of the name. The hover pill repeats the action for the eye. -->
+            <span class="sr-only">{{ vm.t('viewFullscreen') }}</span>
+            <!-- fetchpriority: this is the PDP's LCP element. It's SSR'd
+                 into the initial HTML and eager-loaded, but browsers still
+                 queue it at default image priority behind render-critical
+                 resources — Lighthouse's LCP-discovery audit flags exactly
+                 this (the blog hero got the same treatment). -->
+            <app-webside-product-image
+              [image]="vm.selectedImage()"
+              [alt]="vm.altOf(vm.selectedImage())"
+              imgLoading="eager"
+              fetchpriority="high"
+              rootClass="w-full rounded-md transition-transform duration-300"
+            />
+            <div
+              class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/20 group-hover:opacity-100"
+            >
+              <div
+                aria-hidden="true"
+                class="flex items-center gap-2 rounded-full bg-white/90 px-3 py-2 text-sm font-medium text-gray-900 backdrop-blur-sm"
+              >
+                <ui-icon [name]="'i-heroicons-magnifying-glass-plus'" rootClass="size-5" />
+                <span class="hidden sm:inline">{{ vm.t('viewFullscreen') }}</span>
+              </div>
+            </div>
+            @if (vm.hasMultipleImages()) {
+              <ui-badge
+                [label]="vm.t('photosCount', { count: vm.slides().length })"
+                color="neutral"
+                variant="solid"
+                size="md"
+                icon="i-heroicons-photo"
+                rootClass="absolute top-2 right-2 backdrop-blur-sm sm:top-3 sm:right-3"
+              />
+            }
+          </ui-button>
+        </ui-tooltip>
+      }
+    </ui-card>
+    @if (vm.hasMultipleImages() && !vm.isMobile()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <ui-carousel
+          [items]="vm.slides()"
+          [ui]="{ item: 'basis-1/3 sm:basis-1/4 lg:basis-1/5' }"
+          [arrows]="true"
+          [prev]="{ size: 'sm', square: true, color: 'neutral', class: 'after:absolute after:-inset-2' }"
+          [next]="{ size: 'sm', square: true, color: 'neutral', class: 'after:absolute after:-inset-2' }"
+          rootClass="overflow-hidden rounded-lg"
+        >
+          <ng-template uiSlot="default" let-item="item" let-index="index">
+            <ui-button
+              type="button"
+              variant="ghost"
+              color="neutral"
+              [ui]="{ base: 'relative rounded-none p-1 ring-0 hover:bg-transparent' }"
+              [rootAttrs]="{
+                'aria-label': vm.t('selectImage', { number: index + 1 }),
+                'aria-pressed': vm.selectedIndex() === index
+              }"
+              (click)="vm.selectImage(index)"
+              (dblclick)="vm.openModal(index)"
+            >
+              @for (key of [item.id]; track key) {
+                <app-webside-product-image
+                  [image]="item"
+                  [alt]="vm.altOf(item)"
+                  [width]="132"
+                  [height]="132"
+                  imgLoading="lazy"
+                  [rootClass]="cx(
+                    ` relative w-full rounded-md object-cover ${vm.selectedIndex() === index ? 'ring-1 ring-neutral-500 ring-offset-1 dark:ring-neutral-100' : ''} `
+                  )"
+                />
+              }
+            </ui-button>
+          </ng-template>
+        </ui-carousel>
+      }
+    }
+    @if (vm.slides().length && vm.isModalOpen()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-webside-product-image-modal
+          [images]="vm.slides()"
+          [productName]="productName()"
+          [(modelValue)]="vm.isModalOpen"
+          [(index)]="vm.selectedIndex"
+        />
+      }
+    }
+  </div>
+}

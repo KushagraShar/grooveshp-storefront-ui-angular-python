@@ -1,0 +1,48 @@
+<app-webside-account-area-page-wrapper [rootClass]="cx('flex flex-col gap-6', rootClass())" [rootAttrs]="rootAttrs()">
+  <app-webside-page-title [text]="i18n.t('title')" />
+  <div class="mx-auto w-full max-w-xl">
+    <ui-card>
+      @if (emailUnsubscribe.phase() === 'unsubscribed') {
+        <div role="status" class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-check-circle'" rootClass="mx-auto size-12 text-success" />
+          <h2 class="text-xl font-semibold">{{ i18n.t(`unsubscribed.${emailUnsubscribe.scope()}.title`) }}</h2>
+          <p class="text-muted">{{ i18n.t(`unsubscribed.${emailUnsubscribe.scope()}.description`) }}</p>
+          <ui-button [to]="localePath('index')" color="secondary">{{ i18n.t('home') }}</ui-button>
+        </div>
+      }
+      @else if (emailUnsubscribe.phase() === 'invalid') {
+        <div role="alert" class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-x-circle'" rootClass="mx-auto size-12 text-error" />
+          <h2 class="text-xl font-semibold">{{ i18n.t('invalid.title') }}</h2>
+          <p class="text-muted">{{ i18n.t('invalid.description') }}</p>
+          <ui-button [to]="localePath('index')" color="secondary">{{ i18n.t('home') }}</ui-button>
+        </div>
+      }
+      @else {
+        <div class="space-y-4 py-6 text-center">
+          <ui-icon [name]="'i-heroicons-envelope-open'" rootClass="mx-auto size-12 text-muted" />
+          <p class="text-muted">{{ i18n.t('prompt') }}</p>
+          @if (emailUnsubscribe.phase() === 'failed') {
+            <p role="alert" class="text-sm text-error">{{ i18n.t('failed') }}</p>
+          }
+          <div class="flex flex-col items-center gap-3">
+            <ui-button
+              color="secondary"
+              size="lg"
+              [loading]="emailUnsubscribe.pending() === 'type'"
+              [disabled]="emailUnsubscribe.pending() === 'all'"
+              (click)="emailUnsubscribe.unsubscribe('type')"
+            >{{ i18n.t('unsubscribeType') }}</ui-button>
+            <ui-button
+              color="secondary"
+              variant="link"
+              [loading]="emailUnsubscribe.pending() === 'all'"
+              [disabled]="emailUnsubscribe.pending() === 'type'"
+              (click)="emailUnsubscribe.unsubscribe('all')"
+            >{{ i18n.t('unsubscribeAll') }}</ui-button>
+          </div>
+        </div>
+      }
+    </ui-card>
+  </div>
+</app-webside-account-area-page-wrapper>

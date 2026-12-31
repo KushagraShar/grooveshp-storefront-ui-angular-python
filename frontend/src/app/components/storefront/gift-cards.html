@@ -1,0 +1,286 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="gift-cards"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail [contained]="true" rootClass="pt-6">
+        <ng-template uiSlot="default">
+          <app-page-breadcrumb [items]="vm.breadcrumb()" />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default" let-heading="heading">
+      <ui-container rootClass="flex flex-col gap-8 pt-6 pb-14 lg:gap-10 lg:pb-22">
+        <header class="flex flex-col gap-2">
+          @if (heading) {
+            <ui-primitive
+              [as]="heading"
+              rootClass="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[2.25rem]/[1.1]"
+            >{{ vm.t('title') }}</ui-primitive>
+          }
+          <p class="max-w-2xl text-toned">{{ vm.t('description') }}</p>
+        </header>
+        <div class="grid items-start gap-8 lg:grid-cols-2">
+          @if (vm.step() !== 'success') {
+            <div class="flex flex-col gap-6">
+              <app-gift-card-preview
+                [amount]="vm.formState.amount"
+                [recipientName]="vm.formState.recipientName"
+                [senderName]="vm.formState.senderName"
+                [message]="vm.formState.message"
+              />
+              <ul class="grid gap-4 sm:grid-cols-2">
+                @for (benefit of vm.benefits(); track benefit.title) {
+                  <li class="flex flex-col gap-1">
+                    <ui-icon [name]="benefit.icon" rootClass="size-5 text-highlighted" />
+                    <p class="font-semibold text-highlighted">{{ benefit.title }}</p>
+                    @if (benefit.description) {
+                      <p class="text-sm text-toned">{{ benefit.description }}</p>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+          <section
+            class="flex flex-col gap-6 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+            [class]="vm.step() === 'success' ? 'lg:col-span-2' : ''"
+          >
+            <!-- Step 3 of 3: the purchase went through -->
+            @if (vm.step() === 'success') {
+              <div class="flex flex-col items-center gap-3 py-6 text-center">
+                <ui-icon [name]="'i-lucide-circle-check'" rootClass="size-12 text-highlighted" />
+                <h2 class="font-display text-xl font-bold text-highlighted">{{ vm.t('success.title') }}</h2>
+                <p class="text-toned">{{ vm.t('success.description', { email: vm.recipientEmailDisplay() }) }}</p>
+              </div>
+            }
+            @else {
+              <!-- Once the payment is under way the strip is locked: the intent
+                   already holds the amount and the recipient, and going back
+                   would unmount the card field Stripe mounted. -->
+              <!-- The board's compact strip: each step's number beside its
+                   title, a short rule between steps, the current one in ink. -->
+              <app-steps
+                [modelValue]="vm.wizard()"
+                [items]="vm.steps()"
+                color="neutral"
+                size="xs"
+                [linear]="false"
+                [disabled]="vm.step() === 'payment'"
+                [ui]="STEPS_UI"
+                (modelValueChange)="vm.onStepChosen($event)"
+              >
+                <ng-template uiSlot="title" let-item="item"><span class="sr-only">{{ `${item.number}. ` }}</span>{{ item.title }}</ng-template>
+                <!-- The title names the step's button, so it says the number the
+                     button shows (WCAG 2.5.3). -->
+              </app-steps>
+              <ui-form
+                #formRefRef
+                [state]="vm.formState"
+                [schema]="vm.purchaseSchema()"
+                rootClass="flex flex-col gap-5"
+                (errored)="scrollToFirstFormError($event)"
+              >
+                <!-- Step 1: amount -->
+                @if (vm.wizard() === 'amount') {
+                  <!-- The group is named by its own legend: a field label would
+                       point at a div, not a control. -->
+                  <ui-form-field [name]="'amount'">
+                    <div class="flex flex-col gap-3">
+                      <ui-radio-group
+                        [items]="vm.amountItems()"
+                        variant="card"
+                        indicator="hidden"
+                        orientation="horizontal"
+                        [legend]="vm.t('fields.amount')"
+                        [ui]="{
+                          legend: 'mb-2 text-sm font-medium text-default',
+                          fieldset: 'grid grid-cols-4 gap-2',
+                          item: 'justify-center font-mono font-semibold'
+                        }"
+                        [(modelValue)]="vm.amountChoice"
+                      />
+                      @if (vm.amountChoice() === OTHER) {
+                        <ui-input-number
+                          [min]="vm.minAmount() ?? undefined"
+                          [max]="vm.maxAmount() ?? undefined"
+                          [step]="5"
+                          [rootAttrs]="{ 'aria-label': vm.t('fields.amount_other') }"
+                          [(modelValue)]="vm.formState.amount"
+                        />
+                      }
+                      @if (vm.minAmount() !== null && vm.maxAmount() !== null) {
+                        <p class="text-xs text-toned">{{ vm.t('fields.amount_hint', { min: vm.$i18n.n(vm.minAmount()!, 'currency'), max: vm.$i18n.n(vm.maxAmount()!, 'currency') }) }}</p>
+                      }
+                    </div>
+                  </ui-form-field>
+                }
+                @else if (vm.wizard() === 'recipient') {
+                  <!-- Step 2: recipient -->
+                  <div class="grid gap-4 sm:grid-cols-2">
+                    <ui-form-field [label]="vm.t('fields.recipient_name')" [name]="'recipientName'">
+                      <ui-input rootClass="w-full" [(modelValue)]="vm.formState.recipientName" />
+                    </ui-form-field>
+                    <ui-form-field [label]="vm.t('fields.recipient_email')" [name]="'recipientEmail'" [required]="true">
+                      <ui-input type="email" rootClass="w-full" [(modelValue)]="vm.formState.recipientEmail" />
+                    </ui-form-field>
+                    <ui-form-field [label]="vm.t('fields.sender_name')" [name]="'senderName'">
+                      <ui-input rootClass="w-full" [(modelValue)]="vm.formState.senderName" />
+                    </ui-form-field>
+                    <ui-form-field
+                      [label]="vm.t('fields.buyer_email')"
+                      [name]="'buyerEmail'"
+                      [hint]="vm.t('fields.buyer_email_hint')"
+                      [required]="true"
+                    >
+                      <ui-input
+                        type="email"
+                        autocomplete="email"
+                        rootClass="w-full"
+                        [(modelValue)]="vm.formState.buyerEmail"
+                      />
+                    </ui-form-field>
+                  </div>
+                  <ui-form-field [label]="vm.t('fields.message')" [name]="'message'">
+                    <ui-textarea
+                      [rows]="3"
+                      [placeholder]="vm.t('fields.message_placeholder')"
+                      rootClass="w-full"
+                      [(modelValue)]="vm.formState.message"
+                    />
+                  </ui-form-field>
+                  <ui-form-field [name]="'deliverDate'">
+                    <div class="flex flex-col gap-3">
+                      <ui-radio-group
+                        [items]="vm.sendItems()"
+                        variant="card"
+                        indicator="hidden"
+                        orientation="horizontal"
+                        [legend]="vm.t('fields.send')"
+                        [ui]="{
+                          legend: 'mb-2 text-sm font-medium text-default',
+                          fieldset: 'grid grid-cols-2 gap-2',
+                          item: 'justify-center'
+                        }"
+                        [(modelValue)]="vm.sendMode"
+                      />
+                      @if (vm.sendMode() === 'date') {
+                        <ui-input
+                          type="date"
+                          rootClass="w-full"
+                          [rootAttrs]="{
+                            min: vm.minDeliverDate(),
+                            max: vm.maxDeliverDate(),
+                            'aria-label': vm.t('fields.send_date')
+                          }"
+                          [(modelValue)]="vm.formState.deliverDate"
+                        />
+                      }
+                    </div>
+                  </ui-form-field>
+                }
+                @else {
+                  <!-- Step 3: payment -->
+                  <dl class="flex flex-col gap-1 text-sm">
+                    <div class="flex justify-between gap-4">
+                      <dt class="text-toned">{{ vm.t('summary.amount') }}</dt>
+                      <dd class="font-mono font-semibold text-highlighted">{{ vm.$i18n.n(vm.formState.amount ?? 0, 'currency') }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                      <dt class="text-toned">{{ vm.t('summary.to') }}</dt>
+                      <dd class="min-w-0 text-end wrap-anywhere text-highlighted">{{ vm.formState.recipientEmail }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                      <dt class="text-toned">{{ vm.t('summary.delivery') }}</dt>
+                      <dd class="text-highlighted">
+                        @if (vm.deliverAt()) {
+                          <app-shop-time [datetime]="vm.deliverAt()!" [locale]="vm.locale()" dateStyle="long" />
+                        }
+                        @else {{{ vm.t('summary.right_away') }}}
+                      </dd>
+                    </div>
+                  </dl>
+                  <!-- Card payment (Stripe) -->
+                  @if (vm.step() === 'payment') {
+                    <div class="flex flex-col gap-4">
+                      <h2 class="font-semibold text-highlighted">{{ vm.t('payment_title', { amount: vm.$i18n.n(vm.purchasedAmount(), 'currency') }) }}</h2>
+                      <div [uiAttrs]="{ ref: vm.cardElementRef.set }" class="rounded-lg p-4 ring ring-default"></div>
+                      @if (vm.cardError()) {
+                        <p class="text-sm text-error">{{ vm.cardError() }}</p>
+                      }
+                      <app-checkout-terms-notice purchase="gift_card" />
+                      <ui-button
+                        size="lg"
+                        color="neutral"
+                        [block]="true"
+                        [loading]="vm.paying()"
+                        [disabled]="!vm.isCardComplete()"
+                        (click)="vm.confirmPayment()"
+                      >{{ vm.t('pay_now', { amount: vm.$i18n.n(vm.purchasedAmount(), 'currency') }) }}</ui-button>
+                    </div>
+                  }
+                  @else {
+                    @if (vm.providerOptions().length > 1) {
+                      <ui-form-field [label]="vm.t('fields.payment_method')" [name]="'paymentProvider'">
+                        <ui-radio-group
+                          [items]="vm.providerOptions()"
+                          variant="card"
+                          indicator="end"
+                          [(modelValue)]="vm.selectedProvider"
+                        />
+                      </ui-form-field>
+                    }
+                    <app-checkout-terms-notice purchase="gift_card" [changed]="vm.legalTextsChanged()" />
+                    @if (vm.purchaseError()) {
+                      <p role="alert" class="text-sm text-error">{{ vm.purchaseError()! }}</p>
+                    }
+                  }
+                }
+                @if (vm.step() !== 'payment') {
+                  <div class="flex items-center justify-between gap-3">
+                    @if (vm.wizard() !== 'amount') {
+                      <ui-button
+                        color="neutral"
+                        variant="ghost"
+                        size="lg"
+                        [label]="vm.t('back')"
+                        (click)="vm.goTo(vm.wizard() === 'payment' ? 'recipient' : 'amount')"
+                      />
+                    }
+                    @else {
+                      <span></span>
+                    }
+                    @if (vm.wizard() !== 'payment') {
+                      <ui-button
+                        color="neutral"
+                        size="lg"
+                        [ui]="{ label: 'text-center whitespace-normal' }"
+                        [label]="vm.wizard() === 'amount' ? vm.t('continue') : vm.t('continue_to_payment', { amount: vm.$i18n.n(vm.formState.amount ?? 0, 'currency') })"
+                        rootClass="min-w-0"
+                        (click)="vm.goTo(vm.wizard() === 'amount' ? 'recipient' : 'payment')"
+                      />
+                    }
+                    @else {
+                      <ui-button
+                        color="neutral"
+                        size="lg"
+                        [loading]="vm.submitting()"
+                        [label]="vm.t('pay_now', { amount: vm.$i18n.n(vm.formState.amount ?? 0, 'currency') })"
+                        (click)="vm.startPurchase()"
+                      />
+                    }
+                  </div>
+                }
+              </ui-form>
+            }
+          </section>
+        </div>
+        <app-gift-card-balance-check />
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

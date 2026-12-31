@@ -1,0 +1,10 @@
+<app-auth-panel
+  [title]="i18n.t('title')"
+  [lead]="providerName() ? i18n.t('lead_provider', { provider: providerName()! }) : i18n.t('lead')"
+  [rootClass]="rootClass()"
+  [rootAttrs]="rootAttrs()"
+>
+  <app-account-provider-signup />
+  <p class="text-center text-sm text-muted">{{ i18n.t('have_account') }}
+    <ui-link [to]="localePath(authLinks.authLink('account-login'))" rootClass="font-semibold text-accent">{{ i18n.t('login') }}</ui-link></p>
+</app-auth-panel>

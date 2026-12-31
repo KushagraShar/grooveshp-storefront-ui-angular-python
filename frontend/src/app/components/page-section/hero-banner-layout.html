@@ -1,0 +1,186 @@
+@if (vm(); as vm) {
+  @if (vm.drawn() === 'card') {
+    <section
+      [uiAttrs]="vm.promotion()"
+      class="relative w-full pb-[clamp(48px,5vw,72px)]"
+      [class]="cx(vm.scheme(), bandGroundClass('muted'))"
+      [attr.data-band-ground]="vm.scheme() ? undefined : 'muted'"
+    >
+      <!-- The band runs from near-square on a phone to 2.4:1 on a desk, so the
+           files keep the photograph's own ratio (no height) and `object-cover`
+           crops in the browser. Each `sizes` entry is the width the photograph is
+           DRAWN at: the 360px-tall band of a phone covers ~800px of it. -->
+      <ng-container
+        [uiDynamic]="ImgWithFallback"
+        [uiDynamicProps]="{
+          ...vm.picture()?.mark,
+          src: vm.shown()?.path,
+          sizes: 'xs:800px md:100vw lg:100vw xl:100vw xxl:100vw',
+          fit: 'cover',
+          densities: 'x1 x2',
+          preload: vm.urgent(),
+          alt: vm.alt(),
+          loading: vm.urgent() ? 'eager' : 'lazy',
+          fetchpriority: vm.urgent() ? 'high' : undefined,
+          class: 'block h-[clamp(360px,42vw,600px)] w-full object-cover'
+        }"
+      />
+      <div class="mx-auto w-full max-w-7xl px-6">
+        <div
+          class="relative -mt-(--card-pad) flex max-w-140 flex-col items-start gap-4 rounded-[28px] p-(--card-pad) shadow-(--ds-raised-shadow) [--card-pad:clamp(28px,3.5vw,44px)]"
+          [class]="bandGroundClass('muted')"
+        >
+          @if (eyebrow()) {
+            <app-page-section-eyebrow
+              [text]="eyebrow()!"
+              rootClass="text-muted"
+              [rootAttrs]="{ 'data-builder-text': vm.mark.text('/eyebrow') }"
+            />
+          }
+          @if (heading()) {
+            <ui-primitive
+              [as]="vm.headingTag()"
+              rootClass="max-w-full font-display text-[clamp(32px,3.4vw,48px)] leading-[1.05] font-extrabold tracking-[-0.01em] wrap-break-word text-highlighted"
+              [rootAttrs]="{ 'data-builder-text': vm.mark.text('/heading') }"
+            >{{ heading()! }}</ui-primitive>
+          }
+          @if (subheading()) {
+            <p [attr.data-builder-text]="vm.mark.text('/subheading')" class="text-[17px]/relaxed text-muted">{{ subheading()! }}</p>
+          }
+          <app-page-section-hero-banner-facts [stats]="stats()" [primary]="vm.primary()" [secondary]="vm.secondary()" />
+        </div>
+      </div>
+    </section>
+  }
+  @else if (vm.drawn() === 'split' && vm.shown()) {
+    <section [uiAttrs]="vm.promotion()" class="w-full" [class]="cx(vm.scheme(), bandGroundClass('default'))">
+      <ui-container rootClass="grid items-center gap-10 py-8 sm:py-12 lg:grid-cols-2 lg:gap-16 lg:py-16">
+        <div class="flex min-w-0 flex-col items-start gap-5">
+          @if (eyebrow()) {
+            <p [attr.data-builder-text]="vm.mark.text('/eyebrow')" class="text-sm font-semibold text-muted">{{ eyebrow()! }}</p>
+          }
+          @if (heading()) {
+            <ui-primitive
+              [as]="vm.headingTag()"
+              rootClass="max-w-full font-display text-4xl font-bold tracking-tight text-balance wrap-break-word text-highlighted md:text-5xl xl:text-6xl"
+              [rootAttrs]="{ 'data-builder-text': vm.mark.text('/heading') }"
+            >{{ heading()! }}</ui-primitive>
+          }
+          @if (subheading()) {
+            <p
+              [attr.data-builder-text]="vm.mark.text('/subheading')"
+              class="text-lg text-pretty whitespace-pre-line text-muted sm:text-xl/8"
+            >{{ subheading()! }}</p>
+          }
+          <app-page-section-hero-banner-facts [stats]="stats()" [primary]="vm.primary()" [secondary]="vm.secondary()" />
+        </div>
+        <!-- The file's own size gives its box its proportions before it loads. -->
+        <ng-container
+          [uiDynamic]="ImgWithFallback"
+          [uiDynamicProps]="{
+            ...vm.picture()?.mark,
+            src: vm.shown()!.path,
+            width: vm.shown()!.width,
+            height: vm.shown()!.height,
+            sizes: 'xs:100vw sm:100vw md:100vw lg:50vw xl:50vw xxl:664px',
+            preload: vm.urgent(),
+            alt: vm.alt(),
+            loading: vm.leadsPage ? 'eager' : 'lazy',
+            fetchpriority: vm.urgent() ? 'high' : undefined,
+            class: cx(
+              'h-auto w-full rounded-2xl shadow-xl ring ring-default',
+              imagePosition() === 'left' && 'lg:order-first'
+            )
+          }"
+        />
+      </ui-container>
+    </section>
+  }
+  @else {
+    <section
+      [uiAttrs]="vm.promotion()"
+      class="relative isolate w-full overflow-hidden"
+      [class]="cx(
+        vm.scheme(),
+        bandGroundClass(vm.ring() ? 'primary' : 'muted'),
+        vm.ring() && backdropLetter() && 'backdrop-letter'
+      )"
+      [attr.data-letter]="vm.ring() && backdropLetter() ? backdropLetter()! : undefined"
+      [attr.data-band-ground]="vm.scheme() ? undefined : vm.ring() ? 'primary' : 'muted'"
+    >
+      <div
+        class="mx-auto w-full max-w-7xl px-6"
+        [class]="vm.ring() ? 'grid grid-cols-[repeat(auto-fit,minmax(min(500px,100%),1fr))] items-center gap-14 pt-[clamp(48px,6vw,88px)] pb-[clamp(64px,7vw,104px)]' : 'pt-[clamp(40px,5vw,72px)] pb-[clamp(24px,3vw,40px)]'"
+      >
+        <div class="flex flex-col items-start" [class]="vm.ring() ? 'gap-7' : 'gap-4.5'">
+          @if (eyebrow() && vm.ring()) {
+            <p
+              [attr.data-builder-text]="vm.mark.text('/eyebrow')"
+              class="inline-flex items-center gap-2.5 rounded-full border-[1.5px] border-dashed border-current px-4 py-2 text-[13.5px] font-semibold"
+            ><span aria-hidden="true" class="block size-2.25 shrink-0 rounded-full bg-current"></span> {{ eyebrow()! }}</p>
+          }
+          @else if (eyebrow()) {
+            <app-page-section-eyebrow
+              [text]="eyebrow()!"
+              rootClass="text-muted"
+              [rootAttrs]="{ 'data-builder-text': vm.mark.text('/eyebrow') }"
+            />
+          }
+          <!-- One long word alone can be wider than a 320px phone at this size:
+               it breaks there, and only there. -->
+          @if (heading()) {
+            <ui-primitive
+              [as]="vm.headingTag()"
+              [rootClass]="cx(
+                'max-w-full font-display font-extrabold tracking-[-0.02em] text-balance wrap-break-word text-highlighted',
+                vm.ring() ? 'text-[clamp(50px,6.6vw,96px)] leading-[0.98]' : 'text-[clamp(40px,5vw,72px)] leading-none hyphens-auto lg:max-w-215'
+              )"
+              [rootAttrs]="{ 'data-builder-text': vm.mark.text('/heading') }"
+            >{{ heading()! }}</ui-primitive>
+          }
+          @if (subheading()) {
+            <p
+              [attr.data-builder-text]="vm.mark.text('/subheading')"
+              class="text-pretty"
+              [class]="cx(
+                vm.ring() ? 'max-w-[32em] text-[clamp(18px,1.5vw,21px)] leading-[1.6]' : 'max-w-215 text-[19px]/relaxed text-muted',
+                layout() === 'split' && 'whitespace-pre-line'
+              )"
+            >{{ subheading()! }}</p>
+          }
+          <app-page-section-hero-banner-facts [stats]="stats()" [primary]="vm.primary()" [secondary]="vm.secondary()" />
+        </div>
+        @if (vm.ring()) {
+          <div class="flex justify-center py-2">
+            <div
+              class="relative aspect-square w-[min(540px,100%)] rounded-full border-2 border-dashed border-current p-3.5"
+            >
+              <ng-container
+                [uiDynamic]="ImgWithFallback"
+                [uiDynamicProps]="{
+                  ...vm.picture()?.mark,
+                  src: vm.shown()?.path,
+                  width: 1080,
+                  height: 1080,
+                  sizes: 'xs:90vw sm:90vw md:540px',
+                  fit: 'cover',
+                  densities: 'x1 x2',
+                  preload: vm.urgent(),
+                  alt: vm.alt(),
+                  loading: vm.urgent() ? 'eager' : 'lazy',
+                  fetchpriority: vm.urgent() ? 'high' : undefined,
+                  class: 'block size-full rounded-full object-cover'
+                }"
+              />
+              @if (decor() === 'orbs') {
+                @for (dot of ['top-4.5 right-8.5 size-5.5', 'top-13 right-1.5 size-3.75', '-top-1 right-18.5 size-3']; track dot) {
+                  <span aria-hidden="true" class="absolute block rounded-full" [class]="cx(BAND_ACCENT, dot)"></span>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+}

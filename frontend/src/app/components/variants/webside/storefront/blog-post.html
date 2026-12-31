@@ -1,0 +1,279 @@
+@if (state(); as vm) {
+  <app-webside-page-wrapper [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+    @if (vm.blogPost()) {
+      <div class="mx-auto max-w-7xl pb-6 sm:px-6 md:px-4 lg:px-8">
+        <app-page-trail>
+          <ng-template uiSlot="default">
+            <ui-breadcrumb [items]="vm.items()" rootClass="mx-auto mb-5 max-w-2xl" />
+          </ng-template>
+        </app-page-trail>
+        @if (vm.above().length) {
+          <app-page-section-stack [sections]="vm.above()" placement="top" rootClass="mx-auto mb-8 max-w-main" />
+        }
+        <app-page-section-anchor-mark [section]="vm.anchor()">
+          <ng-template uiSlot="default">
+            <article
+              class="mx-auto flex max-w-2xl flex-col items-start justify-center border-primary-500 pb-6 dark:border-primary-500"
+            >
+              <div class="mx-auto flex w-full max-w-2xl flex-col items-start justify-center gap-4">
+                <h1
+                  #articleTitleRef
+                  [attr.tabindex]="vm.readingAids() ? -1 : undefined"
+                  class="text-3xl font-bold tracking-tight wrap-anywhere text-primary-950 md:text-4xl dark:text-primary-50"
+                >{{ vm.blogPostTitle() }}</h1>
+                @if (vm.blogAuthorFullName()) {
+                  <div class="flex items-center gap-2 text-sm text-muted">
+                    <ui-icon
+                      [name]="'i-heroicons-user-circle'"
+                      rootClass="size-5"
+                      [rootAttrs]="{ 'aria-hidden': 'true' }"
+                    />
+                    <!-- The label was sr-only, so sighted readers saw a bare
+                         name with no indication it was the author, and nothing
+                         linked anywhere. Both are visible now and the name
+                         leads to that author's page. -->
+                    <span>{{ vm.t('author') }}:</span>
+                    @if (vm.blogPostAuthor()?.id) {
+                      <app-anchor
+                        [to]="{ path: vm.blogAuthorUrl(vm.blogPostAuthor()!.id) }"
+                        rootClass="font-medium text-primary-950 underline-offset-4 hover:underline dark:text-primary-50"
+                        [rootAttrs]="{ title: vm.blogAuthorFullName() }"
+                      >
+                        <ng-template uiSlot="default">{{ vm.blogAuthorFullName() }}</ng-template>
+                      </app-anchor>
+                    }
+                    @else {
+                      <span class="font-medium">{{ vm.blogAuthorFullName() }}</span>
+                    }
+                  </div>
+                }
+                @if (vm.blogPost()!.level; as level) {
+                  <ui-badge color="neutral" variant="soft">
+                    <app-blog-level [level]="level" />
+                  </ui-badge>
+                }
+                <div class="flex h-12 flex-row flex-nowrap items-center justify-start gap-3">
+                  <app-webside-button-blog-post-like
+                    [blogPostId]="vm.blogPost()!.id"
+                    [likesCount]="vm.blogPost()!.likesCount"
+                    size="xl"
+                    color="neutral"
+                    variant="soft"
+                    [ui]="{ base: 'flex-row p-2' }"
+                    (update)="vm.likeClicked($event)"
+                  />
+                  @if (vm.blogCommentsEnabled()) {
+                    @let comments = blogCommentCount(vm.blogPost()!.commentsCount, vm.t);
+                    <ui-button
+                      [label]="comments.label"
+                      size="xl"
+                      icon="i-heroicons-chat-bubble-oval-left"
+                      [square]="true"
+                      color="neutral"
+                      variant="soft"
+                      [ui]="{ base: 'gap-1' }"
+                      [rootAttrs]="{ 'aria-label': comments['aria-label'], title: comments.title }"
+                      (click)="vm.scrollToComments()"
+                    />
+                  }
+                  @if (mounted()) {
+                    @if (vm.isSupported()) {
+                      <ui-button
+                        size="xl"
+                        icon="i-heroicons-share"
+                        [square]="true"
+                        color="neutral"
+                        variant="soft"
+                        [rootAttrs]="{ title: vm.t('share') }"
+                        (click)="vm.startShare()"
+                      />
+                    }
+                    @else {
+                      <app-share-links
+                        [title]="vm.shareOptions().title"
+                        [url]="vm.shareOptions().url"
+                        size="xl"
+                        variant="soft"
+                      />
+                    }
+                  }
+                  @else {
+                    <ui-skeleton rootClass="size-10" />
+                  }
+                </div>
+                <div class="flex w-full flex-col gap-2 sm:mx-0">
+                  <div class="sm:mx-0">
+                    <app-img-with-fallback
+                      [background]="'transparent'"
+                      fit="cover"
+                      [height]="vm.COVER_SIZE.height"
+                      [src]="vm.blogPost()!.mainImagePath"
+                      [width]="vm.COVER_SIZE.width"
+                      [modifiers]="{ position: vm.coverPosition() }"
+                      [sizes]="vm.COVER_SIZES"
+                      densities="x1 x2"
+                      [preload]="true"
+                      rootClass="rounded-lg bg-primary-100"
+                      [rootAttrs]="{
+                        id: 'blog-post-image',
+                        alt: vm.blogPostTitle(),
+                        loading: 'eager',
+                        fetchpriority: 'high',
+                        style: 'object-fit: contain'
+                      }"
+                    />
+                  </div>
+                  <!-- Both dates are visible, not for screen readers alone.
+                                         `updatedAt` is the post's own last-modified stamp, not
+                                         today's date. It is trustworthy here: `updated_at` is
+                                         `auto_now`, which fires only on `Model.save()`, and
+                                         the two things that touch a post most often do not
+                                         use it — view counts go through a queryset `.update()`
+                                         and likes are an m2m, neither of which saves the
+                                         master row. -->
+                  @if (vm.blogPost()!.isPublished && vm.blogPost()!.publishedAt; as publishedAt) {
+                    <div
+                      class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-primary-600 dark:text-primary-300"
+                    >
+                      <!-- Each date a block with a real space after its label:
+                           the page's Markdown copy reads text, not the flex gap,
+                           and ran the labels and dates together. Flex drops the
+                           space, so the look is the same. -->
+                      <p class="flex gap-1.5"><span class="font-semibold">{{ vm.t('published') }}:</span>{{ ' ' }} <app-shop-time
+                        [locale]="vm.locale()"
+                        dateStyle="long"
+                        [datetime]="publishedAt"
+                      /></p>
+                      <!-- Only when the content actually changed after
+                           publication. Rendering it unconditionally would put
+                           "updated" on every brand-new post, where the two
+                           stamps are the same instant. -->
+                      @if (vm.hasBeenUpdatedSincePublish()) {
+                        <p class="flex gap-1.5"><span class="font-semibold">{{ vm.t('updated') }}:</span>{{ ' ' }} <app-shop-time
+                          [locale]="vm.locale()"
+                          dateStyle="long"
+                          [datetime]="vm.blogPost()!.updatedAt!"
+                        /></p>
+                      }
+                    </div>
+                  }
+                </div>
+                @if (vm.blogPostSeries()) {
+                  <app-blog-series-place
+                    [series]="vm.blogPostSeries()!"
+                    rootClass="text-primary-950 dark:text-primary-50"
+                  />
+                }
+                @if (vm.listen()) {
+                  @defer (on immediate; hydrate on interaction; hydrate when true) {
+                    <app-blog-listen
+                      [title]="articleTitle()"
+                      [body]="articleBody()"
+                      [language]="vm.blogPostLanguage()"
+                    />
+                  }
+                }
+                <div
+                  #articleBodyRef
+                  [attr.data-reading-body]="vm.readingAids() ? '' : undefined"
+                  class="mx-auto w-full max-w-2xl text-primary-950 dark:text-primary-50"
+                >
+                  <!-- `article-lg` is applied HERE, not inside BlogContent:
+                       that component also renders CMS info pages
+                       (`/info/[slug]`), and the larger long-form size was
+                       asked for on blog posts specifically. -->
+                  @defer (on immediate; hydrate never) {
+                    <app-webside-blog-content
+                      [html]="vm.split()?.before ?? vm.blogPostBody()"
+                      [embeddedVideos]="vm.blogPost()!.embeddedVideos"
+                      [openFirstFaq]="true"
+                      rootClass="article-lg"
+                    />
+                  }
+                  @if (vm.split()) {
+                    <app-page-section-stack
+                      [sections]="vm.middleSections()"
+                      placement="below-content"
+                      [rootAttrs]="{ 'data-listen-skip': vm.listen() ? '' : undefined }"
+                    />
+                    @defer (on immediate; hydrate never) {
+                      <app-webside-blog-content
+                        [html]="vm.split()!.after"
+                        [embeddedVideos]="vm.blogPost()!.embeddedVideos"
+                        [openFirstFaq]="!hasFaqAccordion(vm.split()!.before)"
+                        rootClass="article-lg"
+                      />
+                    }
+                  }
+                  <div #articleEndRef aria-hidden="true"></div>
+                  <!-- After the text, so Tab from its last link reaches the button. -->
+                  @if (vm.readingAids()) {
+                    @defer (on immediate; hydrate on interaction; hydrate when true) {
+                      <app-blog-reading-aids [title]="articleTitle()" />
+                    }
+                  }
+                </div>
+                <!-- Live a screen before it is reached: a press on it before that is lost. -->
+                @if (vm.blogPostQuiz().length) {
+                  @defer (on immediate; hydrate on viewport({ rootMargin: '600px' })) {
+                    <app-blog-quiz
+                      [postId]="vm.blogPost()!.id"
+                      [questions]="vm.blogPostQuiz()"
+                      rootClass="w-full rounded-lg border border-default p-4"
+                      [(signInOpen)]="vm.quizSignInOpen"
+                    />
+                  }
+                }
+                @if (vm.quizSignInOpen()) {
+                  @defer (on immediate; hydrate on interaction; hydrate when true) {
+                    <app-webside-account-login-form-modal [(modelValue)]="vm.quizSignInOpen" />
+                  }
+                }
+                @if (vm.blogPostSeries()?.next) {
+                  <app-blog-series-next
+                    [series]="vm.blogPostSeries()!"
+                    [next]="vm.blogPostSeries()!.next!"
+                    rootClass="w-full rounded-lg bg-primary-100 text-primary-950 dark:bg-primary-900 dark:text-primary-50"
+                  />
+                }
+              </div>
+            </article>
+            @defer (on immediate; hydrate on viewport) {
+              <app-webside-blog-post-comments
+                [blogPostId]="String(vm.blogPost()!.id)"
+                [commentsCount]="vm.blogPost()!.commentsCount"
+                displayImageOf="user"
+              />
+            }
+            @if (vm.relatedPostsStatus() !== 'pending' && vm.relatedPosts()?.length) {
+              @defer (on immediate; hydrate on viewport) {
+                <app-webside-blog-posts-carousel [posts]="vm.relatedPosts()!" [title]="vm.t('related.sections')" />
+              }
+            }
+            <!-- The carousel's own box (`blog/posts/carousel.html` and `ui-carousel`'s
+                 theme: its width, its `ps-4` items, a half each from md), so a
+                 skeleton is as wide as the card it stands in for and so as tall. -->
+            @if (vm.relatedPostsStatus() === 'pending') {
+              <div class="relative mx-auto max-w-4xl overflow-hidden md:w-172">
+                <div class="-ms-4 flex items-start">
+                  @for (index of countTo(2); track index) {
+                    <div class="min-w-0 shrink-0 basis-full ps-4 md:basis-1/2">
+                      <app-webside-blog-post-card-skeleton />
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </ng-template>
+        </app-page-section-anchor-mark>
+        @if (vm.below().length) {
+          <app-page-section-stack
+            [sections]="vm.below()"
+            placement="below-content"
+            rootClass="mx-auto mt-8 max-w-main"
+          />
+        }
+      </div>
+    }
+  </app-webside-page-wrapper>
+}

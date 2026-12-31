@@ -1,0 +1,28 @@
+{
+  "orders": [
+    {"id": 1001, "user": 1, "status": "SHIPPED", "age": 2, "payWay": 2, "payment": "COMPLETED", "provider": "acs", "kind": "home_delivery", "lines": [[1, 1], [17, 2]], "tracking": "7200123456", "timeline": [["PROCESSING", 1.8], ["SHIPPED", 0.2]]},
+    {"id": 1002, "user": 1, "status": "DELIVERED", "age": 20, "payWay": 2, "payment": "COMPLETED", "provider": "boxnow", "kind": "pickup_point", "lines": [[8, 1]], "points": 50, "giftCard": "GIFT-DEMO-0050", "giftAmount": 17.5, "tracking": "BN-5500123", "timeline": [["PROCESSING", 19.5], ["SHIPPED", 19], ["DELIVERED", 18]]},
+    {"id": 1003, "user": 1, "status": "COMPLETED", "age": 62, "payWay": 1, "payment": "COMPLETED", "provider": "acs", "kind": "home_delivery", "lines": [[10, 1], [20, 1]], "coupon": "WELCOME10", "tracking": "7200098765", "timeline": [["PROCESSING", 61.5], ["SHIPPED", 61], ["DELIVERED", 60], ["COMPLETED", 45]]},
+    {"id": 1004, "user": 1, "status": "CANCELED", "age": 80, "payWay": 4, "payment": "CANCELED", "provider": "acs", "kind": "home_delivery", "lines": [[5, 1]], "timeline": [["CANCELED", 79]], "canceled": "Άλλαξα γνώμη"},
+    {"id": 1005, "user": 1, "status": "PENDING", "age": 0.1, "payWay": 4, "payment": "PENDING", "provider": "acs", "kind": "pickup_point", "lines": [[4, 1], [18, 1]], "timeline": []},
+    {"id": 1006, "user": 3, "status": "COMPLETED", "age": 40, "payWay": 4, "payment": "COMPLETED", "provider": "acs", "kind": "home_delivery", "lines": [[2, 5], [7, 3]], "invoice": true, "tracking": "7200077777", "timeline": [["PROCESSING", 39], ["SHIPPED", 38], ["DELIVERED", 37], ["COMPLETED", 23]]}
+  ],
+  "status": {
+    "PENDING": {"el": "Σε αναμονή", "en": "Pending"},
+    "PROCESSING": {"el": "Σε επεξεργασία", "en": "Processing"},
+    "SHIPPED": {"el": "Απεστάλη", "en": "Shipped"},
+    "DELIVERED": {"el": "Παραδόθηκε", "en": "Delivered"},
+    "COMPLETED": {"el": "Ολοκληρώθηκε", "en": "Completed"},
+    "CANCELED": {"el": "Ακυρώθηκε", "en": "Canceled"},
+    "RETURNED": {"el": "Επιστράφηκε", "en": "Returned"},
+    "REFUNDED": {"el": "Επιστροφή χρημάτων", "en": "Refunded"}
+  },
+  "payment": {
+    "PENDING": {"el": "Σε αναμονή", "en": "Pending"},
+    "PROCESSING": {"el": "Σε επεξεργασία", "en": "Processing"},
+    "COMPLETED": {"el": "Πληρώθηκε", "en": "Paid"},
+    "FAILED": {"el": "Απέτυχε", "en": "Failed"},
+    "REFUNDED": {"el": "Επιστράφηκε", "en": "Refunded"},
+    "CANCELED": {"el": "Ακυρώθηκε", "en": "Canceled"}
+  }
+}

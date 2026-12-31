@@ -1,0 +1,70 @@
+@if (referral.visible()) {
+  <app-account-section [title]="i18n.t('title')">
+    <div class="flex flex-col gap-1 text-sm text-toned">
+      <p>{{ i18n.t(`terms_${referral.payee()}`, termsValues()) }}</p>
+      <p>{{ i18n.t('new_customers') }}</p>
+      @if (referral.terms()?.referrerPoints) {
+        <p>{{ i18n.t('limit', termsValues()) }}</p>
+      }
+      <p>{{ i18n.t('same_address') }}</p>
+    </div>
+    @if (referral.loading()) {
+      <ui-skeleton rootClass="h-32 w-full" />
+    }
+    @else if (referral.error()) {
+      <app-account-load-error [message]="i18n.t('error_loading')" (retry)="referral.refresh()" />
+    }
+    @else if (referral.summary()) {
+      <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <ui-form-field [label]="i18n.t('code')">
+          <ui-field-group rootClass="w-full">
+            <ui-input
+              [modelValue]="referral.summary()!.code"
+              [ui]="{ base: 'font-mono' }"
+              rootClass="w-full"
+              [rootAttrs]="{ readonly: '' }"
+            />
+            <ui-button
+              [icon]="referral.copied() === 'code' ? 'i-lucide-check' : 'i-lucide-copy'"
+              color="neutral"
+              variant="outline"
+              [rootAttrs]="{ 'aria-label': i18n.t('copy_code') }"
+              (click)="referral.copyValue('code')"
+            />
+          </ui-field-group>
+        </ui-form-field>
+        <ui-form-field [label]="i18n.t('link')">
+          <ui-field-group rootClass="w-full">
+            <ui-input [modelValue]="referral.summary()!.shareUrl" rootClass="w-full" [rootAttrs]="{ readonly: '' }" />
+            <ui-button
+              [icon]="referral.copied() === 'link' ? 'i-lucide-check' : 'i-lucide-copy'"
+              color="neutral"
+              variant="outline"
+              [rootAttrs]="{ 'aria-label': i18n.t('copy_link') }"
+              (click)="referral.copyValue('link')"
+            />
+          </ui-field-group>
+        </ui-form-field>
+      </div>
+      <p role="status" class="sr-only">{{ referral.copied() ? i18n.t(`copied_${referral.copied()!}`) : '' }}</p>
+      @if (referral.canShare()) {
+        <ui-button
+          [label]="i18n.t('share')"
+          icon="i-lucide-share-2"
+          rootClass="self-start"
+          (click)="referral.shareLink({ title: i18n.t('share_title'), text: i18n.t('share_text') })"
+        />
+      }
+      <dl class="flex flex-wrap gap-x-8 gap-y-2">
+        <div class="flex flex-col">
+          <dt class="text-xs text-muted">{{ i18n.t('rewarded_friends') }}</dt>
+          <dd class="font-mono text-xl font-bold text-highlighted">{{ i18n.n(referral.summary()!.rewardedFriends) }}</dd>
+        </div>
+        <div class="flex flex-col">
+          <dt class="text-xs text-muted">{{ i18n.t('points_earned') }}</dt>
+          <dd class="font-mono text-xl font-bold text-highlighted">{{ i18n.n(referral.summary()!.pointsEarned) }}</dd>
+        </div>
+      </dl>
+    }
+  </app-account-section>
+}

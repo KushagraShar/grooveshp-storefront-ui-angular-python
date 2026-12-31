@@ -1,0 +1,204 @@
+<ui-modal
+  [title]="i18n.t('search.title')"
+  [fullscreen]="device.isMobileOrTablet()"
+  [description]="i18n.t('search.description')"
+  [close]="false"
+  [ui]="{ content: 'max-h-[85vh] max-w-3xl', wrapper: 'sr-only', body: 'p-0', footer: 'md:h-16' }"
+  [(open)]="localOpen"
+>
+  <ng-template uiSlot="actions">
+    <div class="flex w-full items-center gap-3">
+      <ui-icon [name]="'i-heroicons-magnifying-glass'" rootClass="size-5 text-gray-400" />
+      <ui-input
+        [name]="'queryInput'"
+        type="text"
+        [placeholder]="i18n.t('search.modal_placeholder')"
+        [autofocus]="true"
+        rootClass="flex-1 gap-2 border-0 bg-transparent text-base focus:outline-none md:gap-4"
+        [rootAttrs]="{
+          role: 'combobox',
+          'aria-expanded': filteredResults().length > 0,
+          'aria-haspopup': 'listbox',
+          'aria-autocomplete': 'list',
+          'aria-controls': 'search-results-listbox',
+          'aria-activedescendant': activeResultIndex() >= 0 ? `search-result-${activeResultIndex()}` : undefined
+        }"
+        [(modelValue)]="localQuery"
+      >
+        @if (!device.isMobileOrTablet()) {
+          <ui-kbd value="ESC" />
+        }
+        @if (device.isMobileOrTablet()) {
+          <ui-button
+            icon="i-heroicons-x-mark"
+            color="error"
+            variant="ghost"
+            size="sm"
+            [rootAttrs]="{ 'aria-label': i18n.t('search.close') }"
+            (click)="close()"
+          />
+        }
+      </ui-input>
+    </div>
+  </ng-template>
+  <ng-template uiSlot="body">
+    @if (quickSearch.searchResults()) {
+      <div class="flex gap-1 border-b border-gray-200 px-4 pt-2 pb-4 md:pt-0 dark:border-gray-700">
+        <ui-button
+          [label]="i18n.t('search.tabs.all')"
+          [variant]="activeTab() === 'all' ? 'soft' : 'ghost'"
+          size="sm"
+          (click)="activeTab.set('all')"
+        />
+        <ui-button
+          [label]="i18n.t(
+            'search.tabs.products',
+            { count: quickSearch.searchResults()!.products?.estimatedTotalHits || 0 }
+          )"
+          [variant]="activeTab() === 'products' ? 'soft' : 'ghost'"
+          size="sm"
+          (click)="activeTab.set('products')"
+        />
+        @if (blogEnabled()) {
+          <ui-button
+            [label]="i18n.t(
+              'search.tabs.blog_posts',
+              { count: quickSearch.searchResults()!.blogPosts?.estimatedTotalHits || 0 }
+            )"
+            [variant]="activeTab() === 'blogPosts' ? 'soft' : 'ghost'"
+            size="sm"
+            (click)="activeTab.set('blogPosts')"
+          />
+        }
+      </div>
+    }
+    <div role="status" aria-live="polite" aria-atomic="true" class="h-full overflow-y-auto md:h-[60vh]">
+      @if (quickSearch.status() === 'pending' && !quickSearch.searchResults()) {
+        <div class="space-y-3 p-6">
+          @for (i of countTo(3); track i) {
+            <ui-skeleton rootClass="h-20 w-full" />
+          }
+        </div>
+      }
+      @else if (!localQuery() || localQuery().length < 2) {
+        <div class="space-y-6 p-6">
+          @if (history.entries().length > 0) {
+            <div>
+              <div class="mb-3 flex items-center justify-between">
+                <span class="text-xs font-semibold tracking-wide text-gray-500 uppercase">{{ i18n.t('search.recent') }}</span>
+                <ui-button
+                  [label]="i18n.t('search.clear')"
+                  size="xs"
+                  variant="ghost"
+                  color="neutral"
+                  (click)="history.clear()"
+                />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                @for (entry of history.entries(); track `recent-${entry}`) {
+                  <ui-button
+                    [label]="entry"
+                    size="sm"
+                    variant="soft"
+                    color="neutral"
+                    icon="i-heroicons-clock"
+                    (click)="applyQuery(entry)"
+                  />
+                }
+              </div>
+            </div>
+          }
+          @if (quickSearch.trending.data() && quickSearch.trending.data().results.length > 0) {
+            <div>
+              <div class="mb-3">
+                <span class="text-xs font-semibold tracking-wide text-gray-500 uppercase">{{ i18n.t('search.trending') }}</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                @for (entry of quickSearch.trending.data().results; track `trend-${entry.query}`) {
+                  <ui-button
+                    [label]="entry.query"
+                    size="sm"
+                    variant="soft"
+                    color="primary"
+                    icon="i-heroicons-fire"
+                    (click)="applyQuery(entry.query)"
+                  />
+                }
+              </div>
+            </div>
+          }
+          @if (history.entries().length === 0 && (!quickSearch.trending.data() || quickSearch.trending.data().results.length === 0)) {
+            <div class="py-8 text-center">
+              <ui-icon
+                [name]="'i-heroicons-magnifying-glass'"
+                rootClass="mx-auto mb-4 size-12 text-gray-300 dark:text-gray-600"
+              />
+              <p class="text-sm text-gray-500">{{ i18n.t('search.start_typing') }}</p>
+            </div>
+          }
+        </div>
+      }
+      @else if (quickSearch.searchResults() && filteredResults().length === 0 && quickSearch.status() !== 'pending') {
+        <div class="p-12 text-center">
+          <ui-icon
+            [name]="'i-heroicons-magnifying-glass-minus'"
+            rootClass="mx-auto mb-4 size-12 text-gray-300 dark:text-gray-600"
+          />
+          <p class="mb-2 font-medium text-gray-600 dark:text-gray-200">{{ i18n.t('search.no_results') }}</p>
+          <p class="text-sm text-gray-500">{{ i18n.t('search.try_different') }}</p>
+        </div>
+      }
+      @else {
+        <div>
+          @if (relaxedQuery()) {
+            <p class="flex items-center gap-1.5 px-4 pt-2 text-xs text-gray-500" role="status"><ui-icon [name]="'i-heroicons-information-circle'" rootClass="size-3.5 shrink-0" />
+              {{ i18n.t('search.relaxed_notice', { query: relaxedQuery()! }) }}</p>
+          }
+          <div
+            id="search-results-listbox"
+            role="listbox"
+            [attr.aria-label]="i18n.t('search.title')"
+            class="grid gap-2 divide-y divide-gray-100 px-1 pt-2 dark:divide-gray-800"
+          >
+            @for (result of filteredResults(); track `${result.contentType}-${result.id}`; let index = $index) {
+              <app-webside-search-result
+                [result]="result"
+                [rootAttrs]="{
+                  id: 'search-result-' + index,
+                  role: 'option',
+                  'aria-selected': index === activeResultIndex()
+                }"
+                (clicked)="onResultClick(result, index)"
+              />
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </ng-template>
+  <ng-template uiSlot="footer">
+    @if (filteredResults().length > 0 && filteredResults().length < totalResults()) {
+      <ui-button
+        [label]="i18n.t('search.load_more')"
+        variant="ghost"
+        color="neutral"
+        [block]="true"
+        [loading]="quickSearch.status() === 'pending'"
+        (click)="loadMore()"
+      />
+    }
+    <div class="flex w-full items-center justify-end">
+      @if (localQuery() && filteredResults().length > 0) {
+        <ui-button
+          [label]="i18n.t('search.view_all_results')"
+          size="sm"
+          color="neutral"
+          variant="subtle"
+          (click)="goToSearchPage()"
+        />
+      }
+    </div>
+  </ng-template>
+  <!-- `#actions`, not `#header`: a header slot drops the title and the
+       description that name the dialog for a screen reader. -->
+</ui-modal>

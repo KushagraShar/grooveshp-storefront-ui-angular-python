@@ -1,0 +1,31 @@
+@if (openingHoursRows.hasData()) {
+  <section
+    [attr.aria-label]="i18n.t('title')"
+    class="flex flex-col gap-4 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-semibold text-highlighted">{{ i18n.t('title') }}</h2>
+      @if (openingHoursRows.isOpen() !== null) {
+        <ui-badge [color]="openingHoursRows.isOpen()! ? 'success' : 'neutral'" variant="soft" size="sm"><span aria-hidden="true" class="size-1.5 rounded-full bg-current"></span>
+          {{ openingHoursRows.isOpen()! ? i18n.t('open_now') : i18n.t('closed_now') }}</ui-badge>
+      }
+    </div>
+    <ul class="flex flex-col gap-2.5 text-sm">
+      @for (row of openingHoursRows.rows(); track row.day) {
+        <li
+          class="flex items-center justify-between gap-4"
+          [class]="row.isToday ? 'font-semibold text-highlighted' : 'text-default'"
+          [attr.aria-current]="row.isToday ? 'date' : undefined"
+        >
+          <span>{{ row.label }}</span>
+          @if (row.entry) {
+            <span class="font-mono tabular-nums">{{ row.entry.opens }}–{{ row.entry.closes }}</span>
+          }
+          @else {
+            <span class="font-mono text-toned">{{ i18n.t('closed') }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

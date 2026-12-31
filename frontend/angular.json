@@ -1,0 +1,71 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false, "packageManager": "npm" },
+  "newProjectRoot": "projects",
+  "projects": {
+    "storefront": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/storefront",
+            "index": "src/index.html",
+            "browser": "src/main.ts",
+            "server": "src/main.server.ts",
+            "ssr": { "entry": "src/server.ts" },
+            "deployUrl": "/",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              { "glob": "**/*", "input": "public" },
+              { "glob": "{maplibre-gl-worker,maplibre-gl-shared}.mjs", "input": "node_modules/maplibre-gl/dist", "output": "vendor/maplibre" }
+            ],
+            "styles": ["src/styles/main.css"],
+            "externalDependencies": ["jsdom"],
+            "allowedCommonJsDependencies": ["*"]
+          },
+          "configurations": {
+            "production": { "outputHashing": "all", "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": false }, "sourceMap": false },
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "proxyConfig": "proxy.conf.mjs", "port": 4200 },
+          "configurations": {
+            "production": { "buildTarget": "storefront:build:production" },
+            "development": { "buildTarget": "storefront:build:development" }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
+    "gallery": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src/testing/gallery",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": ".gallery",
+            "index": "src/testing/gallery/index.html",
+            "browser": "src/testing/gallery/hosts.ts",
+            "fileReplacements": [{ "replace": "src/app/pages/page-table.ts", "with": "src/testing/gallery/page-table.ts" }],
+            "tsConfig": "tsconfig.gallery.json",
+            "styles": [{ "input": "src/testing/gallery/gallery.css", "bundleName": "styles" }],
+            "allowedCommonJsDependencies": ["*"],
+            "optimization": false,
+            "sourceMap": false,
+            "extractLicenses": false
+          }
+        }
+      }
+    }
+  }
+}

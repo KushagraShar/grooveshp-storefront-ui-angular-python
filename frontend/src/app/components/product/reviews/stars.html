@@ -1,0 +1,16 @@
+<span role="img" [attr.aria-label]="label()" class="inline-flex" [uiAttrs]="rootAttrs()">
+  <span aria-hidden="true" class="inline-flex items-center gap-0.5">
+    @for (fill of fills(); track index; let index = $index) {
+      <span class="relative inline-block" [class]="STAR_SIZE[size()!]">
+        @if (fill < 1) {
+          <ui-icon [name]="STAR_ICON" rootClass="block size-full text-(--ui-border-accented)" />
+        }
+        @if (fill > 0) {
+          <span class="absolute inset-0 overflow-hidden" [class]="fill < 1 ? 'w-1/2' : 'w-full'">
+            <ui-icon [name]="STAR_ICON" [rootClass]="cx('block text-(--ui-rating)', STAR_SIZE[size()!])" />
+          </span>
+        }
+      </span>
+    }
+  </span>
+</span>

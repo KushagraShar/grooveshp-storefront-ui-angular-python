@@ -1,0 +1,13 @@
+@if (problem()) {
+  <ui-alert
+    [color]="short() ? 'warning' : 'error'"
+    variant="soft"
+    [icon]="short() ? 'i-lucide-triangle-alert' : 'i-lucide-circle-x'"
+    [title]="i18n.t(`${problem()!}.title`)"
+    [description]="i18n.t(
+      `${problem()!}.description`,
+      { available: cartItem().availableQuantity, requested: cartItem().quantity }
+    )"
+    [rootClass]="rootClass()"
+  />
+}

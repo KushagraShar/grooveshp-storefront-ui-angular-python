@@ -1,0 +1,55 @@
+<ng-content select="[uiSlot]" />
+<div data-slot="root" [attr.data-orientation]="orientation()" [class]="styles().root({ class: [ui()?.['root'], rootClass()] })" [uiAttrs]="rootAttrs()">
+  <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+    @if (hasLabel()) {
+      <div data-slot="labelWrapper" [class]="styles().labelWrapper({ class: ui()?.['labelWrapper'] })">
+        <label uiLabel data-slot="label" [id]="ariaId + '-label'" [attr.for]="inputId()" [class]="styles().label({ class: ui()?.['label'] })">
+          <!-- No white space around the text: the star of a required one stands right after it. -->
+          @if (slots()['label']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ label: label() }" />
+          } @else {{{ label() }}}
+        </label>
+        @if (hint() || slots()['hint']) {
+          <span data-slot="hint" [id]="ariaId + '-hint'" [class]="styles().hint({ class: ui()?.['hint'] })">
+            @if (slots()['hint']; as own) {
+              <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ hint: hint() }" />
+            } @else {
+              {{ hint() }}
+            }
+          </span>
+        }
+      </div>
+    }
+    @if (description() || slots()['description']) {
+      <p data-slot="description" [id]="ariaId + '-description'" [class]="styles().description({ class: ui()?.['description'] })">
+        @if (slots()['description']; as own) {
+          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ description: description() }" />
+        } @else {
+          {{ description() }}
+        }
+      </p>
+    }
+  </div>
+
+  <div [class]="hasLabel() || description() || slots()['description'] ? styles().container({ class: ui()?.['container'] }) : ''">
+    <ng-content />
+    <ng-container [ngTemplateOutlet]="slots()['default']" />
+    @if (ownError() !== false && (errorText() || slots()['error'])) {
+      <div data-slot="error" [id]="ariaId + '-error'" [class]="styles().error({ class: ui()?.['error'] })">
+        @if (slots()['error']; as own) {
+          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ error: error() }" />
+        } @else {
+          {{ errorText() }}
+        }
+      </div>
+    } @else if (help() || slots()['help']) {
+      <div data-slot="help" [id]="ariaId + '-help'" [class]="styles().help({ class: ui()?.['help'] })">
+        @if (slots()['help']; as own) {
+          <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ help: help() }" />
+        } @else {
+          {{ help() }}
+        }
+      </div>
+    }
+  </div>
+</div>

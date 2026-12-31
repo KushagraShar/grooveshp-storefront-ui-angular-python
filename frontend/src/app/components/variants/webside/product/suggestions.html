@@ -1,0 +1,121 @@
+@if (vm(); as vm) {
+  @if (vm.hasItems()) {
+    <section
+      #suggestionStripRef
+      [attr.aria-labelledby]="hideTitle() ? undefined : vm.titleId"
+      [attr.aria-label]="hideTitle() ? vm.t(`title.${surface()}`) : undefined"
+      class="w-full max-w-full space-y-4"
+      [class]="cx(rootClass())"
+      [uiAttrs]="rootAttrs()"
+    >
+      @if (!hideTitle()) {
+        <header class="flex items-center justify-between gap-3">
+          <h2 [attr.id]="vm.titleId" class="text-2xl font-bold text-neutral-950 dark:text-neutral-50">{{ vm.t(`title.${surface()}`) }}</h2>
+        </header>
+      }
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <ui-carousel
+          #listElementRef
+          [items]="vm.tiles()"
+          [ui]="carouselUI"
+          [arrows]="true"
+          [prev]="arrowButton"
+          [next]="arrowButton"
+          align="start"
+          containScroll="trimSnaps"
+          rootClass="w-full max-w-full"
+        >
+          <ng-template uiSlot="default" let-item="item" let-index="index">
+            <article class="group flex h-full flex-col gap-2" (click.capture)="vm.onCardClick(index)">
+              <div class="relative aspect-square overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-800">
+                <a
+                  [uiLinkTo]="localePath({ path: vm.productUrl(item.product.id, item.product.slug) })"
+                  [attr.aria-label]="`${vm.t('view_product')}: ${vm.productName(item.product)}`"
+                  class="block size-full"
+                  (click)="vm.selectItem(index)"
+                >
+                  <app-img-with-fallback
+                    [src]="item.product.mainImagePath || undefined"
+                    [width]="320"
+                    [height]="320"
+                    fit="contain"
+                    [background]="'transparent'"
+                    sizes="xs:50vw md:33vw lg:25vw xl:300px"
+                    densities="x1 x2"
+                    rootClass="size-full object-contain transition-transform duration-200 group-hover:scale-105"
+                    [rootAttrs]="{ alt: vm.productName(item.product), loading: 'lazy' }"
+                  />
+                </a>
+                <div class="absolute top-2 right-2">
+                  @defer (on immediate; hydrate on interaction; hydrate when true) {
+                    <app-webside-button-product-add-to-favourite
+                      [productId]="item.product.id"
+                      [productName]="vm.productName(item.product)"
+                      [userId]="vm.user()?.id"
+                      [favouriteId]="vm.getFavouriteIdByProductId(item.product.id)"
+                      size="sm"
+                      rootClass="relative after:absolute after:-inset-2"
+                    />
+                  }
+                </div>
+                @if (vm.cartEnabled()) {
+                  <div class="absolute right-0 bottom-0">
+                    <!-- 36px, with a 44px hit area: the ::after grows up and to
+                         the left only, since the picture clips what passes its
+                         corner. -->
+                    @defer (on immediate; hydrate on interaction; hydrate when true) {
+                      <app-webside-button-product-add-to-cart
+                        [product]="item.product"
+                        [quantity]="1"
+                        [text]="vm.t('add_to_cart')"
+                        size="lg"
+                        [iconOnly]="true"
+                        rootClass="relative after:absolute after:-top-2 after:right-0 after:bottom-0 after:-left-2"
+                      />
+                    }
+                  </div>
+                }
+              </div>
+              @if (item.reason) {
+                <p class="text-xs text-neutral-600 dark:text-neutral-400">{{ vm.reasonLabel(item.reason) }}</p>
+              }
+              <a
+                [uiLinkTo]="localePath({ path: vm.productUrl(item.product.id, item.product.slug) })"
+                class="group/link"
+                (click)="vm.selectItem(index)"
+              >
+                <h3
+                  class="line-clamp-2 text-sm leading-snug font-semibold text-neutral-950 transition-colors group-hover/link:text-primary-600 dark:text-neutral-50 dark:group-hover/link:text-primary-400"
+                >{{ vm.productName(item.product) }}</h3>
+              </a>
+              @if (vm.productReviewsEnabled()) {
+                <app-product-rating [average]="item.product.reviewAverage" [count]="item.product.reviewCount" />
+              }
+              <div class="mt-auto flex items-baseline gap-2">
+                @if (vm.announcement(item.product)) {
+                  <app-product-prior-price
+                    [price]="vm.announcement(item.product)!.priorPrice"
+                    rootClass="text-xs text-neutral-600 dark:text-neutral-400"
+                  />
+                }
+                @else if (vm.wasPrice(item.product)) {
+                  <span class="text-xs text-neutral-600 line-through dark:text-neutral-400">{{ vm.$i18n.n(vm.wasPrice(item.product)!, 'currency') }}</span>
+                }
+                <span class="text-base font-bold text-neutral-950 dark:text-neutral-50">{{ vm.$i18n.n(vm.displayPrice(item.product), 'currency') }}</span>
+              </div>
+              @if (vm.perUnit(item.product)) {
+                <app-product-price-per-unit
+                  [amount]="vm.perUnit(item.product)!.amount"
+                  [priorAmount]="vm.perUnit(item.product)!.priorAmount"
+                  [per]="vm.perUnit(item.product)!.per"
+                  priorClass="text-xs text-neutral-600 dark:text-neutral-400"
+                  rootClass="text-base text-neutral-950 dark:text-neutral-50"
+                />
+              }
+            </article>
+          </ng-template>
+        </ui-carousel>
+      }
+    </section>
+  }
+}

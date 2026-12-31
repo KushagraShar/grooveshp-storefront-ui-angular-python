@@ -1,0 +1,14 @@
+<div class="grid gap-6">
+  @if (displayTotal()) {
+    <div class="flex items-center justify-center">
+      <ui-badge color="primary" variant="subtle" size="lg" rootClass="px-4 py-2">
+        <span class="text-sm font-semibold">{{ i18n.t('total', addressesCount()) }}</span>
+      </ui-badge>
+    </div>
+  }
+  <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @for (address of addresses(); track address.id) {
+      <app-webside-address-card [address]="address" (addressDelete)="addressDelete.emit()" />
+    }
+  </ul>
+</div>

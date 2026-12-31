@@ -1,0 +1,58 @@
+@if (vm(); as vm) {
+  <article
+    class="flex h-full flex-col gap-4 rounded-[1.25rem] bg-default p-5 ring ring-default"
+    [attr.aria-label]="address().title"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-semibold wrap-anywhere text-highlighted">{{ address().title }}</h2>
+      @if (address().isMain) {
+        <ui-badge [label]="vm.t('default')" rootClass="bg-inverted text-inverted ring-0" />
+      }
+    </div>
+    <!-- Kept from before the store stopped delivering there (its
+         shipping zones): checkout lists it but cannot use it. -->
+    @if (!address().shippable) {
+      <ui-alert [title]="vm.t('not_served')" icon="i-lucide-map-pin-off" color="neutral" variant="subtle" />
+    }
+    <address class="flex flex-1 flex-col gap-0.5 text-sm text-toned not-italic">
+      @for (line of vm.lines(); track index; let index = $index) {
+        <span>{{ line }}</span>
+      }
+    </address>
+    <div class="flex flex-wrap items-center gap-2">
+      <ui-button
+        [label]="vm.t('edit')"
+        [to]="vm.localePath({ name: 'account-addresses-id-edit', params: { id: address().id } })"
+        icon="i-lucide-pencil"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        [rootAttrs]="{ 'aria-label': vm.t('edit_named', { name: address().title }) }"
+      />
+      @if (!address().isMain) {
+        <ui-button
+          [label]="vm.t('make_default')"
+          [loading]="vm.busy() === 'default'"
+          [disabled]="vm.busy() !== null"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          (click)="vm.makeDefault()"
+        />
+      }
+      @if (!address().isMain) {
+        <ui-button
+          [loading]="vm.busy() === 'delete'"
+          [disabled]="vm.busy() !== null"
+          icon="i-lucide-trash-2"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          rootClass="ms-auto"
+          [rootAttrs]="{ 'aria-label': vm.t('delete_named', { name: address().title }) }"
+          (click)="vm.remove()"
+        />
+      }
+    </div>
+  </article>
+}

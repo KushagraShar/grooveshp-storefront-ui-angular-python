@@ -1,0 +1,29 @@
+@if (socialProviders.hasProviders()) {
+  <div class="grid gap-3">
+    <!-- One column at every width: half of the sign-in column (440px at
+         most) does not hold "Continue with Google", and a button truncates
+         its label. -->
+    <ul class="grid list-none grid-cols-1 gap-2.5 p-0">
+      @for (provider of socialProviders.providers(); track provider.id) {
+        <li>
+          <ui-button
+            [label]="provider.id === 'google' ? i18n.t('continue_with', { name: provider.name }) : provider.name"
+            [disabled]="loading()"
+            [loading]="loading()"
+            color="neutral"
+            variant="outline"
+            [block]="true"
+            type="button"
+            [rootClass]="provider.id === 'google' ? 'bg-(--google-signin-fill) ring-(--google-signin-stroke) hover:bg-(--google-signin-fill) active:bg-(--google-signin-fill)' : undefined"
+            (click)="socialProviders.signIn(provider)"
+          >
+            <ng-template uiSlot="leading">
+              <app-account-provider-icon [providerId]="provider.id" rootClass="size-5 shrink-0" />
+            </ng-template>
+          </ui-button>
+        </li>
+      }
+    </ul>
+    <p class="text-center text-sm text-muted">{{ i18n.t('terms.before') }}<ui-link [to]="localePath('terms-of-use')" target="_blank" rootClass="font-semibold text-accent">{{ i18n.t('terms.terms') }}</ui-link>{{ i18n.t('terms.middle') }}<ui-link [to]="localePath('privacy-policy')" target="_blank" rootClass="font-semibold text-accent">{{ i18n.t('terms.privacy') }}</ui-link>{{ i18n.t('terms.after') }}</p>
+  </div>
+}

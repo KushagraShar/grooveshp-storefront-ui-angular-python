@@ -1,0 +1,56 @@
+<ng-content select="[uiSlot]" />
+<ng-template #words let-text>{{ text }}</ng-template>
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  @for (item of items(); track $index) {
+    @let own = item.ui;
+    @let wrapper = slots()[slotName(item, 'wrapper')];
+    @let date = slots()[slotName(item, 'date')];
+    @let title = slots()[slotName(item, 'title')];
+    @let description = slots()[slotName(item, 'description')];
+    <div data-slot="item" [class]="styles().item({ class: [ui()?.['item'], own?.['item'], item.class] })" [attr.data-state]="stateOf($index)">
+      <div data-slot="container" [class]="styles().container({ class: [ui()?.['container'], own?.['container']] })">
+        <ng-container
+          [uiDynamic]="Avatar"
+          [uiDynamicProps]="{
+            size: size(),
+            icon: item.icon,
+            ...item.avatar,
+            'data-slot': 'indicator',
+            class: [item.avatar?.class, styles().indicator({ class: [ui()?.['indicator'], own?.['indicator']] })],
+            ui: { icon: 'text-inherit', fallback: 'text-inherit' },
+          }"
+        />
+        @if (!$last) {
+          <div
+            role="separator"
+            data-slot="separator"
+            [attr.data-orientation]="orientation()"
+            [attr.aria-orientation]="orientation() === 'vertical' ? 'vertical' : null"
+            [class]="styles().separator({ class: [ui()?.['separator'], own?.['separator']] })"
+          ></div>
+        }
+      </div>
+      <div data-slot="wrapper" [class]="styles().wrapper({ class: [ui()?.['wrapper'], own?.['wrapper']] })">
+        @if (wrapper) {
+          <ng-container [ngTemplateOutlet]="wrapper" [ngTemplateOutletContext]="{ item }" />
+        } @else {
+          @if (item.date || date) {
+            <div data-slot="date" [class]="styles().date({ class: [ui()?.['date'], own?.['date']] })">
+              <ng-container [ngTemplateOutlet]="date ?? words" [ngTemplateOutletContext]="{ $implicit: item.date, item }" />
+            </div>
+          }
+          @if (item.title || title) {
+            <div data-slot="title" [class]="styles().title({ class: [ui()?.['title'], own?.['title']] })">
+              <ng-container [ngTemplateOutlet]="title ?? words" [ngTemplateOutletContext]="{ $implicit: item.title, item }" />
+            </div>
+          }
+          @if (item.description || description) {
+            <div data-slot="description" [class]="styles().description({ class: [ui()?.['description'], own?.['description']] })">
+              <ng-container [ngTemplateOutlet]="description ?? words" [ngTemplateOutletContext]="{ $implicit: item.description, item }" />
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+</ui-primitive>

@@ -1,0 +1,54 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content><ng-content /></ng-template>
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="outerAttrs()">
+  @if (slots()['avatar']; as own) {
+    <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+  } @else if (avatar()) {
+    @if (chip()) {
+      <ui-chip
+        [text]="chipOptions().text"
+        [color]="chipOptions().color"
+        [size]="size()"
+        [position]="chipOptions().position"
+        [inset]="chipOptions().inset ?? true"
+        [standalone]="chipOptions().standalone"
+        [show]="chipOptions().show ?? true"
+        [ui]="chipOptions().ui"
+      >
+        <ng-container [uiDynamic]="Avatar" [uiDynamicProps]="avatarProps()" />
+      </ui-chip>
+    } @else {
+      <ng-container [uiDynamic]="Avatar" [uiDynamicProps]="avatarProps()" />
+    }
+  }
+
+  <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+    @if (destination(); as to) {
+      <a class="focus:outline-none peer" [uiLinkTo]="to" [target]="target()" [ariaCurrentValue]="null" [uiAttrs]="linkAttrs()"
+        ><span class="absolute inset-0" aria-hidden="true"></span
+      ></a>
+    }
+    @if (defaultSlot(); as own) {
+      <ng-container [ngTemplateOutlet]="own" />
+    } @else {
+      @if (name() || slots()['name']) {
+        <p data-slot="name" [class]="styles().name({ class: ui()?.['name'] })">
+          @if (slots()['name']; as own) {
+            <ng-container [ngTemplateOutlet]="own" />
+          } @else {
+            {{ name() }}
+          }
+        </p>
+      }
+      @if (description() || slots()['description']) {
+        <p data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+          @if (slots()['description']; as own) {
+            <ng-container [ngTemplateOutlet]="own" />
+          } @else {
+            {{ description() }}
+          }
+        </p>
+      }
+    }
+  </div>
+</ui-primitive>

@@ -1,0 +1,81 @@
+<footer class="w-full bg-primary-50 md:pb-11 lg:hidden dark:bg-primary-900" [uiAttrs]="rootAttrs()">
+  <!-- `unmountOnHide` defaults to TRUE, which drops every closed panel's body from the DOM. The
+       desktop footer is not rendered at all on mobile, so under mobile-first indexing the ENTIRE
+       footer link set — terms, privacy, cookies, contact and every operator menu row — was
+       invisible to crawlers, orphaning those pages. False renders the body with
+       `hidden="until-found"`: still collapsed, but present in the DOM, findable by find-in-page,
+       and it auto-opens on `beforematch`. -->
+  <!-- Sizing is deliberately keyed to the DESKTOP footer's scale
+         (`text-sm` body, `size="lg"` link buttons): larger type made the
+         four bars read as large blue buttons that swallowed a phone's fold.
+         `text-base` keeps a section header a step above its links
+         without competing with page content.
+         The `bg-(--ui-secondary)` fill is a theme token shared by every
+         tenant, so recolouring it here would restyle other stores. -->
+  <ui-accordion
+    [type]="onCanvas ? 'multiple' : 'single'"
+    [defaultValue]="openOnCanvas()"
+    [items]="items()"
+    [unmountOnHide]="false"
+    [ui]="{
+      item: 'border-0',
+      trigger: 'min-h-12 gap-3 rounded-md bg-(--ui-secondary) px-4 py-2.5',
+      label: 'truncate text-[0.9375rem] font-semibold text-(--ui-on-secondary)',
+      trailingIcon: 'size-4.5 text-(--ui-on-secondary)'
+    }"
+    rootClass="flex flex-col gap-2 px-4 pt-6"
+    [rootAttrs]="mark.items(footerLinks.columns())"
+  >
+    @if (mark.onCanvas) {
+      <ng-template uiSlot="default" let-item="item">
+        <span [attr.data-builder-text]="mark.text('/label')">{{ item.label }}</span>
+      </ng-template>
+    }
+    <ng-template uiSlot="body" let-index="index">
+      @for (link of footerLinks.columns()[index]?.children; track link.to) {
+        <div [uiAttrs]="mark(link)" class="text-primary-950 dark:text-primary-50">
+          <!-- `lg`, not `md`: this matches the desktop footer's link
+               size and keeps the row a comfortable tap target. Going
+               smaller trims a few pixels of type at the cost of
+               touch accessibility, which is the wrong trade on the
+               surface that is only ever rendered on phones. -->
+          <ui-button
+            [label]="link.label"
+            [icon]="link.icon"
+            [to]="localePath(pathLocation(link.to))"
+            color="secondary"
+            size="lg"
+            type="button"
+            variant="link"
+            rootClass="font-medium"
+          >
+            @if (mark.onCanvas) {
+              <ng-template uiSlot="default" let-ui="ui">
+                <span [attr.data-builder-text]="mark.text('/label')" data-slot="label" [class]="ui.label()">{{ link.label }}</span>
+              </ng-template>
+            }
+          </ui-button>
+        </div>
+      }
+    </ng-template>
+  </ui-accordion>
+  <!-- Same obligation as the desktop footer: the seller identity has
+       to be on every page, not only the wide layout, and "σε εμφανές
+       σημείο": visible without a tap. It therefore never sits inside
+       a collapsed column, whichever column the operator marked for
+       the desktop footer. Centered in its
+       own padded block: as bare `px-4 pt-*` siblings these two sat
+       flush against the last accordion bar and ran off the bottom
+       edge of the page (no bottom padding, and the fixed mobile
+       bottom nav overlapped them when enabled). -->
+  <div class="flex flex-col items-center gap-2 px-4 pt-3 text-center">
+    <app-webside-merchant-identity />
+    <app-withdrawal-link
+      rootClass="flex min-h-11 items-center text-sm font-medium text-default underline underline-offset-4"
+    />
+    @if (!hideHours()) {
+      <app-webside-footer-hours-badge />
+    }
+  </div>
+  <app-webside-footer-legal [stacked]="true" [hidePayments]="hidePayments()" rootClass="px-4 pt-3 pb-6" />
+</footer>

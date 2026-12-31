@@ -1,0 +1,20 @@
+<ui-modal
+  [fullscreen]="true"
+  [title]="alt() || i18n.t('image')"
+  [ui]="{ content: 'bg-neutral-950' }"
+>
+  <ng-template uiSlot="content" let-close="close">
+    <div class="flex min-h-0 flex-1 cursor-zoom-out items-center justify-center" (click)="close()">
+      <img [attr.src]="src()" [attr.alt]="alt()" class="max-h-full max-w-full object-contain">
+      <ui-button
+        icon="i-lucide-x"
+        color="neutral"
+        variant="solid"
+        [square]="true"
+        rootClass="absolute inset-e-4 top-4"
+        [rootAttrs]="{ 'aria-label': i18n.t('close') }"
+        (click)="$event.stopPropagation(); close()"
+      />
+    </div>
+  </ng-template>
+</ui-modal>

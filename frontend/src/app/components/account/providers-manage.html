@@ -1,0 +1,45 @@
+@if (state(); as vm) {
+  @if (vm.cards().length) {
+    <app-account-section [title]="vm.t('title')" [rootAttrs]="rootAttrs()">
+      <ul class="grid gap-3 sm:grid-cols-2">
+        @for (card of vm.cards(); track card.key) {
+          <li class="flex items-center gap-3 rounded-[1rem] p-3 ring ring-default">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-[0.625rem] bg-elevated">
+              <app-account-provider-icon [providerId]="card.providerId" rootClass="size-4 text-highlighted" />
+            </span>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="text-sm font-semibold text-highlighted">{{ card.name }}</span>
+              <span class="truncate text-xs text-toned">{{ card.kind === 'linked' ? card.account.display : vm.t('not_connected') }}</span>
+            </span>
+            @if (card.kind === 'linked') {
+              <ui-button
+                [label]="vm.t('disconnect')"
+                [loading]="vm.busy() === card.key"
+                [disabled]="vm.busy() !== null"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                [rootAttrs]="{
+                  'aria-label': vm.t('disconnect_named', { provider: card.name, account: card.account.display })
+                }"
+                (click)="vm.disconnect(card.account)"
+              />
+            }
+            @else {
+              <ui-button
+                [label]="vm.t('connect')"
+                [loading]="vm.busy() === card.key"
+                [disabled]="vm.busy() !== null"
+                color="neutral"
+                variant="outline"
+                size="sm"
+                [rootAttrs]="{ 'aria-label': vm.t('connect_named', { provider: card.name }) }"
+                (click)="vm.connect(card.provider)"
+              />
+            }
+          </li>
+        }
+      </ul>
+    </app-account-section>
+  }
+}

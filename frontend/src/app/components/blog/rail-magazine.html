@@ -1,0 +1,59 @@
+<!-- `relative` makes the row the containing block of the links' absolute
+     screen-reader text: its overflow would not clip that text otherwise, and
+     the cards off to the right would widen a phone's page. Every card holds a
+     link, so the row needs no tab stop of its own. -->
+@if (cards().length) {
+  <ul
+    [class]="swiped() ? 'relative -mx-(--band-gutter,1rem) flex snap-x snap-mandatory scroll-px-(--band-gutter,1rem) scrollbar-none gap-5 overflow-x-auto px-(--band-gutter,1rem) md:mx-0 md:grid md:grid-cols-[repeat(auto-fit,minmax(min(270px,100%),1fr))] md:overflow-visible md:px-0' : `grid grid-cols-[repeat(auto-fit,minmax(min(270px,100%),1fr))] gap-5`"
+  >
+    @for (card of cards(); track card.id; let index = $index) {
+      <li
+        class="flex flex-col overflow-hidden rounded-3xl border border-default"
+        [class]="cx(BAND_CARD, swiped() && 'w-[min(300px,80vw)] shrink-0 snap-start md:w-auto')"
+        [attr.data-phone-hidden]="phoneHidden(phoneLimit(), index)"
+      >
+        <app-img-with-fallback
+          [src]="card.image"
+          [width]="640"
+          [height]="480"
+          sizes="xs:300px md:50vw lg:33vw xl:320px"
+          fit="cover"
+          [modifiers]="{ position: coverPosition() }"
+          densities="x1 x2"
+          rootClass="block aspect-4/3 w-full object-cover"
+          [rootAttrs]="{ alt: '', loading: 'lazy' }"
+        />
+        <div class="flex flex-1 flex-col gap-2.5 p-6">
+          @if (card.publishedAt) {
+            <p class="flex items-baseline justify-between gap-2">
+              <span class="font-display text-[26px] font-semibold text-highlighted italic">{{ card.season }}</span>
+              <app-shop-time
+                [datetime]="card.publishedAt"
+                [locale]="i18n.locale()"
+                month="long"
+                year="numeric"
+                rootClass="text-[13px] font-semibold text-accent"
+              />
+            </p>
+          }
+          <h3 class="text-lg/snug font-bold text-highlighted">{{ card.title }}</h3>
+          @if (card.subtitle) {
+            <p class="text-[15px]/relaxed text-muted">{{ card.subtitle }}</p>
+          }
+          @if (card.level) {
+            <p>
+              <app-blog-level
+                [level]="card.level"
+                rootClass="inline-block rounded-full border border-current px-2.5 py-0.5 text-[12.5px] font-semibold"
+              />
+            </p>
+          }
+          <a
+            [uiLinkTo]="card.url"
+            class="mt-auto inline-flex min-h-11 items-center self-start font-bold text-highlighted underline underline-offset-4 hover:decoration-2 focus-visible:outline-3 focus-visible:outline-offset-3"
+          >{{ i18n.t('read') }}<span class="sr-only">: {{ card.title }}</span></a>
+        </div>
+      </li>
+    }
+  </ul>
+}

@@ -1,0 +1,14 @@
+<app-storefront-framed-page
+  template="checkout-success"
+  [bands]="true"
+  [awaited]="!drawn()"
+>
+  @if (mounted()) {
+    <ui-suspense (resolve)="drawn.set(true)">
+      <ng-template uiSlot="default"><ng-container [uiDynamic]="body()" /></ng-template>
+    </ui-suspense>
+  }
+  @else {
+    <div class="min-h-[60vh]"></div>
+  }
+</app-storefront-framed-page>

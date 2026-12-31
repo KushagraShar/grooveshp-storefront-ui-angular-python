@@ -1,0 +1,72 @@
+@if (state(); as vm) {
+  <div class="space-y-6">
+    @if (vm.hasError()) {
+      <ui-alert
+        color="error"
+        variant="soft"
+        icon="i-heroicons-exclamation-circle"
+        [title]="vm.t('error.title')"
+        [description]="vm.t('error.description')"
+        [close]="true"
+        (openChange)="vm.hasError.set(false)"
+      />
+    }
+    <ui-form
+      [schema]="vm.schema"
+      [state]="{ newPassword1: vm.newPassword1(), newPassword2: vm.newPassword2(), key: String(vm.key) }"
+      [handleSubmit]="vm.onSubmit"
+      rootClass="space-y-5"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <ui-form-field [name]="'newPassword1'" [label]="vm.t('form.newPassword1.label')" [required]="true">
+        @if (vm.newPassword1()) {
+          <ng-template uiSlot="hint">
+            <div class="mt-2 space-y-2">
+              <ui-progress [color]="vm.color()" [modelValue]="vm.score()" [max]="4" size="sm" />
+              <p class="text-xs font-medium text-muted">{{ vm.strengthText() }}. {{ vm.t('password.requirements.title') }}</p>
+              <ul class="space-y-1">
+                @for (req of vm.requirements(); track index; let index = $index) {
+                  <li class="flex items-center gap-1" [class]="req.met ? 'text-toned' : 'text-muted'">
+                    <ui-icon
+                      [name]="req.met ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
+                      [rootClass]="cx('size-4 shrink-0', { 'text-success': req.met })"
+                    />
+                    <span class="text-xs">{{ req.text }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          </ng-template>
+        }
+        <app-webside-form-password-input
+          icon="i-heroicons-key"
+          [color]="vm.color()"
+          autocomplete="new-password"
+          [placeholder]="vm.t('password.placeholder')"
+          [(modelValue)]="vm.newPassword1"
+        />
+      </ui-form-field>
+      <ui-form-field [name]="'newPassword2'" [label]="vm.t('form.newPassword2.label')" [required]="true">
+        <app-webside-form-password-input
+          icon="i-heroicons-check-badge"
+          autocomplete="new-password"
+          [placeholder]="vm.t('password.placeholder_confirm')"
+          [(modelValue)]="vm.newPassword2"
+        />
+      </ui-form-field>
+      <ui-button
+        type="submit"
+        color="neutral"
+        variant="subtle"
+        [disabled]="vm.isSubmitting()"
+        [loading]="vm.isSubmitting()"
+        [block]="true"
+        size="lg"
+        icon="i-heroicons-check-circle"
+      >{{ vm.t('form.submit') }}</ui-button>
+      @if (vm.score() < 4 && vm.newPassword1()) {
+        <p class="text-center text-xs text-muted">{{ vm.t('password.requirements.complete') }}</p>
+      }
+    </ui-form>
+  </div>
+}

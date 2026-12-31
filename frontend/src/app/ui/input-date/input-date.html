@@ -1,0 +1,62 @@
+<div
+  role="group"
+  data-slot="base"
+  [attr.aria-disabled]="field.disabled() || null"
+  [attr.data-disabled]="field.disabled() ? '' : null"
+  [attr.data-readonly]="readonly() ? '' : null"
+  [attr.data-invalid]="isInvalid() ? '' : null"
+  [class]="styles().base({ class: [ui()?.['base'], rootClass()] })"
+  [uiAttrs]="attrs()"
+  (focusin)="onFocusMove($event, 'focus')"
+  (focusout)="onFocusMove($event, 'blur')"
+>
+  @for (segment of segments(); track $index) {
+    @if (segment.part === 'literal') {
+      <div aria-hidden="true" data-slot="segment" data-segment="literal" [attr.data-disabled]="field.disabled() ? '' : null" [class]="segmentClass()">{{ segment.text }}</div>
+    } @else {
+      <div
+        #spinner
+        role="spinbutton"
+        spellcheck="false"
+        inputmode="numeric"
+        autocorrect="off"
+        enterkeyhint="next"
+        style="caret-color: transparent"
+        data-slot="segment"
+        [attr.contenteditable]="!field.disabled() && !readonly()"
+        [attr.tabindex]="field.disabled() ? null : 0"
+        [attr.aria-label]="t(labelKeys[segment.part])"
+        [attr.aria-valuemin]="segment.min"
+        [attr.aria-valuemax]="segment.max"
+        [attr.aria-valuenow]="segment.value"
+        [attr.aria-valuetext]="segment.spoken"
+        [attr.aria-disabled]="field.disabled() || null"
+        [attr.aria-readonly]="readonly() || null"
+        [attr.aria-invalid]="isInvalid() || null"
+        [attr.data-segment]="segment.part"
+        [attr.data-placeholder]="segment.isEmpty ? '' : null"
+        [attr.data-disabled]="field.disabled() ? '' : null"
+        [attr.data-invalid]="isInvalid() ? '' : null"
+        [class]="segmentClass()"
+        (keydown)="onKeydown($event)"
+        (beforeinput)="onBeforeInput($event)"
+        (compositionstart)="onCompose($event)"
+        (compositionend)="onComposed($event)"
+        (focus)="onFocus(segment.part)"
+      >{{ segment.text }}</div>
+    }
+  }
+  <ui-control-end end="leading" [styles]="styles()" [ui]="ui()" [icon]="icon()" />
+  <!-- What the label points at, and what the browser checks. -->
+  <input
+    uiHiddenInput
+    [attr.id]="field.id()"
+    [attr.name]="field.name()"
+    [type]="hasTime() ? 'datetime-local' : 'date'"
+    [value]="modelValue() ?? ''"
+    [attr.min]="minValue()"
+    [disabled]="field.disabled()"
+    [required]="required() ?? false"
+    (focus)="spinners()[0]?.focus()"
+  />
+</div>

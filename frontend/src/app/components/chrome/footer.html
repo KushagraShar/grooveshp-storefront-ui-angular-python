@@ -1,0 +1,298 @@
+@if (state(); as vm) {
+  <!-- No top margin of its own: a page built from bands ends on a band
+       that already carries its padding, and a margin here painted a
+       strip of bare ground between the last band and the footer. -->
+  <ui-footer
+    [ui]="{
+      top: 'pt-7 pb-0 lg:pt-18',
+      container: 'flex flex-col gap-3.5 py-4.5 lg:flex-row lg:items-end lg:justify-between lg:gap-6 lg:pt-5 lg:pb-8',
+      left: 'order-1 mt-0 flex-col items-start justify-start gap-2 text-xs text-muted',
+      right: 'order-2 mt-0 justify-start gap-2 lg:order-3 lg:flex-none'
+    }"
+    [rootClass]="cx(
+      'border-t border-default bg-default',
+      ...(vm.footerBelow().length ? [] : footerDockClearance(vm.mobileBottomNavEnabled())),
+      rootClass()
+    )"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="top">
+      <ui-container rootClass="flex flex-col gap-5 lg:gap-11">
+        <div class="grid items-start gap-5 lg:grid-cols-[2fr_2.3fr] lg:gap-8">
+          <div class="hidden flex-col items-start gap-5 lg:flex">
+            <!-- `!w-auto`: Anchor hardcodes `w-full` on its
+                 link to a page of ours, which in a flex column makes the
+                 logo's link span the column. -->
+            @if (!hideIntro()) {
+              <app-anchor [to]="'index'" rootClass="w-auto!" [rootAttrs]="{ 'aria-label': vm.storeName() }">
+                <ng-template uiSlot="default">
+                  <app-tenant-logo [width]="132" [height]="34" />
+                  <span class="sr-only">{{ vm.storeName() }}</span>
+                </ng-template>
+              </app-anchor>
+            }
+            @if (!hideIntro() && vm.storeDescription()) {
+              <p class="max-w-110 font-display text-3xl/[1.15] font-bold tracking-tight text-balance text-highlighted">{{ vm.storeDescription() }}</p>
+            }
+            @if (!hideHours()) {
+              <app-footer-hours-badge />
+            }
+            <div class="flex flex-wrap gap-5 text-sm max-sm:gap-y-0">
+              @if (vm.identity()?.phone) {
+                <a
+                  [attr.href]="`tel:${vm.identity()!.phone}`"
+                  class="flex items-center gap-2 hover:underline max-sm:min-h-11"
+                ><ui-icon [name]="'i-heroicons-device-phone-mobile'" rootClass="size-4" />{{ vm.identity()!.phone }}</a>
+              }
+              @if (vm.identity()?.email) {
+                <a
+                  [attr.href]="`mailto:${vm.identity()!.email}`"
+                  class="flex items-center gap-2 hover:underline max-sm:min-h-11"
+                ><ui-icon [name]="'i-heroicons-envelope'" rootClass="size-4" />{{ vm.identity()!.email }}</a>
+              }
+            </div>
+            @if (!hideSocials()) {
+              <app-chrome-footer-socials />
+            }
+          </div>
+          @if (!hideNewsletter()) {
+            <app-chrome-footer-newsletter />
+          }
+        </div>
+        <!-- The design's row is Shop · Help · Pay with · Delivered by on
+             `1fr 1fr 1.3fr 1fr`: the link columns take the first half,
+             the marks the columns' own right slot. The `xl:` classes
+             are not repeats — the component's base theme sets
+             `xl:grid-cols-3` and `xl:col-span-2`, which an `lg:` class
+             cannot override. -->
+        <ui-footer-columns
+          [columns]="vm.primaryColumns()"
+          [as]="{ label: 'h2' }"
+          [ui]="{
+            root: 'lg:grid lg:grid-cols-[2fr_2.3fr] lg:gap-8 xl:grid-cols-[2fr_2.3fr]',
+            center: 'grid grid-flow-row grid-cols-2 gap-4 lg:gap-8 xl:col-span-1',
+            right: 'mt-0 hidden grid-cols-[1.3fr_1fr] items-start gap-8 lg:grid',
+            ...COLUMN_UI
+          }"
+        >
+          @if (vm.onCanvas) {
+            <ng-template uiSlot="column-label" let-column="column">
+              <span [uiAttrs]="vm.columnMarks().get(column)" [attr.data-builder-text]="vm.mark.text('/label')">{{ column.label }}</span>
+            </ng-template>
+          }
+          @if (vm.mark.onCanvas) {
+            <ng-template uiSlot="link-label" let-link="link">
+              <span [attr.data-builder-text]="vm.mark.text('/label')">{{ link.label }}</span>
+            </ng-template>
+          }
+          @if (vm.identityColumn() !== -1) {
+            <ng-template uiSlot="default">
+              @for (column of vm.primaryColumns(); track index; let index = $index) {
+                <div class="flex flex-col gap-4">
+                  <ui-footer-columns
+                    [columns]="[column]"
+                    [as]="{ root: 'div', label: 'h2' }"
+                    [ui]="{ root: 'xl:block', ...COLUMN_UI }"
+                  >
+                    @if (vm.onCanvas) {
+                      <ng-template uiSlot="column-label">
+                        <span [uiAttrs]="vm.columnMarks().get(column)" [attr.data-builder-text]="vm.mark.text('/label')">{{ column.label }}</span>
+                      </ng-template>
+                    }
+                    @if (vm.mark.onCanvas) {
+                      <ng-template uiSlot="link-label" let-link="link">
+                        <span [attr.data-builder-text]="vm.mark.text('/label')">{{ link.label }}</span>
+                      </ng-template>
+                    }
+                  </ui-footer-columns>
+                  @if (index === vm.identityColumn()) {
+                    <app-merchant-identity rootClass="text-xs/relaxed text-muted" />
+                  }
+                </div>
+              }
+            </ng-template>
+          }
+          <ng-template uiSlot="right">
+            @if (!hidePayments()) {
+              <app-chrome-footer-marks [marks]="vm.paymentMarks()" [label]="vm.t('pay_with')" />
+            }
+            <div class="flex flex-col items-start gap-3.5">
+              @if (!hidePayments()) {
+                <app-chrome-footer-marks [marks]="vm.carrierMarks()" [label]="vm.t('delivered_by')" />
+              }
+              @if (vm.tenantStore.agentCommerceEnabled()) {
+                <ui-badge [label]="vm.t('agent_ready')" icon="i-heroicons-sparkles" rootClass="bg-volt text-on-volt" />
+              }
+            </div>
+          </ng-template>
+          <!-- Only on the editor's preview, where a click on a heading picks its
+               column: a store's own page keeps the component's heading. -->
+          <!-- The legal details under the store's chosen column: the
+               component draws links alone, so each column is one of its own. -->
+        </ui-footer-columns>
+        <div class="flex flex-col gap-5 lg:hidden">
+          <!-- Open on the editor's preview, where a click on its button picks the
+               footer and opens nothing: the links inside can be picked too. -->
+          @if (vm.secondary().length || vm.tenantStore.hasOptionalServices()) {
+            <ui-collapsible [defaultOpen]="vm.onCanvas" [ui]="{ content: 'pt-3' }">
+              <ng-template uiSlot="content">
+                <ul class="flex flex-col pb-1">
+                  @for (link of vm.secondary(); track index; let index = $index) {
+                    <li>
+                      <ng-template #bodyTemplate>@if (link.icon) {
+                          <ui-icon [name]="link.icon" rootClass="size-4 shrink-0" />
+                        } {{ link.label }}</ng-template>
+                      <ng-container
+                        [uiDynamic]="UiLink"
+                        [uiDynamicProps]="{
+                          ...vm.mark(link),
+                          to: link.to,
+                          'data-builder-text': vm.mark.text('/label'),
+                          class: 'inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold'
+                        }"
+                        [uiDynamicSlots]="{ default: bodyTemplate }"
+                      />
+                    </li>
+                  }
+                  @if (vm.tenantStore.hasOptionalServices()) {
+                    <li>
+                      @if (mounted()) {
+                        <button
+                          type="button"
+                          class="min-h-11 text-[0.9375rem] font-semibold"
+                          (click)="vm.isModalActive.set(true)"
+                        >{{ vm.t('cookie_settings') }}</button>
+                      }
+                    </li>
+                  }
+                </ul>
+              </ng-template>
+              <ui-button
+                [label]="vm.t('footer.company_legal')"
+                color="neutral"
+                variant="ghost"
+                trailingIcon="i-heroicons-plus"
+                [block]="true"
+                [ui]="{ trailingIcon: 'transition-transform group-data-[state=open]:rotate-45' }"
+                rootClass="h-13 justify-between rounded-none border-y border-default px-0 text-[0.9375rem] font-bold hover:bg-transparent"
+              />
+            </ui-collapsible>
+          }
+          @if (vm.identity()?.phone || vm.identity()?.email) {
+            <div class="flex gap-2">
+              @if (vm.identity()!.phone) {
+                <ui-button
+                  [to]="`tel:${vm.identity()!.phone}`"
+                  [label]="vm.t('call')"
+                  icon="i-heroicons-device-phone-mobile"
+                  color="neutral"
+                  variant="outline"
+                  size="sm"
+                  rootClass="flex-1 justify-center max-sm:min-h-11"
+                />
+              }
+              @if (vm.identity()!.email) {
+                <ui-button
+                  [to]="`mailto:${vm.identity()!.email}`"
+                  [label]="vm.t('email')"
+                  icon="i-heroicons-envelope"
+                  color="neutral"
+                  variant="outline"
+                  size="sm"
+                  rootClass="flex-1 justify-center max-sm:min-h-11"
+                />
+              }
+            </div>
+          }
+          @if (!hideSocials()) {
+            <app-chrome-footer-socials />
+          }
+          @if (!hideHours()) {
+            <app-footer-hours-badge />
+          }
+          @if (!hidePayments()) {
+            <app-chrome-footer-marks [marks]="vm.paymentMarks()" [label]="vm.t('pay')" [inline]="true" />
+          }
+          @if (!hidePayments()) {
+            <app-chrome-footer-marks [marks]="vm.carrierMarks()" [label]="vm.t('delivered')" [inline]="true" />
+          }
+          @if (vm.tenantStore.agentCommerceEnabled()) {
+            <ui-badge
+              [label]="vm.t('agent_ready')"
+              icon="i-heroicons-sparkles"
+              rootClass="self-start bg-volt text-on-volt"
+            />
+          }
+        </div>
+        <ui-separator />
+      </ui-container>
+    </ng-template>
+    <ng-template uiSlot="left">
+      @if (vm.secondary().length || vm.tenantStore.hasOptionalServices()) {
+        <nav [attr.aria-label]="vm.t('footer.company_legal')" class="hidden flex-wrap items-center gap-2 lg:flex">
+          @for (link of vm.secondary(); track index; let index = $index) {
+            @if (index) {
+              <span aria-hidden="true">·</span>
+            }
+            <ng-template #bodyTemplate2>@if (link.icon) {
+                <ui-icon [name]="link.icon" rootClass="size-3.5 shrink-0" />
+              } {{ link.label }}</ng-template>
+            <ng-container
+              [uiDynamic]="UiLink"
+              [uiDynamicProps]="{
+                ...vm.mark(link),
+                to: link.to,
+                'data-builder-text': vm.mark.text('/label'),
+                class: 'inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-toned hover:text-highlighted'
+              }"
+              [uiDynamicSlots]="{ default: bodyTemplate2 }"
+            />
+          }
+          @if (vm.tenantStore.hasOptionalServices()) {
+            @if (mounted()) {
+              @if (vm.secondary().length) {
+                <span aria-hidden="true">·</span>
+              }
+              <button
+                type="button"
+                class="text-[0.8125rem] font-semibold text-toned hover:text-highlighted"
+                (click)="vm.isModalActive.set(true)"
+              >{{ vm.t('cookie_settings') }}</button>
+            }
+          }
+        </nav>
+      }
+      <!-- A <div>, not a <p>: the seller identity is an <address>, which
+                 a paragraph cannot hold. The browser's parser would close the <p>
+                 before it, and the server's DOM would not match at hydration. -->
+      <div class="leading-relaxed">
+        <!-- Seller identity: N. 4919/2022 art. 22 §4 requires it "σε
+             εμφανές σημείο"; the footer is on every page, which is also
+             what makes it "permanently accessible" under ECD art. 5(1). -->
+        @if (vm.identityColumn() === -1) {
+          <app-merchant-identity rootClass="inline" />
+          <span class="hidden lg:inline" aria-hidden="true"> · </span>
+        }
+        <span class="block lg:inline">© {{ vm.currentYear }} {{ vm.storeName() }}</span>
+        <span class="hidden lg:inline" aria-hidden="true"> · </span>
+        <app-withdrawal-link
+          rootClass="flex min-h-11 items-center font-semibold text-toned underline underline-offset-4 hover:text-highlighted lg:inline lg:min-h-0"
+        />
+      </div>
+    </ng-template>
+    <ng-template uiSlot="right">
+      @if (vm.showsLanguages() && vm.tenantStore.availableLocales().length > 1) {
+        <app-language-switcher />
+      }
+      <!-- Content width, not the app config's form-field `w-full`. The
+           select is client-only by itself, with a placeholder in SSR. -->
+      @if (vm.showsColorMode()) {
+        <ui-color-mode-select
+          color="neutral"
+          size="sm"
+          [ui]="{ base: 'w-auto rounded-full font-semibold max-sm:min-h-11' }"
+        />
+      }
+    </ng-template>
+  </ui-footer>
+}

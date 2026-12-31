@@ -1,0 +1,15 @@
+<ui-container [rootClass]="cx('pt-6 pb-16', rootClass())" [rootAttrs]="rootAttrs()">
+  <!-- The narrow measure belongs to the form, not the page frame. -->
+  <div class="flex w-full max-w-3xl flex-col gap-6">
+    @if (pageAnchor.heading()) {
+      <header class="flex flex-col gap-2">
+        <ui-primitive
+          [as]="pageAnchor.heading()!"
+          rootClass="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[2.25rem]/[1.1]"
+        >{{ i18n.t('heading') }}</ui-primitive>
+        <p class="text-toned">{{ i18n.t('lead') }}</p>
+      </header>
+    }
+    <app-feedback-form />
+  </div>
+</ui-container>

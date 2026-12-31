@@ -1,0 +1,13 @@
+@if (vm(); as vm) {
+  <div class="size-full overflow-hidden rounded-xl ring ring-default">
+    @if (vm.state() === 'unavailable') {
+      <div role="status" class="flex size-full items-center justify-center gap-2 p-4 text-center text-sm text-muted">
+        <ui-icon [name]="'i-heroicons-map-pin'" rootClass="size-5 shrink-0" />
+        <span>{{ vm.t('maps.unavailable') }}</span>
+      </div>
+    }
+    @else {
+      <div #containerRef class="size-full"></div>
+    }
+  </div>
+}

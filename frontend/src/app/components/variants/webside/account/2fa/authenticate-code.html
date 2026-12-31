@@ -1,0 +1,51 @@
+@if (state(); as vm) {
+  <app-webside-account2-fa-authenticate-flow [authenticatorType]="authenticatorType()">
+    <ng-content />
+    <div class="space-y-6">
+      @if (vm.showError()) {
+        <ui-alert
+          color="error"
+          variant="soft"
+          icon="i-heroicons-exclamation-circle"
+          [title]="vm.t('error.title')"
+          [description]="vm.t('error.invalid_code')"
+          [close]="true"
+          (openChange)="vm.showError.set(false)"
+        />
+      }
+      <ui-form
+        [schema]="vm.schema()"
+        [state]="{ code: vm.codeString() }"
+        [handleSubmit]="vm.onSubmit"
+        rootClass="space-y-6"
+        (errored)="scrollToFirstFormError($event)"
+      >
+        <ui-form-field [name]="'code'" [label]="vm.t('code_label')">
+          <ng-template uiSlot="hint">
+            <div class="mt-2 text-center text-sm text-muted">{{ vm.t('code_hint') }}</div>
+          </ng-template>
+          <div class="flex justify-center">
+            <ui-pin-input
+              #codeInputRef
+              [length]="vm.codeLength()"
+              type="text"
+              [otp]="true"
+              size="xl"
+              placeholder="○"
+              [ui]="{ base: 'w-full max-w-10' }"
+              rootClass="w-full justify-center gap-2 max-[22.5rem]:gap-1"
+              [(modelValue)]="vm.code"
+            />
+          </div>
+        </ui-form-field>
+        <ui-button
+          type="submit"
+          [disabled]="vm.codeString().length !== vm.codeLength()"
+          [block]="true"
+          size="lg"
+          icon="i-heroicons-arrow-right-on-rectangle"
+        >{{ vm.t('entry') }}</ui-button>
+      </ui-form>
+    </div>
+  </app-webside-account2-fa-authenticate-flow>
+}

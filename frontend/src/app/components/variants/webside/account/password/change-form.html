@@ -1,0 +1,111 @@
+<div class="grid gap-4 lg:flex">
+  <ng-content />
+  <div class="w-full space-y-6">
+    <ui-card>
+      <ng-template uiSlot="header">
+        <!-- The reference for every other text form on the site is
+             this header, so it is now a component and this file is
+             its first consumer — adopting it here rather than
+             leaving the original inline is what stops the two
+             drifting apart. -->
+        <app-webside-form-card-header
+          icon="i-heroicons-shield-exclamation"
+          color="warning"
+          [title]="passwordChange.hasCurrentPassword() ? i18n.t('change.title') : i18n.t('set.title')"
+          [description]="passwordChange.hasCurrentPassword() ? i18n.t('change.description') : i18n.t('set.description')"
+        />
+      </ng-template>
+      @if (!passwordChange.hasCurrentPassword()) {
+        <ui-alert
+          icon="i-heroicons-shield-exclamation"
+          color="warning"
+          variant="soft"
+          [title]="i18n.t('security.title')"
+          [description]="i18n.t('security.description')"
+          rootClass="mb-6"
+        />
+      }
+      <ui-form
+        [schema]="passwordChange.schema()"
+        [state]="passwordChange.state"
+        [handleSubmit]="event => onSubmit()"
+        rootClass="w-full space-y-6"
+        (errored)="scrollToFirstFormError($event)"
+      >
+        @if (passwordChange.hasCurrentPassword()) {
+          <ui-form-field [label]="i18n.t('password.current')" [name]="'current_password'" [required]="true">
+            <app-webside-form-password-input
+              [placeholder]="i18n.t('password.current')"
+              autocomplete="current-password"
+              icon="i-heroicons-lock-closed"
+              size="xl"
+              [(modelValue)]="passwordChange.state.current_password"
+            />
+          </ui-form-field>
+        }
+        <ui-form-field [label]="i18n.t('password.new')" [name]="'new_password'" [required]="true">
+          <app-webside-form-password-input
+            [placeholder]="i18n.t('password.new')"
+            [color]="passwordChange.state.new_password ? strengthColor() : 'primary'"
+            autocomplete="new-password"
+            icon="i-heroicons-key"
+            size="xl"
+            [(modelValue)]="passwordChange.state.new_password"
+          />
+          @if (passwordChange.state.new_password) {
+            <div class="mt-3 space-y-2">
+              <ui-progress [color]="strengthColor()" [modelValue]="passwordScore()" [max]="4" size="sm" />
+              <p class="flex items-center gap-2 text-sm font-medium"><ui-icon
+                  [name]="passwordScore() === 4 ? 'i-heroicons-shield-check' : 'i-heroicons-shield-exclamation'"
+                  [rootClass]="cx('size-4', passwordScore() === 4 ? 'text-success' : 'text-warning')"
+                /> {{ strengthText() }}</p>
+              <ul class="mt-3 space-y-1.5" [attr.aria-label]="i18n.t('password.requirements.title')">
+                @for (req of passwordStrengthRequirements(); track index; let index = $index) {
+                  <li
+                    class="flex items-center gap-2 text-xs"
+                    [class]="req.met ? 'text-toned' : 'text-gray-500 dark:text-gray-200'"
+                  >
+                    <ui-icon
+                      [name]="req.met ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
+                      [rootClass]="cx('size-4 shrink-0', { 'text-success': req.met })"
+                    />
+                    <span>{{ req.text }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </ui-form-field>
+        <ui-form-field [label]="i18n.t('password.confirm')" [name]="'confirm_password'" [required]="true">
+          <app-webside-form-password-input
+            [placeholder]="i18n.t('password.confirm')"
+            autocomplete="new-password"
+            icon="i-heroicons-check-badge"
+            size="xl"
+            [(modelValue)]="passwordChange.state.confirm_password"
+          />
+        </ui-form-field>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
+          <ui-button
+            type="button"
+            color="error"
+            variant="subtle"
+            size="lg"
+            icon="i-heroicons-arrow-left"
+            [label]="i18n.t('common.cancel')"
+            (click)="navigateTo(localePath('account'))"
+          />
+          <ui-button
+            type="submit"
+            color="secondary"
+            size="lg"
+            icon="i-heroicons-check"
+            [loading]="passwordChange.isSubmitting()"
+            [disabled]="passwordChange.isSubmitting()"
+            [label]="passwordChange.hasCurrentPassword() ? i18n.t('change.submit') : i18n.t('set.submit')"
+          />
+        </div>
+      </ui-form>
+    </ui-card>
+  </div>
+</div>

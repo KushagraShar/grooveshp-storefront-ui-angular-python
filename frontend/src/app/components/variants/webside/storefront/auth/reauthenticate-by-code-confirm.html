@@ -1,0 +1,70 @@
+@if (state(); as vm) {
+  <div
+    class="flex min-h-[60vh] items-center justify-center px-4 py-12"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ui-card [ui]="{ body: 'space-y-6' }" rootClass="w-full max-w-lg">
+      <ng-template uiSlot="header">
+        <div class="space-y-2 text-center">
+          <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10">
+            <ui-icon [name]="'i-heroicons-envelope-open'" rootClass="size-6 text-info" />
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight">{{ vm.t('title') }}</h2>
+          @if (!vm.limit()) {
+            <p class="text-sm text-muted">{{ vm.t('description', { address: vm.maskedAddress() }) }}</p>
+          }
+        </div>
+      </ng-template>
+      <app-webside-account2-fa-reauthenticate-flow [flow]="Flows.REAUTHENTICATE_BY_CODE">
+        <app-auth-daily-limit [reached]="vm.limit()" otherWay="reauthenticate" />
+        @if (!vm.limit()) {
+          <form class="space-y-6" (submit)="$event.preventDefault(); vm.onSubmit()">
+            @if (vm.hasError()) {
+              <ui-alert
+                color="error"
+                variant="soft"
+                icon="i-heroicons-exclamation-circle"
+                [title]="vm.t('error.title')"
+                [description]="vm.t('error.description')"
+                [close]="true"
+                (openChange)="vm.hasError.set(false)"
+              />
+            }
+            <div class="flex flex-col items-center space-y-4">
+              <ui-form-field [name]="'code'" rootClass="w-full text-center">
+                <div class="flex justify-center">
+                  <ui-pin-input
+                    #codeInputRef
+                    [length]="6"
+                    type="text"
+                    size="xl"
+                    [otp]="true"
+                    [rootAttrs]="{ 'aria-label': vm.t('code.label') }"
+                    [(modelValue)]="vm.code"
+                  />
+                </div>
+              </ui-form-field>
+              <p class="text-xs text-muted">{{ vm.t('code.hint') }}</p>
+            </div>
+            <ui-button
+              type="submit"
+              color="neutral"
+              size="lg"
+              [block]="true"
+              [loading]="vm.submitting()"
+              [disabled]="vm.code().join('').length !== 6"
+              icon="i-heroicons-arrow-right"
+              [trailing]="true"
+            >{{ vm.t('submit') }}</ui-button>
+            <app-auth-resend-code
+              [send]="vm.resend"
+              startOver="account-reauthenticate-code"
+              (limited)="vm.limit.set($event)"
+            />
+          </form>
+        }
+      </app-webside-account2-fa-reauthenticate-flow>
+    </ui-card>
+  </div>
+}

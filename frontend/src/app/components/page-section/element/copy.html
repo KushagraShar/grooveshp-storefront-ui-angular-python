@@ -1,0 +1,10 @@
+<div
+  #boxRef
+  aria-hidden="true"
+  [attr.inert]="(!started() || undefined) ? '' : null"
+  class="contents"
+  [class]="cx(rootClass())"
+  [uiAttrs]="rootAttrs()"
+>
+  <ng-content />
+</div>

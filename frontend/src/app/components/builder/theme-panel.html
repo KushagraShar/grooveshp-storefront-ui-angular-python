@@ -1,0 +1,154 @@
+<div class="flex flex-col gap-6">
+  @if (!document()) {
+    <ui-alert
+      color="neutral"
+      variant="subtle"
+      icon="i-lucide-palette"
+      [title]="i18n.t('missing.title')"
+      [description]="i18n.t('missing.description')"
+    />
+  }
+  @else if (settings() && colours()) {
+    <section class="flex flex-col gap-4" [attr.aria-labelledby]="'theme-colours'">
+      <h3 id="theme-colours" class="text-sm font-semibold text-highlighted">{{ i18n.t('colours') }}</h3>
+      <ui-tabs [items]="schemes()" [content]="false" size="sm" [(modelValue)]="scheme" />
+      @for (colour of SCALE_COLOURS; track `${scheme()}-${colour}`) {
+        <app-builder-theme-color-field
+          [modelValue]="colours()![colour].source"
+          [label]="i18n.t(`colour.${colour}`)"
+          [description]="describe(colour)"
+          [disabled]="disabled()"
+          (modelValueChange)="pickScale(colour, $event)"
+        />
+      }
+      <div class="flex flex-col gap-2">
+        @for (key of [`${scheme()}-action`]; track key) {
+          <app-builder-theme-color-field
+            [modelValue]="colours()!.action"
+            [label]="i18n.t('colour.action')"
+            [description]="describe('action')"
+            [disabled]="disabled() || colours()!.actionLinked"
+            (modelValueChange)="pickColour('action', $event)"
+          />
+        }
+        <ui-switch
+          [modelValue]="colours()!.actionLinked"
+          [label]="i18n.t('actionLinked')"
+          [disabled]="disabled()"
+          size="sm"
+          (modelValueChange)="setLinked($event)"
+        />
+      </div>
+      @for (colour of SINGLE_COLOURS; track `${scheme()}-${colour}`) {
+        <app-builder-theme-color-field
+          [modelValue]="colours()![colour]"
+          [label]="i18n.t(`colour.${colour}`)"
+          [description]="describe(colour)"
+          [disabled]="disabled()"
+          (modelValueChange)="pickColour(colour, $event)"
+        />
+      }
+      @for (band of bands(); track `${scheme()}-${band.colour}`) {
+        <div class="flex flex-col gap-2">
+          <app-builder-theme-color-field
+            [modelValue]="band.value"
+            [label]="i18n.t(`colour.${band.colour}`)"
+            [description]="i18n.t(`describe.${band.colour}`)"
+            [disabled]="disabled() || band.own"
+            (modelValueChange)="setBand(band.colour, $event)"
+          />
+          <ui-switch
+            [modelValue]="band.own"
+            [label]="i18n.t('designOwn')"
+            [disabled]="disabled()"
+            size="sm"
+            [rootAttrs]="{ 'aria-label': `${i18n.t(`colour.${band.colour}`)}: ${i18n.t('designOwn')}` }"
+            (modelValueChange)="setBand(band.colour, $event ? undefined : band.value)"
+          />
+        </div>
+      }
+      @if (scheme() === 'dark') {
+        <ui-button
+          icon="i-lucide-copy"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          [label]="i18n.t('lightToDark')"
+          [disabled]="disabled()"
+          (click)="lightToDark()"
+        />
+      }
+    </section>
+    <section class="flex flex-col gap-4" aria-labelledby="theme-shape">
+      <h3 id="theme-shape" class="text-sm font-semibold text-highlighted">{{ i18n.t('shape') }}</h3>
+      <ui-form-field [label]="i18n.t('radius')">
+        <ui-select
+          [modelValue]="settings()!.radius"
+          [items]="radiusItems()"
+          [disabled]="disabled()"
+          rootClass="w-full"
+          (modelValueChange)="update({ ...settings()!, radius: String($event) }, 'radius')"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="i18n.t('width')">
+        <ui-select
+          [modelValue]="settings()!.container"
+          [items]="containerItems()"
+          [disabled]="disabled()"
+          rootClass="w-full"
+          (modelValueChange)="update({ ...settings()!, container: String($event) }, 'container')"
+        />
+      </ui-form-field>
+      @for (role of FONT_ROLES; track role) {
+        <ui-form-field [label]="i18n.t(`fonts.${role}`)">
+          <ui-select
+            [modelValue]="settings()!.fonts[role]"
+            [items]="fontItems()"
+            [disabled]="disabled()"
+            rootClass="w-full"
+            (modelValueChange)="setFont(role, String($event))"
+          />
+        </ui-form-field>
+      }
+    </section>
+    <section class="flex flex-col gap-2" aria-labelledby="theme-contrast">
+      <h3 id="theme-contrast" class="text-sm font-semibold text-highlighted">{{ i18n.t('contrast.title') }}</h3>
+      <p class="text-xs text-muted">{{ i18n.t('contrast.description') }}</p>
+      <ul class="flex flex-col divide-y divide-default">
+        @for (outcome of outcomes(); track outcome.rule.id) {
+          <li
+            [attr.id]="`theme-rule-${outcome.rule.id}`"
+            tabindex="-1"
+            class="flex items-center justify-between gap-2 py-2 text-sm"
+          >
+            <span class="min-w-0">{{ builderLabels.contrastRuleLabel(outcome.rule) }}
+              <span class="text-muted">{{ i18n.t('contrast.ratio', { ratio: outcome.ratio.toFixed(2), min: outcome.rule.min }) }}</span></span>
+            <span class="flex shrink-0 items-center gap-2">
+              <ui-badge
+                [color]="outcome.pass ? 'success' : outcome.rule.severity === 'error' ? 'error' : 'warning'"
+                variant="subtle"
+                size="sm"
+                [label]="outcome.pass ? i18n.t('contrast.pass') : outcome.rule.severity === 'error' ? i18n.t('contrast.blocks') : i18n.t('contrast.warns')"
+              />
+              @if (!outcome.pass) {
+                <ui-tooltip [text]="builderLabels.contrastRuleFix(outcome.rule)">
+                  <ui-button
+                    size="xs"
+                    color="neutral"
+                    variant="outline"
+                    [label]="i18n.t('contrast.fix')"
+                    [disabled]="disabled()"
+                    (click)="fix(outcome.rule)"
+                  />
+                </ui-tooltip>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  @else {
+    <ui-alert color="error" variant="subtle" icon="i-lucide-circle-alert" [title]="i18n.t('unreadable')" />
+  }
+</div>

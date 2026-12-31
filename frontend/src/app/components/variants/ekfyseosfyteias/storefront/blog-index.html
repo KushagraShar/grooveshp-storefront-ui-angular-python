@@ -1,0 +1,212 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="blog"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default" let-heading="heading">
+      <div class="bg-(--fy-ground) text-(--fy-text)">
+        <div
+          class="mx-auto flex w-full max-w-[1280px] flex-col gap-10 px-6 pt-[clamp(40px,5vw,72px)] pb-[clamp(64px,8vw,112px)]"
+        >
+          <header class="grid grid-cols-[repeat(auto-fit,minmax(min(460px,100%),1fr))] items-end gap-x-16 gap-y-6">
+            <div class="flex flex-col gap-4.5">
+              <app-page-trail>
+                <ng-template uiSlot="default">
+                  <app-variants-ekfyseosfyteias-blog-breadcrumb [items]="vm.breadcrumb()" />
+                </ng-template>
+              </app-page-trail>
+              @if (heading) {
+                <ui-primitive
+                  [as]="heading"
+                  rootClass="font-display text-[clamp(48px,6vw,88px)] leading-[0.98] font-extrabold tracking-[-0.02em]"
+                >{{ vm.t('title') }}</ui-primitive>
+              }
+            </div>
+            <p class="text-[18px] leading-[1.65] text-pretty text-(--fy-text-muted)">{{ vm.t('lead') }}</p>
+          </header>
+          <div
+            class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y-[1.5px] border-dashed border-(--fy-rule) py-4"
+          >
+            @if (vm.pills().length) {
+              <nav [attr.aria-label]="vm.t('filter_label')">
+                <ul class="flex flex-wrap gap-2">
+                  <li>
+                    <a
+                      [uiLinkTo]="vm.allPill().to"
+                      [current]="vm.allPill().active ? 'true' : undefined"
+                      [class]="cx(CHIP, vm.allPill().active ? CHIP_ON : CHIP_OFF)"
+                    >{{ vm.t('all') }}</a>
+                  </li>
+                  @for (pill of vm.pills(); track pill.id) {
+                    <li>
+                      <a
+                        [uiLinkTo]="pill.to"
+                        [current]="pill.active ? 'true' : undefined"
+                        [class]="cx(CHIP, pill.active ? CHIP_ON : CHIP_OFF)"
+                      >{{ pill.label }}</a>
+                    </li>
+                  }
+                </ul>
+              </nav>
+            }
+            <p aria-live="polite" class="text-[15px] text-(--fy-text-muted)">{{ vm.t('count', { count: vm.total() }, vm.total()) }}</p>
+          </div>
+          @if (vm.featured()) {
+            <article
+              class="grid grid-cols-[repeat(auto-fit,minmax(min(460px,100%),1fr))] overflow-hidden rounded-[28px] bg-(--fy-surface)"
+            >
+              @if (vm.featured()!.image) {
+                <app-img-with-fallback
+                  [src]="vm.featured()!.image"
+                  [width]="960"
+                  [height]="720"
+                  sizes="xs:100vw sm:100vw md:100vw lg:640px"
+                  fit="cover"
+                  [modifiers]="{ position: vm.coverPosition() }"
+                  densities="x1 x2"
+                  [preload]="true"
+                  rootClass="block size-full min-h-[340px] object-cover"
+                  [rootAttrs]="{ alt: '', loading: 'eager', fetchpriority: 'high' }"
+                />
+              }
+              @else {
+                <div class="flex min-h-[340px] items-center justify-center bg-(--fy-sage)">
+                  <app-variants-ekfyseosfyteias-blog-seal />
+                </div>
+              }
+              <div class="flex flex-col items-start gap-4 p-[clamp(28px,4vw,56px)]">
+                <p class="flex flex-wrap items-center gap-2.5">
+                  @if (vm.featured()!.category) {
+                    <span
+                      class="rounded-full bg-(--fy-raised) px-3 py-[5px] text-[13px] font-semibold text-(--fy-eyebrow)"
+                    >{{ vm.featured()!.category }}</span>
+                  }
+                  @if (vm.featured()!.publishedAt; as publishedAt) {
+                    <app-shop-time
+                      rootClass="text-sm font-semibold text-(--fy-accent-text)"
+                      [datetime]="publishedAt"
+                      [locale]="vm.locale()"
+                      day="numeric"
+                      month="long"
+                      year="numeric"
+                    />
+                  }
+                  @if (vm.featured()!.level; as level) {
+                    <app-blog-level
+                      [level]="level"
+                      rootClass="rounded-full border border-(--fy-text-muted) px-3 py-1 text-[13px] font-semibold text-(--fy-text)"
+                    />
+                  }
+                </p>
+                <h2
+                  class="font-display text-[clamp(32px,3.4vw,50px)] leading-[1.04] font-extrabold text-balance wrap-anywhere"
+                >{{ vm.featured()!.title }}</h2>
+                @if (vm.featured()!.excerpt) {
+                  <p class="text-[17.5px] leading-[1.7] text-(--fy-text-muted)">{{ vm.featured()!.excerpt }}</p>
+                }
+                <app-variants-ekfyseosfyteias-blog-link
+                  [to]="vm.featured()!.url"
+                  look="ink"
+                  [arrow]="true"
+                  rootClass="mt-2"
+                >{{ vm.t('read_featured') }}<span class="sr-only">: {{ vm.featured()!.title }}</span></app-variants-ekfyseosfyteias-blog-link>
+              </div>
+            </article>
+          }
+          @if (vm.rest().length) {
+            <ul class="grid list-none grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-5 p-0">
+              @for (card of vm.rest(); track card.id) {
+                <li
+                  class="flex flex-col overflow-hidden rounded-3xl"
+                  [class]="card.image ? 'bg-(--fy-surface) shadow-[0_1px_0_rgb(28_26_23/8%)]' : 'bg-(--fy-sage)'"
+                >
+                  @if (card.image) {
+                    <app-img-with-fallback
+                      [src]="card.image"
+                      [width]="640"
+                      [height]="480"
+                      sizes="xs:100vw sm:50vw md:50vw lg:33vw xl:400px"
+                      fit="cover"
+                      [modifiers]="{ position: vm.coverPosition() }"
+                      densities="x1 x2"
+                      rootClass="block aspect-4/3 w-full object-cover"
+                      [rootAttrs]="{ alt: '', loading: 'lazy' }"
+                    />
+                  }
+                  @else {
+                    <div class="px-[26px] pt-[26px]">
+                      <app-variants-ekfyseosfyteias-blog-seal />
+                    </div>
+                  }
+                  <div class="flex flex-1 flex-col gap-2.5 px-[26px] pt-6 pb-[26px]">
+                    <p class="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+                      @if (card.category) {
+                        <span
+                          class="rounded-full px-[11px] py-1 text-[12.5px] font-semibold text-(--fy-eyebrow)"
+                          [class]="card.image ? 'bg-(--fy-raised)' : 'bg-(--fy-ground)'"
+                        >{{ card.category }}</span>
+                      }
+                      @if (card.publishedAt) {
+                        <app-shop-time
+                          [rootClass]="cx(
+                            'text-[13.5px] font-semibold',
+                            card.image ? 'text-(--fy-accent-text)' : 'text-(--fy-text)'
+                          )"
+                          [datetime]="card.publishedAt"
+                          [locale]="vm.locale()"
+                          day="numeric"
+                          month="long"
+                          year="numeric"
+                        />
+                      }
+                      @if (card.level; as level) {
+                        <app-blog-level
+                          [level]="level"
+                          rootClass="rounded-full border border-(--fy-text-muted) px-[11px] py-[3px] text-[12.5px] font-semibold text-(--fy-text)"
+                        />
+                      }
+                    </p>
+                    <h3 class="font-display text-[23px] leading-[1.15] font-bold wrap-anywhere">{{ card.title }}</h3>
+                    @if (card.excerpt) {
+                      <p
+                        class="text-[15px] leading-[1.6]"
+                        [class]="card.image ? 'text-(--fy-text-muted)' : 'text-(--fy-text)'"
+                      >{{ card.excerpt }}</p>
+                    }
+                    <div class="mt-auto">
+                      <app-variants-ekfyseosfyteias-blog-link [to]="card.url">{{ vm.t('read') }}<span class="sr-only">: {{ card.title }}</span></app-variants-ekfyseosfyteias-blog-link>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+          @if (vm.status() === 'success' && !vm.cards().length) {
+            <div class="flex flex-col items-start gap-4">
+              <p class="font-display text-[28px] leading-[1.15] font-bold">{{ vm.isFiltered() ? vm.t('empty_filtered') : vm.t('empty') }}</p>
+              @if (vm.isFiltered()) {
+                <a [uiLinkTo]="vm.unfilteredTo()" [class]="cx(CHIP, CHIP_OFF)">{{ vm.t('all') }}</a>
+              }
+            </div>
+          }
+          @if (vm.pagination() && (vm.pagination()!.totalPages ?? 1) > 1) {
+            <div class="flex justify-center">
+              <app-pagination
+                [loading]="vm.status() === 'pending'"
+                [paginationType]="PaginationTypeEnum.PAGE_NUMBER"
+                [count]="vm.pagination()!.count"
+                [links]="vm.pagination()!.links"
+                [page]="vm.pagination()!.page"
+                [pageSize]="vm.pagination()!.pageSize"
+                [totalPages]="vm.pagination()!.totalPages"
+              />
+            </div>
+          }
+        </div>
+      </div>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

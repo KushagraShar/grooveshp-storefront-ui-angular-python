@@ -1,0 +1,93 @@
+<ng-template #descriptionTemplate>
+  @if (said('description')) {
+    <span [attr.data-builder-text]="mark.text('/description')" [class]="lacking() ? 'mb-3 block' : undefined">{{ said('description') }}</span>
+  }
+  @if (lacking()) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-page-section-element-empty-note />
+    }
+  }
+</ng-template>
+<ng-template #priceTemplate>
+  <span [attr.data-builder-text]="mark.text('/price')">{{ said('price') }}</span>
+</ng-template>
+<ng-template #billingTemplate let-planUi="ui">
+  <span
+    [attr.data-builder-text]="said('billingPeriod') ? mark.text('/billingPeriod') : undefined"
+    data-slot="billingPeriod"
+    [class]="planUi.billingPeriod({ class: ui().billingPeriod })"
+  >{{ said('billingPeriod') || '\u00A0' }}</span>
+  @if (said('billingCycle')) {
+    <span
+      [attr.data-builder-text]="mark.text('/billingCycle')"
+      data-slot="billingCycle"
+      [class]="planUi.billingCycle({ class: ui().billingCycle })"
+    >{{ said('billingCycle') }}</span>
+  }
+</ng-template>
+<ng-template #featuresTemplate>
+  @for (point of points(); track index; let index = $index) {
+    <li
+      [attr.data-builder-text]="mark.text('/features')"
+      data-slot="feature"
+      [class]="theme().feature({ class: ui().feature })"
+    >
+      <ui-icon
+        [name]="success"
+        [rootClass]="theme().featureIcon()"
+        [rootAttrs]="{ 'data-slot': 'featureIcon' }"
+      />
+      <span data-slot="featureTitle" [class]="theme().featureTitle({ class: ui().featureTitle })">{{ point }}</span>
+    </li>
+  }
+</ng-template>
+<ng-template #taglineTemplate>
+  <span [attr.data-builder-text]="mark.text('/tagline')">{{ said('tagline') }}</span>
+</ng-template>
+<ng-template #termsTemplate>
+  <span [attr.data-builder-text]="mark.text('/terms')">{{ said('terms') }}</span>
+</ng-template>
+<ng-template #buttonTemplate>
+  @for (item of buttons(); track item.part.nodeId) {
+    <ng-container
+      [uiDynamic]="button"
+      [uiDynamicProps]="{
+        ...item,
+        look: { ...FREE_LOOKS.button, size: 'lg' },
+        noted: true,
+        class: 'w-full justify-center'
+      }"
+    />
+  }
+</ng-template>
+<ng-container
+  [uiDynamic]="UiPricingPlan"
+  [uiDynamicProps]="{
+    ...mark(plan()),
+    as: { title: mark.tag(`h${level()}`, '/title') },
+    title: said('title') || (onCanvas ? i18n.t('builder_canvas.unnamed') : undefined),
+    description: said('description'),
+    badge: badge(),
+    price: said('price'),
+    billingPeriod: said('billingPeriod'),
+    billingCycle: said('billingCycle'),
+    features: points(),
+    tagline: said('tagline'),
+    terms: said('terms'),
+    variant: plan().variant,
+    highlight: plan().highlight === true,
+    orientation: across() ? 'horizontal' : 'vertical',
+    ui: ui(),
+    class: rootClass(),
+    ...rootAttrs()
+  }"
+  [uiDynamicSlots]="{
+    description: lacking() || (mark.onCanvas && said('description')) ? descriptionTemplate : undefined,
+    price: (mark.onCanvas && said('price')) ? priceTemplate : undefined,
+    billing: (mark.onCanvas && (said('billingPeriod') || said('billingCycle'))) ? billingTemplate : undefined,
+    features: (mark.onCanvas && points().length) ? featuresTemplate : undefined,
+    tagline: (mark.onCanvas && said('tagline')) ? taglineTemplate : undefined,
+    terms: (mark.onCanvas && said('terms')) ? termsTemplate : undefined,
+    button: buttons().length ? buttonTemplate : undefined
+  }"
+/>

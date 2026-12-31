@@ -1,0 +1,56 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="offers"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [contained]="true"
+    [rootClass]="cx('mt-2 mb-6 md:mt-4 md:mb-12', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default" let-heading="heading" let-above="above" let-below="below">
+      <!-- Room between it and a section of the store above or below it. -->
+      <ui-container [rootClass]="cx('flex flex-col gap-6', above && 'pt-4 md:pt-8', below && 'pb-4 md:pb-8')">
+        <div class="flex flex-col gap-2">
+          @if (heading) {
+            <app-webside-page-title [level]="heading" [text]="vm.t('title')" />
+          }
+          <p class="max-w-prose text-muted">{{ vm.t('description') }}</p>
+        </div>
+        @if (!vm.all().length) {
+          <ui-empty
+            icon="i-heroicons-tag"
+            [title]="vm.t('empty.title')"
+            [description]="vm.t('empty.description')"
+            [actions]="[{ label: vm.t('empty.cta'), color: 'primary', to: vm.localePath('products') }]"
+          />
+        }
+        @else {
+          <!-- A segmented control rather than a select: three options that
+               each carry a count are worth showing all at once. -->
+          @if (vm.showFilter()) {
+            <ui-field-group size="sm" rootClass="self-start">
+              @for (option of vm.filters(); track option.value) {
+                <ui-button
+                  [color]="vm.filter() === option.value ? 'primary' : 'neutral'"
+                  [variant]="vm.filter() === option.value ? 'solid' : 'outline'"
+                  [rootAttrs]="{ 'aria-pressed': vm.filter() === option.value }"
+                  (click)="vm.filter.set(option.value)"
+                >{{ option.label }}
+                  <ui-badge [color]="vm.filter() === option.value ? 'neutral' : 'primary'" variant="subtle" size="sm">{{ option.count }}</ui-badge></ui-button>
+              }
+            </ui-field-group>
+          }
+          <ui-page-grid rootClass="sm:grid-cols-2 lg:grid-cols-3">
+            @for (offer of vm.rows(); track offer.id) {
+              <app-webside-offers-card
+                [offer]="offer"
+                [clipboardSupported]="vm.clipboardSupported()"
+                (copied)="vm.copyCode($event)"
+              />
+            }
+          </ui-page-grid>
+        }
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

@@ -1,0 +1,16 @@
+<app-webside-account-area-page-wrapper
+  [rootClass]="cx('flex flex-col gap-4 md:mt-1 md:gap-8 md:p-0!', rootClass())"
+  [rootAttrs]="rootAttrs()"
+>
+  <app-webside-page-title [text]="i18n.t('title')" rootClass="md:mt-0" />
+  <div class="grid gap-6">
+    <!-- Loyalty Summary Card -->
+    <app-webside-loyalty-summary />
+    <app-loyalty-reading-streak />
+    <app-webside-loyalty-referral />
+    <!-- Tier System Information -->
+    <app-webside-loyalty-tier-system />
+    <!-- Transaction History -->
+    <app-webside-loyalty-transactions />
+  </div>
+</app-webside-account-area-page-wrapper>

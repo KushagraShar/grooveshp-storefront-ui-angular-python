@@ -1,0 +1,14 @@
+<div class="text-center text-sm text-muted">
+  <p class="flex flex-wrap items-center justify-center gap-x-1">{{ i18n.t('no_code') }} <ui-button
+      [label]="waitCountdown.remaining() > 0 ? i18n.t('resend_in', { time: formatCountdown(waitCountdown.remaining()) }) : i18n.t('resend')"
+      [icon]="sending() ? 'i-lucide-loader-circle' : undefined"
+      [ui]="{ leadingIcon: sending() ? 'animate-spin' : '' }"
+      color="neutral"
+      variant="link"
+      size="sm"
+      [rootClass]="cx('px-0 font-semibold text-accent', { 'cursor-not-allowed opacity-75': locked() })"
+      [rootAttrs]="{ 'aria-disabled': locked(), 'aria-busy': sending() }"
+      (click)="onResend()"
+    /></p>
+  <span role="status" class="sr-only">{{ ready() ? i18n.t('ready') : '' }}</span>
+</div>

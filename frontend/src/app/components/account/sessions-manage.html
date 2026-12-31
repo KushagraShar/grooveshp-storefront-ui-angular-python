@@ -1,0 +1,62 @@
+<app-account-section [title]="i18n.t('title')" [rootAttrs]="rootAttrs()">
+  <ng-template uiSlot="actions">
+    @if (sessionsManage.otherSessions()?.length) {
+      <ui-button
+        [label]="i18n.t('sign_out_others')"
+        [loading]="sessionsManage.busy() === 'others'"
+        [disabled]="sessionsManage.busy() !== null"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        (click)="sessionsManage.signOut(sessionsManage.otherSessions() ?? [], 'others')"
+      />
+    }
+  </ng-template>
+  <!-- Rows only on the client: the store fills the sessions from a
+       `watch(loggedIn)` that fires at the hydration boundary itself,
+       so the server would render none and the client every one. -->
+  @if (mounted()) {
+    <ul class="flex flex-col divide-y divide-default">
+      @for (session of sessionsManage.sessions(); track session.id) {
+        <li class="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-center sm:gap-4">
+          <span class="flex min-w-0 flex-1 items-center gap-3">
+            <ui-icon [name]="describe(session).icon" rootClass="size-4 shrink-0 text-toned" />
+            <span class="truncate font-medium text-highlighted">{{ describe(session).name }}</span>
+            @if (session.is_current) {
+              <ui-badge [label]="i18n.t('this_device')" color="secondary" variant="soft" size="sm" />
+            }
+          </span>
+          <span class="text-toned sm:w-56">
+            <app-translated-text [i18n]="i18n" [keypath]="describe(session).tracked ? 'last_active' : 'signed_in'">
+              <ng-template uiSlot="when">
+                <app-shop-time
+                  [datetime]="describe(session).seen"
+                  [locale]="i18n.locale()"
+                  [relative]="true"
+                  numeric="auto"
+                />
+              </ng-template>
+            </app-translated-text>
+          </span>
+          <span class="flex sm:w-24 sm:justify-end">
+            @if (!session.is_current) {
+              <ui-button
+                [label]="i18n.t('sign_out')"
+                [loading]="sessionsManage.busy() === session.id"
+                [disabled]="sessionsManage.busy() !== null"
+                color="error"
+                variant="ghost"
+                size="sm"
+                [rootAttrs]="{ 'aria-label': i18n.t('sign_out_named', { device: describe(session).name }) }"
+                (click)="sessionsManage.signOut([session], session.id)"
+              />
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  }
+  @else {
+    <ui-skeleton rootClass="h-12 w-full rounded-[0.75rem]" />
+  }
+</app-account-section>

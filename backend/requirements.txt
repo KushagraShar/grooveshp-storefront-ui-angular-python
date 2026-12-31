@@ -1,0 +1,12 @@
+# What the server runs on. `requirements-dev.txt` adds the tools.
+brotli==1.2.1
+cryptography==51.0.1
+fastapi==0.170.8
+httpx==0.29.0
+orjson==3.13.0
+pillow==13.0.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+redis==8.2.1
+starlette==1.11.2
+uvicorn[standard]==0.58.0

@@ -1,0 +1,198 @@
+@if (vm(); as vm) {
+  <details class="relative z-30 grid gap-2" [class]="cx(rootClass())" open>
+    <summary class="flex w-full cursor-pointer items-center">
+      <span class="flex items-center gap-2" [class]="cx({ 'min-w-0 flex-wrap': comment().readingBadge })">
+        @if (comment().user; as user) {
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-user-avatar
+              [showName]="false"
+              [userAccount]="user"
+            />
+          }
+        }
+        <span class="font-bold text-primary-950 dark:text-primary-50">{{ vm.commenterName() }}</span>
+        @if (comment().readingBadge; as readingBadge) {
+          <app-blog-post-comments-reading-badge [name]="readingBadge" />
+        }
+        <span class="flex items-center">
+          <span class="mx-2 my-0 inline-block font-bold text-primary-700 dark:text-primary-200">•</span>
+          <app-shop-time
+            rootClass="w-full text-end text-xs text-primary-700 dark:text-primary-200"
+            [datetime]="comment().createdAt"
+            [locale]="vm.locale()"
+            [relative]="true"
+            numeric="auto"
+          />
+        </span>
+      </span>
+    </summary>
+    <span class="relative grid grid-cols-[32px_1fr]">
+      <span
+        [style.display]="vm.hasReplies() ? null : 'none'"
+        aria-hidden="true"
+        class="absolute inset-y-0 left-0 z-10 mb-3 flex w-8 cursor-pointer items-center justify-center"
+        (click)="vm.onShowMoreRepliesButtonClick()"
+        (mouseenter)="vm.isLineHovered.set(true)"
+        (mouseleave)="vm.isLineHovered.set(false)"
+      >
+        <span
+          class="h-full w-px"
+          [class]="vm.isLineHovered() ? 'bg-primary-600 dark:bg-primary-300' : 'bg-primary-300 dark:bg-primary-600'"
+        ></span>
+      </span>
+      <span class="contents">
+        <span></span>
+        <app-webside-read-more [maxChars]="100" [text]="extractTranslated(comment(), 'content', vm.locale()) || ''" />
+      </span>
+      <span class="contents">
+        <span [style.display]="!vm.repliesFetched() ? null : 'none'"></span>
+        <span
+          [style.display]="vm.repliesFetched() ? null : 'none'"
+          class="relative z-20 mt-[6px] flex justify-center self-start bg-primary-100 dark:bg-primary-900"
+        >
+          @if (vm.hasReplies()) {
+            <ui-button
+              size="sm"
+              color="neutral"
+              variant="ghost"
+              [disabled]="vm.pending()"
+              [icon]="vm.showReplies() ? 'i-heroicons-minus-circle' : 'i-heroicons-plus-circle'"
+              [ui]="{ base: 'p-0 hover:bg-transparent' }"
+              rootClass="inline-flex size-4 items-center justify-center overflow-visible px-1.5"
+              [rootAttrs]="{
+                'aria-expanded': vm.showReplies(),
+                'aria-label': vm.showReplies() ? vm.t('hide.replies') : vm.t('more.replies', vm.totalReplies()),
+                title: vm.showReplies() ? vm.t('hide.replies') : vm.t('more.replies', vm.totalReplies())
+              }"
+              (click)="vm.onShowMoreRepliesButtonClick()"
+              (mouseenter)="vm.isLineHovered.set(true)"
+              (mouseleave)="vm.isLineHovered.set(false)"
+            />
+          }
+        </span>
+        <span class="min-w-0">
+          <span class="flex items-center">
+            <app-webside-button-blog-comment-like
+              [blogCommentId]="comment().id"
+              [likesCount]="vm.likes()"
+              color="neutral"
+              variant="ghost"
+              size="md"
+              [rootAttrs]="{ 'aria-label': vm.t('like') }"
+              (update)="vm.likeClicked($event)"
+            />
+            @if (maxDepth() > depth()) {
+              <ui-button
+                [icon]="'i-heroicons-chat-bubble-left-ellipsis'"
+                [label]="vm.t('reply')"
+                color="neutral"
+                variant="ghost"
+                size="md"
+                [ui]="{ base: 'flex cursor-pointer flex-row items-center gap-1 hover:bg-transparent' }"
+                [rootAttrs]="{ 'aria-label': vm.t('reply'), title: vm.t('reply') }"
+                (click)="vm.onReplyButtonClick()"
+              />
+            }
+          </span>
+        </span>
+      </span>
+      <span [attr.id]="`comment-children-${comment().id}`" class="contents">
+        @for (reply of vm.allReplies(); track reply.id) {
+          <span
+            [style.display]="vm.hasReplies() && (vm.showReplies() || !vm.repliesFetched()) ? null : 'none'"
+            [attr.aria-expanded]="vm.showReplies()"
+            [attr.aria-hidden]="!vm.showReplies()"
+            class="relative flex justify-end"
+            [class]="cx(
+              {
+                'z-20 bg-primary-100 dark:bg-primary-900': !vm.showReplies() || (vm.allReplies().length > 0 && vm.allReplies()[vm.allReplies().length - 1]?.id === reply.id)
+              }
+            )"
+          >
+            <span
+              class="box-border h-4 w-[calc(50%+0.5px)] cursor-pointer rounded-bl-[12px] border-0 border-b border-l border-solid"
+              [class]="cx(
+                {
+                  'border-primary-600 dark:border-primary-300': vm.isLineHovered(),
+                  'border-primary-300 dark:border-primary-600': !vm.isLineHovered()
+                }
+              )"
+            ></span>
+            <span
+              class="absolute right-[-8px] box-border h-4 w-2 cursor-pointer border-0 border-b border-solid border-primary-300 dark:border-primary-600"
+            ></span>
+          </span>
+          <!-- `!important`, as the host's own `display: contents` is. -->
+          <app-webside-blog-post-comments-card
+            [style.display]="vm.showReplies() ? null : 'none !important'"
+            [comment]="reply"
+            [blogPostId]="blogPostId()"
+            [displayImageOf]="displayImageOf()"
+            [depth]="depth() + 1"
+          />
+        }
+        <span
+          [style.display]="vm.hasReplies() && !vm.repliesFetched() ? null : 'none'"
+          [attr.aria-expanded]="vm.showReplies()"
+          [attr.aria-hidden]="!vm.showReplies()"
+          class="relative flex justify-end"
+          [class]="cx({ 'z-20 bg-primary-100 dark:bg-primary-900': !vm.showReplies() || vm.pending() })"
+        >
+          <span
+            class="box-border h-4 w-[calc(50%+0.5px)] cursor-pointer rounded-bl-[12px] border-0 border-b border-l border-solid border-primary-300 dark:border-primary-600"
+          ></span>
+          <span
+            class="absolute right-[-8px] box-border h-4 w-2 cursor-pointer border-0 border-b border-solid border-primary-300 dark:border-primary-600"
+          ></span>
+        </span>
+        @if (vm.hasReplies() && !vm.repliesFetched()) {
+          <span class="ml-px inline-block">
+            <ui-button
+              size="lg"
+              color="neutral"
+              variant="ghost"
+              [disabled]="vm.pending()"
+              [icon]="vm.showReplies() ? 'i-heroicons-minus-circle' : 'i-heroicons-plus-circle'"
+              [label]="vm.showReplies() ? vm.t('hide.replies') : vm.t('more.replies', vm.totalReplies())"
+              [ui]="{ base: 'z-20 flex cursor-pointer flex-row items-center gap-1 px-1.25 py-1 hover:bg-transparent' }"
+              [rootAttrs]="{
+                'aria-label': vm.showReplies() ? vm.t('hide.replies') : vm.t('more.replies', vm.totalReplies()),
+                title: vm.showReplies() ? vm.t('hide.replies') : vm.t('more.replies', vm.totalReplies())
+              }"
+              (click)="vm.onShowMoreRepliesButtonClick()"
+            />
+          </span>
+        }
+      </span>
+    </span>
+    @if (vm.showReplyForm()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-dynamic-form
+          [buttonLabel]="vm.t('submit')"
+          [schema]="vm.replyCommentFormSchema"
+          rootClass="relative my-2"
+          [rootAttrs]="{ id: 'reply-comment-form-' + comment().id }"
+          (submitted)="vm.onReplySubmit($event)"
+        />
+      }
+    }
+    @if (vm.signInOpen()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-webside-account-login-form-modal [(modelValue)]="vm.signInOpen" />
+      }
+    }
+    @if (vm.pagination()) {
+      <app-webside-pagination
+        [loading]="vm.pending()"
+        [paginationType]="paginationType()"
+        rootClass="hidden"
+        [count]="vm.pagination()!.count"
+        [cursorKey]="vm.cursorKey()"
+        [links]="vm.pagination()!.links"
+        [page]="vm.pagination()!.page"
+        [pageSize]="vm.pagination()!.pageSize"
+        [totalPages]="vm.pagination()!.totalPages"
+      />
+    }
+  </details>
+}

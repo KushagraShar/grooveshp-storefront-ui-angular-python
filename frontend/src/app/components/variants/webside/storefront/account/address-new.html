@@ -1,0 +1,176 @@
+@if (state(); as vm) {
+  <app-webside-account-area-page-wrapper
+    [rootClass]="cx('flex flex-col gap-4 md:mt-1 md:gap-8 md:p-0!', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <div class="flex items-center gap-4">
+      <ui-button
+        [to]="vm.localePath('account-addresses')"
+        color="neutral"
+        variant="outline"
+        icon="i-heroicons-arrow-left"
+        size="sm"
+        [trailing]="true"
+        [rootAttrs]="{ 'aria-label': vm.t('back') }"
+      />
+      <app-webside-page-title rootClass="text-center md:mt-0">
+        <ng-template uiSlot="default">{{ vm.t('title') }}</ng-template>
+      </app-webside-page-title>
+    </div>
+    <ui-card>
+      <ui-form
+        #formRef
+        [schema]="vm.schema"
+        [state]="vm.state"
+        [handleSubmit]="vm.onSubmit"
+        rootClass="grid gap-4 md:grid-cols-2"
+        (errored)="scrollToFirstFormError($event)"
+      >
+        <!-- Title -->
+        <ui-form-field [label]="vm.t('form.title')" [name]="'title'" [required]="true">
+          <ui-input
+            [placeholder]="vm.t('form.title')"
+            autocomplete="honorific-prefix"
+            icon="i-heroicons-tag"
+            size="xl"
+            [(modelValue)]="vm.state.title"
+          />
+        </ui-form-field>
+        <!-- First Name -->
+        <ui-form-field [label]="vm.t('form.first_name')" [name]="'firstName'" [required]="true">
+          <ui-input
+            [placeholder]="vm.t('form.first_name')"
+            autocomplete="given-name"
+            icon="i-heroicons-user"
+            size="xl"
+            [(modelValue)]="vm.state.firstName"
+          />
+        </ui-form-field>
+        <!-- Last Name -->
+        <ui-form-field [label]="vm.t('form.last_name')" [name]="'lastName'" [required]="true">
+          <ui-input
+            [placeholder]="vm.t('form.last_name')"
+            autocomplete="family-name"
+            icon="i-heroicons-user"
+            size="xl"
+            [(modelValue)]="vm.state.lastName"
+          />
+        </ui-form-field>
+        <!-- Phone — a country picker + the number; it follows this form's country until picked -->
+        <app-form-phone-input
+          [label]="vm.t('form.phone')"
+          [name]="'phone'"
+          [required]="true"
+          [followCountry]="vm.state.country"
+          [pinnedCountries]="vm.shippableCountryCodes()"
+          size="xl"
+          [(modelValue)]="vm.state.phone"
+          [(country)]="vm.phonePick"
+        />
+        <!-- Address: country first (postcode format, regions, delivery), then street and number → zipcode → city → region -->
+        <ui-form-field [label]="vm.t('form.country')" [name]="'country'" [required]="true">
+          <ui-select
+            size="xl"
+            icon="i-heroicons-globe-alt"
+            [items]="vm.countryOptions()"
+            [placeholder]="vm.t('form.select_placeholder')"
+            autocomplete="country"
+            rootClass="w-full"
+            [rootAttrs]="{ 'aria-label': vm.t('form.country') }"
+            [(modelValue)]="vm.state.country"
+          />
+        </ui-form-field>
+        <app-form-street-input
+          [label]="vm.t('form.street')"
+          [name]="'street'"
+          numberName="streetNumber"
+          addressLine2Name="addressLine2"
+          [required]="true"
+          icon="i-heroicons-map-pin"
+          size="xl"
+          [(modelValue)]="vm.state.street"
+          [(streetNumber)]="vm.state.streetNumber"
+          [(addressLine2)]="vm.state.addressLine2"
+        />
+        <ui-form-field [label]="vm.t('form.address_line_2')" [name]="'addressLine2'">
+          <ui-input
+            [placeholder]="vm.t('form.address_line_2_placeholder')"
+            autocomplete="address-line2"
+            size="xl"
+            [rootAttrs]="{ maxlength: '255' }"
+            [(modelValue)]="vm.state.addressLine2"
+          />
+        </ui-form-field>
+        <ui-form-field [label]="vm.t('form.zipcode')" [name]="'zipcode'" [required]="true">
+          <ui-input
+            [placeholder]="vm.t('form.zipcode')"
+            autocomplete="postal-code"
+            size="xl"
+            [rootAttrs]="{ inputmode: 'numeric' }"
+            [(modelValue)]="vm.state.zipcode"
+          />
+        </ui-form-field>
+        <ui-form-field [label]="vm.t('form.city')" [name]="'city'" [required]="true">
+          <ui-input
+            [placeholder]="vm.t('form.city')"
+            autocomplete="address-level2"
+            icon="i-heroicons-building-office-2"
+            size="xl"
+            [(modelValue)]="vm.state.city"
+          />
+        </ui-form-field>
+        @if (vm.selectedCountry(vm.state.country)?.hasRegions !== false) {
+          <ui-form-field [label]="vm.t('form.region')" [name]="'region'" [required]="true">
+            <app-region-picker
+              [label]="vm.t('form.region')"
+              [items]="vm.regionOptions()"
+              [retry]="vm.retryRegions()"
+              [disabled]="!vm.state.country"
+              rootClass="w-full"
+              size="xl"
+              icon="i-heroicons-map"
+              [placeholder]="vm.t('form.select_placeholder')"
+              [(modelValue)]="vm.state.region"
+            />
+          </ui-form-field>
+        }
+        <!-- Floor -->
+        <ui-form-field [label]="vm.t('form.floor')" [name]="'floor'">
+          <app-form-picker
+            [label]="vm.t('form.floor')"
+            [items]="vm.floorOptions()"
+            [placeholder]="vm.t('form.select_placeholder')"
+            [clear]="true"
+            icon="i-heroicons-building-office"
+            [(modelValue)]="vm.state.floor"
+          />
+        </ui-form-field>
+        <!-- Location Type -->
+        <ui-form-field [label]="vm.t('form.location_type')" [name]="'locationType'">
+          <app-form-picker
+            [label]="vm.t('form.location_type')"
+            [items]="vm.locationTypeOptions()"
+            [placeholder]="vm.t('form.select_placeholder')"
+            [clear]="true"
+            icon="i-heroicons-home"
+            [(modelValue)]="vm.state.locationType"
+          />
+        </ui-form-field>
+        <!-- Notes -->
+        <ui-form-field [label]="vm.t('form.notes')" [name]="'notes'" rootClass="md:col-span-2">
+          <ui-textarea [placeholder]="vm.t('form.notes')" [rows]="3" [(modelValue)]="vm.state.notes" />
+        </ui-form-field>
+        <!-- Submit Button -->
+        <div class="md:col-span-2">
+          <ui-button
+            type="submit"
+            color="secondary"
+            [block]="true"
+            [loading]="vm.isSubmitting()"
+            [disabled]="vm.isSubmitting()"
+          >{{ vm.t('form.submit') }}</ui-button>
+        </div>
+      </ui-form>
+    </ui-card>
+  </app-webside-account-area-page-wrapper>
+}

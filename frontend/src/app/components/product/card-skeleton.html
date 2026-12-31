@@ -1,0 +1,28 @@
+<ui-primitive [as]="tag()" rootClass="flex w-full max-w-full min-w-0 flex-col gap-2.5 sm:gap-3.5">
+  <div class="aspect-[4/3.4] overflow-hidden rounded-[0.875rem] bg-elevated">
+    <ui-skeleton rootClass="size-full rounded-none" />
+  </div>
+  <div class="flex flex-col gap-1 px-0.5">
+    <div class="flex h-lh items-center text-[0.6875rem]">
+      <ui-skeleton rootClass="h-3 w-14" />
+    </div>
+    <div class="text-sm/[1.35] sm:text-[0.9375rem]">
+      <div class="flex h-lh items-center">
+        <ui-skeleton rootClass="h-3.5 w-full" />
+      </div>
+      <div class="flex h-lh items-center sm:hidden">
+        <ui-skeleton rootClass="h-3.5 w-2/3" />
+      </div>
+    </div>
+    @if (productReviewsEnabled()) {
+      <div class="flex h-lh items-center text-[0.8125rem]">
+        <ui-skeleton rootClass="h-3.5 w-24" />
+      </div>
+    }
+    <div class="mt-0.5 flex items-center text-base sm:min-h-0 sm:text-lg" [class]="cartEnabled() ? 'min-h-11' : ''">
+      <div class="flex h-lh items-center">
+        <ui-skeleton rootClass="h-5 w-20" />
+      </div>
+    </div>
+  </div>
+</ui-primitive>

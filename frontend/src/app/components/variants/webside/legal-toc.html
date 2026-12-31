@@ -1,0 +1,40 @@
+<!-- A document with no headings gets no jump list. The links are
+     derived from the document itself (``buildLegalToc``), so "empty"
+     means the merchant wrote flat prose — rendering the heading and an
+     empty list would be chrome advertising nothing. -->
+@if (links().length) {
+  <div class="order-first lg:sticky lg:top-24 lg:order-last">
+    <!-- Mobile accordion: collapsed jump list -->
+    <ui-accordion [items]="accordionItems()" rootClass="lg:hidden">
+      <ng-template uiSlot="body">
+        <ul class="space-y-2 px-2 py-3 text-sm">
+          @for (link of links(); track link.id) {
+            <li>
+              <a
+                [attr.href]="`#${link.id}`"
+                class="text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+              >{{ link.text }}</a>
+            </li>
+          }
+        </ul>
+      </ng-template>
+    </ui-accordion>
+    <!-- Desktop sticky TOC -->
+    <nav [attr.aria-label]="title()" class="hidden lg:block">
+      <p class="mb-3 text-xs font-semibold tracking-wide text-muted uppercase">{{ title() }}</p>
+      <ul class="space-y-1 text-sm">
+        @for (link of links(); track link.id) {
+          <li>
+            <a
+              [attr.href]="`#${link.id}`"
+              [class]="cx(
+                'block rounded-md border-l-2 px-3 py-1.5 transition-colors',
+                activeId() === link.id ? `border-primary font-medium text-primary` : 'border-transparent text-muted hover:text-default'
+              )"
+            >{{ link.text }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+}

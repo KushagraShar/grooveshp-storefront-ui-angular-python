@@ -1,0 +1,99 @@
+<ui-modal
+  [title]="builderLabels.windowLabel('share')"
+  [description]="i18n.t('description')"
+  [ui]="{ content: 'sm:max-w-xl' }"
+  [(open)]="open"
+>
+  @if (!inMenu()) {
+    <ng-template uiSlot="default">
+      <ui-tooltip [text]="builderLabels.windowLabel('share')">
+        <ui-button
+          icon="i-lucide-share-2"
+          color="neutral"
+          variant="ghost"
+          [rootAttrs]="{ 'aria-label': builderLabels.windowLabel('share') }"
+        />
+      </ui-tooltip>
+    </ng-template>
+  }
+  <ng-template uiSlot="body">
+    <form class="flex flex-col gap-3" (submit)="$event.preventDefault(); create()">
+      <ui-form-field [label]="i18n.t('note.label')" [hint]="i18n.t('note.hint')">
+        <ui-input rootClass="w-full" [rootAttrs]="{ maxlength: 255 }" [(modelValue)]="note" />
+      </ui-form-field>
+      <!-- What the link freezes, from the documents it is made of: a store
+           without a header group is never told the link shows a header. -->
+      <div class="text-sm text-toned" data-share-covers>
+        <p>{{ i18n.t('covers') }}</p>
+        <ul class="mt-1 list-disc ps-5">
+          @for (key of documents(); track key) {
+            <li>{{ builderLabels.documentLabel(key) }}</li>
+          }
+        </ul>
+      </div>
+      <ui-button type="submit" icon="i-lucide-link" [loading]="busy()" [label]="i18n.t('create')" />
+    </form>
+    @if (created()) {
+      <div class="mt-4 flex flex-col gap-2 rounded-md bg-elevated p-3" role="status">
+        <p class="text-sm font-medium">{{ i18n.t('created.title') }}</p>
+        <div class="flex items-center gap-2">
+          <ui-input
+            [modelValue]="created()!"
+            rootClass="min-w-0 flex-1"
+            [rootAttrs]="{ readonly: '', 'aria-label': i18n.t('created.label') }"
+          />
+          <ui-button
+            [icon]="copy.copied() ? 'i-lucide-check' : 'i-lucide-copy'"
+            color="neutral"
+            variant="outline"
+            [label]="copy.copied() ? i18n.t('created.copied') : i18n.t('created.copy')"
+            (click)="copy.copy(created()!)"
+          />
+        </div>
+        <p class="text-xs text-toned">{{ i18n.t('created.once') }}</p>
+      </div>
+    }
+    <ui-separator rootClass="my-4" />
+    <h3 class="mb-2 text-sm font-semibold">{{ i18n.t('open.title') }}</h3>
+    @if (share.status() === 'loading') {
+      <ui-empty [loading]="true" variant="naked" [title]="i18n.t('loading')" />
+    }
+    @else if (share.status() === 'error') {
+      <ui-empty
+        icon="i-lucide-cloud-off"
+        variant="naked"
+        [title]="i18n.t('error')"
+        [actions]="[{ label: i18n.t('retry'), color: 'neutral', variant: 'outline', onClick: share.load }]"
+      />
+    }
+    @else if (!share.links().length) {
+      <p class="text-sm text-toned">{{ i18n.t('open.none') }}</p>
+    }
+    @else {
+      <ul class="divide-y divide-default">
+        @for (link of share.links(); track link.id) {
+          <li class="flex items-start gap-3 py-3">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium wrap-break-word">{{ link.note || link.documents.map(builderLabels.documentLabel).join(', ') }}</p>
+              <p class="text-xs text-muted">@if (link.createdBy) {{{ i18n.t('open.by', { name: link.createdBy.name }) }} · } {{ i18n.t('open.expires') }}
+                <app-time-text
+                  [datetime]="link.expiresAt"
+                  [locale]="i18n.locale()"
+                  dateStyle="medium"
+                  timeStyle="short"
+                /></p>
+            </div>
+            <ui-button
+              icon="i-lucide-link-2-off"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              [label]="i18n.t('open.revoke')"
+              (click)="revoke(link)"
+            />
+          </li>
+        }
+      </ul>
+    }
+  </ng-template>
+</ui-modal>

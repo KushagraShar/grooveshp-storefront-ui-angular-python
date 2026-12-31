@@ -1,0 +1,21 @@
+@if (shown()) {
+  <ui-alert
+    [title]="i18n.t('title')"
+    [description]="i18n.t('lead')"
+    [actions]="[
+      {
+        label: i18n.t('switch_on'),
+        color: 'neutral',
+        loading: webPush.state() === 'busy',
+        disabled: webPush.state() === 'busy',
+        onClick: switchOn
+      }
+    ]"
+    icon="i-lucide-bell"
+    color="neutral"
+    variant="subtle"
+    [close]="true"
+    [rootClass]="rootClass()"
+    (openChange)="dismissed.set(true)"
+  />
+}

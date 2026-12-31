@@ -1,0 +1,137 @@
+@if (state(); as vm) {
+  <app-webside-account-area-page-wrapper
+    [rootClass]="cx('flex flex-col gap-4 md:mt-1 md:gap-8 md:p-0!', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-webside-page-title rootClass="text-center md:mt-0">
+      <ng-template uiSlot="default">{{ vm.t('title') }}</ng-template>
+    </app-webside-page-title>
+    @if (vm.profile()) {
+      <ui-alert
+        [color]="vm.statusColor()"
+        variant="subtle"
+        [title]="vm.t(`status.${vm.profile()!.status}.title`)"
+        [description]="vm.profile()!.status === 'REJECTED' && vm.profile()!.rejectionReason ? vm.profile()!.rejectionReason : vm.t(`status.${vm.profile()!.status}.description`)"
+        [icon]="vm.profile()!.status === 'APPROVED' ? 'i-heroicons-check-badge' : 'i-heroicons-clock'"
+      >
+        @if (vm.profile()!.status === 'APPROVED' && vm.profile()!.customerGroupName) {
+          <ng-template uiSlot="description">{{ vm.t('status.APPROVED.group', { group: vm.profile()!.customerGroupName }) }}</ng-template>
+        }
+      </ui-alert>
+    }
+    @else {
+      <ui-alert
+        color="info"
+        variant="subtle"
+        [title]="vm.t('intro.title')"
+        [description]="vm.t('intro.description')"
+        icon="i-heroicons-briefcase"
+      />
+    }
+    <!-- SUSPENDED is a merchant decision — self-service edits can't
+         lift it (the backend keeps the status), so offering the form
+         would only mislead. The alert above says to contact the store. -->
+    @if (vm.profile()?.status !== 'SUSPENDED') {
+      <ui-card>
+        <ui-form
+          #formRef
+          [schema]="vm.schema"
+          [state]="vm.state"
+          [handleSubmit]="vm.onSubmit"
+          rootClass="grid gap-4 md:grid-cols-2"
+          (errored)="scrollToFirstFormError($event)"
+        >
+          <ui-form-field
+            [label]="vm.t('form.company_name')"
+            [name]="'companyName'"
+            [required]="true"
+            rootClass="md:col-span-2"
+          >
+            <ui-input
+              icon="i-heroicons-building-office-2"
+              [placeholder]="vm.t('form.company_name')"
+              autocomplete="organization"
+              [(modelValue)]="vm.state.companyName"
+            />
+          </ui-form-field>
+          <ui-form-field
+            [label]="vm.t('form.vat_id')"
+            [help]="vm.t('form.vat_help')"
+            [name]="'vatId'"
+            [required]="true"
+          >
+            <ui-input
+              icon="i-heroicons-identification"
+              placeholder="123456789"
+              [rootAttrs]="{ inputmode: 'numeric', maxlength: '12' }"
+              [(modelValue)]="vm.state.vatId"
+            />
+          </ui-form-field>
+          <ui-form-field [label]="vm.t('form.tax_office')" [name]="'taxOffice'" [required]="true">
+            <ui-input
+              icon="i-heroicons-building-library"
+              [placeholder]="vm.t('form.tax_office_placeholder')"
+              [(modelValue)]="vm.state.taxOffice"
+            />
+          </ui-form-field>
+          <ui-form-field
+            [label]="vm.t('form.activity')"
+            [help]="vm.t('form.activity_help')"
+            [name]="'activity'"
+            [required]="true"
+            rootClass="md:col-span-2"
+          >
+            <ui-input
+              [placeholder]="vm.t('form.activity')"
+              icon="i-heroicons-briefcase"
+              [(modelValue)]="vm.state.activity"
+            />
+          </ui-form-field>
+          <ui-separator [label]="vm.t('form.billing_address')" rootClass="md:col-span-2" />
+          <app-form-street-input
+            [label]="vm.t('form.billing_street')"
+            [name]="'billingStreet'"
+            numberName="billingStreetNumber"
+            icon="i-heroicons-map-pin"
+            rootClass="md:col-span-2"
+            [(modelValue)]="vm.state.billingStreet"
+            [(streetNumber)]="vm.state.billingStreetNumber"
+          />
+          <ui-form-field [label]="vm.t('form.billing_city')" [name]="'billingCity'">
+            <ui-input
+              autocomplete="address-level2"
+              icon="i-heroicons-building-office-2"
+              [(modelValue)]="vm.state.billingCity"
+            />
+          </ui-form-field>
+          <ui-form-field [label]="vm.t('form.billing_zipcode')" [name]="'billingZipcode'">
+            <ui-input
+              autocomplete="postal-code"
+              [rootAttrs]="{ inputmode: 'numeric' }"
+              [(modelValue)]="vm.state.billingZipcode"
+            />
+          </ui-form-field>
+          <div class="md:col-span-2">
+            @if (vm.profile()?.status === 'APPROVED') {
+              <ui-alert
+                color="warning"
+                variant="subtle"
+                [description]="vm.t('form.reapproval_notice')"
+                rootClass="mb-4"
+              />
+            }
+            <!-- The tenant accent, like every other primary submit: a
+                 solid `success` button is white on green-500 at 3.22:1. -->
+            <ui-button
+              type="submit"
+              color="secondary"
+              [block]="true"
+              [loading]="vm.isSubmitting()"
+              [disabled]="vm.isSubmitting()"
+            >{{ vm.profile() ? vm.t('form.update') : vm.t('form.submit') }}</ui-button>
+          </div>
+        </ui-form>
+      </ui-card>
+    }
+  </app-webside-account-area-page-wrapper>
+}

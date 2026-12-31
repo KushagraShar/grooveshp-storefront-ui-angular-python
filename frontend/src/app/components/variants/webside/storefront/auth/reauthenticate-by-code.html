@@ -1,0 +1,41 @@
+@if (state(); as vm) {
+  <div
+    class="flex min-h-[60vh] items-center justify-center px-4 py-12"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ui-card [ui]="{ body: 'space-y-6' }" rootClass="w-full max-w-lg">
+      <ng-template uiSlot="header">
+        <div class="space-y-2 text-center">
+          <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10">
+            <ui-icon [name]="'i-heroicons-envelope'" rootClass="size-6 text-info" />
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight">{{ vm.t('title') }}</h2>
+          <p class="text-sm text-muted">{{ vm.t('description', { address: vm.maskedAddress() }) }}</p>
+        </div>
+      </ng-template>
+      <ng-template uiSlot="footer">
+        <ui-alert
+          color="info"
+          variant="soft"
+          icon="i-heroicons-information-circle"
+          [title]="vm.t('info.title')"
+          [description]="vm.t('info.description')"
+        />
+      </ng-template>
+      <app-webside-account2-fa-reauthenticate-flow [flow]="Flows.REAUTHENTICATE_BY_CODE">
+        <form class="space-y-4" (submit)="$event.preventDefault(); vm.onSubmit()">
+          <ui-button
+            type="submit"
+            color="neutral"
+            size="lg"
+            [block]="true"
+            [loading]="vm.sending()"
+            icon="i-heroicons-arrow-right"
+            [trailing]="true"
+          >{{ vm.t('submit') }}</ui-button>
+        </form>
+      </app-webside-account2-fa-reauthenticate-flow>
+    </ui-card>
+  </div>
+}

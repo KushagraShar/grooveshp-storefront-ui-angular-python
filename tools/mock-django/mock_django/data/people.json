@@ -1,0 +1,21 @@
+{
+  "users": [
+    {"id": 1, "email": "demo@example.com", "username": "demo", "firstName": "Μαρία", "lastName": "Παπαδοπούλου", "phone": "+306912345678", "city": "Αθήνα", "zipcode": "10563", "address": "Ερμού 12", "country": "GR", "region": "GR-I", "birthDate": "1990-05-14", "bio": "Μουσική, ποδήλατο και καλός καφές.", "languageCode": "el"},
+    {"id": 2, "email": "mfa@example.com", "username": "mfa", "firstName": "Νίκος", "lastName": "Γεωργίου", "phone": "+306987654321", "city": "Θεσσαλονίκη", "zipcode": "54622", "address": "Τσιμισκή 100", "country": "GR", "region": "GR-B", "languageCode": "el", "authenticators": ["totp", "recovery_codes", "webauthn"]},
+    {"id": 3, "email": "b2b@example.com", "username": "b2b", "firstName": "Άννα", "lastName": "Ιωάννου", "phone": "+302310123456", "city": "Θεσσαλονίκη", "zipcode": "54622", "address": "Τσιμισκή 100", "country": "GR", "region": "GR-B", "languageCode": "el", "wholesale": true},
+    {"id": 4, "email": "new@example.com", "username": "new", "firstName": "", "lastName": "", "languageCode": "el"},
+    {"id": 5, "email": "kostas@example.com", "username": "kostas", "firstName": "Κώστας", "lastName": "Δήμου"},
+    {"id": 6, "email": "sofia@example.com", "username": "sofia", "firstName": "Σοφία", "lastName": "Νικολάου"},
+    {"id": 7, "email": "petros@example.com", "username": "petros", "firstName": "Πέτρος", "lastName": "Αλεξίου"},
+    {"id": 8, "email": "elena@example.com", "username": "elena", "firstName": "Έλενα", "lastName": "Καραγιάννη"},
+    {"id": 9, "email": "giorgos@example.com", "username": "giorgos", "firstName": "Γιώργος", "lastName": "Μαυρίδης"}
+  ],
+  "addresses": [
+    {"id": 1, "user": 1, "title": "Σπίτι", "firstName": "Μαρία", "lastName": "Παπαδοπούλου", "street": "Ερμού", "streetNumber": "12", "addressLine2": "", "city": "Αθήνα", "zipcode": "10563", "floor": "THIRD_FLOOR", "locationType": "HOME", "phone": "+306912345678", "notes": "Το κουδούνι γράφει Παπαδοπούλου.", "isMain": true, "country": "GR", "region": "GR-I"},
+    {"id": 2, "user": 1, "title": "Γραφείο", "firstName": "Μαρία", "lastName": "Παπαδοπούλου", "street": "Λεωφόρος Κηφισίας", "streetNumber": "44", "addressLine2": "Κτίριο Β", "city": "Μαρούσι", "zipcode": "15125", "floor": "GROUND_FLOOR", "locationType": "OFFICE", "phone": "+302101234567", "notes": "", "isMain": false, "country": "GR", "region": "GR-I"},
+    {"id": 3, "user": 3, "title": "Αποθήκη", "firstName": "Άννα", "lastName": "Ιωάννου", "street": "Τσιμισκή", "streetNumber": "100", "addressLine2": "", "city": "Θεσσαλονίκη", "zipcode": "54622", "floor": "FIRST_FLOOR", "locationType": "OFFICE", "phone": "+302310123456", "notes": "", "isMain": true, "country": "GR", "region": "GR-B"}
+  ],
+  "business": [
+    {"user": 3, "status": "APPROVED", "customerGroupName": "Χονδρική", "companyName": "Ιωάννου Ηλεκτρονικά ΙΚΕ", "vatId": "EL801234567", "taxOffice": "Α΄ Θεσσαλονίκης", "activity": "Λιανικό εμπόριο ηλεκτρονικών", "billingStreet": "Τσιμισκή", "billingStreetNumber": "100", "billingCity": "Θεσσαλονίκη", "billingZipcode": "54622", "viesStatus": "VALID", "viesName": "IOANNOU ELECTRONICS", "rejectionReason": ""}
+  ]
+}

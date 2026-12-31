@@ -1,0 +1,92 @@
+<ng-template #lines let-links let-level="level">
+  <ul [class]="level > 0 ? styles().listWithChildren({ class: ui()?.['listWithChildren'] }) : styles().list({ class: ui()?.['list'] })">
+    @for (link of links; track $index) {
+      <li [class]="link.children?.length ? styles().itemWithChildren({ class: ui()?.['itemWithChildren'] }) : styles().item({ class: ui()?.['item'] })">
+        <a
+          data-slot="link"
+          [attr.href]="'#' + link.id"
+          [class]="styles().link({ class: ui()?.['link'], active: active().includes(link.id) })"
+          (click)="goTo($event, link)"
+          ><span data-slot="linkText" [class]="styles().linkText({ class: ui()?.['linkText'] })">{{ link.text }}</span></a
+        >
+        @if (link.children?.length) {
+          <ng-container [ngTemplateOutlet]="lines" [ngTemplateOutletContext]="{ $implicit: link.children, level: level + 1 }" />
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #heading>
+  <span data-slot="title" [class]="styles().title({ class: ui()?.['title'] })">{{ title() || t('contentToc.title') }}</span>
+  <span data-slot="trailing" [class]="styles().trailing({ class: ui()?.['trailing'] })">
+    <ui-icon
+      [name]="icons.chevronDown"
+      [rootClass]="styles().trailingIcon({ class: ui()?.['trailingIcon'] })"
+      [rootAttrs]="{ 'data-slot': 'trailingIcon' }"
+    />
+  </span>
+</ng-template>
+
+<ng-template #content>
+  @if (highlight()) {
+    <div
+      data-slot="indicator"
+      [class]="styles().indicator({ class: ui()?.['indicator'] })"
+      [style.--indicator-size]="mark()?.size"
+      [style.--indicator-position]="mark()?.position"
+    >
+      <div data-slot="indicatorLine" [class]="styles().indicatorLine({ class: ui()?.['indicatorLine'] })"></div>
+      @if (mark()) {
+        <div data-slot="indicatorActive" [class]="styles().indicatorActive({ class: ui()?.['indicatorActive'] })"></div>
+      }
+    </div>
+  }
+  <ng-container [ngTemplateOutlet]="lines" [ngTemplateOutletContext]="{ $implicit: links(), level: 0 }" />
+</ng-template>
+
+<nav
+  data-slot="root"
+  [attr.data-state]="isOpen() ? 'open' : 'closed'"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [uiAttrs]="rootAttrs()"
+>
+  <div data-slot="container" [class]="styles().container({ class: ui()?.['container'] })">
+    @if (links()?.length) {
+      <button
+        type="button"
+        data-slot="trigger"
+        [attr.aria-controls]="contentId"
+        [attr.aria-expanded]="isOpen()"
+        [attr.data-state]="isOpen() ? 'open' : 'closed'"
+        [class]="styles().trigger({ class: [ui()?.['trigger'], 'lg:hidden'] })"
+        (click)="isOpen.set(!isOpen())"
+      >
+        <ng-container [ngTemplateOutlet]="heading" />
+      </button>
+      <div
+        #folded="uiCollapse"
+        uiCollapse
+        data-slot="content"
+        [id]="contentId"
+        [collapseOpen]="isOpen()"
+        [class]="styles().content({ class: [ui()?.['content'], 'lg:hidden'] })"
+      >
+        @if (folded.drawn()) {
+          <ng-container [ngTemplateOutlet]="content" />
+        }
+      </div>
+
+      <p data-slot="trigger" [class]="styles().trigger({ class: [ui()?.['trigger'], 'hidden lg:flex'] })"><ng-container [ngTemplateOutlet]="heading" /></p>
+      <div
+        #list
+        data-slot="content"
+        [class]="styles().content({ class: [ui()?.['content'], 'hidden lg:flex'] })"
+        [style.--list-height]="listHeight()"
+        [style.mask-image]="shadow()"
+      >
+        <ng-container [ngTemplateOutlet]="content" />
+      </div>
+    }
+  </div>
+</nav>

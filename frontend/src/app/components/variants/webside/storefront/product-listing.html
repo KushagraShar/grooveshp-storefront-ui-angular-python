@@ -1,0 +1,36 @@
+<!-- Room between it and a section of the store above or below it. -->
+<ui-container
+  [rootClass]="cx(
+    'flex flex-col',
+    pageAnchor.position() > 0 && 'pt-4 md:pt-8',
+    pageAnchor.position() < pageAnchor.sections().length - 1 && 'pb-4 md:pb-8',
+    rootClass()
+  )"
+  [rootAttrs]="rootAttrs()"
+>
+  <!-- The only internal link into /products/category/**. Without it
+       those pages sit in the sitemap with zero inbound links. -->
+  @if (listingScope.categoryId === undefined) {
+    <app-webside-product-categories-nav />
+  }
+  @else {
+    <app-webside-page-title [text]="listingPage.title()" rootClass="mb-4 capitalize" />
+  }
+  @if (listingPage.intro?.(); as intro) {
+    <div class="article mb-6 max-w-none" [innerHTML]="trustedHtml(intro)"></div>
+  }
+  <div
+    class="flex gap-6"
+    [class]="cx({ 'flex-col': device.isMobileOrTablet(), 'flex-row': !device.isMobileOrTablet() })"
+  >
+    <app-webside-products-sidebar #sidebarRefRef [rootAttrs]="{ id: 'filters' }" />
+    <app-webside-products-list
+      [categoryId]="listingScope.categoryId"
+      [rootAttrs]="{ id: 'product-results' }"
+      (toggleFilters)="sidebarRef()?.toggleDrawer()"
+    />
+  </div>
+  @if (listingPage.footer?.(); as footer) {
+    <div class="article mt-10 max-w-none" [innerHTML]="trustedHtml(footer)"></div>
+  }
+</ui-container>

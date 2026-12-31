@@ -1,0 +1,22 @@
+@if (shown().length) {
+  <div
+    [class]="cx(
+      'flex w-full flex-wrap items-center',
+      gap() ?? 'gap-x-3 gap-y-5',
+      ELEMENTS_FIT,
+      align() && ALIGNED[align()!],
+      rootClass()
+    )"
+    [uiAttrs]="rootAttrs()"
+  >
+    @for (item of shown(); track item.part.nodeId) {
+      <app-page-section-element
+        [type]="item.type"
+        [part]="item.part"
+        [look]="FREE_LOOKS[item.type]"
+        [noted]="true"
+        [rootClass]="UI_BINDINGS[item.type]?.wide && 'w-full'"
+      />
+    }
+  </div>
+}

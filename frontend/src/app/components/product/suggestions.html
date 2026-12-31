@@ -1,0 +1,38 @@
+@if (vm(); as vm) {
+  @if (vm.hasItems()) {
+    <ng-template #bodyTemplate>
+      @if (!band() && !hideTitle()) {
+        <h2
+          [attr.id]="vm.titleId"
+          class="font-display text-[1.625rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted"
+        >{{ vm.title() }}</h2>
+      }
+      <ui-page-grid #listElementRef as="ul" rootClass="grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-6">
+        @for (product of vm.products(); track product.id; let index = $index) {
+          <app-product-card [product]="product" (click.capture)="vm.onCardClick(index)" />
+        }
+      </ui-page-grid>
+    </ng-template>
+    @if (band()) {
+      <app-page-section-band
+        #suggestionStripRef
+        [heading]="hideTitle() ? undefined : vm.title()"
+        [rootClass]="rootClass()"
+        [rootAttrs]="{ 'aria-label': hideTitle() ? vm.title() : undefined, ...rootAttrs() }"
+      >
+        <ng-container [ngTemplateOutlet]="bodyTemplate" />
+      </app-page-section-band>
+    }
+    @else {
+      <section
+        #suggestionStripRef
+        [attr.aria-labelledby]="hideTitle() ? undefined : vm.titleId"
+        [attr.aria-label]="hideTitle() ? vm.title() : undefined"
+        [class]="cx('flex flex-col gap-5', rootClass())"
+        [uiAttrs]="rootAttrs()"
+      >
+        <ng-container [ngTemplateOutlet]="bodyTemplate" />
+      </section>
+    }
+  }
+}

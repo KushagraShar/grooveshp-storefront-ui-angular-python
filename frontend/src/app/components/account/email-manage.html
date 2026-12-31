@@ -1,0 +1,136 @@
+@if (state(); as vm) {
+  <app-account-section [title]="vm.t('title')" [rootAttrs]="rootAttrs()">
+    <ng-template uiSlot="actions">
+      @if (!vm.adding()) {
+        <ui-button
+          [label]="vm.t('add')"
+          icon="i-lucide-pencil"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          (click)="vm.adding.set(true)"
+        />
+      }
+    </ng-template>
+    @if (vm.adding()) {
+      <ui-form
+        [schema]="vm.schema"
+        [state]="vm.state"
+        [handleSubmit]="vm.add"
+        rootClass="flex flex-col gap-3 sm:flex-row sm:items-start"
+      >
+        <ui-form-field [label]="vm.t('new_address')" [help]="vm.t('replaces')" [name]="'email'" rootClass="flex-1">
+          <ui-input
+            type="email"
+            autocomplete="email"
+            [autofocus]="true"
+            rootClass="w-full"
+            [(modelValue)]="vm.state.email"
+          />
+        </ui-form-field>
+        <div class="flex gap-2 sm:pt-6">
+          <ui-button
+            [label]="vm.t('add_submit')"
+            [loading]="vm.busy() === 'add'"
+            [disabled]="vm.busy() !== null"
+            type="submit"
+            color="neutral"
+          />
+          <ui-button [label]="vm.t('cancel')" color="neutral" variant="ghost" (click)="vm.adding.set(false)" />
+        </div>
+      </ui-form>
+    }
+    <!-- Rows only on the client: the list belongs to the signed-in
+         shopper, so nothing is lost on the server render, and a list
+         that changes between the server and the client render cannot
+         mismatch on hydration. -->
+    @if (mounted()) {
+      <div class="flex flex-col">
+        <div
+          class="grid grid-cols-[2fr_1fr_auto] gap-4 border-b border-default pb-2 text-xs font-semibold tracking-[0.06em] text-toned uppercase max-sm:hidden"
+          aria-hidden="true"
+        >
+          <span>{{ vm.t('columns.email') }}</span>
+          <span>{{ vm.t('columns.status') }}</span>
+          <span class="w-80"></span>
+        </div>
+        <ul class="flex flex-col divide-y divide-default">
+          @for (row of vm.rows(); track row.email) {
+            <li class="flex flex-col gap-2 py-3 text-sm sm:grid sm:grid-cols-[2fr_1fr_auto] sm:items-center sm:gap-4">
+              <span class="flex min-w-0 flex-wrap items-center gap-2">
+                <span class="truncate font-medium text-highlighted">{{ row.email }}</span>
+                @if (row.primary) {
+                  <ui-badge [label]="vm.t('primary')" size="sm" rootClass="bg-inverted text-inverted ring-0" />
+                }
+              </span>
+              <span>
+                <span class="sr-only">{{ vm.t('columns.status') }}: </span>
+                <ui-badge
+                  [label]="row.verified ? vm.t('verified') : vm.t('unverified')"
+                  [color]="row.verified ? 'success' : 'warning'"
+                  variant="soft"
+                  size="sm"
+                />
+              </span>
+              <span class="flex w-80 flex-wrap items-center justify-end gap-1 max-sm:w-auto max-sm:justify-start">
+                @if (!row.verified) {
+                  <ui-button
+                    [label]="vm.t('enter_code')"
+                    [disabled]="vm.busy() !== null"
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
+                    [rootAttrs]="{ 'aria-label': vm.t('enter_code_for', { email: row.email }) }"
+                    (click)="vm.enterCode(row.email)"
+                  />
+                }
+                @if (!row.verified) {
+                  <ui-button
+                    [label]="vm.t('resend')"
+                    [loading]="vm.busy() === `resend:${row.email}`"
+                    [disabled]="vm.busy() !== null"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    [rootAttrs]="{ 'aria-label': vm.t('resend_to', { email: row.email }) }"
+                    (click)="vm.resend(row.email)"
+                  />
+                }
+                @if (row.verified && !row.primary) {
+                  <ui-button
+                    [label]="vm.t('make_primary')"
+                    [loading]="vm.busy() === `primary:${row.email}`"
+                    [disabled]="vm.busy() !== null"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    [rootAttrs]="{ 'aria-label': vm.t('make_primary_named', { email: row.email }) }"
+                    (click)="vm.makePrimary(row.email)"
+                  />
+                }
+                @if (!row.primary) {
+                  <ui-button
+                    [loading]="vm.busy() === `remove:${row.email}`"
+                    [disabled]="vm.busy() !== null"
+                    icon="i-lucide-trash-2"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    [rootAttrs]="{ 'aria-label': vm.t('remove_named', { email: row.email }) }"
+                    (click)="vm.remove(row.email)"
+                  />
+                }
+              </span>
+            </li>
+          }
+        </ul>
+        @if (vm.canMakePrimary()) {
+          <p class="pt-3 text-sm text-muted">{{ vm.t('primary_signs_out') }}</p>
+        }
+      </div>
+    }
+    @else {
+      <ui-skeleton rootClass="h-12 w-full rounded-[0.75rem]" />
+    }
+  </app-account-section>
+}

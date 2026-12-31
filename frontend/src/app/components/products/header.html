@@ -1,0 +1,11 @@
+<div class="flex flex-col gap-2">
+  @if (title()) {
+    <ui-primitive
+      [as]="level()!"
+      rootClass="font-display text-[2rem]/[1.05] font-bold tracking-tight text-highlighted lg:text-5xl/[1.05]"
+    >{{ title()! }}</ui-primitive>
+  }
+  @if (description()) {
+    <p class="max-w-160 text-[0.9375rem] text-muted lg:text-[1.0625rem]">{{ description()! }}</p>
+  }
+</div>

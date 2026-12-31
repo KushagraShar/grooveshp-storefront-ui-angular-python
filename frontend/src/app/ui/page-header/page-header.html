@@ -1,0 +1,36 @@
+<ng-content select="[uiSlot]" />
+<ng-template #words let-text>{{ text }}</ng-template>
+<ui-primitive [as]="tags().root" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="{ 'data-slot': 'root', ...rootAttrs() }">
+  @if (headline() || slots()['headline']) {
+    <div data-slot="headline" [class]="styles().headline({ class: ui()?.['headline'] })">
+      <ng-container [ngTemplateOutlet]="slots()['headline'] ?? words" [ngTemplateOutletContext]="{ $implicit: headline() }" />
+    </div>
+  }
+  <div data-slot="container" [class]="styles().container({ class: ui()?.['container'] })">
+    <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+      @if (title() || slots()['title']) {
+        <ui-primitive [as]="tags().title" [rootClass]="styles().title({ class: ui()?.['title'] })" [rootAttrs]="{ 'data-slot': 'title' }">
+          <ng-container [ngTemplateOutlet]="slots()['title'] ?? words" [ngTemplateOutletContext]="{ $implicit: title() }" />
+        </ui-primitive>
+      }
+      @if (links()?.length || slots()['links']) {
+        <div data-slot="links" [class]="styles().links({ class: ui()?.['links'] })">
+          @if (slots()['links']; as own) {
+            <ng-container [ngTemplateOutlet]="own" />
+          } @else {
+            @for (link of links(); track $index) {
+              <ng-container [uiDynamic]="Button" [uiDynamicProps]="{ color: 'neutral', variant: 'outline', ...link }" />
+            }
+          }
+        </div>
+      }
+    </div>
+    @if (description() || slots()['description']) {
+      <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+        <ng-container [ngTemplateOutlet]="slots()['description'] ?? words" [ngTemplateOutletContext]="{ $implicit: description() }" />
+      </div>
+    }
+    <ng-content />
+    <ng-container [ngTemplateOutlet]="slots()['default']" />
+  </div>
+</ui-primitive>

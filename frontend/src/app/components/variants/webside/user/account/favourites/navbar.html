@@ -1,0 +1,31 @@
+<!-- Two pages, so links: the one on screen carries the link's own
+     `aria-current`. -->
+<nav
+  [attr.aria-label]="i18n.t('label')"
+  class="static z-10 w-auto border-b border-primary-500 bg-transparent px-0 shadow-none"
+>
+  <ul class="flex snap-x gap-4 overflow-x-auto">
+    <li class="shrink-0">
+      <app-anchor
+        [to]="'account-favourites-products'"
+        rootClass="block py-4 text-sm whitespace-nowrap text-primary-600 outline-none"
+        [rootAttrs]="{ 'aria-label': i18n.t('favourite.products'), title: i18n.t('favourite.products') }"
+      >
+        <ng-template uiSlot="default">
+          <span class="text-primary-950 dark:text-primary-50">{{ i18n.t('favourite.products') }}</span>
+        </ng-template>
+      </app-anchor>
+    </li>
+    <li class="shrink-0">
+      <app-anchor
+        [to]="'account-favourites-posts'"
+        rootClass="block py-4 text-sm whitespace-nowrap text-primary-600 outline-none"
+        [rootAttrs]="{ 'aria-label': i18n.t('favourite.posts'), title: i18n.t('favourite.posts') }"
+      >
+        <ng-template uiSlot="default">
+          <span class="text-primary-950 dark:text-primary-50">{{ i18n.t('favourite.posts') }}</span>
+        </ng-template>
+      </app-anchor>
+    </li>
+  </ul>
+</nav>

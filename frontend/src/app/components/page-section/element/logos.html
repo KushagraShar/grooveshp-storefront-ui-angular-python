@@ -1,0 +1,26 @@
+@for (logo of logos(); track logo.nodeId) {
+  @if (pictureOf(logo)) {
+    <ng-container
+      [uiDynamic]="ImgWithFallback"
+      [uiDynamicProps]="{
+        ...mark(logo),
+        src: pictureOf(logo)!.path,
+        width: pictureOf(logo)!.width,
+        height: pictureOf(logo)!.height,
+        sizes: '160px',
+        alt: (logo.alt) || pictureOf(logo)!.alt,
+        loading: loading,
+        class: cx('h-10 w-auto max-w-40 shrink-0 object-contain', logoClass())
+      }"
+    />
+  }
+  @else if (logo.icon) {
+    <ng-container
+      [uiDynamic]="UiIcon"
+      [uiDynamicProps]="{ ...mark(logo), name: (logo.icon), class: cx('size-10 shrink-0', logoClass()) }"
+    />
+  }
+  @else if (onCanvas) {
+    <ng-container [uiDynamic]="PageSectionElementEmptyNote" [uiDynamicProps]="mark(logo)" />
+  }
+}

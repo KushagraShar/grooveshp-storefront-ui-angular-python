@@ -1,0 +1,13 @@
+<app-page-section-band
+  [heading]="heading()"
+  [texts]="{ heading: '/heading' }"
+  surface="muted"
+  [rootClass]="rootClass()"
+  [rootAttrs]="rootAttrs()"
+>
+  <ng-template uiSlot="default">
+    <!-- The rail's own heading would be a second one inside the
+         band's; the band already says what this is. -->
+    <app-product-recently-viewed [hideTitle]="true" />
+  </ng-template>
+</app-page-section-band>

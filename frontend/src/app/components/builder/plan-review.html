@@ -1,0 +1,84 @@
+<section #rootRef class="flex flex-col gap-3" [attr.aria-label]="i18n.t('title')">
+  <div class="flex flex-col gap-1">
+    <h3 tabindex="-1" class="text-sm font-medium">{{ i18n.t('title') }}</h3>
+    <p class="text-xs text-muted">{{ rows().length > 0 ? i18n.t('hint') : i18n.t('none') }}</p>
+    @if (rows().length > 0) {
+      <p class="text-xs text-muted">{{ review().textsAreMine ? i18n.t('mine') : i18n.t('new') }}</p>
+    }
+  </div>
+  @if (rows().length > 0) {
+    <ol class="flex flex-col gap-2">
+      @for (row of rows(); track row.id; let index = $index) {
+        <li [attr.data-section]="row.id" class="flex flex-col gap-2 rounded-md p-3 ring ring-default">
+          <div class="flex items-center gap-2">
+            <ui-badge [label]="String(index + 1)" size="sm" rootClass="size-5 justify-center rounded-full" />
+            <h4 class="min-w-0 flex-1 text-sm font-medium wrap-break-word">{{ row.name }}</h4>
+            <ui-button
+              icon="i-lucide-arrow-up"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              [disabled]="disabled() || index === 0"
+              [rootAttrs]="{ 'data-action': 'up', 'aria-label': i18n.t('up', { name: row.name }) }"
+              (click)="move(index, -1)"
+            />
+            <ui-button
+              icon="i-lucide-arrow-down"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              [disabled]="disabled() || index === rows().length - 1"
+              [rootAttrs]="{ 'data-action': 'down', 'aria-label': i18n.t('down', { name: row.name }) }"
+              (click)="move(index, 1)"
+            />
+            <ui-button
+              icon="i-lucide-x"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              [disabled]="disabled()"
+              [rootAttrs]="{ 'data-action': 'remove', 'aria-label': i18n.t('remove', { name: row.name }) }"
+              (click)="remove(index)"
+            />
+          </div>
+          <p class="text-sm wrap-break-word">{{ row.intent }}</p>
+          @if (row.layoutNotes) {
+            <p class="text-xs wrap-break-word text-muted">{{ row.layoutNotes }}</p>
+          }
+          @if (row.textsSeen.length > 0) {
+            <ui-collapsible rootClass="flex flex-col gap-2">
+              <ng-template uiSlot="content">
+                <ul class="flex flex-col gap-1 text-xs text-muted">
+                  @for (text of row.textsSeen; track position; let position = $index) {
+                    <li class="wrap-break-word">{{ text }}</li>
+                  }
+                </ul>
+              </ng-template>
+              <ui-button
+                [label]="i18n.t('texts', row.textsSeen.length)"
+                trailingIcon="i-lucide-chevron-down"
+                color="neutral"
+                variant="link"
+                size="xs"
+                rootClass="self-start p-0"
+              />
+            </ui-collapsible>
+          }
+        </li>
+      }
+    </ol>
+  }
+  @if (review().unmatched.length > 0) {
+    <ui-alert icon="i-lucide-triangle-alert" color="warning" variant="subtle" [title]="i18n.t('unmatched')">
+      <ng-template uiSlot="description">
+        <ul class="flex flex-col gap-1">
+          @for (entry of review().unmatched; track index; let index = $index) {
+            @let what = entry.what;
+            @let why = entry.why;
+            <li class="wrap-break-word">{{ what }}: {{ why }}</li>
+          }
+        </ul>
+      </ng-template>
+    </ui-alert>
+  }
+</section>

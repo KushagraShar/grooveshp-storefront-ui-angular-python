@@ -1,0 +1,19 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (here()) {
+  @if (contained()) {
+    <ui-container [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+      <ng-container [ngTemplateOutlet]="defaultSlot()" />
+    </ui-container>
+  }
+  @else if (rootClass()) {
+    <div [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <ng-container [ngTemplateOutlet]="defaultSlot()" />
+    </div>
+  }
+  @else {
+    <ng-container [ngTemplateOutlet]="defaultSlot()" />
+  }
+}

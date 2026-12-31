@@ -1,0 +1,145 @@
+@if (vm(); as vm) {
+  @if (look() === 'bold') {
+    <app-page-section-hero-showcase-bold
+      [eyebrow]="eyebrow()"
+      [heading]="heading()"
+      [headingAccent]="headingAccent()"
+      [subheading]="subheading()"
+      [image]="image()"
+      [search]="search()"
+      [primaryButton]="primaryButton()"
+      [secondaryButton]="secondaryButton()"
+      [extras]="extras()"
+      [product]="product()"
+      [showAddToCart]="showAddToCart()"
+      [colorScheme]="colorScheme()"
+      [look]="look()"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    />
+  }
+  @else if (vm.hasContent()) {
+    <section
+      [class]="cx(
+        `relative isolate w-full bg-(image:--ds-lattice) bg-size-[1.5rem_1.5rem]`,
+        BAND_MUTED,
+        colorSchemeClass(colorScheme()),
+        rootClass()
+      )"
+      [uiAttrs]="{ ...vm.promotion(), ...rootAttrs() }"
+    >
+      <!-- One column of the container's width on a phone (`minmax(0, 1fr)`,
+           not the implicit `auto` track, which grew to the min-content of
+           the widest part: the two buttons' labels, the display face's
+           heading, and pushed the page sideways); two from `lg`. -->
+      <ui-container
+        [rootClass]="cx(
+          'grid grid-cols-[minmax(0,1fr)] gap-6 py-12 lg:gap-x-12 lg:gap-y-0 lg:py-22',
+          vm.twoColumns() && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_auto_auto_1fr]'
+        )"
+      >
+        @if (vm.hasCopy()) {
+          <div class="flex flex-col gap-4 lg:col-start-1 lg:row-start-1 lg:self-end">
+            <!-- Sentence case, as the operator typed it: the eyebrow every
+                 hero and band uses. -->
+            @if (eyebrow()) {
+              <p [attr.data-builder-text]="vm.mark.text('/eyebrow')" class="text-sm font-medium text-accent">{{ eyebrow()! }}</p>
+            }
+            @if (vm.hasHeading()) {
+              <ui-primitive
+                [as]="vm.headingTag()"
+                rootClass="max-w-3xl font-display text-4xl font-semibold tracking-tight text-balance wrap-break-word text-highlighted md:text-5xl lg:text-6xl"
+                [rootAttrs]="{ 'data-builder-text': vm.mark.text('/heading') }"
+              >{{ heading() }} @if (headingAccent()) {
+                  <span [attr.data-builder-text]="vm.mark.text('/headingAccent')" class="block text-accent">{{ headingAccent()! }}</span>
+                }</ui-primitive>
+            }
+            @if (subheading()) {
+              <p
+                [attr.data-builder-text]="vm.mark.text('/subheading')"
+                class="max-w-2xl text-base text-pretty text-muted md:text-lg"
+              >{{ subheading()! }}</p>
+            }
+          </div>
+        }
+        @if (vm.shown()) {
+          <ng-template #bodyTemplate>
+            <app-img-with-fallback
+              [src]="vm.shown()!.path"
+              [width]="vm.shown()!.width"
+              [height]="vm.shown()!.height"
+              sizes="xs:100vw lg:50vw xl:720px"
+              densities="x1 x2"
+              [preload]="vm.leadsPage"
+              rootClass="block h-auto w-full"
+              [rootAttrs]="{
+                alt: vm.alt(),
+                loading: vm.leadsPage ? 'eager' : 'lazy',
+                fetchpriority: vm.leadsPage ? 'high' : undefined
+              }"
+            />
+          </ng-template>
+          @if (vm.pictureLink()) {
+            <a
+              [uiLinkTo]="vm.pictureLink()!"
+              [attr.aria-label]="vm.alt() ? undefined : vm.linkName()"
+              class="block overflow-hidden rounded-lg border border-default lg:col-start-2 lg:row-start-1 lg:self-end"
+              [uiAttrs]="vm.picture()?.mark"
+            ><ng-container [ngTemplateOutlet]="bodyTemplate" /></a>
+          }
+          @else {
+            <div class="block overflow-hidden rounded-lg border border-default lg:col-start-2 lg:row-start-1 lg:self-end" [uiAttrs]="vm.picture()?.mark">
+              <ng-container [ngTemplateOutlet]="bodyTemplate" />
+            </div>
+          }
+        }
+        <!-- Measured like the search band's field. -->
+        @if (vm.search()) {
+          <div [uiAttrs]="vm.search()!.mark" class="w-full max-w-2xl lg:col-start-1 lg:row-start-2 lg:mt-7">
+            <ng-container
+              [uiDynamic]="vm.searchField().component"
+              [uiDynamicProps]="vm.searchField().props({ placeholder: vm.search()!.placeholder })"
+            />
+          </div>
+        }
+        @if (vm.buttons().length) {
+          <div class="flex gap-2 sm:flex-wrap sm:gap-3 lg:col-start-1 lg:row-start-3 lg:mt-6 lg:self-start">
+            <!-- On a phone the two share the row in equal columns, 48px tall
+                 (a target of at least 44px, WCAG 2.5.5), with the label of
+                 the UI library's `md` size (14px) and the padding of its `xs` (8px a
+                 side) so a label of about 16 Greek letters keeps one line:
+                 128px of label at 360px, 143px at 390px. From `sm` up they are
+                 `xl`, the size their label makes them. A longer label wraps
+                 inside the button (`min-w-0` lets the column shrink; the label
+                 is our own span, since the button's own truncates), so no word is cut
+                 and the row never outgrows the screen. -->
+            @for (button of vm.buttons(); track button.slot) {
+              <app-page-section-button
+                [button]="button"
+                [rootClass]="cx(
+                  'min-h-12 min-w-0 flex-1 justify-center sm:min-h-0 sm:flex-none',
+                  button.ownSize ? 'max-sm:px-2 max-sm:text-sm' : undefined
+                )"
+              >
+                <ng-template uiSlot="default" let-label="label">
+                  <span [attr.data-builder-text]="vm.mark.text('/label')" class="text-center text-balance">{{ label }}</span>
+                </ng-template>
+              </app-page-section-button>
+            }
+          </div>
+        }
+        <app-page-section-element-group
+          [group]="extras()"
+          rootClass="lg:col-start-1 lg:row-start-4 lg:mt-6 lg:self-start"
+        />
+        @if (vm.spotlight()) {
+          <app-product-spotlight
+            [product]="vm.spotlight()!"
+            [showAddToCart]="showAddToCart()"
+            [rootClass]="vm.shown() ? `lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:mt-5 lg:self-start` : `lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-center`"
+          />
+        }
+      </ui-container>
+    </section>
+  }
+}

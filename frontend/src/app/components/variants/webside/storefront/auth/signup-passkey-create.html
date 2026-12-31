@@ -1,0 +1,46 @@
+<app-webside-page-wrapper
+  [rootClass]="cx('mt-0! flex flex-col gap-0 p-0 md:mt-4!', rootClass())"
+  [rootAttrs]="rootAttrs()"
+>
+  <ui-breadcrumb
+    [items]="items()"
+    [ui]="{
+      item: device.isMobileOrTablet() ? 'text-primary-950 dark:text-primary-50' : 'text-primary-950 dark:text-primary-50',
+      root: 'text-xs md:text-base'
+    }"
+    rootClass="relative mx-auto w-auto max-w-full bg-transparent px-4! pt-2! sm:max-w-xl md:mb-5 md:w-full md:pt-0! dark:bg-transparent"
+  />
+  <ui-container rootClass="mt-12 w-xl max-w-full sm:px-0 md:mt-0 lg:px-0">
+    <ui-page-card variant="outline" rootClass="w-full max-w-full">
+      <div class="space-y-6">
+        <div class="text-center">
+          <div class="mb-4 inline-flex items-center justify-center">
+            <ui-icon [name]="'i-heroicons-shield-check'" rootClass="size-12 text-primary" />
+          </div>
+          <h1 class="text-2xl font-bold text-highlighted">{{ i18n.t('title') }}</h1>
+          <p class="mt-2 text-sm text-muted">{{ i18n.t('description') }}</p>
+        </div>
+        <ui-alert color="success" variant="soft" icon="i-heroicons-sparkles">
+          <ng-template uiSlot="title">{{ i18n.t('benefits.title') }}</ng-template>
+          <ng-template uiSlot="description">
+            <ul class="mt-2 space-y-1 text-xs">
+              <li class="flex items-center gap-1.5">
+                <ui-icon [name]="'i-heroicons-check-circle'" rootClass="size-4 shrink-0" />
+                <span>{{ i18n.t('benefits.secure') }}</span>
+              </li>
+              <li class="flex items-center gap-1.5">
+                <ui-icon [name]="'i-heroicons-check-circle'" rootClass="size-4 shrink-0" />
+                <span>{{ i18n.t('benefits.fast') }}</span>
+              </li>
+              <li class="flex items-center gap-1.5">
+                <ui-icon [name]="'i-heroicons-check-circle'" rootClass="size-4 shrink-0" />
+                <span>{{ i18n.t('benefits.no_password') }}</span>
+              </li>
+            </ul>
+          </ng-template>
+        </ui-alert>
+        <app-webside-account-signup-create-passkey-form />
+      </div>
+    </ui-page-card>
+  </ui-container>
+</app-webside-page-wrapper>

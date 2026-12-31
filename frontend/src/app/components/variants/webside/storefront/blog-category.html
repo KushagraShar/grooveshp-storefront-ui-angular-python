@@ -1,0 +1,87 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="blog-category"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [contained]="true"
+    [rootClass]="cx('mt-2 mb-6 md:mt-4 md:mb-12', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="trail">
+      <app-page-trail>
+        <ng-template uiSlot="default">
+          <ui-breadcrumb
+            [items]="vm.items()"
+            [ui]="{ item: 'text-primary-950 dark:text-primary-50', root: 'text-xs md:text-base' }"
+            rootClass="relative mb-5 min-w-0"
+          />
+        </ng-template>
+      </app-page-trail>
+    </ng-template>
+    <ng-template uiSlot="default" let-above="above" let-below="below">
+      <!-- Room between it and a section of the store above or below it. -->
+      <ui-container [rootClass]="cx('flex flex-col', above && 'pt-4 md:pt-8', below && 'pb-4 md:pb-8')">
+        <!-- h1: this IS the page heading. -->
+        <h1 class="mb-5 flex w-full items-center justify-center gap-2">
+          <span class="text-2xl font-bold text-primary-950 capitalize md:text-3xl dark:text-primary-50">{{ vm.categoryTitle() }}</span>
+          @if (vm.totalPosts()) {
+            <span class="text-sm text-primary-950 md:text-base dark:text-primary-50"> ({{ vm.totalPosts() }}) </span>
+          }
+        </h1>
+        @if (vm.categoryIntro()) {
+          <div class="article mb-6 max-w-none" [innerHTML]="trustedHtml(vm.categoryIntro())"></div>
+        }
+        <div class="flex w-full flex-col gap-4">
+          <div class="flex flex-row flex-wrap items-center gap-2">
+            @if (vm.pagination()) {
+              <app-webside-pagination
+                [loading]="vm.postStatus() === 'pending'"
+                [paginationType]="vm.paginationType"
+                [count]="vm.pagination()!.count"
+                [links]="vm.pagination()!.links"
+                [page]="vm.pagination()!.page"
+                [pageSize]="vm.pagination()!.pageSize"
+                [totalPages]="vm.pagination()!.totalPages"
+              />
+            }
+            <app-webside-ordering
+              [ordering]="String(vm.ordering())"
+              [orderingOptions]="vm.orderingOptions().orderingOptionsArray()"
+            />
+          </div>
+          @if (vm.categoryStatus() === 'success') {
+            <ol
+              class="grid grid-cols-1 items-center justify-center gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3"
+            >
+              @if (vm.postStatus() === 'success') {
+                @for (post of vm.posts()?.results; track index; let index = $index) {
+                  <ng-container
+                    [uiDynamic]="vm.BlogPostCard()"
+                    [uiDynamicProps]="{
+                      imgLoading: index > 7 ? 'lazy' : 'eager',
+                      imgFetchPriority: index === 0 ? 'high' : 'auto',
+                      preload: index === 0,
+                      post: post
+                    }"
+                  />
+                }
+              }
+            </ol>
+          }
+          @if (vm.postStatus() === 'pending') {
+            <div
+              class="grid grid-cols-1 items-center justify-center gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3"
+            >
+              @for (i of countTo((vm.posts()?.count || 4)); track i) {
+                <app-webside-blog-post-card-skeleton />
+              }
+            </div>
+          }
+        </div>
+        @if (vm.categoryFooter()) {
+          <div class="article mt-10 max-w-none" [innerHTML]="trustedHtml(vm.categoryFooter())"></div>
+        }
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

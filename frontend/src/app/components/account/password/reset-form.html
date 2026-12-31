@@ -1,0 +1,47 @@
+<ui-form
+  [schema]="passwordResetRequest.schema"
+  [state]="state"
+  [handleSubmit]="event => onSubmit(event)"
+  rootClass="flex flex-col gap-4"
+  (errored)="scrollToFirstFormError($event)"
+>
+  <ui-form-field [label]="i18n.t('email.title')" [name]="'email'" [required]="true">
+    <ui-input
+      type="email"
+      autocomplete="email"
+      icon="i-lucide-mail"
+      rootClass="w-full"
+      [rootAttrs]="{ inputmode: 'email' }"
+      [(modelValue)]="state.email"
+    />
+  </ui-form-field>
+  <ui-button
+    [label]="i18n.t('reset')"
+    [loading]="passwordResetRequest.loading()"
+    size="lg"
+    [block]="true"
+    type="submit"
+  />
+  @if (sent()) {
+    <ui-alert
+      color="success"
+      variant="soft"
+      icon="i-lucide-mail-check"
+      [title]="i18n.t('sent.title')"
+      [description]="i18n.t('sent.description')"
+      [rootAttrs]="{ role: 'status' }"
+    />
+  }
+  @else if (passwordResetRequest.hasError()) {
+    <ui-alert
+      color="error"
+      variant="soft"
+      icon="i-lucide-circle-alert"
+      [title]="i18n.t('error.title')"
+      [description]="i18n.t('error.description')"
+    />
+  }
+  <p class="text-center text-sm">
+    <ui-link [to]="localePath(authLinks.authLink('account-login'))" rootClass="font-semibold text-accent">{{ i18n.t('back') }}</ui-link>
+  </p>
+</ui-form>

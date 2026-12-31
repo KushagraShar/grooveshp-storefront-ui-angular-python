@@ -1,0 +1,125 @@
+<app-webside-account-area-section
+  [title]="i18n.t('sessions.info.title')"
+  [description]="i18n.t('sessions.info.description')"
+  icon="i-heroicons-signal"
+  [rootAttrs]="rootAttrs()"
+>
+  <ng-template uiSlot="default">
+    <!-- Drawn in the browser only: the rows come from the auth store, which is filled once the
+         session is read again, right after the page is live. The server would send the empty state
+         (measured: 1 row on the server, 35 in the browser). These pages are for a signed-in shopper
+         and never cached or indexed, so no server content is lost. -->
+    @if (mounted()) {
+      <app-webside-account-area-table
+        [data]="data()"
+        [columns]="columns"
+        main="device"
+        [under]="['is_current', 'ip', 'created_at']"
+        stackBelow="2xl"
+        [loading]="loading()"
+        [ui]="{ root: 'max-w-2xl' }"
+      >
+        <ng-template uiSlot="is_current-header"><span class="sr-only">{{ i18n.t('is_current') }}</span></ng-template>
+        <ng-template uiSlot="actions-header"><span class="sr-only">{{ i18n.t('actions') }}</span></ng-template>
+        <ng-template uiSlot="empty">
+          <ui-empty
+            icon="i-heroicons-signal-slash"
+            [title]="i18n.t('sessions.empty.title')"
+            [description]="i18n.t('sessions.empty.description')"
+            variant="naked"
+          />
+        </ng-template>
+        <ng-template uiSlot="is_current-cell" let-row="row" let-stacked="stacked">
+          @if (!stacked || row.original.is_current) {
+            <ui-tooltip [text]="row.original.is_current ? i18n.t('sessions.current') : i18n.t('sessions.other')">
+              @if (row.original.is_current) {
+                <ui-badge color="success" variant="soft" size="sm" icon="i-heroicons-check-circle">{{ i18n.t('sessions.active') }}</ui-badge>
+              }
+              @else {
+                <div class="size-2"></div>
+              }
+            </ui-tooltip>
+          }
+        </ng-template>
+        <ng-template uiSlot="device-cell" let-row="row">
+          <div class="flex items-center gap-3">
+            <ui-icon [name]="deviceIcon(row.original.user_agent)" rootClass="size-5 text-muted" />
+            <div class="flex flex-col">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-medium">{{ browserName(row.original.user_agent) }}</span>
+                <span class="text-xs text-muted">•</span>
+                <span class="text-xs text-muted">{{ systemName(row.original.user_agent) }}</span>
+              </div>
+              <ui-tooltip [text]="row.original.user_agent">
+                <span class="text-xs text-muted">{{ text.contentShorten(row.original.user_agent, 0, 20) }}</span>
+              </ui-tooltip>
+            </div>
+          </div>
+        </ng-template>
+        <ng-template uiSlot="ip-cell" let-row="row">
+          <ui-badge color="neutral" variant="subtle" size="sm" rootClass="font-mono break-all whitespace-normal">{{ row.original.ip }}</ui-badge>
+        </ng-template>
+        <ng-template uiSlot="created_at-cell" let-row="row">
+          <span class="text-sm text-muted">
+            <app-translated-text
+              [i18n]="i18n"
+              [keypath]="row.original.last_seen_at === undefined ? 'sessions.signed_in' : 'sessions.last_active'"
+            >
+              <ng-template uiSlot="when">
+                <app-shop-time
+                  [datetime]="(row.original.last_seen_at ?? row.original.created_at) * 1000"
+                  [locale]="i18n.locale()"
+                  [relative]="true"
+                  numeric="auto"
+                />
+              </ng-template>
+            </app-translated-text>
+          </span>
+        </ng-template>
+        <ng-template uiSlot="actions-cell" let-row="row">
+          <ui-tooltip [text]="row.original.is_current ? i18n.t('sessions.cannot_logout_current') : i18n.t('logout')">
+            @if (getActionItems(row.original).length > 0) {
+              <ui-dropdown-menu [items]="getActionItems(row.original)">
+                <ui-button
+                  color="neutral"
+                  icon="i-heroicons-ellipsis-horizontal-20-solid"
+                  variant="ghost"
+                  size="sm"
+                  [disabled]="row.original.is_current"
+                  [rootAttrs]="{
+                    'aria-label': i18n.t(
+                      'sessions.menu',
+                      { browser: browserName(row.original.user_agent), system: systemName(row.original.user_agent) }
+                    )
+                  }"
+                />
+              </ui-dropdown-menu>
+            }
+          </ui-tooltip>
+        </ng-template>
+      </app-webside-account-area-table>
+    }
+    <div class="flex flex-col items-center justify-between gap-2 pt-2 md:flex-row">
+      <span class="text-sm text-muted">{{ i18n.t('sessions.total', { count: data().length, other: sessionsManage.otherSessions().length }) }}</span>
+      <ui-button
+        [disabled]="sessionsManage.otherSessions().length < 1"
+        [loading]="loading()"
+        icon="i-heroicons-arrow-right-start-on-rectangle"
+        color="error"
+        variant="subtle"
+        size="md"
+        (click)="logout(sessionsManage.otherSessions(), 'others')"
+      >{{ i18n.t('logout_all_other_sessions') }}</ui-button>
+    </div>
+    @if (sessionsManage.otherSessions().length > 0) {
+      <ui-alert
+        color="warning"
+        variant="soft"
+        icon="i-heroicons-exclamation-triangle"
+        [title]="i18n.t('sessions.security.title')"
+        [description]="i18n.t('sessions.security.description')"
+        rootClass="mt-6"
+      />
+    }
+  </ng-template>
+</app-webside-account-area-section>

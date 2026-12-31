@@ -1,0 +1,32 @@
+@if (socialProviders.hasProviders()) {
+  <div class="flex flex-col items-center gap-3">
+    <ul class="flex gap-4">
+      @for (provider of socialProviders.providers(); track provider.id) {
+        <li>
+          <!-- Google's colour "G" may sit only on Google's light or dark fill
+               with its own stroke (--google-signin-*), so its button is the
+               guideline's icon-only one instead of a solid brand colour. -->
+          <ui-button
+            [disabled]="loading()"
+            [loading]="loading()"
+            [color]="providerColor(provider.id)"
+            size="xl"
+            type="button"
+            [variant]="provider.id === 'google' ? 'outline' : 'solid'"
+            [rootClass]="provider.id === 'google' ? 'bg-(--google-signin-fill) ring-(--google-signin-stroke) hover:bg-(--google-signin-fill) active:bg-(--google-signin-fill)' : 'capitalize'"
+            [rootAttrs]="{ 'aria-busy': loading(), 'aria-label': provider.name }"
+            (click)="socialProviders.signIn(provider)"
+          >
+            <ng-template uiSlot="leading">
+              <app-account-provider-icon
+                [providerId]="provider.id"
+                [rootClass]="provider.id === 'google' ? 'text-xl' : 'text-xl text-primary-50'"
+              />
+            </ng-template>
+          </ui-button>
+        </li>
+      }
+    </ul>
+    <p class="text-center text-sm font-medium">{{ i18n.t('terms.before') }}<ui-link [to]="localePath('terms-of-use')" target="_blank" rootClass="font-medium text-accent underline">{{ i18n.t('terms.terms') }}</ui-link>{{ i18n.t('terms.middle') }}<ui-link [to]="localePath('privacy-policy')" target="_blank" rootClass="font-medium text-accent underline">{{ i18n.t('terms.privacy') }}</ui-link>{{ i18n.t('terms.after') }}</p>
+  </div>
+}

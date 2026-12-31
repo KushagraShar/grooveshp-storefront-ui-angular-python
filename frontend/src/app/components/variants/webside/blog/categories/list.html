@@ -1,0 +1,82 @@
+@if (state(); as vm) {
+  <div class="flex w-full flex-col gap-4" [class]="cx(rootClass())">
+    <div class="flex flex-row flex-wrap items-center">
+      @if (vm.pagination()) {
+        <app-webside-pagination
+          [loading]="vm.status() === 'pending'"
+          [paginationType]="paginationType()"
+          [count]="vm.pagination()!.count"
+          [links]="vm.pagination()!.links"
+          [page]="vm.pagination()!.page"
+          [pageSize]="vm.pagination()!.pageSize"
+          [totalPages]="vm.pagination()!.totalPages"
+        />
+      }
+    </div>
+    @if (!(vm.status() === 'pending') && vm.categories()?.count) {
+      <ol
+        class="grid grid-cols-2 items-center justify-center gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4"
+      >
+        @for (category of vm.categories()?.results; track category.id) {
+          <li class="grid">
+            <ui-card rootClass="grid h-full">
+              @if (category.slug) {
+                <app-anchor
+                  [to]="{ path: vm.blogCategoryUrl(category) }"
+                  rootClass="grid h-full items-center justify-center"
+                >
+                  <ng-template uiSlot="default">
+                    <div class="grid h-full">
+                      <h2 class="text-center text-xl font-semibold tracking-tight md:text-2xl">{{ extractTranslated(category, 'name', vm.locale()) }}</h2>
+                      <!-- A category's icon, in the theme's own blue, as wide as the
+                           picture is drawn (200px, less on a narrow card); without
+                           one, its picture, recoloured to that blue. -->
+                      @if (category.icon) {
+                        <ui-icon
+                          [name]="category.icon"
+                          rootClass="mx-auto aspect-square h-auto w-full max-w-50 text-secondary"
+                        />
+                      }
+                      @else {
+                        <app-img-with-fallback
+                          [src]="category.mainImagePath"
+                          [width]="200"
+                          [height]="200"
+                          fit="contain"
+                          [format]="'svg'"
+                          [background]="'transparent'"
+                          [modifiers]="{ position: vm.coverPosition() }"
+                          rootClass="max-h-79 bg-transparent"
+                          [rootAttrs]="{
+                            style: styleText(
+                              {
+                                contentVisibility: 'auto',
+                                filter: 'invert(40%) sepia(85%) saturate(7500%) hue-rotate(220deg) brightness(105%) contrast(120%)',
+                                objectFit: vm.isMobileOrTablet() ? 'scale-down' : 'none'
+                              }
+                            ),
+                            alt: extractTranslated(category, 'name', vm.locale())
+                          }"
+                        />
+                      }
+                      <div class="grid items-end">
+                        <span class="block w-full text-center font-semibold">{{ vm.t('discover.more', category.postCount || 0) }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </app-anchor>
+              }
+            </ui-card>
+          </li>
+        }
+      </ol>
+    }
+    @if (vm.status() === 'pending') {
+      <div class="grid grid-cols-1 items-center justify-center gap-4 md:grid-cols-3 lg:grid-cols-3">
+        @for (i of countTo(6); track i) {
+          <ui-skeleton rootClass="h-[200px] w-full" />
+        }
+      </div>
+    }
+  </div>
+}

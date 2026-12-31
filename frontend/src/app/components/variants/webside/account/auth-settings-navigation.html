@@ -1,0 +1,52 @@
+@if (device.isMobileOrTablet()) {
+  <ui-drawer
+    [title]="i18n.t('navigation.settings')"
+    [description]="i18n.t('navigation.settings_description')"
+    direction="bottom"
+    [ui]="{ content: 'h-[85vh] max-h-[85vh]', body: 'flex-1 overflow-y-auto p-0' }"
+    [(open)]="isDrawerOpen"
+  >
+    <ng-template uiSlot="body">
+      <ui-navigation-menu
+        orientation="vertical"
+        color="neutral"
+        variant="pill"
+        [highlight]="true"
+        highlightColor="primary"
+        [items]="items()"
+      />
+    </ng-template>
+    <ui-button
+      color="neutral"
+      variant="outline"
+      size="lg"
+      trailingIcon="i-heroicons-chevron-down"
+      rootClass="w-full justify-between"
+    >
+      <div class="flex min-w-0 items-center gap-2">
+        @if (activeItem()?.icon) {
+          <ui-icon [name]="activeItem()!.icon" rootClass="size-5 shrink-0" />
+        }
+        <span class="truncate">{{ activeItem()?.label || i18n.t('navigation.settings') }}</span>
+      </div>
+    </ui-button>
+  </ui-drawer>
+}
+@else {
+  <ui-card variant="outline" [ui]="{ body: 'p-2 sm:p-3' }" rootClass="w-full lg:w-72">
+    <ng-template uiSlot="header">
+      <div class="flex items-center gap-2">
+        <ui-icon [name]="'i-heroicons-cog-6-tooth'" rootClass="size-5 text-primary" />
+        <h3 class="text-sm font-semibold">{{ i18n.t('navigation.settings') }}</h3>
+      </div>
+    </ng-template>
+    <ui-navigation-menu
+      orientation="vertical"
+      color="neutral"
+      variant="pill"
+      [highlight]="true"
+      highlightColor="primary"
+      [items]="items()"
+    />
+  </ui-card>
+}

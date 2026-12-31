@@ -1,0 +1,169 @@
+<!-- Reusable filter content template -->
+<ng-template #filtersTemplate>
+  <div class="flex flex-col">
+    <!-- Quick search over the sections, once there are many -->
+    @if (searchOffered()) {
+      <ui-input
+        icon="i-heroicons-magnifying-glass"
+        size="sm"
+        [placeholder]="i18n.t('filters.search_placeholder')"
+        [rootAttrs]="{ 'aria-label': i18n.t('filters.search_label') }"
+        [(modelValue)]="query"
+      >
+        @if (query().length) {
+          <ng-template uiSlot="trailing">
+            <ui-button
+              icon="i-heroicons-x-mark"
+              variant="ghost"
+              color="neutral"
+              size="sm"
+              [rootAttrs]="{ 'aria-label': i18n.t('filters.search_clear') }"
+              (click)="query.set('')"
+            />
+          </ng-template>
+        }
+      </ui-input>
+    }
+    @if (!searching()) {
+      <div class="flex justify-end pt-2">
+        <ui-button
+          color="neutral"
+          variant="link"
+          size="sm"
+          [icon]="allOpen() ? 'i-heroicons-chevron-double-up' : 'i-heroicons-chevron-double-down'"
+          [label]="allOpen() ? i18n.t('filters.collapse_all') : i18n.t('filters.expand_all')"
+          [rootAttrs]="{
+            'aria-label': allOpen() ? i18n.t('filters.collapse_all_label') : i18n.t('filters.expand_all_label')
+          }"
+          (click)="toggleAll()"
+        />
+      </div>
+    }
+    @if (searching() && !shownSections().length) {
+      <p role="status" class="py-6 text-center text-sm text-neutral-700 dark:text-neutral-300">{{ i18n.t('filters.no_match', { query: query().trim() }) }}</p>
+    }
+    @else {
+      <!-- Accordion Filter Sections -->
+      <ui-accordion
+        type="multiple"
+        [items]="shownSections()"
+        [ui]="{
+          header: 'mb-2',
+          root: 'flex flex-col gap-2 pt-2',
+          item: 'border-b border-neutral-200 last:border-b-0 dark:border-neutral-800',
+          trigger: '-mx-2 cursor-pointer rounded-lg px-2 py-4 font-medium text-neutral-900 transition-colors duration-150 hover:bg-neutral-50 dark:text-neutral-100 dark:hover:bg-neutral-800/50',
+          content: 'pb-4',
+          body: 'pt-2',
+          leadingIcon: 'size-5 text-primary-500',
+          trailingIcon: 'size-4 text-neutral-400 transition-transform duration-200'
+        }"
+        [(modelValue)]="openSections"
+      >
+        <ng-template uiSlot="price">
+          <app-webside-products-filters-price-range />
+        </ng-template>
+        <ng-template uiSlot="popularity">
+          <app-webside-products-filters-popularity-filter />
+        </ng-template>
+        <ng-template uiSlot="views">
+          <app-webside-products-filters-view-count-filter />
+        </ng-template>
+        <ng-template uiSlot="categories">
+          <app-webside-products-filters-category-filter />
+        </ng-template>
+        <ng-template uiSlot="brand" let-item="item">
+          <app-webside-products-filters-brand-filter [options]="item.options" />
+        </ng-template>
+        <ng-template uiSlot="attributes" let-item="item">
+          <app-webside-products-filters-attribute-filter [query]="item.query" />
+        </ng-template>
+        <ng-template uiSlot="availability">
+          <app-webside-products-filters-availability-filter />
+        </ng-template>
+        <!-- Price Range Filter - custom slot renders in body -->
+        <!-- Popularity Filter -->
+        <!-- View Count Filter -->
+        <!-- Categories Filter -->
+        <!-- Brand Filter -->
+        <!-- Attributes Filter -->
+        <!-- Availability Filter -->
+      </ui-accordion>
+    }
+    @if (productFilters.hasActiveFilters()) {
+      <ui-separator />
+    }
+    <!-- Active Filters Summary -->
+    <app-webside-products-filters-active-filters />
+  </div>
+</ng-template>
+<!-- Desktop: Sticky Sidebar -->
+@if (!device.isMobileOrTablet()) {
+  <div
+    role="region"
+    [attr.aria-label]="i18n.t('filters.title')"
+    class="products-sidebar relative h-fit w-72 shrink-0 transition-all duration-300 ease-in-out"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ui-card
+      [ui]="{
+        root: 'overflow-hidden',
+        header: 'border-b border-neutral-200 p-2 sm:p-3 dark:border-neutral-800',
+        body: 'p-2 sm:p-4'
+      }"
+    >
+      <ng-template uiSlot="header">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="flex size-9 items-center justify-center rounded-lg bg-primary-100 dark:bg-primary-900/30">
+              <ui-icon [name]="'i-heroicons-funnel'" rootClass="size-5 text-primary-600 dark:text-primary-400" />
+            </div>
+            <div>
+              <h2 class="text-lg font-semibold text-neutral-900 dark:text-white">{{ i18n.t('filters.title') }}</h2>
+              @if (productFilters.hasActiveFilters()) {
+                <p class="text-xs text-neutral-700 dark:text-neutral-300">{{ i18n.t('filters.active_count', { count: productFilters.activeFilterCount() }) }}</p>
+              }
+            </div>
+          </div>
+          @if (productFilters.hasActiveFilters()) {
+            <ui-button
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              icon="i-heroicons-x-mark"
+              [rootAttrs]="{ 'aria-label': i18n.t('filters.clear_all') }"
+              (click)="handleClearFilters()"
+            >{{ i18n.t('filters.clear') }}</ui-button>
+          }
+        </div>
+      </ng-template>
+      <ng-container [ngTemplateOutlet]="filtersTemplate" />
+    </ui-card>
+  </div>
+}
+<!-- Mobile / Tablet: Slideover drawer. Opened via toggleDrawer() (exposed
+     above) from the Toolbar's filter button (products page wires
+     @toggle-filters -> sidebarRef.toggleDrawer()). The desktop sidebar is
+     hidden on mobile, so without this the filter button toggled state that
+     rendered nothing and filtering was unreachable on mobile/tablet. -->
+@if (device.isMobileOrTablet()) {
+  <ui-slideover side="left" [title]="i18n.t('filters.title')" [ui]="{ body: 'p-4' }" [(open)]="slideoverOpen">
+    <ng-template uiSlot="body">
+      <ng-container [ngTemplateOutlet]="filtersTemplate" />
+    </ng-template>
+    <ng-template uiSlot="footer">
+      <div class="flex w-full items-center justify-between gap-3">
+        @if (productFilters.hasActiveFilters()) {
+          <ui-button color="neutral" variant="ghost" icon="i-heroicons-x-mark" (click)="handleClearFilters()">{{ i18n.t('filters.clear_all') }}</ui-button>
+        }
+        <ui-button
+          color="primary"
+          variant="solid"
+          icon="i-heroicons-check"
+          rootClass="ml-auto"
+          (click)="slideoverOpen.set(false)"
+        >{{ i18n.t('filters.show_results') }}</ui-button>
+      </div>
+    </ng-template>
+  </ui-slideover>
+}

@@ -1,0 +1,18 @@
+<a
+  [uiLinkTo]="localePath({ name: 'products-id-slug', params: { id: product().id, slug: product().slug } })"
+  [attr.title]="product().name"
+  class="flex min-w-0 items-center gap-2 rounded-xl text-sm hover:text-highlighted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+>
+  <span class="size-10 shrink-0 overflow-hidden rounded-xl bg-elevated">
+    <app-img-with-fallback
+      [src]="product().mainImagePath"
+      [width]="40"
+      [height]="40"
+      fit="contain"
+      background="transparent"
+      rootClass="size-10 object-contain"
+      [rootAttrs]="{ alt: '' }"
+    />
+  </span>
+  <span class="min-w-0" [class]="named() ? 'line-clamp-2 pe-1' : 'sr-only'">{{ product().name }}</span>
+</a>

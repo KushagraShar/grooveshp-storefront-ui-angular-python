@@ -1,0 +1,182 @@
+<ui-form-field
+  [name]="name()"
+  [label]="named() ? label() : undefined"
+  [description]="named() ? description() : undefined"
+  [required]="false"
+  [ui]="{ label: 'wrap-anywhere', description: 'whitespace-pre-line' }"
+  [rootClass]="rootClass()"
+  [rootAttrs]="{ id: storeFormFieldId(name()), ...mark(part()) }"
+>
+  @if (named()) {
+    <ng-template uiSlot="label">
+      <span [attr.id]="labelId" [attr.data-builder-text]="mark.text('/label')">{{ label() }}</span>
+      <!-- For the eye: the control itself tells a screen reader. -->
+      @if (required()) {
+        <span aria-hidden="true" class="font-normal text-toned"> ({{ i18n.t('required') }})</span>
+      }
+    </ng-template>
+  }
+  @if (mark.onCanvas && named() && description()) {
+    <ng-template uiSlot="description">
+      <span [attr.data-builder-text]="mark.text('/description')">{{ description()! }}</span>
+    </ng-template>
+  }
+  @if (type() === 'input') {
+    <ui-input
+      [type]="settings().type ?? 'text'"
+      [autocomplete]="autocomplete()"
+      [placeholder]="settings().placeholder"
+      [required]="required()"
+      [disabled]="disabled()"
+      rootClass="w-full"
+      [rootAttrs]="{ maxlength: longest() }"
+      [(modelValue)]="text"
+    />
+  }
+  @else if (type() === 'textarea') {
+    <ui-textarea
+      [rows]="settings().rows ?? 4"
+      [placeholder]="settings().placeholder"
+      [required]="required()"
+      [disabled]="disabled()"
+      [autoresize]="true"
+      rootClass="w-full"
+      [rootAttrs]="{ maxlength: longest() }"
+      [(modelValue)]="text"
+    />
+  }
+  @else if (type() === 'input_date' || type() === 'input_time') {
+    <ui-input
+      [type]="type() === 'input_date' ? 'date' : 'time'"
+      [required]="required()"
+      [disabled]="disabled()"
+      [ui]="PICKED"
+      rootClass="w-full"
+      [rootAttrs]="{ min: bounds().min, max: bounds().max }"
+      [(modelValue)]="text"
+    />
+  }
+  @else if (type() === 'input_number') {
+    <!-- What is typed stays as typed and is told what is wrong with it: the field would put the nearest number it takes in its place. -->
+    <ui-input-number
+      [min]="settings().min"
+      [max]="settings().max"
+      [step]="settings().step"
+      [stepSnapping]="false"
+      [allowInvalid]="true"
+      [disableWheelChange]="true"
+      [required]="required()"
+      [disabled]="disabled()"
+      rootClass="w-full"
+      [(modelValue)]="number"
+    />
+  }
+  @else if (type() === 'select') {
+    <ui-select
+      [name]="''"
+      [items]="listed()"
+      [placeholder]="settings().placeholder || i18n.t('choose')"
+      [required]="required()"
+      [disabled]="disabled()"
+      rootClass="w-full"
+      [(modelValue)]="picked"
+    />
+  }
+  @else if (type() === 'input_rating') {
+    <ui-input-rating
+      [name]="''"
+      [length]="settings().length ?? 5"
+      [clearable]="!required()"
+      [required]="required()"
+      [disabled]="disabled()"
+      size="xl"
+      [ui]="{ root: 'max-w-full flex-wrap' }"
+      [rootAttrs]="{ 'aria-labelledby': labelId }"
+      [(modelValue)]="stars"
+    />
+  }
+  @else if (type() === 'radio_group') {
+    <ui-radio-group
+      [name]="''"
+      [items]="options()"
+      [required]="required()"
+      [disabled]="disabled()"
+      [ui]="LEGEND"
+      [(modelValue)]="text"
+    >
+      <ng-template uiSlot="legend">
+        <app-page-section-element-form-legend
+          [label]="label()"
+          [description]="description()"
+          [required]="required() ? i18n.t('required') : undefined"
+        />
+      </ng-template>
+      <ng-template uiSlot="label" let-item="item">
+        <span [uiAttrs]="mark({ nodeId: item.value })" [attr.data-builder-text]="mark.text('/label')">{{ item.label }}</span>
+      </ng-template>
+      @if (mark.onCanvas) {
+        <ng-template uiSlot="description" let-item="item">
+          @if (item.description) {
+            <span [uiAttrs]="mark.textOf({ nodeId: item.value }, '/description')">{{ item.description }}</span>
+          }
+        </ng-template>
+      }
+    </ui-radio-group>
+    @if (!required() && text()) {
+      <ui-button
+        color="neutral"
+        variant="link"
+        size="sm"
+        [disabled]="disabled()"
+        [label]="i18n.t('clear')"
+        rootClass="mt-1 px-0"
+        [rootAttrs]="{ 'aria-label': `${i18n.t('clear')}: ${label()}` }"
+        (click)="text.set(undefined)"
+      />
+    }
+  }
+  @else if (type() === 'checkbox_group') {
+    <ui-checkbox-group [name]="''" [items]="options()" [disabled]="disabled()" [ui]="LEGEND" [(modelValue)]="several">
+      <ng-template uiSlot="legend">
+        <app-page-section-element-form-legend
+          [label]="label()"
+          [description]="description()"
+          [required]="required() ? i18n.t('required') : undefined"
+          [spoken]="true"
+        />
+      </ng-template>
+      <ng-template uiSlot="label" let-item="item">
+        <span [uiAttrs]="mark({ nodeId: item.value })" [attr.data-builder-text]="mark.text('/label')">{{ item.label }}</span>
+      </ng-template>
+      @if (mark.onCanvas) {
+        <ng-template uiSlot="description" let-item="item">
+          @if (item.description) {
+            <span [uiAttrs]="mark.textOf({ nodeId: item.value }, '/description')">{{ item.description }}</span>
+          }
+        </ng-template>
+      }
+    </ui-checkbox-group>
+  }
+  @else if (type() === 'checkbox') {
+    <ui-checkbox
+      [name]="''"
+      [description]="description()"
+      [required]="required()"
+      [disabled]="disabled()"
+      [ui]="{ label: 'wrap-anywhere after:hidden', description: `whitespace-pre-line text-toned` }"
+      [(modelValue)]="ticked"
+    >
+      <ng-template uiSlot="label">
+        <app-page-section-words [words]="label()" pointer="/label" after=" " />
+        @if (required()) {
+          <span aria-hidden="true" class="font-normal text-toned"> ({{ i18n.t('required') }})</span>
+        }
+      </ng-template>
+      @if (mark.onCanvas && description()) {
+        <ng-template uiSlot="description">
+          <span [attr.data-builder-text]="mark.text('/description')">{{ description()! }}</span>
+        </ng-template>
+      }
+    </ui-checkbox>
+  }
+</ui-form-field>

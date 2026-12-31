@@ -1,0 +1,32 @@
+<div
+  #root
+  data-slot="root"
+  [attr.data-measured]="isShown() || null"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [style]="colorVariables()"
+  [uiAttrs]="rootAttrs()"
+>
+  <tanstack-chart data-host [options]="options()" />
+
+  @if (presence.present() && told(); as focus) {
+    <div [uiPopper]="anchor" uiPopperName="tooltip" [uiPopperPlacement]="placement">
+      <div data-slot="content" [attr.data-state]="isFocused() ? 'instant-open' : 'closed'" [uiPresence]="presence" [class]="tooltipClasses()">
+        @if (slots()['tooltip']; as tooltip) {
+          <ng-container [ngTemplateOutlet]="tooltip" [ngTemplateOutletContext]="focus" />
+        } @else {
+          @if (focus.title) {
+            <p data-slot="tooltipTitle" [class]="styles().tooltipTitle({ class: ui()?.['tooltipTitle'] })">{{ focus.title }}</p>
+          }
+          @for (row of focus.rows; track $index) {
+            <div data-slot="tooltipRow" [attr.data-active]="row.active === true" [class]="styles().tooltipRow({ class: ui()?.['tooltipRow'] })">
+              <span data-slot="tooltipIndicator" [class]="styles().tooltipIndicator({ class: ui()?.['tooltipIndicator'] })" [style.background-color]="row.color"></span>
+              <span data-slot="tooltipLabel" [class]="styles().tooltipLabel({ class: ui()?.['tooltipLabel'] })">{{ row.label }}</span>
+              <span data-slot="tooltipValue" [class]="styles().tooltipValue({ class: ui()?.['tooltipValue'] })">{{ row.value }}</span>
+            </div>
+          }
+        }
+        <span role="tooltip" class="sr-only">{{ focus.spoken }}</span>
+      </div>
+    </div>
+  }
+</div>

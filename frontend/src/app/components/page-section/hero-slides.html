@@ -1,0 +1,12 @@
+@if (slides()?.length && heroSlidesArePictures(slides()!)) {
+  <ng-container
+    [uiDynamic]="pictures().component"
+    [uiDynamicProps]="{ ...pictures().props(input()), class: rootClass(), ...rootAttrs() }"
+  />
+}
+@else if (slides()?.length) {
+  <ng-container
+    [uiDynamic]="PageSectionHeroCarousel"
+    [uiDynamicProps]="{ ...input(), class: rootClass(), ...rootAttrs() }"
+  />
+}

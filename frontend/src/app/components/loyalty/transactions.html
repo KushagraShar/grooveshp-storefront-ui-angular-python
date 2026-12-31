@@ -1,0 +1,88 @@
+<section
+  [attr.aria-labelledby]="headingId"
+  class="flex flex-col gap-5 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+>
+  <div class="flex items-center justify-between gap-3">
+    <h2 [attr.id]="headingId" class="font-semibold text-highlighted">{{ i18n.t('title') }}</h2>
+    <ui-select
+      [items]="typeOptions()"
+      valueKey="value"
+      rootClass="w-auto min-w-36"
+      [rootAttrs]="{ 'aria-label': i18n.t('filter.type') }"
+      [(modelValue)]="selectedType"
+    />
+  </div>
+  <div class="flex flex-wrap gap-3">
+    <ui-form-field [label]="i18n.t('filter.date_from')" rootClass="w-40">
+      <ui-input-date [locale]="i18n.locale()" rootClass="w-full" [(modelValue)]="dateFrom" />
+    </ui-form-field>
+    <ui-form-field [label]="i18n.t('filter.date_to')" rootClass="w-40">
+      <ui-input-date [locale]="i18n.locale()" rootClass="w-full" [(modelValue)]="dateTo" />
+    </ui-form-field>
+  </div>
+  @if (loading()) {
+    <div class="flex flex-col gap-3">
+      @for (row of countTo(4); track row) {
+        <ui-skeleton rootClass="h-12" />
+      }
+    </div>
+  }
+  @else if (values.error()) {
+    <app-account-load-error [message]="i18n.t('error_loading')" (retry)="values.refresh()" />
+  }
+  @else if (!values.data()?.results?.length) {
+    <p class="py-8 text-center text-toned">{{ i18n.t('empty_state') }}</p>
+  }
+  @else {
+    <ui-table
+      [columns]="columns()"
+      [data]="values.data()!.results"
+      [ui]="{
+        th: 'text-xs tracking-wider text-muted uppercase max-sm:px-0',
+        td: 'py-4 whitespace-normal text-toned max-sm:px-0'
+      }"
+    >
+      <ng-template uiSlot="createdAt-cell" let-row="row">
+        <app-shop-time
+          [datetime]="row.original.createdAt"
+          [locale]="i18n.locale()"
+          year="numeric"
+          month="short"
+          day="numeric"
+          rootClass="whitespace-nowrap"
+        />
+      </ng-template>
+      <ng-template uiSlot="description-cell" let-row="row">
+        <span class="font-medium text-highlighted">{{ row.original.description }}</span>
+        <app-shop-time
+          [datetime]="row.original.createdAt"
+          [locale]="i18n.locale()"
+          year="numeric"
+          month="short"
+          day="numeric"
+          rootClass="mt-0.5 block text-xs text-muted sm:hidden"
+        />
+      </ng-template>
+      <ng-template uiSlot="transactionType-cell" let-row="row">
+        <ui-badge
+          [label]="typeLabel(row.original.transactionType)"
+          [color]="typeColor(row.original.transactionType)"
+          variant="soft"
+        />
+      </ng-template>
+      <ng-template uiSlot="points-cell" let-row="row">
+        <span class="font-mono font-semibold" [class]="row.original.points > 0 ? 'text-success' : 'text-highlighted'">{{ i18n.n(row.original.points, { signDisplay: 'always' }) }}</span>
+      </ng-template>
+    </ui-table>
+    @if (totalPages() > 1) {
+      <div class="flex justify-center">
+        <ui-pagination
+          [total]="values.data()!.count"
+          [itemsPerPage]="values.data()!.pageSize ?? 12"
+          color="neutral"
+          [(page)]="currentPage"
+        />
+      </div>
+    }
+  }
+</section>

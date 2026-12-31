@@ -1,0 +1,110 @@
+<article
+  class="flex flex-col gap-4 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+  [class]="cx(rootClass())"
+>
+  <div class="flex items-start justify-between gap-3">
+    <!-- The figure where the benefit is a number; the headline's
+         words where it is not ("Δωρεάν αποστολή"), a size down. The
+         accent as TEXT is `text-accent`: the semantic colours are
+         fills, not copy. -->
+    <p
+      class="font-display font-bold text-accent"
+      [class]="promotionOffer.figure(offer()) ? 'text-[3rem]/none' : 'text-[2rem]/[1.05]'"
+    >{{ promotionOffer.figure(offer()) ?? promotionOffer.headline(offer()) }}</p>
+    <ui-badge
+      [color]="isCode() ? 'neutral' : 'success'"
+      variant="soft"
+      size="sm"
+      [rootClass]="cx('shrink-0 font-semibold', isCode() ? 'bg-volt text-on-volt' : '')"
+    >{{ isCode() ? i18n.t('tag.code') : i18n.t('tag.automatic') }}</ui-badge>
+  </div>
+  <div class="flex flex-col gap-1">
+    <h2 class="text-lg/tight font-bold wrap-anywhere text-highlighted">{{ offer().name }}</h2>
+    @if (offer().description) {
+      <p class="text-sm text-toned">{{ offer().description }}</p>
+    }
+  </div>
+  @if (promotionOffer.conditions(offer()).length) {
+    <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
+      @for (condition of promotionOffer.conditions(offer()); track condition) {
+        <li class="rounded-full bg-elevated px-2.5 py-1 text-xs text-toned">{{ condition }}</li>
+      }
+    </ul>
+  }
+  <!-- The gift or the discounted units, named: the shopper should
+       read what they get. -->
+  @if (offer().rewardProducts.length) {
+    <div class="flex flex-col gap-1.5">
+      <p class="text-xs font-medium text-toned">{{ i18n.t('reward') }}</p>
+      <div class="flex flex-wrap gap-3">
+        @for (product of offer().rewardProducts; track product.id) {
+          <app-offers-product-chip [product]="product" [named]="true" />
+        }
+      </div>
+    </div>
+  }
+  <!-- What the offer applies to, as tiles that open each product. The
+       rest is a count against the TOTAL, not the serializer's capped
+       preview, so "+12 more" stays true on a catalogue-wide campaign. -->
+  @if (offer().eligibleProducts.length) {
+    <div class="flex flex-wrap items-center gap-2">
+      @for (product of visibleEligibleProducts(); track product.id) {
+        <app-offers-product-chip [product]="product" />
+      }
+      @if (hiddenEligibleCount() > 0) {
+        <span class="text-xs text-toned">{{ i18n.t('more_products', { count: hiddenEligibleCount() }) }}</span>
+      }
+    </div>
+  }
+  @if (offer().eligibleCategories.length) {
+    <div class="flex flex-wrap gap-2">
+      @for (category of offer().eligibleCategories; track category.id) {
+        <ui-button
+          size="xs"
+          variant="soft"
+          color="neutral"
+          trailingIcon="i-lucide-arrow-right"
+          [to]="localePath({ name: 'products-category-id-slug', params: { id: category.id, slug: category.slug } })"
+          [label]="category.name"
+        />
+      }
+    </div>
+  }
+  <!-- The coupon's tear line, pinned to the bottom so cards of
+       different heights line it up: what you take to checkout. An
+       AUTOMATIC offer has no code, and saying so beats an empty slot. -->
+  <div class="mt-auto flex flex-col gap-3">
+    <div
+      class="flex min-h-13 items-center justify-between gap-3 rounded-[0.875rem] border-[1.5px] border-dashed border-accented py-2 ps-4 pe-2"
+    >
+      @if (offer().code) {
+        <span class="sr-only">{{ i18n.t('promotion.code_label') }}</span>
+        <code class="truncate font-mono font-bold tracking-[0.06em] text-highlighted">{{ offer().code! }}</code>
+        <!-- In the browser alone: `isSupported` is false during SSR and true on
+             the client, so the button would appear mid-hydration
+             beside markup the server never drew. -->
+        @if (mounted()) {
+          @if (clipboardSupported()) {
+            <ui-button
+              color="neutral"
+              size="sm"
+              icon="i-lucide-copy"
+              [label]="i18n.t('copy')"
+              rootClass="shrink-0"
+              [rootAttrs]="{ 'aria-label': i18n.t('promotion.copy_code') }"
+              (click)="copied.emit(offer().code!)"
+            />
+          }
+        }
+      }
+      @else {
+        <p class="flex items-center gap-2 text-sm font-semibold text-highlighted"><ui-icon [name]="'i-lucide-sparkles'" rootClass="size-4 shrink-0" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+          {{ i18n.t('promotion.automatic') }}</p>
+      }
+    </div>
+    <!-- Urgency, not trivia: "Λήγει σε 3 ημέρες" is a reason to act
+         where a bare date is something to ignore. -->
+    <p class="flex items-center gap-1.5 text-xs text-toned"><ui-icon [name]="'i-lucide-clock'" rootClass="size-3.5" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+      {{ promotionOffer.expiry(offer().endsAt) ?? i18n.t('no_expiry') }}</p>
+  </div>
+</article>

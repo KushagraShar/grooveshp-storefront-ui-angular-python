@@ -1,0 +1,70 @@
+<ng-content select="[uiSlot]" />
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()" (keydown)="onKeyDown($event)">
+  <div #viewport data-slot="viewport" [class]="styles().viewport({ class: ui()?.['viewport'] })">
+    <div data-slot="container" [class]="styles().container({ class: ui()?.['container'] })">
+      @for (item of items(); track $index) {
+        <div
+          data-slot="item"
+          [attr.role]="dots() ? 'tabpanel' : 'group'"
+          [attr.aria-roledescription]="dots() ? null : locale.t('carousel.slide')"
+          [class]="styles().item({ class: [ui()?.['item'], itemClass(item)] })"
+        >
+          <ng-container [ngTemplateOutlet]="slots()['default'] ?? null" [ngTemplateOutletContext]="{ item, index: $index }" />
+        </div>
+      }
+    </div>
+  </div>
+  @if (arrows() || dots()) {
+    <div data-slot="controls" [class]="styles().controls({ class: ui()?.['controls'] })">
+      @if (arrows()) {
+        <div data-slot="arrows" [class]="styles().arrows({ class: ui()?.['arrows'] })">
+          <ng-container
+            [uiDynamic]="Button"
+            [uiDynamicProps]="{
+              disabled: !canScrollPrev(),
+              icon: previousArrow(),
+              color: 'neutral',
+              variant: 'outline',
+              'aria-label': locale.t('carousel.prev'),
+              ...prev(),
+              'data-slot': 'prev',
+              class: [prev()?.class, styles().prev({ class: ui()?.['prev'] })],
+              onClick: scrollPrev,
+            }"
+          />
+          <ng-container
+            [uiDynamic]="Button"
+            [uiDynamicProps]="{
+              disabled: !canScrollNext(),
+              icon: nextArrow(),
+              color: 'neutral',
+              variant: 'outline',
+              'aria-label': locale.t('carousel.next'),
+              ...next(),
+              'data-slot': 'next',
+              class: [next()?.class, styles().next({ class: ui()?.['next'] })],
+              onClick: scrollNext,
+            }"
+          />
+        </div>
+      }
+      @if (dots()) {
+        <div role="tablist" data-slot="dots" [attr.aria-label]="locale.t('carousel.dots')" [class]="styles().dots({ class: ui()?.['dots'] })">
+          @for (snap of scrollSnaps(); track $index) {
+            @let current = selectedIndex() === $index;
+            <button
+              type="button"
+              role="tab"
+              data-slot="dot"
+              [attr.aria-label]="locale.t('carousel.goto', { slide: $index + 1 })"
+              [attr.aria-selected]="current"
+              [attr.data-state]="current ? 'active' : null"
+              [class]="styles().dot({ class: ui()?.['dot'], active: current })"
+              (click)="emblaApi()?.scrollTo($index)"
+            ></button>
+          }
+        </div>
+      }
+    </div>
+  }
+</ui-primitive>

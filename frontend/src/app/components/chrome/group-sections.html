@@ -1,0 +1,12 @@
+<section
+  [attr.aria-label]="i18n.t(place())"
+  [class]="cx(place() === 'footer_below' && ownsClearance() && footerDockClearance(mobileBottomNavEnabled()))"
+>
+  @for (section of sections(); track section.id; let position = $index) {
+    <app-page-section-renderer
+      [section]="section"
+      [position]="position"
+      [placement]="place() === 'header_above' ? 'above-header' : 'below-content'"
+    />
+  }
+</section>

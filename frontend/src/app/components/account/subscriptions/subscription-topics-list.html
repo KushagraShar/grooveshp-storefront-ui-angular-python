@@ -1,0 +1,27 @@
+<div class="flex flex-col gap-4">
+  @if (loading() && !hasTopics()) {
+    @for (i of countTo(2); track i) {
+      <ui-skeleton rootClass="h-48 rounded-[1.25rem]" />
+    }
+  }
+  @else if (error()) {
+    <app-account-load-error [message]="i18n.t('error.title')" (retry)="retry()" />
+  }
+  @else if (!hasTopics()) {
+    <div class="flex flex-col gap-1 rounded-[1.25rem] bg-default p-6 ring ring-default">
+      <h2 class="font-semibold text-highlighted">{{ i18n.t('empty.title') }}</h2>
+      <p class="text-sm text-toned">{{ i18n.t('empty.description') }}</p>
+    </div>
+  }
+  @else {
+    @for (category of categoriesWithTopics(); track category) {
+      <app-account-subscriptions-subscription-category-group
+        [category]="category"
+        [topics]="groupedByCategory()[category] || []"
+        [subscriptions]="fetchSubscriptions.data() || []"
+        (subscribe)="handleSubscribe($event)"
+        (unsubscribe)="handleUnsubscribe($event)"
+      />
+    }
+  }
+</div>

@@ -1,0 +1,130 @@
+@if (vm()) {
+  <ui-card rootClass="overflow-hidden">
+    <ng-template uiSlot="header">
+      <h2 class="text-xl font-semibold">{{ i18n.t('steps.details') }}</h2>
+    </ng-template>
+    <ui-form
+      #formRefRef
+      [id]="CHECKOUT_STEP_FORM_ID[CHECKOUT_STEP.details]"
+      [state]="formState()"
+      [schema]="schema()"
+      [handleSubmit]="event => next.emit()"
+      rootClass="space-y-6"
+      (errored)="savedAddressErrors.onFormError($event)"
+    >
+      <!-- Saved-address picker — renders visual cards and a "new
+           address" option. Only shown when the shopper actually has
+           saved addresses. Guests never see this section. -->
+      @if (hasSavedAddresses()) {
+        <div class="space-y-4">
+          <h3 class="text-lg font-medium text-primary-900 dark:text-primary-100">{{ i18n.t('recipient') }}</h3>
+          <app-webside-checkout-saved-addresses
+            [addresses]="savedAddresses() ?? []"
+            [selectedId]="selectedSavedAddressId() ?? null"
+            [mode]="mode() ?? 'new'"
+            (selected)="onSelectSaved($event)"
+            (new)="onUseNew()"
+          />
+          <!-- The email field is hidden with the typed details, and the order
+               still collects its address. -->
+          @if (isSavedMode()) {
+            <app-marketing-opt-out [(modelValue)]="formState().marketingOptOut" />
+          }
+        </div>
+      }
+      <!-- Personal Information + the country — hidden when the shopper
+           selected a saved address (the card above already holds their
+           name, phone and country, so re-rendering the inputs would be
+           pure duplication). Displayed when: no saved addresses exist,
+           OR the shopper explicitly chose "Νέα διεύθυνση". The address
+           itself is the delivery step's: a pickup order is delivered to
+           the point and takes none. -->
+      @if (!isSavedMode()) {
+        @if (hasSavedAddresses()) {
+          <ui-separator />
+        }
+        <div class="space-y-4">
+          <h3 class="text-lg font-medium text-primary-900 dark:text-primary-100">{{ i18n.t('personal_information') }}</h3>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <ui-form-field [label]="i18n.t('form.first_name')" [name]="'firstName'" [required]="true">
+              <ui-input
+                size="xl"
+                autocomplete="given-name"
+                icon="i-heroicons-user"
+                rootClass="w-full"
+                [(modelValue)]="formState().firstName"
+              />
+            </ui-form-field>
+            <ui-form-field [label]="i18n.t('form.last_name')" [name]="'lastName'" [required]="true">
+              <ui-input
+                size="xl"
+                autocomplete="family-name"
+                icon="i-heroicons-user"
+                rootClass="w-full"
+                [(modelValue)]="formState().lastName"
+              />
+            </ui-form-field>
+          </div>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <ui-form-field [label]="i18n.t('form.email')" [name]="'email'" [required]="true">
+              <ui-input
+                type="email"
+                size="xl"
+                autocomplete="email"
+                leadingIcon="i-heroicons-envelope"
+                rootClass="w-full"
+                [rootAttrs]="{ inputmode: 'email' }"
+                [(modelValue)]="formState().email"
+                (changed)="reminder.commit(formState().email)"
+              />
+            </ui-form-field>
+            <app-form-phone-input
+              [label]="i18n.t('form.phone')"
+              [name]="'phone'"
+              [required]="true"
+              [followCountry]="formState().country"
+              [pinnedCountries]="countryOptions().map(option => option.value)"
+              size="xl"
+              [(modelValue)]="formState().phone"
+              [(country)]="formState().phoneCountry"
+            />
+          </div>
+          <app-marketing-opt-out [(modelValue)]="formState().marketingOptOut" />
+          <app-checkout-reminder-opt-in [email]="formState().email" [newTickText]="i18n.t('reminder_new_tick')" />
+          <!-- The country the order goes to: it sets the delivery
+               options (and, for a home delivery, the postcode format
+               and the regions). -->
+          @if (countryOptions().length !== 1) {
+            <ui-form-field [label]="i18n.t('form.country')" [name]="'country'" [required]="true">
+              <ui-select
+                autocomplete="country"
+                [items]="countryOptions()"
+                size="xl"
+                rootClass="w-full"
+                [(modelValue)]="formState().country"
+              />
+            </ui-form-field>
+          }
+        </div>
+      }
+      <!-- Order-level extras: always visible. ``customerNotes`` is an
+           order annotation (not an address field). -->
+      <div class="space-y-4">
+        <ui-form-field
+          [label]="i18n.t('form.customer_notes')"
+          [help]="i18n.t('form.customer_notes_help')"
+          [name]="'customerNotes'"
+        >
+          <ui-textarea
+            [rows]="3"
+            size="xl"
+            [autoresize]="true"
+            rootClass="w-full"
+            [rootAttrs]="{ maxlength: 500 }"
+            [(modelValue)]="formState().customerNotes"
+          />
+        </ui-form-field>
+      </div>
+    </ui-form>
+  </ui-card>
+}

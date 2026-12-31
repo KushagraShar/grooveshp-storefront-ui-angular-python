@@ -1,0 +1,35 @@
+<app-checkout-notice
+  icon="i-lucide-truck"
+  [title]="i18n.t('title')"
+  [lead]="i18n.t('lead')"
+  heading="h2"
+  [rootAttrs]="{ 'data-testid': 'checkout-no-delivery' }"
+>
+  @if (contactMethods.phone() || contactMethods.email()) {
+    <ul class="flex flex-col gap-1.5 text-sm text-highlighted">
+      @if (contactMethods.phone()) {
+        <li>
+          <ui-link
+            [to]="`tel:${contactMethods.phone().replace(/\s+/g, '')}`"
+            rootClass="inline-flex items-center gap-2 hover:underline"
+          >
+            <ui-icon [name]="'i-lucide-phone'" rootClass="size-4 shrink-0 text-toned" />
+            <span>{{ contactMethods.phone() }}</span>
+          </ui-link>
+        </li>
+      }
+      @if (contactMethods.email()) {
+        <li>
+          <ui-link [to]="`mailto:${contactMethods.email()}`" rootClass="inline-flex items-center gap-2 hover:underline">
+            <ui-icon [name]="'i-lucide-mail'" rootClass="size-4 shrink-0 text-toned" />
+            <span>{{ contactMethods.email() }}</span>
+          </ui-link>
+        </li>
+      }
+    </ul>
+  }
+  <div class="flex flex-wrap items-center gap-3 pt-1">
+    <ui-button [label]="i18n.t('contact')" [to]="localePath('contact')" color="neutral" size="lg" />
+    <ui-button [label]="i18n.t('back_to_cart')" [to]="localePath('cart')" color="neutral" variant="outline" size="lg" />
+  </div>
+</app-checkout-notice>

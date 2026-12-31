@@ -1,0 +1,18 @@
+<div
+  data-reading-progress
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-x-0 top-0 z-60 hidden h-1 origin-left bg-secondary"
+></div>
+@if (mounted()) {
+  <ui-button
+    [style.display]="shown() ? null : 'none !important'"
+    [label]="i18n.t('top')"
+    icon="i-lucide-arrow-up"
+    color="neutral"
+    rootClass="fixed bottom-(--dock-stack) left-1/2 z-40 min-h-11 -translate-x-1/2 rounded-full shadow-lg"
+    [rootAttrs]="{ 'aria-label': i18n.t('label') }"
+    (focusin)="focused.set(true)"
+    (focusout)="focused.set(false)"
+    (click)="toTop()"
+  />
+}

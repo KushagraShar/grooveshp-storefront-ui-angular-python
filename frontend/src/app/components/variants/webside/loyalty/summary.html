@@ -1,0 +1,217 @@
+<div class="space-y-6">
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="grid gap-6 md:grid-cols-2">
+      <ui-skeleton rootClass="h-137.5" />
+      <ui-skeleton rootClass="h-137.5" />
+    </div>
+  }
+  @else if (values.error()) {
+    <!-- Error State -->
+    <ui-alert color="error" variant="soft" [title]="i18n.t('error_loading')" [description]="values.error()!.message">
+      <ng-template uiSlot="actions">
+        <ui-button [label]="i18n.t('retry')" color="error" variant="soft" (click)="handleRetry()" />
+      </ng-template>
+    </ui-alert>
+  }
+  @else if (values.data()) {
+    <!-- Summary Content -->
+    <!-- Two Column Layout: Points & Level/XP -->
+    <div class="grid gap-6 md:grid-cols-2">
+      <!-- LEFT: LOYALTY POINTS CARD -->
+      <ui-card>
+        <ng-template uiSlot="header">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <ui-icon
+                [name]="'i-heroicons-currency-dollar'"
+                rootClass="size-6 text-warning-600 dark:text-warning-400"
+              />
+              <h3 class="text-lg font-semibold">{{ i18n.t('points_section_title') }}</h3>
+            </div>
+            <ui-tooltip [text]="i18n.t('points_tooltip')">
+              <ui-icon [name]="'i-heroicons-information-circle'" rootClass="size-6 cursor-help text-gray-400" />
+            </ui-tooltip>
+          </div>
+        </ng-template>
+        <div class="space-y-6">
+          <!-- Points Display with Hexagon -->
+          <div class="flex flex-col items-center justify-center py-6">
+            <div class="relative mb-4">
+              <div class="absolute inset-0 rounded-full bg-warning-200 opacity-20 blur-2xl dark:bg-warning-800"></div>
+              <div
+                class="relative flex size-42 flex-col items-center justify-center rounded-full bg-linear-to-br from-warning-50 to-warning-100 shadow-lg dark:from-warning-950 dark:to-warning-900"
+              >
+                <!-- Hexagon SVG -->
+                <svg class="absolute inset-0 size-full" viewBox="0 0 100 100">
+                  <defs>
+                    <linearGradient id="pointsHexGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" style="stop-color:rgb(251, 191, 36);stop-opacity:0.3"></stop>
+                      <stop offset="100%" style="stop-color:rgb(245, 158, 11);stop-opacity:0.5"></stop>
+                    </linearGradient>
+                  </defs>
+                  <polygon
+                    points="50,5 90,27.5 90,72.5 50,95 10,72.5 10,27.5"
+                    fill="url(#pointsHexGradient)"
+                    stroke="rgb(245, 158, 11)"
+                    stroke-width="2"
+                  ></polygon>
+                </svg>
+                <!-- Points Number -->
+                <div class="relative z-10 text-center">
+                  <div class="text-5xl font-bold text-warning-700 dark:text-warning-300">{{ values.data()!.pointsBalance }}</div>
+                  <div class="mt-1 text-sm font-medium text-warning-600 dark:text-warning-400">{{ i18n.t('coins_label') }}</div>
+                </div>
+              </div>
+            </div>
+            <!-- Points Value in EUR -->
+            @if (formattedEur()) {
+              <div class="text-center">
+                <p class="text-sm text-gray-600 dark:text-gray-300">{{ i18n.t('points_value_label') }}</p>
+                <p class="text-2xl font-bold text-warning-700 dark:text-warning-300">{{ formattedEur()! }}</p>
+              </div>
+            }
+          </div>
+          <ui-separator />
+          <!-- Points Info -->
+          <div class="space-y-3">
+            <div class="flex items-start gap-3 rounded-lg bg-warning-50 p-3 dark:bg-warning-950">
+              <ui-icon
+                [name]="'i-heroicons-light-bulb'"
+                rootClass="mt-0.5 size-6 shrink-0 text-warning-600 dark:text-warning-400"
+              />
+              <div class="text-sm text-gray-700 dark:text-gray-300">
+                <p class="mb-1 font-medium">{{ i18n.t('points_info_title') }}</p>
+                <p class="text-gray-600 dark:text-gray-300">{{ i18n.t('points_info_description') }}
+                  @if (redemptionRatio()) {{{ i18n.t('points_info_ratio', { points: redemptionRatio()! }) }}}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ui-card>
+      <!-- RIGHT: LEVEL & XP CARD -->
+      <ui-card>
+        <ng-template uiSlot="header">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <ui-icon [name]="'i-heroicons-trophy'" rootClass="size-6 text-primary-600 dark:text-primary-400" />
+              <h3 class="text-lg font-semibold">{{ i18n.t('level_section_title') }}</h3>
+            </div>
+            <ui-tooltip [text]="i18n.t('level_tooltip')">
+              <ui-icon [name]="'i-heroicons-information-circle'" rootClass="size-6 cursor-help text-gray-400" />
+            </ui-tooltip>
+          </div>
+        </ng-template>
+        <div class="space-y-6">
+          <!-- Level Display -->
+          <div class="flex flex-col items-center justify-center py-6">
+            <div class="mb-4 flex items-center justify-center gap-3">
+              <ui-icon [name]="'i-heroicons-star-solid'" rootClass="size-8 text-primary-600 dark:text-primary-400" />
+              <span class="text-5xl font-bold text-primary-700 dark:text-primary-300">{{ values.data()!.level }}</span>
+            </div>
+            <p class="mb-2 text-lg font-medium text-gray-700 dark:text-gray-300">{{ i18n.t('level_display', { level: values.data()!.level }) }}</p>
+            <p class="text-sm text-gray-600 dark:text-gray-300">{{ i18n.t('total_xp_display', { xp: values.data()!.totalXp.toLocaleString(i18n.locale()) }) }}</p>
+            <!-- Tier Badge -->
+            <div class="mt-4">
+              @if (values.data()!.tier) {
+                <ui-badge [label]="tierName() || ''" [color]="tierColor()" size="lg" rootClass="px-4 py-2" />
+              }
+              @else {
+                <ui-badge [label]="i18n.t('no_tier_assigned')" color="neutral" size="lg" rootClass="px-4 py-2" />
+              }
+            </div>
+          </div>
+          <ui-separator />
+          <!-- XP Progress Section -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-medium text-gray-700 dark:text-gray-300">{{ i18n.t('progress_to_next') }}</span>
+              <span class="font-semibold text-primary-600 dark:text-primary-400">
+                @if (values.data()!.pointsToNextTier !== null) {{{ values.data()!.pointsToNextTier!.toLocaleString(i18n.locale()) }} XP }
+                @else {{{ i18n.t('max_level') }}}
+              </span>
+            </div>
+            <ui-progress
+              [modelValue]="xpProgressPercentage()"
+              color="secondary"
+              size="xl"
+              [animation]="undefined"
+              [status]="true"
+              [ui]="{ status: 'font-bold text-accent' }"
+            />
+          </div>
+          <!-- Next Tier Preview -->
+          @if (nextTier() && nextTierName()) {
+            <div class="flex items-start gap-3 rounded-lg bg-secondary-50 p-3 dark:bg-secondary-950">
+              <ui-icon
+                [name]="'i-heroicons-arrow-up-circle'"
+                rootClass="size-6 shrink-0 text-secondary-600 dark:text-secondary-400"
+              />
+              <div class="flex-1 text-sm">
+                <p class="font-medium text-gray-700 dark:text-gray-300">{{ i18n.t('next_tier_unlocks', { tier: nextTierName()! }) }}</p>
+                @if (nextTierMultiplierBonus()) {
+                  <p class="mt-1 text-gray-600 dark:text-gray-300">{{ i18n.t('next_tier_multiplier', { bonus: nextTierMultiplierBonus()! }) }}</p>
+                }
+              </div>
+            </div>
+          }
+          <!-- Tier Description -->
+          @if (tierDescription()) {
+            <div class="rounded-lg bg-primary-50 p-3 dark:bg-primary-950">
+              <div class="flex items-start gap-3">
+                <ui-icon
+                  [name]="'i-heroicons-sparkles'"
+                  rootClass="mt-0.5 size-6 shrink-0 text-primary-600 dark:text-primary-400"
+                />
+                <div class="text-sm">
+                  <p class="mb-1 font-medium text-gray-700 dark:text-gray-300">{{ tierName() }}</p>
+                  <p class="text-gray-600 dark:text-gray-300">{{ tierDescription()! }}</p>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </ui-card>
+    </div>
+    <!-- Quick Actions -->
+    <div class="grid gap-4 md:grid-cols-2">
+      <ui-card
+        rootClass="cursor-pointer transition-shadow hover:shadow-lg"
+        (click)="navigateTo(localePath('products'))"
+      >
+        <div class="flex items-center gap-4">
+          <div
+            class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900"
+          >
+            <ui-icon [name]="'i-heroicons-shopping-bag'" rootClass="size-6 text-primary-600 dark:text-primary-400" />
+          </div>
+          <div class="flex-1">
+            <h4 class="mb-1 font-semibold">{{ i18n.t('earn_more_points') }}</h4>
+            <p class="text-sm text-gray-600 dark:text-gray-300">{{ i18n.t('shop_to_earn') }}</p>
+          </div>
+          <ui-icon [name]="'i-heroicons-arrow-right'" rootClass="size-6 text-gray-400" />
+        </div>
+      </ui-card>
+      <ui-card
+        rootClass="cursor-pointer transition-shadow hover:shadow-lg"
+        (click)="navigateTo(localePath('loyalty-program'))"
+      >
+        <div class="flex items-center gap-4">
+          <div
+            class="flex size-12 shrink-0 items-center justify-center rounded-full bg-success-100 dark:bg-success-900"
+          >
+            <ui-icon
+              [name]="'i-heroicons-information-circle'"
+              rootClass="size-6 text-success-600 dark:text-success-400"
+            />
+          </div>
+          <div class="flex-1">
+            <h4 class="mb-1 font-semibold">{{ i18n.t('learn_more') }}</h4>
+            <p class="text-sm text-gray-600 dark:text-gray-300">{{ i18n.t('how_it_works') }}</p>
+          </div>
+          <ui-icon [name]="'i-heroicons-arrow-right'" rootClass="size-6 text-gray-400" />
+        </div>
+      </ui-card>
+    </div>
+  }
+</div>

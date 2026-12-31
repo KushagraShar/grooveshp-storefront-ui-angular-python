@@ -1,0 +1,90 @@
+<ng-content select="[uiSlot]" />
+<ng-template #words let-text>{{ text }}</ng-template>
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  <div data-slot="header" [class]="styles().header({ class: ui()?.['header'] })">
+    @for (step of steps(); track step.index) {
+      @let item = step.item;
+      @let own = item.ui;
+      @let wrapper = slots()[slotName(item, 'wrapper')];
+      @let title = slots()[slotName(item, 'title')];
+      @let description = slots()[slotName(item, 'description')];
+      <div
+        data-slot="item"
+        [attr.aria-current]="step.state === 'active' ? 'true' : null"
+        [attr.data-state]="step.state"
+        [attr.disabled]="step.closed ? '' : null"
+        [attr.data-disabled]="step.closed ? '' : null"
+        [attr.data-orientation]="orientation()"
+        [class]="styles().item({ class: [ui()?.['item'], own?.['item'], item.class] })"
+      >
+        <div data-slot="container" [class]="styles().container({ class: [ui()?.['container'], own?.['container']] })">
+          <button
+            #trigger
+            type="button"
+            data-slot="trigger"
+            [disabled]="step.closed"
+            [attr.data-state]="step.state"
+            [attr.data-disabled]="step.closed ? '' : null"
+            [attr.data-orientation]="orientation()"
+            [attr.tabindex]="step.closed ? -1 : 0"
+            [attr.aria-labelledby]="step.titleId"
+            [attr.aria-describedby]="step.descriptionId"
+            [class]="styles().trigger({ class: [ui()?.['trigger'], own?.['trigger']] })"
+            (mousedown)="onPress($event, step.index)"
+            (keydown)="onKeyDown($event, step.index)"
+          >
+            <span data-slot="indicator" [class]="styles().indicator({ class: [ui()?.['indicator'], own?.['indicator']] })">
+              @if (slots()['indicator']; as indicator) {
+                <ng-container [ngTemplateOutlet]="indicator" [ngTemplateOutletContext]="{ item, ui: styles() }" />
+              } @else if (item.icon) {
+                <ui-icon [name]="item.icon" [rootClass]="styles().icon({ class: [ui()?.['icon'], own?.['icon']] })" [rootAttrs]="{ 'data-slot': 'icon' }" />
+              } @else {
+                {{ step.index + 1 }}
+              }
+            </span>
+          </button>
+          @if (!$last) {
+            <div
+              role="none"
+              data-slot="separator"
+              [attr.data-orientation]="orientation()"
+              [attr.data-state]="step.state"
+              [class]="styles().separator({ class: [ui()?.['separator'], own?.['separator']] })"
+            ></div>
+          }
+        </div>
+        <div data-slot="wrapper" [class]="styles().wrapper({ class: [ui()?.['wrapper'], own?.['wrapper']] })">
+          @if (wrapper) {
+            <ng-container [ngTemplateOutlet]="wrapper" [ngTemplateOutletContext]="{ item }" />
+          } @else {
+            @if (item.title || title) {
+              <div data-slot="title" [id]="step.titleId" [class]="styles().title({ class: [ui()?.['title'], own?.['title']] })">
+                <ng-container [ngTemplateOutlet]="title ?? words" [ngTemplateOutletContext]="{ $implicit: item.title, item }" />
+              </div>
+            }
+            @if (item.description || description) {
+              <div data-slot="description" [id]="step.descriptionId" [class]="styles().description({ class: [ui()?.['description'], own?.['description']] })">
+                <ng-container [ngTemplateOutlet]="description ?? words" [ngTemplateOutletContext]="{ $implicit: item.description, item }" />
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+  </div>
+  @let item = currentItem();
+  @let panel = slots()[item?.slot || 'content'];
+  @if (item?.content || slots()['content'] || panel) {
+    <div data-slot="content" [class]="styles().content({ class: ui()?.['content'] })">
+      <ng-container [ngTemplateOutlet]="panel ?? words" [ngTemplateOutletContext]="{ $implicit: item?.content, item }" />
+    </div>
+  }
+  <div
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    style="transform: translateX(-100%); position: absolute; pointer-events: none; opacity: 0; margin: 0"
+  >
+    Step {{ current() + 1 }} of {{ steps().length }}
+  </div>
+</ui-primitive>

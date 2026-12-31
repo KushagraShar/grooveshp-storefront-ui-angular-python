@@ -1,0 +1,60 @@
+@if (vm(); as vm) {
+  <section id="reviews" [attr.aria-labelledby]="vm.headingId" class="@container">
+    <div class="grid grid-cols-1 gap-6 @3xl:grid-cols-[20rem_1fr] @3xl:gap-16">
+      <div id="write-review" class="flex flex-col items-start gap-4">
+        <h2
+          [attr.id]="vm.headingId"
+          class="font-display text-[1.625rem] font-bold tracking-[-0.02em] text-highlighted @3xl:text-[2rem]"
+        >{{ vm.t('title') }}</h2>
+        @if (product().reviewCount > 0) {
+          <app-product-reviews-origin />
+        }
+        <app-product-reviews-overview
+          [average]="product().reviewAverage"
+          [count]="product().reviewCount"
+          [distribution]="product().ratingDistribution"
+        />
+        <!-- Busy, never disabled: a disabled button loses the focus, and the
+             sheet gives it back to what had it as it opened. -->
+        @if (vm.loggedIn()) {
+          <ui-button
+            [label]="vm.userHadReviewed() ? vm.t('update_review') : vm.t('write_review')"
+            color="secondary"
+            [icon]="vm.busy() ? 'i-lucide-loader-circle' : 'i-lucide-pen-line'"
+            [ui]="{ leadingIcon: vm.busy() ? 'animate-spin' : '' }"
+            rootClass="mt-1.5 min-h-11"
+            [rootAttrs]="{ 'aria-busy': vm.busy() }"
+            (click)="vm.openSheet()"
+          />
+        }
+        @else {
+          <ui-button
+            [label]="vm.t('sign_in_to_write')"
+            color="secondary"
+            icon="i-lucide-pen-line"
+            [to]="vm.signInToReview()"
+            [ui]="{ label: 'whitespace-normal' }"
+            rootClass="mt-1.5 min-h-11 max-w-full"
+          />
+        }
+      </div>
+      @if (product().reviewCount > 0) {
+        <app-product-reviews-list [productId]="product().id" [firstPage]="firstPage()" />
+      }
+    </div>
+    @if (vm.loggedIn() && vm.sheetMounted()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-product-review
+          [userProductReview]="vm.sheetReview()"
+          [userHadReviewed]="!!vm.sheetReview()"
+          [product]="product()"
+          [productName]="productName()"
+          [(open)]="vm.sheetOpen"
+          (addExistingReview)="vm.onReviewChanged()"
+          (updateExistingReview)="vm.onReviewChanged()"
+          (deleteExistingReview)="vm.onReviewChanged()"
+        />
+      }
+    }
+  </section>
+}

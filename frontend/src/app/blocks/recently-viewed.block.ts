@@ -1,0 +1,26 @@
+import * as z from 'zod';
+import { defineBlock } from '@shared/builder/define-block';
+import { builderField } from '@shared/builder/fields';
+import { BUILDER_DEFAULT_PRESET } from '@shared/constants/builder-editor';
+
+/** The products this visitor looked at last; draws nothing until they have looked at one. */
+export default defineBlock({
+  type: 'recently_viewed',
+  purpose:
+    'The products the visitor looked at last, as a rail with an optional heading; it draws nothing until they have looked at one. Use it on a home or product page to help them return.',
+  version: 2,
+  kinds: ['section'],
+  feature: 'catalogue',
+  schema: z.object({
+    heading: builderField.text(200).optional(),
+  }),
+  translatable: ['/heading'],
+  upgrade: {
+    1: [{ do: 'rename', at: '/title', to: '/heading' }],
+  },
+  presets: [{ id: BUILDER_DEFAULT_PRESET }],
+  editor: {
+    title: ['heading'],
+    category: 'products',
+  },
+});

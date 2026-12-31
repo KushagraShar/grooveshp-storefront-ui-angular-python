@@ -1,0 +1,350 @@
+@if (productPage.product()) {
+  <section id="product" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-webside-product-band>
+      <div class="grid gap-6 md:gap-8 lg:grid-cols-2">
+        <app-webside-product-images [product]="productPage.product()!" [productName]="productPage.productName()" />
+        <!-- min-w-0: below lg this is a grid item in an implicit ``auto``
+             track, whose min-width:auto otherwise inflates the track to the
+             min-content of the non-wrapping variant carousel (5 cards ≈
+             600px) and blows the page out sideways on mobile. Zeroing it
+             lets the carousel scroll inside the viewport instead. -->
+        <div class="flex min-w-0 flex-col gap-4 md:gap-6">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-primary-950 sm:text-3xl lg:text-4xl dark:text-primary-50">{{ productPage.productName() }}</h1>
+            @if (productPage.productReviewsEnabled()) {
+              <app-product-rating
+                [average]="productPage.product()!.reviewAverage"
+                [count]="productPage.product()!.reviewCount"
+                [href]="productPage.reviewsShown() ? '#reviews' : undefined"
+                [verbose]="true"
+                rootClass="mt-2"
+              />
+            }
+            @if (productPage.productReviewsEnabled() && !productPage.reviewsShown() && productPage.product()!.reviewCount > 0) {
+              <app-product-reviews-origin rootClass="mt-2" />
+            }
+            @if (priceHistoryEnabled()) {
+              <ui-button
+                [label]="i18n.t('price_trend')"
+                icon="i-lucide-chart-line"
+                color="neutral"
+                variant="link"
+                size="sm"
+                rootClass="mt-2 p-0 max-sm:min-h-11"
+                [rootAttrs]="{ 'aria-haspopup': 'dialog' }"
+                (click)="openPriceTrend()"
+              />
+            }
+            <div class="mt-3 flex items-center gap-2">
+              <ui-badge [color]="stockStatus().color" [icon]="stockStatus().icon" size="lg" variant="soft">{{ stockStatus().label }}</ui-badge>
+              @if (productPage.announcement()) {
+                <ui-badge color="info" size="lg" variant="soft"> -{{ productPage.announcement()!.percent }}% </ui-badge>
+              }
+            </div>
+            <!-- The store's dispatch cutoff, under the stock badge it
+                 follows from. Renders nothing without one, or when the
+                 product has no stock to dispatch. -->
+            @if (dispatchCutoff()) {
+              <p class="mt-2 flex items-center gap-2 text-sm text-primary-700 dark:text-primary-300"><ui-icon
+                  [name]="'i-heroicons-truck'"
+                  rootClass="size-5 shrink-0"
+                  [rootAttrs]="{ 'aria-hidden': 'true' }"
+                /> {{ i18n.t('dispatch_before', { time: dispatchCutoff()! }) }}</p>
+            }
+          </div>
+          <ui-separator />
+          <div class="flex flex-wrap items-end gap-4">
+            <div class="flex flex-col">
+              <span
+                class="bg-linear-to-r from-neutral-600 to-secondary-900 bg-clip-text text-3xl font-bold text-transparent sm:text-4xl dark:from-neutral-400 dark:to-secondary-400"
+              >{{ formatProductPrice(productPage.displayFinalPrice()) }}</span>
+              @if (productPage.announcement()) {
+                <app-product-prior-price
+                  [price]="productPage.announcement()!.priorPrice"
+                  rootClass="text-lg text-gray-500 dark:text-gray-200"
+                />
+              }
+              @else if (productPage.wasPrice()) {
+                <span class="text-lg text-gray-500 line-through dark:text-gray-200">{{ formatProductPrice(productPage.wasPrice()!) }}</span>
+              }
+              @if (productPage.perUnit()) {
+                <app-product-price-per-unit
+                  [amount]="productPage.perUnit()!.amount"
+                  [priorAmount]="productPage.perUnit()!.priorAmount"
+                  [per]="productPage.perUnit()!.per"
+                  priorClass="text-lg text-gray-500 dark:text-gray-200"
+                  rootClass="bg-linear-to-r from-neutral-600 to-secondary-900 bg-clip-text text-3xl text-transparent sm:text-4xl dark:from-neutral-400 dark:to-secondary-400"
+                />
+              }
+              <span class="text-xs text-gray-500 dark:text-gray-400">{{ i18n.t('vat_included') }}</span>
+            </div>
+          </div>
+          <!-- Variant selectors (colour / memory / …). Renders nothing
+               unless the product belongs to a variant group. -->
+          @if (productPage.product()!) {
+            <app-webside-product-variant-selector [product]="productPage.product()!" />
+          }
+          <!-- Promotions that apply to THIS product, resolved by
+               Django against the same scope/exclusion rules the cart
+               engine uses. Sits with the other value messaging, right
+               above add-to-cart: an automatic offer is otherwise
+               invisible until the cart already qualifies for it.
+               Renders nothing when the store has promotions off or
+               nothing touches this product. -->
+          @if (productPage.product()?.id) {
+            <app-webside-product-offers [productId]="productPage.product()!.id" />
+          }
+          <!-- Loyalty Points Badge (logged in) / Guest CTA -->
+          @if (userSession.loggedIn() && productPage.product()! && productPage.product()!.potentialPoints > 0) {
+            <app-webside-loyalty-points-badge [productId]="productPage.product()!.id" />
+          }
+          @else if (productPage.product()!) {
+            <app-webside-product-guest-loyalty-cta [potentialPoints]="productPage.product()!.potentialPoints" />
+          }
+          <ui-separator />
+          <div class="flex flex-wrap items-center gap-3">
+            @if (mounted()) {
+              @if (share.isSupported()) {
+                <ui-button
+                  [disabled]="!share.isSupported()"
+                  color="neutral"
+                  variant="ghost"
+                  size="lg"
+                  icon="i-heroicons-share"
+                  rootClass="max-sm:min-h-11"
+                  [rootAttrs]="{ title: i18n.t('share') }"
+                  (click)="startShare()"
+                >{{ i18n.t('share') }}</ui-button>
+              }
+              @else {
+                <app-share-links [title]="shareOptions.title" [url]="shareOptions.url" size="lg" variant="ghost" />
+              }
+            }
+            @else {
+              <ui-skeleton rootClass="h-9 w-full max-w-34" />
+            }
+            <app-webside-button-product-add-to-favourite
+              [favouriteId]="productPage.favouriteId()"
+              [productId]="productPage.product()!.id"
+              [productName]="productPage.productName() ?? ''"
+              [userId]="userSession.user()?.id"
+              rootClass="max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center"
+            />
+          </div>
+          @if (cartEnabled()) {
+            <ui-separator />
+          }
+          @if (cartEnabled()) {
+            <div #buyRowRef class="flex items-center gap-4 sm:flex-row">
+              <!-- No quantity for a product that cannot be bought. -->
+              @if (productPage.productStock() > 0) {
+                <div class="flex h-full">
+                  <label class="sr-only mb-2 text-sm font-medium" for="quantity">{{ i18n.t('qty') }}</label>
+                  <ui-input-number
+                    [id]="'quantity'"
+                    [min]="1"
+                    [max]="productPage.product()?.stock"
+                    [increment]="{ class: 'max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center' }"
+                    [decrement]="{ class: 'max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center' }"
+                    [ui]="{ root: 'h-full', base: 'h-full' }"
+                    rootClass="h-full"
+                    [(modelValue)]="selectorQuantity"
+                  />
+                </div>
+              }
+              <div class="flex size-full">
+                <label class="sr-only mb-2 block text-sm font-medium opacity-0">{{ i18n.t('add_to_cart') }}</label>
+                <app-webside-button-product-add-to-cart
+                  [product]="productPage.product()!"
+                  [quantity]="selectorQuantity() || 1"
+                  [text]="i18n.t('add_to_cart')"
+                  rootClass="w-full max-sm:min-h-11"
+                />
+              </div>
+            </div>
+          }
+          <app-legal-guarantee-reminder />
+          <app-webside-product-assurances
+            [rows]="productPage.assurances.rows()"
+            [label]="productPage.assurances.label()"
+          />
+          @if (extras()) {
+            <app-page-section-open-slot [group]="extras()!" />
+          }
+          <!-- The assurances box states the same threshold, so it stands in
+               for this notice. -->
+          @if (cartEnabled() && !productPage.assurances.coversFreeShipping()) {
+            <app-webside-shipping-free-shipping-notice />
+          }
+          <!-- Out-of-stock subscribers: let the shopper opt into a
+               restock email. The backend ProductAlert infra handles
+               one-shot delivery + dedupe per user/email+kind. -->
+          @if (productAlertsEnabled() && productPage.productStock() === 0 && productPage.product()?.id) {
+            <app-webside-product-notify-me [productId]="productPage.product()!.id" kind="restock" />
+          }
+          <!-- Out of stock is a dead end: rescue it right where the
+               shopper learns the news, with the engine's
+               ``out_of_stock`` slot (curated replacements first). -->
+          @if (suggestionsEnabled() && productPage.productStock() === 0 && productPage.product()?.id) {
+            <app-webside-product-suggestion-strip surface="out_of_stock" [seedId]="productPage.product()!.id" />
+          }
+          <!-- Price-drop subscribers: independent of stock — a shopper
+               may want to watch the price even for out-of-stock items.
+               Target price is validated below the price this shopper pays
+               so the alert doesn't fire immediately.
+               Gated on ``product.priceDropAlertsEnabled``: admins opt
+               individual SKUs into the feature (default off) so we
+               don't promise an alert we can't honour for products
+               whose pricing is too volatile or manually managed. -->
+          @if (productAlertsEnabled() && productPage.product()?.id && productPage.product()?.priceDropAlertsEnabled && (productPage.displayFinalPrice() ?? 0) > 0) {
+            <app-webside-product-notify-me
+              [productId]="productPage.product()!.id"
+              kind="price_drop"
+              [currentPrice]="productPage.displayFinalPrice()"
+            />
+          }
+          <ui-separator rootClass="my-2" />
+          <ui-accordion
+            [items]="productAccordionItems()"
+            [defaultValue]="PRODUCT_SECTIONS_OPEN"
+            type="multiple"
+            [unmountOnHide]="false"
+            rootClass="w-full"
+          >
+            <ng-template uiSlot="body" let-item="item">
+              @if (item.value === 'description') {
+                <app-webside-product-description-panel
+                  [html]="productPage.sanitizedDescription()"
+                  [embeddedVideos]="productPage.product()?.embeddedVideos ?? []"
+                />
+              }
+              @else if (item.value === 'specifications') {
+                <app-webside-product-specifications-panel [specifications]="productPage.productSpecifications()" />
+              }
+            </ng-template>
+          </ui-accordion>
+          <!-- Who makes it and its warnings (EU 2023/988 art. 19): on
+               its own and open, below the description. -->
+          @if (productPage.product()!.productSafety; as safety) {
+            <ui-separator />
+            <app-product-safety
+              [safety]="safety"
+              [embeddedVideos]="productPage.product()!.embeddedVideos"
+            />
+          }
+        </div>
+      </div>
+    </app-webside-product-band>
+    <!-- As tall as what covers the screen's bottom edge under the sticky
+         bar, for the buy row's `rootMargin` to measure. -->
+    @if (stickyAddToCartEnabled()) {
+      <div
+        #dockFloorRef
+        data-slot="dock-floor"
+        aria-hidden="true"
+        class="pointer-events-none invisible fixed bottom-0 left-0 h-(--dock-floor) w-0"
+      ></div>
+    }
+    <!-- Docked edge to edge (`--dock-*` in src/styles/main.css):
+         right on the tab bar when the store shows one, else on the
+         screen's edge (or the floating funding strip) with the rest of
+         the bottom inset padded inside it, at every width; the
+         assistant stacks above it. -->
+    @if (stickyAddToCartEnabled() && showStickyAddToCart()) {
+      <div
+        data-dock="bar"
+        data-dock-flush
+        class="fixed inset-x-0 bottom-(--dock-floor) z-40 flex h-[calc(var(--dock-bar-height)+var(--dock-floor-pad))] items-center border-t border-gray-200 bg-white/95 px-4 pb-(--dock-floor-pad) shadow-lg backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/95"
+      >
+        <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
+          <div class="flex min-w-0 flex-1 items-center gap-3">
+            @if (productPage.productImages() && productPage.productImages()![0]) {
+              @for (key of [productPage.product()?.id]; track key) {
+                <app-webside-product-image
+                  [image]="productPage.productImages()![0]"
+                  alt=""
+                  [width]="64"
+                  [height]="64"
+                  [rootClass]="cx(
+                    'size-12 shrink-0 rounded-lg object-contain',
+                    productPage.perUnit() && 'max-sm:hidden'
+                  )"
+                />
+              }
+            }
+            <div class="min-w-0 flex-1">
+              <!-- The bar's height is fixed: on a phone a price per unit takes
+                   the picture's and the badge's place, on a line of its own. -->
+              <h3 class="truncate text-sm font-medium" [class]="productPage.perUnit() ? 'max-sm:leading-tight' : ''">{{ productPage.productName() }}</h3>
+              <div
+                class="flex items-center gap-2"
+                [class]="productPage.perUnit() ? 'max-sm:flex-col max-sm:items-start max-sm:gap-0' : ''"
+              >
+                <span
+                  class="text-lg font-bold text-primary-600 dark:text-primary-400"
+                  [class]="productPage.perUnit() ? 'max-sm:text-sm/tight' : ''"
+                >{{ formatProductPrice(productPage.displayFinalPrice()) }}</span>
+                @if (productPage.perUnit()) {
+                  <app-product-price-per-unit
+                    [amount]="productPage.perUnit()!.amount"
+                    [per]="productPage.perUnit()!.per"
+                    rootClass="text-lg text-primary-600 max-sm:text-sm/none dark:text-primary-400"
+                  />
+                }
+                @if (lowStockCount()) {
+                  <ui-badge
+                    [color]="stockStatus().color"
+                    size="sm"
+                    variant="soft"
+                    [rootClass]="productPage.perUnit() && 'max-sm:hidden'"
+                  >{{ stockStatus().label }}</ui-badge>
+                }
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            @if (productPage.productStock() > 0) {
+              <div class="hidden items-center gap-1 sm:flex">
+                <ui-button
+                  icon="i-heroicons-minus"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  [disabled]="selectorQuantity() <= 1"
+                  [rootAttrs]="{ 'aria-label': i18n.t('decrease_quantity') }"
+                  (click)="decrementQuantity()"
+                />
+                <span class="min-w-8 text-center text-sm font-medium">{{ selectorQuantity() }}</span>
+                <ui-button
+                  icon="i-heroicons-plus"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  [disabled]="selectorQuantity() >= productPage.productStock()"
+                  [rootAttrs]="{ 'aria-label': i18n.t('increase_quantity') }"
+                  (click)="incrementQuantity()"
+                />
+              </div>
+            }
+            <app-webside-button-product-add-to-cart
+              [product]="productPage.product()!"
+              [quantity]="selectorQuantity() || 1"
+              [text]="i18n.t('add_to_cart')"
+              size="xl"
+              rootClass="max-sm:min-h-11"
+            />
+          </div>
+        </div>
+      </div>
+    }
+    @if (priceTrend.mounted) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <app-product-price-trend-dialog
+          [productId]="productPage.product()!.id"
+          [productName]="productPage.productName()"
+          [(open)]="priceTrend.open"
+        />
+      }
+    }
+  </section>
+}

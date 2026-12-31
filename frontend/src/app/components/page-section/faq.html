@@ -1,0 +1,74 @@
+@if (vm(); as vm) {
+  @if (vm.accordionItems().length) {
+    <app-page-section-band [surface]="surface()" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+      <ng-template uiSlot="header">
+        <!-- The heading lives in the grid below, beside the questions. -->
+      </ng-template>
+      <ng-template uiSlot="default">
+        <div class="grid gap-5 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+          <div class="flex min-w-0 flex-col gap-3">
+            <h2
+              [attr.data-builder-text]="vm.mark.text('/heading')"
+              class="font-display text-[1.75rem]/[1.1] font-bold tracking-[-0.02em] text-balance text-highlighted lg:text-[2.5rem]/[1.1]"
+            >{{ heading() || vm.t('heading') }}</h2>
+            @if (subheading()) {
+              <p [attr.data-builder-text]="vm.mark.text('/subheading')" class="text-muted">{{ subheading()! }}</p>
+            }
+            @else if (vm.contact()) {
+              <app-translated-text [i18n]="vm.texts" [keypath]="vm.chatEnabled() ? 'help_chat' : 'help'" tag="p" rootClass="text-muted">
+                <ng-template uiSlot="contact">
+                  @if (vm.ownLink()) {
+                    <ui-link
+                      [to]="vm.contact()!.to"
+                      [target]="vm.opening().target"
+                      [rel]="vm.opening().rel"
+                      rootClass="font-semibold wrap-anywhere text-highlighted underline underline-offset-4 hover:text-toned"
+                      [rootAttrs]="{ ...vm.contact()!.mark, 'data-builder-text': vm.mark.text('/label') }"
+                    >{{ vm.contact()!.label }}</ui-link>
+                  }
+                  @else {
+                    <app-page-section-button [button]="vm.contact()!" />
+                  }
+                </ng-template>
+              </app-translated-text>
+            }
+          </div>
+          <ng-template #questionTemplate let-item="item">
+            <span [attr.data-builder-text]="vm.mark.text('/question')">{{ item.label }}</span>
+          </ng-template>
+          <ng-template #answerTemplate let-item="item">
+            <span [attr.data-builder-text]="vm.mark.text('/answer')">{{ item.content }}</span>
+          </ng-template>
+          <ng-template #trailingTemplate let-open="open">
+            <ui-icon
+              [name]="open ? 'i-heroicons-minus' : 'i-heroicons-plus'"
+              rootClass="ms-auto size-5 shrink-0 text-highlighted"
+            />
+          </ng-template>
+          <ng-container
+            [uiDynamic]="UiAccordion"
+            [uiDynamicProps]="{
+              ...({ ...vm.mark.items(items() ?? []), ...vm.openOnCanvas() }),
+              items: vm.accordionItems(),
+              type: multiple() ? 'multiple' : 'single',
+              defaultValue: multiple() ? ['0'] : '0',
+              unmountOnHide: false,
+              ui: {
+                item: 'border-b border-default',
+                trigger: 'gap-3 py-5 text-start',
+                label: 'min-w-0 text-[1.0625rem] font-bold text-pretty text-highlighted',
+                body: 'pb-5 text-pretty text-muted'
+              },
+              class: 'min-w-0 border-t border-default'
+            }"
+            [uiDynamicSlots]="{
+              default: vm.mark.onCanvas ? questionTemplate : undefined,
+              body: vm.mark.onCanvas ? answerTemplate : undefined,
+              trailing: trailingTemplate
+            }"
+          />
+        </div>
+      </ng-template>
+    </app-page-section-band>
+  }
+}

@@ -1,0 +1,1079 @@
+@import "tailwindcss" theme(static) source(none);
+@import "./ui-library.css";
+@import "./font-stacks.css";
+@import "./accessibility.css";
+@import "./hosts.css";
+
+@source "../app";
+/* Not classes: icon drawings and texts. */
+@source not "../app/ui/icon/icon-bundle.ts";
+@source not "../app/i18n";
+
+/* The accent as TEXT. Never use `text-secondary` on words — that token
+   is the fill, and it fails AA in dark mode. See --ui-secondary-text. */
+@utility text-accent {
+  color: var(--ui-secondary-text);
+}
+
+/* A band of a page with a rule above and below it. Under another one it draws
+   none above: the rule between two neighbours is the upper one's. Asked of the
+   page as it is drawn, since whether a section draws rules, or anything, is
+   known only then. A band may stand in a box of its own (the editor's preview,
+   a section a link leads to), and a section that draws nothing leaves its box
+   empty between two others. A spacer is empty too, and is the room a store put
+   there: it says that it is decoration (`aria-hidden`).
+   The neighbours are looked for in `hosts.css`. */
+@utility band-ruled {
+  border-block: 1px solid var(--ui-border);
+}
+
+/* A screen too short for a card of text and answers: a phone on its side.
+   `short:` tightens the cookie banners there, so the text keeps a window. */
+@custom-variant short (@media (max-height: 30rem));
+
+/* Things across (steps, a timeline) in a box too narrow for them: they go one
+   under the other. The box is the `@container` around them, so a narrow card on
+   a desk does as a phone does; `stacked-many` is for more than four of them. */
+@custom-variant stacked (@container (width < 36rem));
+@custom-variant stacked-many (@container (width < 56rem));
+
+/* High contrast (`accessibility.css`) is white on black in either colour mode,
+   so a page in it takes the `dark:` side of every class: a fixed light shade
+   (`text-primary-950`) would be black on black. Replaces the library's variant. */
+@custom-variant dark (&:where(.dark, .dark *, .a11y-contrast, .a11y-contrast *));
+
+@theme {
+  --container-main: 74.625rem;
+  --container-8xl: 90rem;
+  /* Heading face (`font-display` utility). Follows the body face
+     unless the tenant theme sets metadata.fontDisplay, which the
+     injected <style id="tenant-theme"> overrides per request. */
+  --font-display: var(--font-sans);
+  /* Groove Volt's highlight for savings, rewards and promotions. A FILL
+     — `bg-volt` with `text-on-volt` on it, in both colour schemes —
+     never a text colour: on white it reads at 1.2:1. The one place the
+     design sets it as type is ON the ink surface, through
+     `--ui-volt-on-inverted` below. */
+  --color-volt: #d6f94a;
+  --color-on-volt: #17171a;
+}
+
+/* Each colour-scheme block below is written for `<html>` and for a part
+   of the page forced into that scheme with the library's own `.light` /
+   `.dark` class (a band whose `colorScheme` is light or dark): `.light` here,
+   `.dark` already matches any element. The store's theme block, which the
+   backend writes, does the same, so a forced part takes the store's
+   colours, and the innermost class wins. */
+.light,
+:root {
+  --ui-bg: var(--ui-color-neutral-50);
+  /* The ALTERNATE page surface, for a design that stacks bands and
+     swaps ground and raised between them.
+
+     The library ships `--ui-bg-muted: neutral-50` against a `--ui-bg` of
+     white; this stylesheet moved `--ui-bg` to neutral-50 and left the
+     stock value behind, so the two resolved IDENTICALLY and
+     `bg-muted` painted nothing. In dark the same edit moved `--ui-bg`
+     to neutral-950 while `--ui-bg-muted` stayed at neutral-800,
+     skipping 900 and leaving a 3-step jump. Both are fixed here by
+     keeping the pair ONE step apart in each mode, which is what makes
+     `bg-default` / `bg-muted` usable as alternating band surfaces —
+     and what a card needs to sit on either of them (`bg-muted` on a
+     default band, `bg-default` on a muted one) without a third token. */
+  --ui-bg-muted: #ffffff;
+  /* The graph-paper lattice behind a page hero. A gradient cannot be
+     expressed as a Tailwind colour utility, so it is a token: the line
+     is the neutral ramp at low alpha, which keeps it ~4.5% over the
+     dark ground the artboards use and lifts it to a legible 8% on the
+     light one, where the same alpha would disappear. */
+  --ds-lattice:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--ui-color-neutral-400) 8%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--ui-color-neutral-400) 8%, transparent) 1px,
+      transparent 1px
+    );
+  /* The home board's graph paper (the base design's hero): the accent at
+     10%, redeclared in `.dark` so its accent is that scheme's. */
+  --ds-lattice-accent:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ui-secondary) 10%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ui-secondary) 10%, transparent) 1px,
+      transparent 1px
+    );
+  /* The accent as a pale TINT behind accent text: an icon tile, the
+     announcement strip. Volt reads its own soft accent (below). */
+  --ds-accent-tint: color-mix(in srgb, var(--ui-secondary) 7%, white);
+  /* An accent heading, the accent AS A HEADING: the store's theme computes
+     it for each scheme from its accent and the grounds the heading sits on,
+     at 4.5:1 or more. These are what it gives the platform accent:
+     #003DFF's deep shade, 9.09:1 on white. */
+  --ds-accent-heading: #0031cc;
+  /* A raised card's shadow, and a picture's on a dark band. */
+  --ds-raised-shadow: 0 8px 24px rgb(0 0 0 / 0.06);
+  --ds-picture-shadow: 0 24px 48px rgb(0 0 0 / 0.35);
+  /* What stands on the bottom edge (a tab bar) casts upward. */
+  --ds-dock-shadow: 0 -6px 18px rgb(0 0 0 / 0.08);
+  --ui-liked: #FF00BD;
+  /* The surface of a Google sign-in button: the colour "G" may sit only on
+     Google's own light, dark or neutral fill and stroke (Sign in with Google
+     branding guidelines), so these are Google's values, never the brand
+     colour of the store. The dark pair is in `.dark` below. */
+  --google-signin-fill: #ffffff;
+  --google-signin-stroke: #747775;
+
+  --ui-container: var(--container-8xl);
+
+  --ui-secondary: #003DFF;
+  /* The light scheme's accent at its deep shade, the SAME in both schemes
+     (`.dark` repeats it): a fill under white text that keeps the store's
+     own hue on a part forced dark, where the dark accent would wash it
+     out. The store's theme writes it from its light accent. */
+  --ui-secondary-deep: color-mix(in srgb, #003DFF 80%, black);
+  /* The text on that fill: white on the platform blue's deep shade (9.1:1);
+     a store's theme picks it for its own accent. */
+  --ui-on-secondary-deep: #ffffff;
+  /* Text color for solid --ui-secondary surfaces. White suits the
+     platform blue; tenant themes emit a luminance-picked value. */
+  --ui-on-secondary: #ffffff;
+  /* A solid accent button, hovered or pressed: darker, so white reads better
+     on it than at rest, where the library's fade to 75% left it at 4.35:1. A
+     store's theme writes it for its own accent. */
+  --ui-secondary-hover: color-mix(in srgb, var(--ui-secondary) 85%, black);
+  /* A radio's dot and a switch's thumb on those two: the library's page ground,
+     unless a store's theme finds it does not show there. */
+  --ui-knob-on-primary: var(--ui-bg);
+  --ui-knob-on-secondary: var(--ui-bg);
+  /* The accent used AS TEXT, which is the opposite requirement from
+     --ui-on-secondary and cannot be the same value. --ui-secondary is
+     calibrated as a FILL: in light mode it reads at 6.47:1 on --ui-bg
+     and needs no help, but its dark-mode twin measured 4.18:1 — under
+     AA on every `.article` link and on the auth card's links.
+     Derived from the accent rather than hardcoded, so a tenant theme
+     that overrides --ui-secondary gets a correct value for free; a
+     fixed light blue would have been wrong for every tenant but this
+     one. */
+  --ui-secondary-text: var(--ui-secondary);
+  /* Text color for solid --ui-warning surfaces, and NOT a mode-flipping
+     token. The library pairs a solid colour with --ui-text-inverted, which
+     is white in light mode — white on amber-500 is 2.94:1, so the
+     catalogue's "Only N left" badge failed AA. Amber stays amber in
+     both schemes, so its foreground has to as well; this is 6:1. */
+  --ui-on-warning: #1f1f23;
+  /* Same problem, same shape: green is light enough that the white
+     `text-inverted` pairs it with lands at 3.22:1 in LIGHT mode —
+     measured on webside's loyalty CTA, a solid success button. Green
+     stays green in both schemes, so its foreground is fixed too. */
+  --ui-on-success: #1f1f23;
+  /* Tenant-selectable base font, out of a list the backend keeps.
+     Default = the system stack the platform always used; the injected
+     tenant style overrides it per request. */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  /* Tenant-selectable monospace face (same list). Default = the
+     Tailwind stack, so tenants that never set metadata.fontMono are
+     byte-identical to before; the injected tenant style overrides it
+     per request. Drives the `font-mono` utility, so numeric/spec
+     typography and `code` follow the tenant face together. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* The text on a solid primary surface, and the mark on a fill of the
+     primary scale's own 500. A store's theme writes both for its own colours;
+     these draw the page editor and a page with no store. */
+  --ui-on-primary: var(--ui-text-inverted);
+  --ui-on-primary-500: #ffffff;
+  /* A solid primary button, hovered or pressed. The library fades the fill
+     to 75% there, which on webside's grey took the white label from 4.74:1 to
+     3:1. Darker instead, the label reads better than at rest: 6.1:1. A
+     store's theme writes it too, in its design's own way wherever the label
+     reads on it. */
+  --ui-primary-hover: color-mix(in srgb, var(--ui-primary) 85%, black);
+  /* The action colour used AS SMALL TEXT (e.g. newsletter band links). A
+     store's theme computes it per scheme so it reads at 4.5:1 on the page and
+     on the muted ground, not on a tint or a band of the action or the accent colour,
+     keeping the action colour unchanged wherever it already reads; this
+     fallback draws the page editor and a page with no store. */
+  --ui-primary-text: var(--ui-primary);
+  --ui-success: var(--ui-color-success-600);
+  --ui-info: var(--ui-color-info-600);
+  --ui-warning: var(--ui-color-warning-600);
+  --ui-error: var(--ui-color-error-600);
+  /* The words and icon of a tinted (soft, subtle) button, on its own tint,
+     where the colour itself reads under 4.5:1. A store's theme computes each;
+     these draw the page editor and a page with no store. */
+  --ui-primary-on-tint: color-mix(in oklab, var(--ui-primary) 70%, black);
+  --ui-success-on-tint: color-mix(in oklab, var(--ui-success) 70%, black);
+  --ui-info-on-tint: color-mix(in oklab, var(--ui-info) 70%, black);
+  --ui-warning-on-tint: color-mix(in oklab, var(--ui-warning) 70%, black);
+  --ui-error-on-tint: color-mix(in oklab, var(--ui-error) 70%, black);
+  /* The filled stars of a rating: ONE warm amber in every theme, never
+     the page's ink or grey. 3.3:1 on the warm Volt ground (a graphic needs 3:1); the
+     `.dark` block lightens it. Volt does not redefine it, so both
+     designs read it from here, and a tenant theme may override it. */
+  --ui-rating: #cc6d00;
+}
+
+/* The bottom dock: what is fixed to the bottom edge of the screen,
+   stacked by one rule. Each docked element marks itself with
+   `data-dock` (`tabbar`, `bar` for a sticky action bar, `fab` for a
+   floating button that another one stacks above), and `:has()` turns
+   what is actually on screen into offsets. No component knows another's
+   height: a fixed offset would ignore the iPhone home-indicator inset the
+   tab bar adds, and sit on top of the sticky add-to-cart bar.
+
+   Offsets, bottom up: `--dock-base` (gap above the safe area, or above
+   the ESPA strip that floats along a phone's bottom edge), then the tab
+   bar, then a sticky bar (phones and tablets only; on a desktop it is a
+   centred card that no corner button reaches), then a floating button.
+
+   A design may draw its tab bar and sticky bar edge to edge instead of
+   floating (webside's, marked `data-dock-flush` as well): they have no
+   gap, at every width. The bottom-most one stands on the screen's edge
+   (or on the floating funding strip, `--dock-edge`) and pads the rest
+   of the inset inside itself, so no page shows under the home
+   indicator; the sticky bar stands on the tab bar when there is one
+   (`--dock-floor`, `--dock-floor-pad`; a flush bar drawn below `lg`
+   only marks itself `data-dock-until-lg`). Either way the flush bars
+   cover `--dock-inset` plus their heights, and what floats above them
+   (`--dock-stack`, `--dock-top`) keeps its gap. */
+:root {
+  --dock-gap: 0.75rem;
+  --dock-tabbar-height: 4rem;
+  --dock-bar-height: 4.125rem;
+  --dock-fab-size: 3.5rem;
+  --dock-edge: 0px;
+  --dock-inset: max(env(safe-area-inset-bottom), var(--dock-edge));
+  --dock-base: calc(var(--dock-gap) + var(--dock-inset));
+  --dock-tabbar: 0px;
+  --dock-bar: 0px;
+  --dock-fab: 0px;
+  --dock-floor: var(--dock-edge);
+  --dock-floor-pad: calc(var(--dock-inset) - var(--dock-edge));
+  /* Above the bars; and above them and the floating button. */
+  --dock-stack: calc(var(--dock-base) + var(--dock-tabbar) + var(--dock-bar));
+  --dock-top: calc(var(--dock-stack) + var(--dock-fab));
+}
+
+:root:has([data-dock="tabbar"]) {
+  --dock-tabbar: calc(var(--dock-tabbar-height) + var(--dock-gap));
+}
+
+:root:has([data-dock="tabbar"][data-dock-flush]) {
+  /* The edge-to-edge strip (webside's) is 68px tall, as its board draws it. */
+  --dock-tabbar-height: 4.25rem;
+  --dock-tabbar: var(--dock-tabbar-height);
+  --dock-floor: calc(var(--dock-inset) + var(--dock-tabbar-height));
+  --dock-floor-pad: 0px;
+}
+
+:root:has([data-dock="bar"][data-dock-flush]) {
+  --dock-bar: var(--dock-bar-height);
+}
+
+/* A flush bar that is hidden from `lg` up (`data-dock-until-lg`: the
+   cart's checkout bar, whose summary card has its own button there)
+   holds no room on a desktop: the footer and what floats above the dock
+   would otherwise keep clear of a bar that is not drawn. */
+@media (width >= 64rem) {
+  :root:has([data-dock="bar"][data-dock-flush][data-dock-until-lg]) {
+    --dock-bar: 0px;
+  }
+}
+
+:root:has([data-dock="fab"]) {
+  --dock-fab: calc(var(--dock-fab-size) + var(--dock-gap));
+}
+
+/* An item past a section's phone limit (`phoneLimit`: a product grid, a
+   band of posts): hidden below `sm`, by CSS, so the cached render is one
+   for every device. Unlayered, so it wins over the item's display utility. */
+@media (width < 40rem) {
+  [data-phone-hidden] {
+    display: none;
+  }
+}
+
+/* The floating funding strip's measured height,
+   which already includes the safe area. Phones only: from `sm` up it is
+   a card in the bottom-left corner. */
+@media (width < 40rem) {
+  :root:has([data-funding-floating]) {
+    --dock-edge: var(--funding-strip-height, 0px);
+  }
+}
+
+@media (width < 64rem) {
+  :root:has([data-dock="bar"]) {
+    --dock-bar: calc(var(--dock-bar-height) + var(--dock-gap));
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --dock-gap: 1.5rem;
+  }
+}
+
+/* The page editor's violet (`appConfig.builder`) a shade deeper than the
+   library's 500, on which white reads at 4.40:1; on 600 it is 5.89:1. */
+:root:where([data-builder-editor]) {
+  --ui-primary: var(--ui-color-primary-600);
+}
+
+.dark {
+  --ui-bg: var(--ui-color-neutral-950);
+  --google-signin-fill: #131314;
+  --google-signin-stroke: #8e918f;
+  --ui-bg-muted: var(--ui-color-neutral-900);
+  --ds-lattice:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--ui-color-neutral-400) 4.5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--ui-color-neutral-400) 4.5%, transparent) 1px,
+      transparent 1px
+    );
+  --ui-secondary: #3364FF;
+  --ui-secondary-deep: color-mix(in srgb, #003DFF 80%, black);
+  /* The text on that fill: white on the platform blue's deep shade (9.1:1);
+     a store's theme picks it for its own accent. */
+  --ui-on-secondary-deep: #ffffff;
+  --ds-lattice-accent:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ui-secondary) 10%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ui-secondary) 10%, transparent) 1px,
+      transparent 1px
+    );
+  --ds-accent-tint: color-mix(in srgb, var(--ui-secondary) 16%, transparent);
+  /* #3364FF a fifth of the way to white: 5.18:1 on neutral 900. */
+  --ds-accent-heading: #5c83ff;
+  --ds-raised-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  --ui-on-secondary: #ffffff;
+  --ui-secondary-hover: color-mix(in srgb, var(--ui-secondary) 85%, black);
+  /* 80% accent / 20% white: 4.18:1 -> 6.05:1 against --ui-bg, and still
+     unmistakably the brand hue. Mixing toward white can only RAISE
+     contrast against a dark background, so a tenant with a pale accent
+     stays safe too (a light green lands at 13:1). */
+  --ui-secondary-text: color-mix(in oklab, var(--ui-secondary) 80%, white);
+  --ui-on-warning: #1f1f23;
+  --ui-on-success: #1f1f23;
+
+  /* Semantic colors - lighter shades for dark mode */
+  --ui-primary: var(--ui-color-primary-100);
+  --ui-knob-on-primary: var(--ui-bg);
+  --ui-knob-on-secondary: var(--ui-bg);
+  --ui-on-primary: var(--ui-text-inverted);
+  --ui-on-primary-500: #ffffff;
+  /* The library's own fade: a near-white fill under a dark label keeps 9:1. */
+  --ui-primary-hover: color-mix(in oklab, var(--ui-primary) 75%, transparent);
+  --ui-primary-text: var(--ui-primary);
+  --ui-success: var(--ui-color-success-400);
+  --ui-info: var(--ui-color-info-400);
+  --ui-warning: var(--ui-color-warning-400);
+  --ui-error: var(--ui-color-error-400);
+  /* The lighter shades read on their own tint over the dark grounds. */
+  --ui-primary-on-tint: var(--ui-primary);
+  --ui-success-on-tint: var(--ui-success);
+  --ui-info-on-tint: var(--ui-info);
+  --ui-warning-on-tint: var(--ui-warning);
+  --ui-error-on-tint: var(--ui-error);
+  --ui-rating: #fbbf24;
+}
+
+/* Groove Volt — the platform-default design.
+   ------------------------------------------------------------------
+   Scoped to `<html data-design="volt">`, which the application
+   sets for every tenant except the webside design. The `:root` and
+   `.dark` blocks above are what that design was captured against, so
+   they stay as they are and these blocks override them.
+
+   Precedence, all unlayered:
+   - `:root` / `.dark` (0,1,0) lose to these blocks by source order.
+   - The store's theme block (`html:root` / `html.dark`, (0,1,1),
+     written by the backend) wins over both. It writes every
+     token the theme document holds, so THESE blocks do not: the action
+     colour (`--ui-primary`), the accent (`--ui-secondary`), the four
+     status colours, the radius and the page width of Groove Volt are
+     that design's default theme, written
+     into the page for every Volt store, with the theme it published or
+     with that default. `data-design="volt"` is set only on a page that
+     block is written to (a resolved tenant, not the page editor), so
+     nothing here falls back to a literal. The base `:root` / `.dark`
+     keep their own: the page editor and a page with no store are drawn
+     from them.
+   - The dark block is `:where(.dark)` so it stays at (0,1,0): it must
+     beat `.dark` by order and still lose to the theme's `html.dark`.
+
+   Surfaces follow the library's semantics rather than a literal reading of
+   the board's names, because the library paints with them:
+   - `--ui-bg` is the white SURFACE: cards, inputs, modals, slideovers,
+     popovers and menus all render on `bg-default`.
+   - `--ui-bg-muted` is the warm GROUND the page sits on. `body` takes
+     it below, and bands alternate between it and `bg-default`.
+   - `--ui-bg-elevated` is the SUNKEN tone — hovers, soft fills, image
+     tiles, skeletons — which the library draws with `bg-elevated`.
+
+   Neutrals are explicit values rather than the zinc ramp: the board's
+   surfaces are warm and its text greys are not, and tenants re-skin a
+   Volt store through the accent, not the greys. Measured contrast:
+   muted text is 6.73:1 on white, 6.27:1 on the ground and 5.84:1 on
+   the sunken tone; every status colour is at least 5.4:1 on its tint.
+   Dimmed text is still text — the library paints every input and select
+   placeholder with it — so it holds AA too: 5.44:1 on white, 5.07:1
+   on the ground, 4.72:1 on the sunken tone.
+
+   Its faces are not here either: they are part of the theme
+   (the design's default one names them), so the server knows which families
+   a page declares. */
+[data-design="volt"] :where(.light),
+[data-design="volt"] {
+  --ui-header-height: 3.75rem;
+
+  --ui-bg: #ffffff;
+  --ui-bg-muted: #f7f7f5;
+  --ui-bg-elevated: #efefec;
+  --ui-bg-accented: #e4e4e1;
+  --ui-bg-inverted: #17171a;
+
+  --ui-border: #e4e4e1;
+  --ui-border-muted: #efefec;
+  --ui-border-accented: #c9c9c4;
+  --ui-border-inverted: #17171a;
+
+  --ui-text-dimmed: #696971;
+  --ui-text-muted: #5b5b63;
+  --ui-text-toned: #3f3f46;
+  --ui-text: #17171a;
+  --ui-text-highlighted: #17171a;
+  --ui-text-inverted: #ffffff;
+
+  /* Volt as TYPE, on the inverted surface only — the offers band's
+     eyebrow, 14.9:1 on ink. */
+  --ui-volt-on-inverted: var(--color-volt);
+  /* Volt as a TINT: the demo-account strip and the offer nudges, the
+     board's #F1FDC9 on a #D9EAA0 edge. Ink text reads on it. */
+  --ui-volt-soft: color-mix(in srgb, var(--color-volt) 30%, white);
+  --ui-volt-edge: color-mix(in srgb, var(--color-volt) 45%, var(--ui-border));
+
+  /* The ink (`--ui-primary`) and the accent (`--ui-secondary`) are the
+     theme's: `#17171a` and `#0038e8` by default. */
+  --ui-on-secondary: #ffffff;
+  /* The accent AS TEXT: 85% accent, 15%
+     black gives the board's #0030C4 (9.42:1 on white) from #0038E8, and
+     a tenant's own accent gets the same treatment. */
+  --ui-secondary-text: color-mix(in srgb, var(--ui-secondary) 85%, black);
+  --ui-secondary-soft: color-mix(in srgb, var(--ui-secondary) 9%, white);
+  --ds-accent-tint: var(--ui-secondary-soft);
+  /* Volt's own: the store's deep shade (the theme does not compute it here). */
+  --ds-accent-heading: var(--ui-secondary-deep);
+  --ds-lattice-accent: var(--ds-lattice);
+
+  /* The status colours are the theme's, and dark enough to be TEXT on
+     their own tint and to carry white text as a fill — hence the white
+     on-colours, where the base stylesheet needs near-black for its
+     lighter greens and ambers. */
+  --ui-on-success: #ffffff;
+  --ui-on-warning: #ffffff;
+  --ui-success-soft: #e6f6ec;
+  --ui-warning-soft: #fff4d6;
+  --ui-error-soft: #fdecec;
+  --ui-info-soft: #e8edff;
+
+  /* Only overlays get a shadow; cards are flat with a line. */
+  --ui-scrim: rgb(23 23 26 / 0.45);
+  --ui-overlay-shadow: 0 24px 64px -16px rgb(23 23 26 / 0.28), 0 2px 8px rgb(23 23 26 / 0.06);
+}
+
+@media (width >= 64rem) {
+  [data-design="volt"] :where(.light),
+  [data-design="volt"] {
+    --ui-header-height: 4.5rem;
+  }
+}
+
+/* Volt's dark mode is not drawn: ground #0E0E10 and the accent lifted
+   to #4D73FF are the design's only two givens. White on #4D73FF is
+   4.03:1, under AA for a button label, and ink is 4.79:1 — so the
+   accent carries ink, the same choice the theme makes for a
+   tenant accent (`shared/utils/contrast.ts`). */
+[data-design="volt"] :where(.dark),
+[data-design="volt"]:where(.dark) {
+  --ui-bg: #17171a;
+  --ui-bg-muted: #0e0e10;
+  --ui-bg-elevated: #232327;
+  --ui-bg-accented: #2e2e33;
+  --ui-bg-inverted: #f7f7f5;
+
+  --ui-border: #2a2a2f;
+  --ui-border-muted: #232327;
+  --ui-border-accented: #3a3a40;
+  --ui-border-inverted: #f7f7f5;
+
+  /* 5.58:1 on the surface, 6.02:1 on the ground, 4.88:1 sunken. */
+  --ui-text-dimmed: #8f8f98;
+  --ui-text-muted: #a1a1aa;
+  --ui-text-toned: #d4d4d8;
+  --ui-text: #f4f4f5;
+  --ui-text-highlighted: #ffffff;
+  --ui-text-inverted: #17171a;
+  /* The inverted surface is light here, where volt would read at
+     1.1:1: the highlight falls back to the surface's own text. */
+  --ui-volt-on-inverted: var(--ui-text-inverted);
+  --ui-volt-soft: color-mix(in srgb, var(--color-volt) 12%, #17171a);
+  --ui-volt-edge: color-mix(in srgb, var(--color-volt) 30%, #17171a);
+
+  --ui-on-secondary: #0e0e10;
+  --ui-secondary-text: color-mix(in oklab, var(--ui-secondary) 80%, white);
+  --ui-secondary-soft: color-mix(in srgb, var(--ui-secondary) 18%, #17171a);
+  --ds-accent-tint: var(--ui-secondary-soft);
+  --ds-accent-heading: var(--ui-secondary-text);
+  --ds-lattice-accent: var(--ds-lattice);
+
+  --ui-on-success: #0e0e10;
+  --ui-on-warning: #0e0e10;
+  --ui-success-soft: color-mix(in srgb, var(--ui-success) 14%, #17171a);
+  --ui-warning-soft: color-mix(in srgb, var(--ui-warning) 14%, #17171a);
+  --ui-error-soft: color-mix(in srgb, var(--ui-error) 14%, #17171a);
+  --ui-info-soft: color-mix(in srgb, var(--ui-info) 14%, #17171a);
+
+  --ui-scrim: rgb(0 0 0 / 0.6);
+  --ui-overlay-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.3);
+}
+
+/* The page sits on the ground; `bg-default` is the surface on it. */
+[data-design="volt"] body {
+  background-color: var(--ui-bg-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Focus is drawn in the accent, a ring held 2px off the control — the
+   board's focus state. The library's documented way to recolour every
+   component's outline at once: a rule outside any `@layer`, so it
+   beats the per-component `outline-*` colours. */
+[data-design="volt"] *,
+[data-design="volt"] ::before,
+[data-design="volt"] ::after {
+  outline-color: var(--ui-secondary);
+}
+
+[data-design="volt"] :focus-visible {
+  outline-offset: 2px;
+}
+
+[data-design="volt"] *:focus-visible,
+[data-design="volt"] *:has(> a:focus-visible) {
+  --tw-ring-color: var(--ui-secondary);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* One newsletter form a page. A page that draws the newsletter band
+   (`PageSection/NewsletterSignup`, marked `data-newsletter-section` only
+   when it is drawn: feature on, form available) draws no footer form
+   (`data-footer-newsletter`, in both designs). Decided by the server's
+   HTML, not by component state: on the server the footer's async setup
+   runs alongside the page body's, so it cannot know the page's sections
+   before it renders. The first paint has one form, nothing moves, and the
+   server and client markup are the same. A browser without `:has()`
+   shows both, as before. */
+:root:has([data-newsletter-section]) [data-footer-newsletter] {
+  display: none;
+}
+
+/* Mobile scroll polish.
+   - ``overscroll-behavior-y: contain`` on the document stops vertical
+     overscroll from cascading into pull-to-refresh / browser bounce,
+     which on iOS Safari and Chrome Android otherwise feels like the
+     page "fights" the swipe at top-of-page.
+   - ``-webkit-text-size-adjust: 100%`` keeps text from auto-zooming on
+     orientation changes, which would otherwise reflow the layout
+     mid-scroll.
+   - ``touch-action: manipulation`` on form/button-like targets removes
+     the 300 ms tap-to-zoom delay without disabling all gestures.
+   We deliberately do NOT set ``overscroll-behavior: none`` — that
+   blocks legitimate horizontal swipes inside carousels. ``y: contain``
+   is enough to stop the vertical bounce that triggers the
+   "scrolling looks broken" feeling on the home + product pages. */
+html {
+  overscroll-behavior-y: contain;
+  scroll-padding-top: var(--sticky-header-offset, 0px);
+  -webkit-text-size-adjust: 100%;
+  /* Make --font-sans authoritative for ALL text (Tailwind preflight
+     otherwise resolves body copy through --default-font-family, which
+     the per-tenant token can't reach). */
+  font-family: var(--font-sans);
+}
+
+/* A word or a link no line takes breaks rather than widen the page, in every
+   text of every design. `anywhere` would also squeeze a table's columns to a
+   letter each, where a table scrolls in its own box (`.rich-table`). So a flex
+   or grid box still counts the whole word in its least width: the one around a
+   text a store writes takes `min-w-0`, or `w-full` where a column aligns it. */
+body {
+  overflow-wrap: break-word;
+}
+
+/* Only a sticky navbar reserves space. The static Fyteia navbar shares
+   Volt's theme, so the theme alone cannot tell us whether to offset. */
+html:has([data-sticky-header]) {
+  --sticky-header-height: var(--ui-header-height);
+  --sticky-header-offset: calc(var(--sticky-header-height) + 0.5rem);
+}
+
+/* The default navbar includes the announcement until `ui-banner` hides it. */
+html[data-design="volt"]:has([data-banner-id]):not(:has([data-banner-id][style*="display: none"])) {
+  --announcement-height: 2.375rem;
+  --sticky-header-height: calc(var(--ui-header-height) + var(--announcement-height));
+}
+
+/* Webside's announcement scrolls away. Its 44px row and vertical padding
+   made a 56px bar (72px from md), plus the border added on scroll. */
+html:has([data-sticky-header="webside"]) {
+  --webside-bar-height: 3.5rem;
+  --sticky-header-height: calc(var(--webside-bar-height) + 1px);
+}
+
+@media (width >= 48rem) {
+  html:has([data-sticky-header="webside"]) {
+    --webside-bar-height: 4.5rem;
+  }
+}
+
+/* A header the store lets go up with the page reserves no space either. */
+html:root:has([data-scrolls-away]) {
+  --sticky-header-height: 0px;
+  --sticky-header-offset: 0px;
+}
+
+/* While the floating co-funding banner covers the bottom of the screen,
+   focus and in-page jumps stop above it. */
+html:has([data-funding-floating]) {
+  scroll-padding-bottom: 6rem;
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+
+/* No zoom on focus. iOS Safari zooms the page into any focused field
+   whose text is under 16px, and the library's fields are 14px (`text-sm`),
+   so tapping a search box, a quantity or a checkout field zoomed every
+   phone in and left it there. On a touch screen every field is at least
+   1rem; `max(1rem, 1em)` still lets a field in larger text grow. Outside
+   any `@layer`, so it outranks the size utilities. Pinch zoom stays:
+   the viewport never sets `maximum-scale` or `user-scalable`. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: max(1rem, 1em);
+  }
+}
+
+/* Tap feedback.
+
+   A phone has no hover, and Tailwind's preflight sets
+   ``-webkit-tap-highlight-color: transparent``, which switches off the
+   only cue the platform gives by itself. Without a pressed state a tap
+   looks identical to no tap until the next paint — long enough on a phone
+   connection that shoppers tap twice and read the site as broken.
+
+   Controls dip and darken while held. Navigation LINKS only darken:
+   scaling a line of text reads as a glitch rather than a press.
+
+   ``.tap-press`` is applied to every library button through
+   ``ui.config.ts`` — a class, not a utility, because UiButton already
+   carries ``transition-colors`` and a competing ``transition-*``
+   utility would be merged away by tailwind-merge. It also reaches the
+   buttons the library renders as ``<a>`` (the cart), which an element
+   selector cannot.
+
+   The reduced-motion block above drops the durations to ~0, so the
+   state still shows instantly for anyone who asked for less motion;
+   the transform is additionally skipped for them below. */
+button,
+[role="button"],
+summary,
+.tap-press {
+  transition: transform 150ms ease-out, filter 150ms ease-out;
+}
+
+button:active,
+[role="button"]:active,
+summary:active,
+nav a:active,
+.tap-press:active {
+  filter: brightness(0.92);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:active,
+  [role="button"]:active,
+  summary:active,
+  .tap-press:active {
+    transform: scale(0.97);
+  }
+}
+
+/* A disabled control must not look pressable. */
+button:disabled:active,
+[role="button"][aria-disabled="true"]:active,
+.tap-press:disabled:active,
+.tap-press[aria-disabled="true"]:active {
+  transform: none;
+  filter: none;
+}
+
+.article {
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold;
+  }
+
+  h1 {
+    @apply text-3xl;
+  }
+
+  h2 {
+    @apply text-2xl;
+  }
+
+  h3 {
+    @apply text-xl;
+  }
+
+  h4 {
+    @apply text-lg;
+  }
+
+  h5 {
+    @apply text-base;
+  }
+
+  h6 {
+    @apply text-sm;
+  }
+
+  p {
+    @apply mt-[1em] mb-[1em];
+
+    &:first-child {
+      @apply mt-0;
+    }
+
+    &:last-child {
+      @apply mb-0;
+    }
+  }
+
+  ol, ul, menu {
+    display: block;
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+    margin-inline-start: 0;
+    margin-inline-end: 0;
+    padding-inline-start: 40px;
+    unicode-bidi: isolate;
+  }
+
+  ol {
+    @apply list-decimal;
+  }
+
+  ul {
+    @apply list-disc;
+  }
+
+  li {
+    @apply mt-[0.25em] mb-[0.25em];
+
+    &:first-child {
+      @apply mt-0;
+    }
+
+    &:last-child {
+      @apply mb-0;
+    }
+  }
+
+  menu {
+    @apply list-disc;
+  }
+
+  blockquote { @apply border-l-4 border-neutral-300 dark:border-neutral-600 pl-4 my-4 italic text-neutral-600 dark:text-neutral-300; }
+  code { @apply bg-neutral-100 dark:bg-neutral-800 rounded px-1.5 py-0.5 text-sm font-mono; }
+  pre { @apply bg-neutral-100 dark:bg-neutral-800 rounded-lg p-4 overflow-x-auto my-4; }
+  pre code { @apply bg-transparent p-0 rounded-none; }
+  table { @apply w-full border-collapse; }
+  .rich-table { @apply my-4; }
+  th, td { @apply border border-neutral-200 dark:border-neutral-700 px-3 py-2 text-sm; }
+  th { @apply bg-neutral-50 dark:bg-neutral-800 font-semibold text-left; }
+  a { @apply text-accent underline; }
+  img {
+    /* No `aspect-ratio` here: with `height: auto` the browser derives the
+       ratio from the <img width height> attributes (the user-agent sheet's
+       `aspect-ratio: auto attr(width) / attr(height)`), which reserves the
+       space of a lazy image before it loads. An explicit `aspect-ratio: auto`
+       discards it and the image shifts the page as it arrives (measured:
+       a 800x400 lazy image in a 300px column reserved 0px with it, 150px
+       without). */
+    @apply max-w-full h-auto rounded-lg my-4;
+  }
+  hr { @apply border-neutral-200 dark:border-neutral-700 my-6; }
+}
+
+/* FAQ items in rich text: the editor's accordion plugin saves
+   <details class="mce-accordion"> with a <summary> question and the
+   answer as the element's other children (`<p>`, lists, …), closed.
+   Its `.mce-accordion-body` wrapper exists only while editing — the
+   editor drops it on save, so the answer is
+   styled as "every child but the summary".
+   ------------------------------------------------------------------
+   Native <details>, not UiAccordion: a blog body is HTML from the
+   server, so no component can be made inside it, and
+   <details> opens and closes with no JavaScript at all.
+
+   The look is the mobile footer's accordion: a solid secondary bar, a
+   semibold label at the body's own size (an `.article-lg` post's 18/20px,
+   not a fixed 16px under it) in the on-secondary colour, `px-3 py-2.5`, `gap-3`,
+   `rounded-md`, a `size-4` chevron that turns 180° in 200ms ease-out,
+   and a `border-default` rule between items. The chevron is drawn here
+   (a lucide chevron-down mask), because an icon class typed into CMS
+   HTML has no CSS behind it. Tokens, not colours, so every store's
+   theme carries over. */
+.article details.mce-accordion {
+  @apply border-b border-default;
+  interpolate-size: allow-keywords;
+
+  &:last-of-type {
+    @apply border-b-0;
+  }
+
+  & > summary {
+    @apply flex cursor-pointer list-none items-center gap-3 rounded-md
+      bg-(--ui-secondary) px-3 py-2.5 font-semibold
+      text-(--ui-on-secondary) outline-primary/25 focus-visible:outline-3;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      @apply ms-auto size-4 shrink-0 bg-current;
+      content: "";
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+      transition: rotate 200ms ease-out;
+    }
+  }
+
+  &[open] > summary::after {
+    rotate: 180deg;
+  }
+
+  & > :not(summary) {
+    @apply px-3;
+  }
+
+  & > summary + * {
+    @apply mt-2;
+  }
+
+  &[open] {
+    @apply pb-3.5;
+  }
+
+  /* The footer's slide, where the browser can animate to `auto`
+     (`::details-content` + `interpolate-size`); elsewhere the answer
+     simply appears. */
+  &::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 200ms ease-out,
+      content-visibility 200ms allow-discrete;
+  }
+
+  &[open]::details-content {
+    block-size: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > summary::after,
+    &::details-content {
+      transition: none;
+    }
+  }
+}
+
+/* A table in rich text sits in a box `sanitizeRichHtml` adds
+   (`wrapTables`, shared/utils/html.ts) and scrolls there, so no table
+   widens the page. The box is in the tab order, hence the focus ring. */
+.rich-table {
+  @apply overflow-x-auto outline-primary focus-visible:outline-3;
+}
+
+/* A video embedded in rich text, as a facade and once it plays.
+   ------------------------------------------------------------------
+   The sanitizer of rich text swaps an embedded player for
+   a button (or, for a video that opens on YouTube, a link) carrying the
+   iframe's own box as `--embed-*` variables and its own `style`; the player
+   that replaces the button on a press (the plugin `embed-facade`)
+   carries the same. So both take exactly the box the authored iframe
+   took: block (Tailwind's preflight makes every iframe a block), the
+   authored size, the browser's 300x150 when none was given, narrowed in
+   its proportion where the column is narrower. A renderer that sizes its
+   iframes itself (a blog article, in either design) sizes
+   `.rich-embed` with them. */
+.rich-embed {
+  display: block;
+  width: var(--embed-w, 300px);
+  max-width: 100%;
+  height: var(--embed-h, auto);
+  aspect-ratio: var(--embed-ratio);
+}
+
+.embed-facade {
+  @apply relative cursor-pointer overflow-hidden bg-black bg-cover bg-center
+    outline-primary focus-visible:outline-3 focus-visible:outline-offset-2;
+
+  /* The play badge: YouTube's rounded-rectangle shape, the cue visitors
+     know for "this plays a video", in neutral ink over any poster. */
+  & > .embed-facade__play {
+    @apply absolute top-1/2 left-1/2 h-12 w-17 -translate-1/2 rounded-xl
+      bg-black/70 transition-colors duration-200;
+
+    &::after {
+      @apply absolute inset-0 m-auto size-5 bg-white;
+      content: "";
+      clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+    }
+  }
+
+  &:hover > .embed-facade__play,
+  &:focus-visible > .embed-facade__play {
+    @apply bg-black/90;
+  }
+
+  /* A link leaves for YouTube: the badge says so, with the external-link
+     sign (lucide `external-link`) in place of the triangle. */
+  &:is(a) > .embed-facade__play::after {
+    clip-path: none;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > .embed-facade__play {
+      transition: none;
+    }
+  }
+}
+
+/* The lines `sanitizeRichHtml` adds under a video: that it plays from
+   YouTube, or that it opens there, and on the page editor's canvas why.
+   Spans set as blocks, since a video stands inside a paragraph as often as
+   not. */
+.embed-terms,
+.embed-external,
+.embed-note {
+  display: block;
+  margin-block-start: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.embed-terms a {
+  @apply underline underline-offset-2 outline-primary focus-visible:outline-3;
+}
+
+/* Long-form reading size: webside's blog post bodies and its product
+   descriptions.
+   ------------------------------------------------------------------
+   The blog body copy is two steps larger, and the product description
+   is set at the blog's size rather than the 14px of the accordion it
+   sits in. It is a modifier
+   rather than a change to `.article` itself because `.article` also
+   renders the CMS info pages, which keep the base size.
+
+   `text-lg` on phones, `text-xl` from `md` up. That is not a hedge:
+   the blog body sits in a `max-w-2xl` (672px) measure, where 20px
+   yields roughly 60-65 characters per line — the classic readable
+   measure. The same 20px on a ~360px phone gives about 30 characters,
+   which reads worse than 18px does, so the step up lands where the
+   column is wide enough to earn it.
+
+   The two smallest `.article` headings are absolute sizes (h5 16px,
+   h6 14px). Left alone they would render SMALLER than 20px body copy
+   here, so they are pulled up to keep the hierarchy monotonic. */
+.article-lg {
+  @apply text-lg leading-[1.6] md:text-xl;
+
+  h5 {
+    @apply text-lg md:text-xl;
+  }
+
+  h6 {
+    @apply text-base md:text-lg;
+  }
+}
+
+.items-unset {
+  align-items: unset;
+}
+
+/* Woven tri-strand rule — a tenant-palette signature used only by
+   opt-in section decor (hero_banner decor="orbs", divider
+   variant="thread"). Strand colors derive from the live theme tokens,
+   so any tenant palette renders coherently. */
+.woven-thread {
+  height: 5px;
+  border: 0;
+  border-radius: 3px;
+  opacity: 0.85;
+  background: repeating-linear-gradient(
+    100deg,
+    var(--ui-color-primary-500) 0 14px,
+    var(--ui-color-secondary-500) 14px 28px,
+    var(--ui-secondary) 28px 42px
+  );
+}
+
+/* Forced colours replace a mask's currentColor background with the canvas.
+   Keep the system text colour of the link, button or surrounding text and
+   protect only the drawing. Iconify's full-colour images need no fill. */
+@media (forced-colors: active) {
+  .iconify,
+  details.mce-accordion > summary::after,
+  .embed-facade > .embed-facade__play::after {
+    color: inherit;
+    forced-color-adjust: preserve-parent-color;
+  }
+
+  .embed-facade > .embed-facade__play::after {
+    background-color: currentColor;
+  }
+}

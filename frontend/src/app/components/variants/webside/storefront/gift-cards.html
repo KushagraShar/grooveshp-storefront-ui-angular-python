@@ -1,0 +1,183 @@
+@if (state(); as vm) {
+  <app-storefront-anchored-page
+    pageType="gift-cards"
+    [page]="vm.page()"
+    [sections]="vm.sections()"
+    [contained]="true"
+    [rootClass]="cx('mt-2 mb-6 md:mt-4 md:mb-12', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-template uiSlot="default" let-heading="heading" let-above="above" let-below="below">
+      <!-- Room between it and a section of the store above or below it. -->
+      <ui-container [rootClass]="cx('flex flex-col gap-6', above && 'pt-4 md:pt-8', below && 'pb-4 md:pb-8')">
+        @if (heading) {
+          <app-webside-page-title [level]="heading" [text]="vm.t('title')" />
+        }
+        <!-- Desktop gets a two-column composition: the value-prop aside on
+             the left, the form on the right. Below ``lg`` it collapses to a
+             single centred column with the FORM FIRST (order-1) so mobile
+             shoppers are not made to scroll past marketing copy to buy —
+             the aside becomes supporting content underneath. -->
+        <div
+          class="mx-auto grid w-full max-w-xl gap-8 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-start"
+        >
+          @if (vm.step() === 'form') {
+            <aside class="order-2 space-y-6 lg:sticky lg:top-24 lg:order-1">
+              <div class="relative overflow-hidden rounded-2xl border border-primary-200 p-6 dark:border-primary-800">
+                <div
+                  class="absolute inset-0 bg-linear-to-br from-secondary/15 via-transparent to-success/15"
+                  aria-hidden="true"
+                ></div>
+                <div class="relative flex items-start gap-4">
+                  <div class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-secondary/15">
+                    <ui-icon [name]="'i-heroicons-gift'" rootClass="size-8 text-(--ui-secondary)" />
+                  </div>
+                  <div class="min-w-0 space-y-1">
+                    <h2 class="text-xl font-bold text-primary-950 dark:text-primary-50">{{ vm.t('hero.title') }}</h2>
+                    <p class="text-sm text-muted">{{ vm.t('hero.subtitle') }}</p>
+                  </div>
+                </div>
+              </div>
+              <ul class="grid gap-3">
+                @for (benefit of vm.benefits(); track benefit.title) {
+                  <li class="flex items-start gap-3 rounded-xl border border-primary-200 p-4 dark:border-primary-800">
+                    <ui-icon [name]="benefit.icon" rootClass="mt-0.5 size-5 shrink-0 text-success" />
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-primary-950 dark:text-primary-50">{{ benefit.title }}</p>
+                      <p class="text-sm text-muted">{{ benefit.description }}</p>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </aside>
+          }
+          <!-- Step 1: details -->
+          @if (vm.step() === 'form') {
+            <ui-card rootClass="order-1 lg:order-2">
+              <ng-template uiSlot="header">
+                <div class="space-y-1">
+                  <h2 class="text-lg font-semibold">{{ vm.t('form_title') }}</h2>
+                  <p class="text-sm text-muted">{{ vm.t('description') }}</p>
+                </div>
+              </ng-template>
+              <ui-form
+                [state]="vm.formState"
+                [schema]="vm.purchaseSchema()"
+                [handleSubmit]="vm.startPurchase"
+                rootClass="space-y-4"
+                (errored)="scrollToFirstFormError($event)"
+              >
+                <ui-form-field [label]="vm.t('fields.amount')" [name]="'amount'" [required]="true">
+                  <div class="space-y-2">
+                    <div class="grid grid-cols-3 gap-2">
+                      @for (amount of vm.suggestedAmounts(); track amount) {
+                        <ui-button
+                          [variant]="vm.formState.amount === amount ? 'solid' : 'outline'"
+                          color="secondary"
+                          size="lg"
+                          [block]="true"
+                          [rootAttrs]="{ 'aria-pressed': vm.formState.amount === amount }"
+                          (click)="vm.formState.amount = amount"
+                        >{{ vm.$i18n.n(amount, 'currency') }}</ui-button>
+                      }
+                    </div>
+                    <ui-input-number
+                      [min]="vm.minAmount() ?? undefined"
+                      [max]="vm.maxAmount() ?? undefined"
+                      [step]="5"
+                      [rootAttrs]="{ 'aria-label': vm.t('fields.amount') }"
+                      [(modelValue)]="vm.formState.amount"
+                    />
+                    @if (vm.minAmount() !== null && vm.maxAmount() !== null) {
+                      <p class="text-xs text-muted">{{ vm.t('fields.amount_hint', { min: vm.$i18n.n(vm.minAmount()!, 'currency'), max: vm.$i18n.n(vm.maxAmount()!, 'currency') }) }}</p>
+                    }
+                  </div>
+                </ui-form-field>
+                <ui-form-field [label]="vm.t('fields.buyer_email')" [name]="'buyerEmail'" [required]="true">
+                  <ui-input
+                    icon="i-heroicons-envelope"
+                    type="email"
+                    autocomplete="email"
+                    [(modelValue)]="vm.formState.buyerEmail"
+                  />
+                </ui-form-field>
+                <ui-form-field [label]="vm.t('fields.recipient_email')" [name]="'recipientEmail'" [required]="true">
+                  <ui-input icon="i-heroicons-envelope" type="email" [(modelValue)]="vm.formState.recipientEmail" />
+                </ui-form-field>
+                <ui-form-field [label]="vm.t('fields.recipient_name')" [name]="'recipientName'">
+                  <ui-input icon="i-heroicons-user" [(modelValue)]="vm.formState.recipientName" />
+                </ui-form-field>
+                <ui-form-field [label]="vm.t('fields.sender_name')" [name]="'senderName'">
+                  <ui-input icon="i-heroicons-user" [(modelValue)]="vm.formState.senderName" />
+                </ui-form-field>
+                <ui-form-field [label]="vm.t('fields.message')" [name]="'message'">
+                  <ui-textarea
+                    [rows]="3"
+                    [placeholder]="vm.t('fields.message_placeholder')"
+                    [(modelValue)]="vm.formState.message"
+                  />
+                </ui-form-field>
+                @if (vm.providerOptions().length > 1) {
+                  <ui-form-field [label]="vm.t('fields.payment_method')" [name]="'paymentProvider'">
+                    <ui-radio-group
+                      [items]="vm.providerOptions()"
+                      variant="card"
+                      indicator="end"
+                      color="secondary"
+                      [(modelValue)]="vm.selectedProvider"
+                    />
+                  </ui-form-field>
+                }
+                <app-webside-gift-card-payment-summary
+                  [amount]="vm.formState.amount ?? 0"
+                  [recipientEmail]="vm.formState.recipientEmail"
+                  [changed]="vm.legalTextsChanged()"
+                />
+                @if (vm.purchaseError()) {
+                  <p role="alert" class="text-sm text-error-600 dark:text-error-400">{{ vm.purchaseError()! }}</p>
+                }
+                <ui-button type="submit" size="lg" color="success" [block]="true" [loading]="vm.submitting()">{{ vm.t('pay_now', { amount: vm.$i18n.n(vm.formState.amount ?? 0, 'currency') }) }}</ui-button>
+              </ui-form>
+            </ui-card>
+          }
+          @else if (vm.step() === 'payment') {
+            <!-- Step 2: card payment -->
+            <ui-card>
+              <ng-template uiSlot="header">
+                <h2 class="text-lg font-semibold">{{ vm.t('payment_title', { amount: vm.$i18n.n(vm.purchasedAmount(), 'currency') }) }}</h2>
+              </ng-template>
+              <div class="space-y-4">
+                <div [uiAttrs]="{ ref: vm.cardElementRef.set }" class="rounded-lg border border-primary-200 p-4 dark:border-primary-800"></div>
+                @if (vm.cardError()) {
+                  <p class="text-sm text-error-600 dark:text-error-400">{{ vm.cardError() }}</p>
+                }
+                <app-webside-gift-card-payment-summary
+                  [amount]="vm.purchasedAmount()"
+                  [recipientEmail]="vm.recipientEmailDisplay()"
+                />
+                <ui-button
+                  size="lg"
+                  color="success"
+                  [block]="true"
+                  [loading]="vm.paying()"
+                  [disabled]="!vm.isCardComplete()"
+                  (click)="vm.confirmPayment()"
+                >{{ vm.t('pay_now', { amount: vm.$i18n.n(vm.purchasedAmount(), 'currency') }) }}</ui-button>
+              </div>
+            </ui-card>
+          }
+          @else {
+            <!-- Step 3: success -->
+            <ui-card>
+              <div class="space-y-4 py-6 text-center">
+                <ui-icon [name]="'i-heroicons-check-circle'" rootClass="mx-auto size-12 text-success" />
+                <h2 class="text-xl font-semibold">{{ vm.t('success.title') }}</h2>
+                <p class="text-muted">{{ vm.t('success.description', { email: vm.recipientEmailDisplay() }) }}</p>
+              </div>
+            </ui-card>
+          }
+        </div>
+      </ui-container>
+    </ng-template>
+  </app-storefront-anchored-page>
+}

@@ -1,0 +1,24 @@
+<div
+  (beforeinput.capture)="$event.stopPropagation()"
+  (blur.capture)="read($event)"
+  (keydown.capture)="onKey($event)"
+  (pointerdown.capture)="read($event)"
+  (wheel.capture)="read($event)"
+  (input)="refused.set(undefined)"
+>
+  <ui-input-number
+    [modelValue]="value()"
+    [locale]="i18n.locale()"
+    [min]="min()"
+    [max]="max()"
+    [step]="step()"
+    [stepSnapping]="integer()"
+    [formatOptions]="FORMAT"
+    [disabled]="disabled()"
+    rootClass="w-full"
+    (modelValueChange)="update.emit($event ?? undefined)"
+  />
+  @if (refused()) {
+    <p role="alert" class="mt-1 text-xs text-error">{{ refused()! }}</p>
+  }
+</div>

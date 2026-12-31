@@ -1,0 +1,134 @@
+<app-account-section [title]="i18n.t('title')" [description]="i18n.t('description')" [rootAttrs]="rootAttrs()">
+  <ng-template uiSlot="actions">
+    <ui-button
+      [label]="i18n.t('add')"
+      [to]="localePath('account-2fa-webauthn-add')"
+      icon="i-lucide-plus"
+      color="neutral"
+      size="sm"
+    />
+  </ng-template>
+  @if (!webAuthnKeys.keys().length) {
+    <p class="text-sm text-toned">{{ i18n.t('empty') }}</p>
+  }
+  @else {
+    <div class="flex flex-col">
+      <div
+        class="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 border-b border-default pb-2 text-xs font-semibold tracking-[0.06em] text-toned uppercase max-sm:hidden"
+        aria-hidden="true"
+      >
+        <span>{{ i18n.t('columns.name') }}</span>
+        <span>{{ i18n.t('columns.type') }}</span>
+        <span>{{ i18n.t('columns.added') }}</span>
+        <span>{{ i18n.t('columns.last_used') }}</span>
+        <span class="w-24"></span>
+      </div>
+      <ul class="flex flex-col divide-y divide-default">
+        @for (key of webAuthnKeys.keys(); track key.id) {
+          <li
+            class="flex flex-col gap-1 py-3 text-sm sm:grid sm:grid-cols-[2fr_1fr_1fr_1fr_auto] sm:items-center sm:gap-4"
+          >
+            @if (renaming() === key.id) {
+              <form class="flex items-center gap-2 sm:col-span-4" (submit)="$event.preventDefault(); rename(key.id!)">
+                <ui-input
+                  size="sm"
+                  [autofocus]="true"
+                  rootClass="min-w-0 flex-1"
+                  [rootAttrs]="{ 'aria-label': i18n.t('rename_label') }"
+                  [(modelValue)]="draftName"
+                />
+                <ui-button
+                  [label]="i18n.t('save')"
+                  [loading]="webAuthnKeys.busy() === key.id"
+                  type="submit"
+                  color="neutral"
+                  size="sm"
+                />
+                <ui-button
+                  [label]="i18n.t('cancel')"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  (click)="renaming.set(null)"
+                />
+              </form>
+            }
+            @else {
+              <span class="font-medium text-highlighted">{{ key.name || i18n.t('unnamed') }}</span>
+              <span class="text-toned"><span class="sr-only">{{ i18n.t('columns.type') }}: </span>{{ key.is_passwordless ? i18n.t('passkey') : i18n.t('security_key') }}</span>
+              <span class="text-toned">
+                <span class="sr-only">{{ i18n.t('columns.added') }}: </span>
+                <app-shop-time
+                  [datetime]="epoch(key.created_at)"
+                  [locale]="i18n.locale()"
+                  day="numeric"
+                  month="short"
+                  year="numeric"
+                />
+              </span>
+              <span class="text-toned">
+                <span class="sr-only">{{ i18n.t('columns.last_used') }}: </span>
+                @if (key.last_used_at) {
+                  <app-shop-time
+                    [datetime]="epoch(key.last_used_at)"
+                    [locale]="i18n.locale()"
+                    [relative]="true"
+                    numeric="auto"
+                  />
+                }
+                @else {{{ i18n.t('never') }}}
+              </span>
+            }
+            @if (renaming() !== key.id) {
+              <div class="flex min-w-24 flex-wrap items-center justify-end gap-1 max-sm:justify-start">
+                @if (confirming() === key.id) {
+                  <span class="text-sm text-toned">{{ i18n.t('confirm_remove') }}</span>
+                  <ui-button
+                    [label]="i18n.t('remove')"
+                    [loading]="webAuthnKeys.busy() === key.id"
+                    [disabled]="webAuthnKeys.busy() !== null"
+                    color="error"
+                    variant="soft"
+                    size="sm"
+                    [rootAttrs]="{
+                      'aria-label': i18n.t('confirm_remove_named', { name: key.name || i18n.t('unnamed') })
+                    }"
+                    (click)="remove(key.id!)"
+                  />
+                  <ui-button
+                    [label]="i18n.t('cancel')"
+                    [disabled]="webAuthnKeys.busy() !== null"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    (click)="confirming.set(null)"
+                  />
+                }
+                @else {
+                  <ui-button
+                    [label]="i18n.t('rename')"
+                    [disabled]="webAuthnKeys.busy() !== null"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    [rootAttrs]="{ 'aria-label': i18n.t('rename_named', { name: key.name || i18n.t('unnamed') }) }"
+                    (click)="startRename(key.id!, key.name)"
+                  />
+                  <ui-button
+                    [disabled]="webAuthnKeys.busy() !== null"
+                    icon="i-lucide-trash-2"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    [rootAttrs]="{ 'aria-label': i18n.t('remove_named', { name: key.name || i18n.t('unnamed') }) }"
+                    (click)="confirming.set(key.id!)"
+                  />
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</app-account-section>

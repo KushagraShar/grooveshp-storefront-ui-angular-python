@@ -1,0 +1,15 @@
+<select
+  #control
+  name="region"
+  autocomplete="address-level1"
+  class="sr-only"
+  tabindex="-1"
+  aria-hidden="true"
+  [disabled]="disabled()"
+  (change)="modelValue.set(control.value); formField.emitFormChange()"
+>
+  <option value=""></option>
+  @for (item of items(); track item.value) {
+    <option [value]="item.value" [selected]="item.value === modelValue()" [disabled]="item.disabled">{{ item.label }}</option>
+  }
+</select>

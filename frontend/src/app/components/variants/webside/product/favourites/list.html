@@ -1,0 +1,22 @@
+@if (vm(); as vm) {
+  <div class="grid w-full items-start gap-4">
+    @if (displayTotal()) {
+      <div class="flex items-center justify-center gap-1">
+        <span class="text-sm font-semibold">{{ vm.t('total.count', favouritesTotal()) }}</span>
+      </div>
+    }
+    <ul #listElementRef class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+      @for (favourite of favourites(); track favourite.id) {
+        @defer (on immediate; hydrate on interaction; hydrate when true) {
+          <app-webside-account-area-product-card
+            [imgHeight]="150"
+            [imgWidth]="260"
+            [product]="favourite.product"
+            [showAddToCartButton]="false"
+            (favouriteDelete)="refreshFavourites.emit()"
+          />
+        }
+      }
+    </ul>
+  </div>
+}

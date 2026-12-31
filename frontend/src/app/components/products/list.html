@@ -1,0 +1,55 @@
+@if (state(); as vm) {
+  <div class="flex w-full flex-col gap-4.5 lg:gap-7" [uiAttrs]="{ ...rootAttrs(), ref: vm.productGridRef.set }">
+    <!-- The results' own heading, for the outline: the cards' titles are
+         h3s, and the page's h1 is the listing's name. -->
+    <h2 class="sr-only">{{ vm.t('heading') }}</h2>
+    <app-products-toolbar
+      [totalResults]="vm.totalResults()"
+      [currentSort]="vm.filters().sort"
+      [itemsPerPage]="vm.limit()"
+      (sortChange)="vm.handleSortChange($event)"
+      (itemsPerPageChange)="vm.handleItemsPerPageChange($event)"
+      (toggleFilters)="toggleFilters.emit()"
+    />
+    <!-- As tall as the grid it replaces, so the page does not jump
+         when the products land. -->
+    @if (vm.status() === 'pending') {
+      <ol aria-hidden="true" [class]="GRID_CLASS" [style]="vm.loadingGridStyle()">
+        @for (i of countTo(vm.limit()); track i) {
+          <app-product-card-skeleton />
+        }
+      </ol>
+    }
+    @else if (!vm.products()?.results?.length) {
+      <ui-empty
+        icon="i-heroicons-magnifying-glass-minus"
+        [title]="vm.t('products.no_results.title')"
+        [description]="vm.emptyStateDescription()"
+        [actions]="vm.hasActiveFilters() ? [{ label: vm.t('products.no_results.clear_filters'), size: 'lg', color: 'secondary', variant: 'solid', leadingIcon: 'i-heroicons-arrow-path', onClick: () => vm!.updateFilters(CLEARED_FILTERS) }] : undefined"
+      />
+    }
+    @else {
+      <ui-transition-group #listElementRef [name]="'product-fade'" tag="ol" [rootClass]="GRID_CLASS">
+        @for (product of vm.products()!.results; track product.id; let index = $index) {
+          <app-product-card
+            [imgLoading]="index > 7 ? 'lazy' : 'eager'"
+            [imgFetchPriority]="index === 0 ? 'high' : undefined"
+            [preload]="index === 0"
+            [product]="product"
+          />
+        }
+      </ui-transition-group>
+    }
+    @if (vm.showPagination()) {
+      <app-products-pagination
+        [page]="vm.page()"
+        [total]="vm.totalResults()"
+        [itemsPerPage]="vm.limit()"
+        [to]="vm.pageLink"
+        rootClass="pt-4"
+        (pageChange)="vm.handlePageChange($event)"
+      />
+    }
+    <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">{{ vm.t('products.results_count', { count: vm.totalResults() }) }}</div>
+  </div>
+}

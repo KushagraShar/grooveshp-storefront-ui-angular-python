@@ -1,0 +1,48 @@
+@if (rows().length) {
+  <ui-slideover
+    [title]="i18n.t('title')"
+    [description]="i18n.t('description')"
+    side="right"
+    [ui]="{ content: 'max-w-lg', body: 'flex flex-col gap-3' }"
+  >
+    <ng-template uiSlot="body">
+      <ul class="flex flex-col gap-3">
+        @for (row of rows(); track row.id) {
+          <li class="flex flex-col gap-2 rounded-xl bg-elevated p-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-semibold text-highlighted">{{ row.name }}</h3>
+              <ui-badge
+                [label]="i18n.t(row.status)"
+                [color]="STATUS_BADGES[row.status].color"
+                [variant]="STATUS_BADGES[row.status].variant"
+                size="sm"
+              />
+              @if (row.multiplier) {
+                <ui-badge
+                  [label]="i18n.t('multiplier', { multiplier: row.multiplier })"
+                  color="neutral"
+                  variant="outline"
+                  size="sm"
+                />
+              }
+            </div>
+            <p class="text-sm text-toned">{{ i18n.t('from') }} <span class="font-mono font-semibold text-highlighted">{{ row.from }}</span></p>
+            @if (row.description) {
+              <p class="text-sm text-toned">{{ row.description }}</p>
+            }
+          </li>
+        }
+      </ul>
+    </ng-template>
+    <ng-template uiSlot="footer">
+      <ui-button
+        [label]="i18n.t('how_it_works')"
+        [to]="localePath('loyalty-program')"
+        trailingIcon="i-lucide-arrow-right"
+        color="neutral"
+        variant="link"
+      />
+    </ng-template>
+    <ui-button [label]="i18n.t('open')" color="neutral" variant="outline" size="sm" rootClass="self-start" />
+  </ui-slideover>
+}

@@ -1,0 +1,10 @@
+<a
+  [uiLinkTo]="to()"
+  class="inline-flex items-center gap-2.5 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-(--fy-focus)"
+  [class]="cx(LOOKS[look()!], rootClass())"
+>
+  <ng-content />
+  @if (arrow()) {
+    <ui-icon [name]="'i-lucide:arrow-right'" rootClass="size-[18px] shrink-0" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+  }
+</a>

@@ -1,0 +1,119 @@
+<div class="space-y-4">
+  <!-- B2B toggle. Default is RECEIPT (retail Α.Λ.Π., no VAT
+       needed). Flipping to INVOICE exposes the ΑΦΜ field and
+       routes the myDATA submission through invoiceType 1.1
+       with the buyer as <counterpart>. Cross-field validation
+       on step2Schema enforces that INVOICE requires a valid
+       9-digit ΑΦΜ before the step can advance.
+       The step mounts it only with the ``b2bInvoicing`` feature,
+       so the owner can hide the entire Τιμολόγιο flow from admin
+       without a deploy. The Django serializer also rejects
+       ``INVOICE`` when it is off, so a direct API call can't
+       bypass the UI. -->
+  <ui-checkbox
+    [modelValue]="formState().documentType === 'INVOICE'"
+    [label]="i18n.t('form.invoice.toggle_label')"
+    [description]="i18n.t('form.invoice.toggle_description')"
+    color="primary"
+    (modelValueChange)="setDocumentType(formState(), $event ? 'INVOICE' : 'RECEIPT')"
+  />
+  @if (formState().documentType === 'INVOICE') {
+    <ui-form-field [label]="i18n.t('form.invoice.company_label')" [name]="'billingCompanyName'" [required]="true">
+      <ui-input
+        size="xl"
+        autocomplete="organization"
+        leadingIcon="i-heroicons-building-office-2"
+        rootClass="w-full"
+        [rootAttrs]="{ maxlength: '255' }"
+        [(modelValue)]="formState().billingCompanyName"
+      />
+    </ui-form-field>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <ui-form-field
+        [label]="i18n.t('form.invoice.vat_label')"
+        [help]="i18n.t('form.invoice.vat_help')"
+        [name]="'billingVatId'"
+        [required]="true"
+      >
+        <ui-input
+          size="xl"
+          placeholder="123456789"
+          leadingIcon="i-heroicons-identification"
+          rootClass="w-full"
+          [rootAttrs]="{ maxlength: '12' }"
+          [(modelValue)]="formState().billingVatId"
+        />
+      </ui-form-field>
+      <ui-form-field [label]="i18n.t('form.invoice.tax_office_label')" [name]="'billingTaxOffice'" [required]="true">
+        <ui-input
+          size="xl"
+          leadingIcon="i-heroicons-building-library"
+          rootClass="w-full"
+          [rootAttrs]="{ maxlength: '100' }"
+          [(modelValue)]="formState().billingTaxOffice"
+        />
+      </ui-form-field>
+    </div>
+    <ui-form-field
+      [label]="i18n.t('form.invoice.activity_label')"
+      [help]="i18n.t('form.invoice.activity_help')"
+      [name]="'billingActivity'"
+      [required]="true"
+    >
+      <ui-input
+        size="xl"
+        leadingIcon="i-heroicons-briefcase"
+        rootClass="w-full"
+        [rootAttrs]="{ maxlength: '255' }"
+        [(modelValue)]="formState().billingActivity"
+      />
+    </ui-form-field>
+    <!-- "Same as delivery" is a home delivery's: a pickup point is
+         no company's address, so a pickup invoice names its own. -->
+    @if (formState().shippingMethod === 'home_delivery') {
+      <ui-checkbox
+        [label]="i18n.t('form.invoice.billing_same_label')"
+        [description]="i18n.t('form.invoice.billing_same_description')"
+        color="primary"
+        [(modelValue)]="formState().billingSameAsShipping"
+      />
+    }
+    @if (!billingSharesDelivery(formState())) {
+      <app-form-street-input
+        [label]="i18n.t('form.invoice.billing_street_label')"
+        [name]="'billingStreet'"
+        numberName="billingStreetNumber"
+        [required]="true"
+        size="xl"
+        icon="i-heroicons-map-pin"
+        [(modelValue)]="formState().billingStreet"
+        [(streetNumber)]="formState().billingStreetNumber"
+      />
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ui-form-field [label]="i18n.t('form.invoice.billing_city_label')" [name]="'billingCity'" [required]="true">
+          <ui-input
+            size="xl"
+            autocomplete="address-level2"
+            icon="i-heroicons-building-office-2"
+            rootClass="w-full"
+            [rootAttrs]="{ maxlength: '100' }"
+            [(modelValue)]="formState().billingCity"
+          />
+        </ui-form-field>
+        <ui-form-field
+          [label]="i18n.t('form.invoice.billing_zipcode_label')"
+          [name]="'billingZipcode'"
+          [required]="true"
+        >
+          <ui-input
+            size="xl"
+            autocomplete="postal-code"
+            rootClass="w-full"
+            [rootAttrs]="{ maxlength: '20' }"
+            [(modelValue)]="formState().billingZipcode"
+          />
+        </ui-form-field>
+      </div>
+    }
+  }
+</div>

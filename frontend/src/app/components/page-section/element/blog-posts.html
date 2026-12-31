@@ -1,0 +1,40 @@
+@if (part() && posts().length) {
+  <div class="@container w-full text-start" [class]="cx(rootClass())" [uiAttrs]="{ ...mark(part()), ...rootAttrs() }">
+    <ui-blog-posts
+      [orientation]="rows() ? 'vertical' : 'horizontal'"
+      [ui]="{
+        base: rows() ? 'gap-4 lg:gap-y-4' : 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-6 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] lg:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] lg:gap-y-6'
+      }"
+    >
+      @for (post of posts(); track post.id) {
+        <ui-blog-post
+          [as]="{ title: `h${level()}` }"
+          [title]="titleOf(post)"
+          [to]="localePath({ path: urls.blogPostUrl(post.id, post.slug) })"
+          [date]="post.publishedAt ?? undefined"
+          [orientation]="rows() ? 'horizontal' : 'vertical'"
+          [variant]="variant()"
+          [ui]="ui()"
+        >
+          <ng-template uiSlot="header">
+            <app-img-with-fallback
+              [src]="post.mainImagePath"
+              [width]="400"
+              [height]="225"
+              fit="cover"
+              [modifiers]="{ position: coverPosition() }"
+              densities="x1 x2"
+              sizes="xs:300px lg:33vw xl:390px"
+              rootClass="size-full object-cover"
+              [rootAttrs]="{ alt: '', loading: 'lazy' }"
+            />
+          </ng-template>
+          <!-- The library writes a date in its own time zone: the shop's is the one every other page has. -->
+          @if (post.publishedAt) {
+            <ng-template uiSlot="date">{{ shopDate.formatDate(post.publishedAt, { dateStyle: 'medium' }) }}</ng-template>
+          }
+        </ui-blog-post>
+      }
+    </ui-blog-posts>
+  </div>
+}

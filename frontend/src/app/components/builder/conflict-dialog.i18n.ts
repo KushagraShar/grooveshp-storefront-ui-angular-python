@@ -1,0 +1,26 @@
+export const MESSAGES = {
+  el: {
+    someone: 'Κάποιος άλλος',
+    title: '{document}: αποθηκεύτηκε στο μεταξύ από: {name}',
+    titleOwnApp: '{document}: αποθηκεύτηκε στο μεταξύ από την εφαρμογή AI σας {app}',
+    titleOtherApp: '{document}: αποθηκεύτηκε στο μεταξύ από την εφαρμογή AI {app} (για λογαριασμό: {name})',
+    description: 'Οι τελευταίες σας αλλαγές δεν αποθηκεύτηκαν. Διαλέξτε ποια εκδοχή θα κρατήσετε.',
+    savedAt: 'Αποθηκεύτηκε:',
+    changed: 'Οι δύο εκδοχές διαφέρουν σε:',
+    readFailed: 'Δεν ήταν δυνατό να διαβαστεί η αποθηκευμένη εκδοχή. Μπορείτε να κρατήσετε τη δική σας.',
+    keepMine: 'Διατήρηση της δικής μου',
+    loadTheirs: 'Φόρτωση της αποθηκευμένης',
+  },
+  en: {
+    someone: 'Someone else',
+    title: '{name} saved {document} in the meantime',
+    titleOwnApp: 'Your AI app {app} saved {document} in the meantime',
+    titleOtherApp: 'The AI app {app} saved {document} in the meantime for {name}',
+    description: 'Your latest changes were not saved. Choose which version to keep.',
+    savedAt: 'Saved:',
+    changed: 'The two versions differ in:',
+    readFailed: 'The saved version could not be read. You can keep yours.',
+    keepMine: 'Keep mine',
+    loadTheirs: 'Load the saved one',
+  },
+};

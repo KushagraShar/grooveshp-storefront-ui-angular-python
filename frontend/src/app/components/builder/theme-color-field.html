@@ -1,0 +1,25 @@
+<ui-form-field [label]="label()" [description]="description()" [error]="invalid() ? i18n.t('invalid') : undefined">
+  <div class="flex items-center gap-2">
+    <ui-popover>
+      <ng-template uiSlot="content">
+        <ui-color-picker [modelValue]="modelValue()" rootClass="p-2" (modelValueChange)="pick($event)" />
+      </ng-template>
+      <ui-button
+        color="neutral"
+        variant="outline"
+        [square]="true"
+        [disabled]="disabled()"
+        [rootAttrs]="{ 'aria-label': i18n.t('pick', { label: label() }) }"
+      >
+        <span class="size-5 rounded-sm border border-default" [style]="{ backgroundColor: modelValue() }"></span>
+      </ui-button>
+    </ui-popover>
+    <ui-input
+      [modelValue]="typed()"
+      [disabled]="disabled()"
+      rootClass="w-28 font-mono"
+      [rootAttrs]="{ maxlength: '7' }"
+      (modelValueChange)="type(String($event))"
+    />
+  </div>
+</ui-form-field>

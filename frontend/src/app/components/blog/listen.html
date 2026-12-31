@@ -1,0 +1,32 @@
+@if (vm(); as vm) {
+  @if (!vm.unavailable()) {
+    <div
+      class="flex min-h-11 flex-wrap items-center gap-2"
+      [attr.role]="vm.voice() ? 'group' : undefined"
+      [attr.aria-label]="vm.voice() ? vm.t('group') : undefined"
+    >
+      @if (vm.voice()) {
+        <ui-button
+          #mainRef
+          [label]="vm.action().label"
+          [icon]="vm.action().icon"
+          color="neutral"
+          variant="outline"
+          rootClass="min-h-11"
+          (click)="vm.action().run()"
+        />
+        @if (vm.state() !== 'idle') {
+          <ui-button
+            #stopButtonRef
+            [label]="vm.t('stop')"
+            icon="i-lucide-square"
+            color="neutral"
+            variant="ghost"
+            rootClass="min-h-11"
+            (click)="vm.stop()"
+          />
+        }
+      }
+    </div>
+  }
+}

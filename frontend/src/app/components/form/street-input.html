@@ -1,0 +1,45 @@
+@if (vm(); as vm) {
+  <div class="flex flex-col gap-2" [class]="cx(rootClass())" (keydown)="vm.onKeydown($event)">
+    <ui-form-field
+      [label]="label()"
+      [name]="name()"
+      [required]="required()"
+      [error]="vm.error()"
+      [errorPattern]="vm.errorPattern()"
+    >
+      <ui-input
+        [modelValue]="vm.line()"
+        [size]="size()"
+        [icon]="icon()"
+        autocomplete="address-line1"
+        [placeholder]="vm.t('placeholder')"
+        rootClass="w-full"
+        [rootAttrs]="{ maxlength: STREET_LINE_MAX_LENGTH }"
+        (input)="vm.onInput($event)"
+        (changed)="vm.onChange()"
+        (blurred)="vm.onBlur($event)"
+      />
+    </ui-form-field>
+    @if (vm.asking() && vm.holdsDigit() && !vm.withoutNumber()) {
+      <ui-form-field [label]="vm.t('number')" [help]="vm.answered() ? vm.t('number_help') : undefined">
+        <ui-input
+          #numberInputRef
+          [modelValue]="vm.answer()"
+          [size]="size()"
+          autocomplete="off"
+          [rootClass]="addressLine2Name() ? 'w-32' : 'w-64 max-w-full'"
+          (modelValueChange)="vm.onNumberInput(String($event ?? ''))"
+          (changed)="vm.onNumberChange()"
+        />
+      </ui-form-field>
+    }
+    @if (vm.asking()) {
+      <ui-checkbox
+        [modelValue]="vm.withoutNumber()"
+        [label]="vm.t('no_number')"
+        color="neutral"
+        (modelValueChange)="vm.answerNoNumber($event === true)"
+      />
+    }
+  </div>
+}

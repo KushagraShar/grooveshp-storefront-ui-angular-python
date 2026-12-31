@@ -1,0 +1,69 @@
+@if (state(); as vm) {
+  @if (vm.cards().length) {
+    <app-webside-account-area-section
+      [title]="vm.t('providers.info.title')"
+      [description]="vm.t('providers.info.description')"
+      icon="i-heroicons-link"
+      [rootAttrs]="rootAttrs()"
+    >
+      <ng-template uiSlot="default">
+        <!-- Drawn in the browser only: the rows come from the auth store, which is filled once the
+             session is read again, right after the page is live. The server would send the empty
+             state (measured: 1 row on the server, 35 in the browser). These pages are for a
+             signed-in shopper and never cached or indexed, so no server content is lost. -->
+        @if (mounted()) {
+          <ui-table [columns]="vm.columns" [data]="vm.cards()" [loading]="vm.loading()" rootClass="w-full">
+            <ng-template uiSlot="actions-header"><span class="sr-only">{{ vm.t('actions') }}</span></ng-template>
+            <ng-template uiSlot="name-cell" let-row="row">
+              <div class="flex items-center gap-2">
+                <app-account-provider-icon [providerId]="row.original.providerId" rootClass="size-5" />
+                <ui-badge [color]="vm.getProviderColor(row.original.name)" variant="subtle" size="sm">{{ row.original.name }}</ui-badge>
+              </div>
+            </ng-template>
+            <ng-template uiSlot="account-cell" let-row="row">
+              @if (row.original.kind === 'linked') {
+                <span class="font-medium">{{ row.original.account.display }}</span>
+              }
+              @else {
+                <span class="text-sm text-muted">{{ vm.t('not_connected') }}</span>
+              }
+            </ng-template>
+            <ng-template uiSlot="actions-cell" let-row="row">
+              @if (row.original.kind === 'linked') {
+                <ui-button
+                  [label]="vm.t('disconnect')"
+                  [loading]="vm.busy() === row.original.key"
+                  [disabled]="vm.loading()"
+                  icon="i-heroicons-trash-20-solid"
+                  color="error"
+                  variant="ghost"
+                  size="sm"
+                  [rootAttrs]="{
+                    'aria-label': vm.t(
+                      'disconnect_named',
+                      { provider: row.original.name, account: row.original.account.display }
+                    )
+                  }"
+                  (click)="vm.disconnect(row.original.account)"
+                />
+              }
+              @else {
+                <ui-button
+                  [label]="vm.t('connect')"
+                  [loading]="vm.busy() === row.original.key"
+                  [disabled]="vm.loading()"
+                  icon="i-heroicons-link"
+                  color="neutral"
+                  variant="outline"
+                  size="sm"
+                  [rootAttrs]="{ 'aria-label': vm.t('connect_named', { provider: row.original.name }) }"
+                  (click)="vm.connect(row.original.provider)"
+                />
+              }
+            </ng-template>
+          </ui-table>
+        }
+      </ng-template>
+    </app-webside-account-area-section>
+  }
+}

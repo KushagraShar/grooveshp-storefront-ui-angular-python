@@ -1,0 +1,5 @@
+extend = "../../backend/pyproject.toml"
+
+[lint]
+# SIM905: a list of field names reads better as words than as one quoted string per line.
+extend-ignore = ["SIM905"]

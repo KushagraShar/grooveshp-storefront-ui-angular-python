@@ -1,0 +1,49 @@
+<ui-transition
+  enterActiveClass="transition-all duration-300 ease-out"
+  enterFromClass="-translate-y-2 opacity-0"
+  enterToClass="translate-y-0 opacity-100"
+  leaveActiveClass="transition-all duration-200 ease-in"
+  leaveFromClass="translate-y-0 opacity-100"
+  leaveToClass="-translate-y-2 opacity-0"
+>
+  @if (productFilters.hasActiveFilters()) {
+    <div class="space-y-3">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-medium text-neutral-700 dark:text-neutral-300">{{ i18n.t('active_filters') }}</h3>
+        <ui-button
+          variant="link"
+          size="sm"
+          color="neutral"
+          [rootAttrs]="{ 'aria-label': i18n.t('clear_all') }"
+          (click)="productFilters.clearFilters()"
+        >{{ i18n.t('clear_all') }}</ui-button>
+      </div>
+      <!-- Filter chips -->
+      <ui-transition-group [name]="'chip'" tag="div" rootClass="flex flex-wrap gap-2">
+        @for (chip of productFilters.activeListingChips(); track `${chip.key}-${index}`; let index = $index) {
+          <ui-badge
+            color="neutral"
+            variant="soft"
+            size="lg"
+            rootClass="group cursor-default py-1 pr-1 pl-2 transition-all duration-200 hover:shadow-sm"
+          >
+            <div class="flex items-center gap-1.5">
+              <ui-icon [name]="getFilterIcon(chip.type)" rootClass="size-5 opacity-60" />
+              <span class="max-w-32 truncate text-sm font-medium">{{ formatFilterValue(chip) }}</span>
+              <ui-button
+                icon="i-heroicons-x-mark"
+                variant="ghost"
+                size="sm"
+                color="primary"
+                rootClass="size-5 p-0 opacity-60 transition-opacity duration-150 group-hover:opacity-100"
+                [rootAttrs]="{ 'aria-label': i18n.t('remove_filter', { filter: chip.label }) }"
+                (click)="handleRemoveFilter(chip)"
+              />
+            </div>
+          </ui-badge>
+        }
+      </ui-transition-group>
+    </div>
+  }
+</ui-transition>

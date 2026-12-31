@@ -1,0 +1,54 @@
+<div
+  class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+  role="toolbar"
+  [attr.aria-label]="i18n.t('toolbar.aria.browsing_controls')"
+>
+  <!-- Left section: Results count and filter toggle (mobile) -->
+  <div class="flex items-center gap-3">
+    <!-- Filter toggle button (mobile only) -->
+    <ui-button
+      color="neutral"
+      variant="outline"
+      icon="i-heroicons-adjustments-horizontal"
+      rootClass="lg:hidden"
+      (click)="handleToggleFilters()"
+    >
+      <span class="sr-only sm:not-sr-only">{{ i18n.t('filters') }}</span>
+      @if (hasActiveFilters()) {
+        <ui-badge [label]="activeFilterCount()!.toString()" color="primary" rootClass="ml-2" />
+      }
+      @if (hasActiveFilters()) {
+        <span class="sr-only">{{ i18n.t('toolbar.aria.filters_active', activeFilterCount()!) }}</span>
+      }
+    </ui-button>
+    <!-- Results count -->
+    <div class="text-sm text-neutral-600 dark:text-neutral-300" role="status" aria-live="polite" aria-atomic="true">{{ i18n.t('resultsCount', { count: formattedCount() }) }}</div>
+  </div>
+  <!-- Right section: Sort and items per page controls -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <!-- Sort control -->
+    <div class="flex items-center gap-2">
+      <label for="sort-select" class="text-sm whitespace-nowrap text-gray-600 dark:text-gray-200">{{ i18n.t('sortBy') }}: </label>
+      <ui-select
+        [id]="'sort-select'"
+        [modelValue]="currentSort()! || 'recommended'"
+        [items]="sortOptions"
+        rootClass="min-w-[180px]"
+        [rootAttrs]="{ 'aria-label': i18n.t('toolbar.aria.sort_products') }"
+        (modelValueChange)="handleSortChange($event)"
+      />
+    </div>
+    <!-- Items per page control -->
+    <div class="flex items-center gap-2">
+      <label for="items-per-page-select" class="text-sm whitespace-nowrap text-gray-600 dark:text-gray-200">{{ i18n.t('show') }}: </label>
+      <ui-select
+        [id]="'items-per-page-select'"
+        [modelValue]="itemsPerPage()!"
+        [items]="itemsPerPageOptions"
+        rootClass="min-w-[140px]"
+        [rootAttrs]="{ 'aria-label': i18n.t('toolbar.aria.items_per_page') }"
+        (modelValueChange)="handleItemsPerPageChange($event)"
+      />
+    </div>
+  </div>
+</div>

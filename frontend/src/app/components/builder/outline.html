@@ -1,0 +1,56 @@
+<nav class="flex flex-col gap-4" [attr.aria-label]="i18n.t('label')">
+  @for (tree of trees(); track tree.key) {
+    <section [attr.aria-labelledby]="`outline-${tree.key}`">
+      <div class="flex items-center justify-between gap-2 px-2 pb-1">
+        <h2 [attr.id]="`outline-${tree.key}`" class="text-xs font-medium text-muted">{{ tree.label }}</h2>
+        @if (store.canEdit()) {
+          <ui-tooltip [text]="i18n.t('add', { name: tree.label })">
+            <ui-button
+              icon="i-lucide-plus"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              [rootAttrs]="{ 'aria-label': i18n.t('add', { name: tree.label }) }"
+              (click)="addSection(tree.key)"
+            />
+          </ui-tooltip>
+        }
+      </div>
+      <app-builder-outline-tree [documentKey]="tree.key" [label]="tree.label" />
+    </section>
+  }
+  @if (pageSettings()) {
+    <ui-button
+      icon="i-lucide-file-cog"
+      color="neutral"
+      [variant]="builderEditorView.panel() === 'page' ? 'soft' : 'ghost'"
+      [label]="pageSettings()!"
+      [ui]="{ label: 'text-start whitespace-normal' }"
+      rootClass="justify-start"
+      [rootAttrs]="{ 'aria-pressed': builderEditorView.panel() === 'page' }"
+      (click)="builderEditorView.openPanel(builderEditorView.panel() === 'page' ? undefined : 'page')"
+    />
+  }
+  @if (store.theme()) {
+    <ui-button
+      icon="i-lucide-palette"
+      color="neutral"
+      [variant]="builderEditorView.panel() === 'theme' ? 'soft' : 'ghost'"
+      [label]="i18n.t('theme')"
+      [ui]="{ label: 'text-start whitespace-normal' }"
+      rootClass="justify-start"
+      [rootAttrs]="{ 'aria-pressed': builderEditorView.panel() === 'theme' }"
+      (click)="builderEditorView.openPanel(builderEditorView.panel() === 'theme' ? undefined : 'theme')"
+    />
+  }
+  <ui-button
+    icon="i-lucide-megaphone"
+    color="neutral"
+    [variant]="builderEditorView.panel() === 'brand-voice' ? 'soft' : 'ghost'"
+    [label]="i18n.t('brandVoice')"
+    [ui]="{ label: 'text-start whitespace-normal' }"
+    rootClass="justify-start"
+    [rootAttrs]="{ 'aria-pressed': builderEditorView.panel() === 'brand-voice' }"
+    (click)="builderEditorView.openPanel(builderEditorView.panel() === 'brand-voice' ? undefined : 'brand-voice')"
+  />
+</nav>

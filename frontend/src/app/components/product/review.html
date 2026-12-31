@@ -1,0 +1,134 @@
+@if (vm(); as vm) {
+  <ng-template #bodyTemplate>
+    <ui-form
+      [id]="vm.formId"
+      [schema]="vm.schema"
+      [state]="vm.state"
+      [handleSubmit]="event => vm.onSubmit(event)"
+      rootClass="flex flex-col gap-4.5"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <div class="flex items-center gap-3">
+        <span class="size-14 shrink-0 overflow-hidden rounded-sm bg-elevated">
+          <app-img-with-fallback
+            [src]="product().mainImagePath || undefined"
+            [width]="56"
+            [height]="56"
+            fit="cover"
+            densities="x1 x2"
+            rootClass="size-full object-cover"
+            [rootAttrs]="{ alt: '' }"
+          />
+        </span>
+        <div class="flex min-w-0 flex-col items-start gap-1">
+          <strong class="text-highlighted">{{ productName() }}</strong>
+          @if (userProductReview()) {
+            <app-product-reviews-status-badge [status]="userProductReview()!.status" />
+          }
+        </div>
+      </div>
+      <ui-form-field [label]="vm.t('rating.label')" [name]="'rate'">
+        <div class="flex flex-col gap-1">
+          <ui-input-rating
+            [step]="0.5"
+            size="xl"
+            color="primary"
+            icon="i-heroicons-star-solid"
+            [ui]="RATING_UI"
+            [hoverable]="true"
+            [rootAttrs]="{ 'aria-label': vm.t('rating.label') }"
+            [(modelValue)]="vm.stars"
+          />
+          <!-- A reserved line, so naming the rating moves nothing. -->
+          <span class="min-h-6 text-sm font-bold text-highlighted" aria-live="polite">{{ vm.rateWord() }}</span>
+        </div>
+      </ui-form-field>
+      <ui-form-field [label]="vm.t('comment.label')" [name]="'comment'">
+        <ui-textarea
+          [placeholder]="vm.t('comment.placeholder')"
+          [rows]="5"
+          rootClass="w-full"
+          [rootAttrs]="{ maxlength: '1000' }"
+          [(modelValue)]="vm.state.comment"
+        />
+      </ui-form-field>
+      <ui-checkbox [name]="'notifyOnAnswer'" [label]="vm.t('notify_on_answer')" [(modelValue)]="vm.notifyOnAnswer" />
+      <ui-alert
+        icon="i-lucide-shield-check"
+        color="neutral"
+        variant="subtle"
+        [description]="userHadReviewed() ? vm.t('moderated_edit') : vm.t('moderated')"
+      />
+    </ui-form>
+  </ng-template>
+  <ng-template #footerTemplate>
+    @if (vm.confirmingDelete()) {
+      <div
+        role="group"
+        [attr.aria-label]="vm.t('delete.confirm')"
+        class="flex w-full flex-wrap items-center justify-end gap-2"
+      >
+        <p class="me-auto text-sm font-semibold text-highlighted">{{ vm.t('delete.confirm') }}</p>
+        <ui-button
+          #keepButtonRef
+          [label]="vm.t('delete.keep')"
+          color="neutral"
+          variant="outline"
+          [disabled]="vm.submitting()"
+          rootClass="min-h-11"
+          (click)="vm.confirmingDelete.set(false)"
+        />
+        <ui-button
+          [label]="vm.t('delete.yes')"
+          color="error"
+          [loading]="vm.submitting()"
+          rootClass="min-h-11"
+          (click)="vm.deleteReview()"
+        />
+      </div>
+    }
+    @else {
+      <div class="flex w-full flex-wrap items-center justify-end gap-2">
+        @if (userProductReview()) {
+          <ui-button
+            [label]="vm.t('delete_review')"
+            color="neutral"
+            variant="link"
+            icon="i-lucide-trash-2"
+            [disabled]="vm.submitting()"
+            rootClass="me-auto min-h-11"
+            (click)="vm.confirmingDelete.set(true)"
+          />
+        }
+        <ui-button
+          [label]="vm.t('cancel')"
+          color="neutral"
+          variant="ghost"
+          [disabled]="vm.submitting()"
+          rootClass="min-h-11"
+          (click)="open.set(false)"
+        />
+        <ui-button
+          [label]="userHadReviewed() ? vm.t('update_review') : vm.t('submit')"
+          type="submit"
+          color="secondary"
+          [loading]="vm.submitting()"
+          rootClass="min-h-11"
+          [rootAttrs]="{ form: vm.formId }"
+        />
+      </div>
+    }
+  </ng-template>
+  <ng-container
+    [uiDynamic]="vm.isMobile() ? UiDrawer : UiModal"
+    [uiDynamicProps]="{
+      ...(vm.isMobile() ? { direction: 'bottom', handle: true } : {}),
+      title: vm.heading(),
+      description: vm.t('description', { product: productName() }),
+      ui: vm.isMobile() ? sheetUi : vm.modalUi,
+      open: open(),
+      'onUpdate:open': event => open.set(event)
+    }"
+    [uiDynamicSlots]="{ body: bodyTemplate, footer: footerTemplate }"
+  />
+}

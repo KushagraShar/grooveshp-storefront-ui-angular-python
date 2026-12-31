@@ -1,0 +1,36 @@
+export const MESSAGES = {
+  el: {
+    title: 'Κουπόνι έκπτωσης',
+    label: 'Κωδικός κουπονιού',
+    placeholder: 'π.χ. WELCOME10',
+    apply: 'Εφαρμογή',
+    applied_title: 'Το κουπόνι εφαρμόστηκε',
+    applied_description: 'Έκπτωση {amount}',
+    applied_free_shipping: 'Η αποστολή σας είναι δωρεάν',
+    applied_gift: 'Το δώρο σας είναι στο καλάθι',
+    refused_title: 'Το κουπόνι δεν εφαρμόζεται',
+    remove_failed: 'Το κουπόνι δεν αφαιρέθηκε',
+    validation: {
+      required: 'Συμπληρώστε τον κωδικό',
+      too_short: 'Ο κωδικός είναι πολύ σύντομος',
+      too_long: 'Ο κωδικός είναι πολύ μεγάλος',
+    },
+  },
+  en: {
+    title: 'Discount coupon',
+    label: 'Coupon code',
+    placeholder: 'e.g. WELCOME10',
+    apply: 'Apply',
+    applied_title: 'Coupon applied',
+    applied_description: 'Discount {amount}',
+    applied_free_shipping: 'Your delivery is free',
+    applied_gift: 'Your gift is in your basket',
+    refused_title: 'Coupon not applied',
+    remove_failed: 'The coupon was not removed',
+    validation: {
+      required: 'Enter the code',
+      too_short: 'The code is too short',
+      too_long: 'The code is too long',
+    },
+  },
+};

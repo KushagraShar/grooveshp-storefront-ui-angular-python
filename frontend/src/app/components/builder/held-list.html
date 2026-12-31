@@ -1,0 +1,67 @@
+@if (definition() && (held().length || offers().length)) {
+  <section class="flex flex-col gap-2" [attr.aria-label]="i18n.t('title')">
+    <h3 class="text-sm font-medium">{{ i18n.t('title') }}</h3>
+    @if (held().length) {
+      <ul class="flex flex-col gap-1">
+        @for (child of moving(); track child.id; let index = $index) {
+          <li class="flex items-center gap-1">
+            <ui-button
+              type="button"
+              color="neutral"
+              variant="soft"
+              [label]="child.label"
+              rootClass="min-w-0 flex-1"
+              (click)="open(child.id)"
+            />
+            <ui-button
+              type="button"
+              icon="i-lucide-arrow-up"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              [disabled]="!store.canEdit() || index === 0"
+              [rootAttrs]="{ 'aria-label': i18n.t('up', { name: child.label }) }"
+              (click)="move(child.id, -1)"
+            />
+            <ui-button
+              type="button"
+              icon="i-lucide-arrow-down"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              [disabled]="!store.canEdit() || index === moving().length - 1"
+              [rootAttrs]="{ 'aria-label': i18n.t('down', { name: child.label }) }"
+              (click)="move(child.id, 1)"
+            />
+          </li>
+        }
+        @for (child of fixed(); track child.id) {
+          <li>
+            <ui-button
+              type="button"
+              color="neutral"
+              variant="soft"
+              [block]="true"
+              [label]="child.label"
+              rootClass="justify-start"
+              (click)="open(child.id)"
+            />
+          </li>
+        }
+      </ul>
+    }
+    @if (offers().length) {
+      <ui-button
+        type="button"
+        icon="i-lucide-plus"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        [label]="only() ? i18n.t('addOne', { name: builderLabels.blockLabel(only()!.type) }) : i18n.t('add')"
+        [disabled]="!store.canEdit() || full()"
+        rootClass="self-start"
+        (click)="add()"
+      />
+    }
+  </section>
+}

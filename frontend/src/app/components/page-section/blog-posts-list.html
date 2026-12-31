@@ -1,0 +1,21 @@
+<app-page-section-blog-posts
+  [heading]="heading()"
+  [subheading]="subheading()"
+  [seeAllButton]="seeAllButton()"
+  [surface]="surface()"
+  [colorScheme]="colorScheme()"
+  [posts]="posts()"
+  [loadMore]="loadMore()"
+  [look]="look()"
+  [rootClass]="rootClass()"
+  [rootAttrs]="rootAttrs()"
+>
+  @if (look() !== 'magazine') {
+    <ng-template uiSlot="posts" let-posts="posts" let-categoryName="categoryName" let-stacked="stacked">
+      <ng-container
+        [uiDynamic]="list().component"
+        [uiDynamicProps]="list().props({ posts, categoryName, stacked })"
+      />
+    </ng-template>
+  }
+</app-page-section-blog-posts>

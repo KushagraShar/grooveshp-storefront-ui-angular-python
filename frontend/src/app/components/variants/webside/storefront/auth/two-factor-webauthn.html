@@ -1,0 +1,67 @@
+@if (state(); as vm) {
+  <div
+    class="flex min-h-[calc(100dvh-4rem)] items-start justify-center p-4"
+    [class]="cx(rootClass())"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ui-container rootClass="max-w-2xl">
+      <ui-breadcrumb
+        [items]="vm.items()"
+        [ui]="{ item: 'text-primary-950 dark:text-primary-50', root: 'text-xs md:text-base' }"
+        rootClass="mb-6"
+      />
+      <ui-page-card variant="outline">
+        <div class="space-y-6">
+          <div class="text-center">
+            <div class="mb-4 inline-flex items-center justify-center">
+              <ui-icon [name]="'i-heroicons-finger-print'" rootClass="size-12 text-success" />
+            </div>
+            <h1 class="text-2xl font-bold text-highlighted">{{ vm.t('use.security.key') }}</h1>
+            <p class="mt-2 text-sm text-muted">{{ vm.t('description') }}</p>
+          </div>
+          @if (vm.hasError()) {
+            <ui-alert
+              color="error"
+              variant="soft"
+              icon="i-heroicons-exclamation-circle"
+              [title]="vm.t('error.title')"
+              [description]="vm.t('error.description')"
+              [close]="true"
+              (openChange)="vm.hasError.set(false)"
+            />
+          }
+          <ui-alert color="info" variant="soft" icon="i-heroicons-information-circle">
+            <ng-template uiSlot="description">
+              <ul class="space-y-1 text-xs">
+                <li class="flex items-center gap-1.5">
+                  <ui-icon [name]="'i-heroicons-check-circle'" rootClass="size-4 shrink-0" />
+                  <span>{{ vm.t('steps.1') }}</span>
+                </li>
+                <li class="flex items-center gap-1.5">
+                  <ui-icon [name]="'i-heroicons-check-circle'" rootClass="size-4 shrink-0" />
+                  <span>{{ vm.t('steps.2') }}</span>
+                </li>
+                <li class="flex items-center gap-1.5">
+                  <ui-icon [name]="'i-heroicons-check-circle'" rootClass="size-4 shrink-0" />
+                  <span>{{ vm.t('steps.3') }}</span>
+                </li>
+              </ul>
+            </ng-template>
+          </ui-alert>
+          <app-webside-account2-fa-authenticate-flow [authenticatorType]="AuthenticatorType.WEBAUTHN">
+            <ui-button
+              [loading]="vm.loading()"
+              [disabled]="vm.loading()"
+              [block]="true"
+              size="xl"
+              color="neutral"
+              variant="subtle"
+              icon="i-heroicons-finger-print"
+              (click)="vm.onSubmit()"
+            >{{ vm.t('submit') }}</ui-button>
+          </app-webside-account2-fa-authenticate-flow>
+        </div>
+      </ui-page-card>
+    </ui-container>
+  </div>
+}

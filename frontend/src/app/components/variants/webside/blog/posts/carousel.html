@@ -1,0 +1,34 @@
+<div class="grid" [class]="title() ? 'gap-4' : ''" [uiAttrs]="rootAttrs()">
+  @if (title()) {
+    <h2 class="mx-auto flex max-w-2xl text-2xl font-semibold text-primary-950 dark:text-primary-50">{{ title()! }}</h2>
+  }
+  <!-- The arrows are pinned INSIDE the box. `ui-carousel` hangs them
+         outside from sm up (sm:-start-12 / sm:-end-12), and this
+         carousel is 43rem wide inside a 43rem content box at 768 — zero
+         margin — so an arrow outside it would scroll the page sideways.
+         The sm: twins are what displace the library default.
+         `w-full min-w-0`, and it needs both, as in the default design's
+         copy (it says why): without them the column of this `grid` is as
+         wide as the whole row of slides, and in a window under `md` on a
+         computer, whose card is the wide one, the post was 912px wide. -->
+  <ui-carousel
+    [items]="posts()"
+    [ui]="{
+      item: 'basis-full place-items-center justify-center md:basis-1/2',
+      next: 'inset-e-2 top-2/5 sm:inset-e-2 md:top-1/2',
+      prev: 'inset-s-2 top-2/5 sm:inset-s-2 md:top-1/2'
+    }"
+    [prev]="{ color: 'neutral', icon: 'i-heroicons-chevron-left' }"
+    [next]="{ color: 'neutral', icon: 'i-heroicons-chevron-right' }"
+    [arrows]="true"
+    [wheelGestures]="true"
+    rootClass="relative mx-auto w-full max-w-4xl min-w-0 md:w-172"
+  >
+    <ng-template uiSlot="default" let-item="item">
+      <ng-container
+        [uiDynamic]="BlogPostCard()"
+        [uiDynamicProps]="{ as: 'div', post: item, imgLoading: 'lazy', class: 'container' }"
+      />
+    </ng-template>
+  </ui-carousel>
+</div>

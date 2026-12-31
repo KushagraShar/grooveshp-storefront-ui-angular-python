@@ -1,0 +1,111 @@
+<div
+  class="top-0 z-50 w-full flex-none backdrop-blur-md lg:z-50"
+  [class]="cx({ 'border-b border-gray-200 dark:border-gray-800': isScrolled() }, rootClass())"
+>
+  <div id="navbar-banner">
+    <ng-container [ngTemplateOutlet]="slots().banner" />
+  </div>
+  <!-- Same frame as `app-page-wrapper`/`ui-container`, so the logo lines
+         up with the page content underneath it. -->
+  <div class="mx-auto w-full max-w-(--ui-container) px-4 sm:px-6 lg:px-8">
+    <div data-sticky-header="webside" class="flex min-h-(--webside-bar-height) items-center gap-2">
+      <div
+        class="relative flex w-full items-center gap-4 lg:gap-6"
+        [class]="cx({ 'justify-between': device.isMobileOrTablet() })"
+      >
+        <app-mobile-or-tablet-only>
+          <ng-template uiSlot="default">
+            <app-webside-page-burger-menu />
+          </ng-template>
+        </app-mobile-or-tablet-only>
+        @if (slots().title; as titleSlot) {
+          <ng-container [ngTemplateOutlet]="titleSlot" />
+        }
+        @else {
+          <!-- The logo is site chrome, never the page heading: each page
+                         owns its single h1 (PageTitle, or its own markup). -->
+          <!-- Left on a phone, beside the menu button, where the board
+               puts it; the actions take the far end. -->
+          <div class="grid justify-items-start max-lg:flex-1">
+            <app-anchor
+              [to]="'index'"
+              rootClass="flex items-center gap-2 overflow-hidden text-base font-bold md:w-auto"
+              [rootAttrs]="{ 'aria-label': appTitle() }"
+            >
+              <ng-template uiSlot="default">
+                <app-tenant-logo [width]="145" [height]="44" [priority]="true" imgClass="object-left" />
+                <span class="sr-only">{{ appTitle() }}</span>
+              </ng-template>
+            </app-anchor>
+          </div>
+        }
+        <ng-container [ngTemplateOutlet]="slots().menu" />
+        <app-mobile-or-tablet-only>
+          <ng-template uiSlot="default">
+            <div class="flex items-center gap-4 max-sm:gap-3 lg:sr-only">
+              @if (searchServing()) {
+                @defer (on immediate; hydrate on interaction; hydrate when true) {
+                  <app-webside-search-input [compact]="true" />
+                }
+              }
+              @if (savedPostsServing() && !hideFavourites()) {
+                <ui-button
+                  [to]="localePath('account-favourites-posts')"
+                  color="neutral"
+                  icon="i-heroicons-heart"
+                  size="xl"
+                  variant="ghost"
+                  rootClass="min-h-11 min-w-11 justify-center p-0 hover:bg-transparent"
+                  [rootAttrs]="{ 'aria-label': i18n.t('favourites') }"
+                />
+              }
+              @if (cartEnabled() && !tabBarCart()) {
+                <app-webside-cart-button />
+              }
+              <!-- The select is ~150px wide with its label and chevron: on
+                   a phone that squeezed the logo to nothing and, with the
+                   notifications bell of a signed-in shopper, pushed the
+                   row past the viewport. Below `sm` it keeps only the
+                   flag, which the aria-label names. `ui-suspense`: as in
+                   `Page/Navbar`. -->
+              @if (tenantStore.isMultilingual()) {
+                <ui-suspense>
+                  <ng-template uiSlot="default">
+                    @for (key of [localeKeyUntilHydrated.partKey()]; track key) {
+                      @defer (on immediate; hydrate on hover; hydrate on interaction) {
+                        <app-webside-language-switcher
+                          rootClass="max-sm:pe-3 max-sm:*:data-[slot=trailing]:hidden max-sm:*:data-[slot=value]:hidden"
+                          (hydrated)="localeKeyUntilHydrated.onPartHydrated()"
+                        />
+                      }
+                    }
+                  </ng-template>
+                </ui-suspense>
+              }
+              @if (mounted()) {
+                @if (userSession.loggedIn()) {
+                  @defer (on immediate; hydrate on interaction; hydrate when true) {
+                    <app-webside-user-notifications-bell />
+                  }
+                }
+              }
+              @else {
+                @if (userSession.loggedIn()) {
+                  <ui-button
+                    icon="i-heroicons-bell"
+                    color="neutral"
+                    size="xl"
+                    variant="ghost"
+                    [ui]="{ base: 'cursor-pointer hover:bg-transparent' }"
+                    rootClass="p-0"
+                    [rootAttrs]="{ 'aria-label': i18n.t('notifications') }"
+                  />
+                }
+              }
+            </div>
+          </ng-template>
+        </app-mobile-or-tablet-only>
+      </div>
+    </div>
+  </div>
+</div>

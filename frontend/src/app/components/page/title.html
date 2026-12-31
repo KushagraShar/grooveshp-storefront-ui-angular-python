@@ -1,0 +1,7 @@
+<div class="mt-2 font-display text-2xl font-bold md:text-4xl" [class]="cx(rootClass())">
+  <!-- h1, not h2: this component IS the page's main heading (every
+         page uses it exactly once). -->
+  <h1 class="text-primary-950 dark:text-primary-50">
+    <ng-content>{{ text() }}</ng-content>
+  </h1>
+</div>

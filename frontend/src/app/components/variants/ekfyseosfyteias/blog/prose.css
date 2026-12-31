@@ -1,0 +1,165 @@
+.fy-prose {
+  color: var(--fy-text);
+  font-size: 1.1875rem;
+  line-height: 1.75;
+}
+
+.fy-prose > ::ng-deep * + * {
+  margin-block-start: 1.75rem;
+}
+
+.fy-prose > ::ng-deep p:first-child {
+  font-size: 1.3125rem;
+  line-height: 1.65;
+}
+
+.fy-prose ::ng-deep h1,
+.fy-prose ::ng-deep h2,
+.fy-prose ::ng-deep h3,
+.fy-prose ::ng-deep h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* The page has its own h1: an editor's is a section heading here. */
+.fy-prose ::ng-deep h1,
+.fy-prose ::ng-deep h2 {
+  font-size: 2rem;
+  margin-block-start: 2.5rem;
+}
+
+.fy-prose ::ng-deep h3 {
+  font-size: 1.5rem;
+}
+
+.fy-prose ::ng-deep h4 {
+  font-size: 1.25rem;
+}
+
+.fy-prose ::ng-deep a {
+  color: var(--fy-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fy-prose ::ng-deep a:hover {
+  color: var(--fy-eyebrow);
+}
+
+.fy-prose ::ng-deep a:focus-visible {
+  outline: 3px solid var(--fy-focus);
+  outline-offset: 3px;
+}
+
+.fy-prose ::ng-deep ul,
+.fy-prose ::ng-deep ol {
+  padding-inline-start: 1.5rem;
+}
+
+.fy-prose ::ng-deep ul {
+  list-style: disc;
+}
+
+.fy-prose ::ng-deep ol {
+  list-style: decimal;
+}
+
+.fy-prose ::ng-deep li + li {
+  margin-block-start: 0.5rem;
+}
+
+.fy-prose ::ng-deep img,
+.fy-prose ::ng-deep video {
+  border-radius: 1.5rem;
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+/*
+ * A run of photographs: two columns that keep every picture whole,
+ * whatever its orientation (a phone's portraits beside a landscape).
+ * The editor writes it as <div class="fy-gallery"> around the <img>s.
+ */
+.fy-prose ::ng-deep .fy-gallery {
+  column-count: 2;
+  column-gap: 0.75rem;
+}
+
+.fy-prose ::ng-deep .fy-gallery img {
+  border-radius: 1rem;
+  break-inside: avoid;
+  margin-block-end: 0.75rem;
+  width: 100%;
+}
+
+.fy-prose ::ng-deep figure {
+  margin-inline: 0;
+}
+
+.fy-prose ::ng-deep figcaption {
+  color: var(--fy-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin-block-start: 0.625rem;
+}
+
+.fy-prose ::ng-deep iframe,
+.fy-prose ::ng-deep .rich-embed {
+  border-radius: 1.5rem;
+  max-width: 100%;
+}
+
+/* A portrait video (a Short) keeps the box it was given. */
+.fy-prose ::ng-deep iframe:not(.embed-portrait),
+.fy-prose ::ng-deep .rich-embed:not(.embed-portrait) {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  width: 100%;
+}
+
+/* A quote: three berries, then the words in the display face. */
+.fy-prose ::ng-deep blockquote {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.22;
+  margin-block: 2.5rem 0.5rem;
+  margin-inline: 0;
+  padding: 0;
+}
+
+.fy-prose ::ng-deep blockquote::before {
+  background-color: var(--fy-accent);
+  block-size: 0.6875rem;
+  border-radius: 50%;
+  box-shadow:
+    1.1875rem 0 var(--fy-accent),
+    2.375rem 0 var(--fy-accent);
+  content: '';
+  display: block;
+  inline-size: 0.6875rem;
+  margin-block-end: 1.125rem;
+}
+
+.fy-prose ::ng-deep blockquote > p + p {
+  margin-block-start: 1rem;
+}
+
+.fy-prose ::ng-deep table {
+  font-size: 1rem;
+}
+
+.fy-prose ::ng-deep th,
+.fy-prose ::ng-deep td {
+  border-bottom: 1.5px dashed var(--fy-rule);
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+}
+
+.fy-prose ::ng-deep hr {
+  border: 0;
+  border-top: 1.5px dashed var(--fy-rule);
+}

@@ -1,0 +1,55 @@
+@if (vm(); as vm) {
+  <!-- No section draws its own band: all stand in the one frame. -->
+  @if (!vm.hasBands()) {
+    <app-webside-page-wrapper [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+      <ng-container [ngTemplateOutlet]="slots().title" [ngTemplateOutletInjector]="injector" />
+      <section class="grid grid-cols-1 gap-4 pt-4 md:flex md:flex-col md:gap-8">
+        <div class="grid grid-cols-1 gap-4 md:gap-8">
+          @for (section of sections(); track section.id; let position = $index) {
+            <app-page-section-renderer
+              [section]="section"
+              [position]="position"
+              [placement]="sectionPlacement(sections(), position)"
+            />
+          }
+        </div>
+      </section>
+    </app-webside-page-wrapper>
+  }
+  @else {
+    <div [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+      <!-- The page's title keeps the store's measure: in the first frame,
+           or in a container of its own above a band. -->
+      @if (vm.opensWithBand()) {
+        <ui-container>
+          <ng-container [ngTemplateOutlet]="slots().title" [ngTemplateOutletInjector]="injector" />
+        </ui-container>
+      }
+      @for (run of vm.runs(); track run.key; let index = $index) {
+        @if (run.bands) {
+          <app-webside-page-band-run [sections]="run.sections" [pageSections]="sections()" />
+        }
+        @else {
+          <!-- A frame whose every section draws nothing (`recently_viewed` on a
+               first visit) takes no room: its margins were a blank band. -->
+          <app-webside-page-wrapper rootClass="has-[>section:only-child>div:only-child:empty]:hidden">
+            @if (index === 0) {
+              <ng-container [ngTemplateOutlet]="slots().title" [ngTemplateOutletInjector]="injector" />
+            }
+            <section class="grid grid-cols-1 gap-4 pt-4 md:flex md:flex-col md:gap-8">
+              <div class="grid grid-cols-1 gap-4 md:gap-8">
+                @for (section of run.sections; track section.id) {
+                  <app-page-section-renderer
+                    [position]="sections().indexOf(section)"
+                    [placement]="sectionPlacement(sections(), sections().indexOf(section))"
+                    [section]="section"
+                  />
+                }
+              </div>
+            </section>
+          </app-webside-page-wrapper>
+        }
+      }
+    </div>
+  }
+}

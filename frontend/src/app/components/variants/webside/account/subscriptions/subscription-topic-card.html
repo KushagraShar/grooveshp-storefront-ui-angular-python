@@ -1,0 +1,33 @@
+<ui-card variant="subtle" rootClass="h-full">
+  <ng-template uiSlot="header">
+    <div class="flex items-start justify-between gap-4">
+      <div class="min-w-0 flex-1">
+        <h3 class="truncate text-base font-semibold text-default">{{ name() }}</h3>
+        <div class="mt-1 flex items-center gap-2">
+          @if (topic().category) {
+            <ui-badge [color]="categoryColor()" variant="soft" size="sm">{{ categoryLabel() }}</ui-badge>
+          }
+          <ui-badge variant="subtle" color="neutral" size="sm" [icon]="'i-heroicons-users'">{{ topic().subscriberCount }}</ui-badge>
+        </div>
+      </div>
+      <ui-switch
+        [modelValue]="isSubscribed()"
+        [loading]="isToggling()"
+        [disabled]="isToggling()"
+        color="success"
+        size="md"
+        [rootAttrs]="{ 'aria-label': name() }"
+        (modelValueChange)="handleToggle($event)"
+      />
+    </div>
+  </ng-template>
+  @if (topic().requiresConfirmation) {
+    <ng-template uiSlot="footer">
+      <div class="flex items-center gap-2 text-xs text-muted">
+        <ui-icon [name]="'i-heroicons-information-circle'" rootClass="size-4" />
+        <span>{{ i18n.t('requiresConfirmation') }}</span>
+      </div>
+    </ng-template>
+  }
+  <div class="text-sm text-muted">{{ topic().translations[i18n.locale()]?.description || i18n.t('noDescription') }}</div>
+</ui-card>

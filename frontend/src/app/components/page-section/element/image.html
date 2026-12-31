@@ -1,0 +1,25 @@
+@if (picture() && shown()) {
+  <ng-template #pictureTemplate>
+    <app-img-with-fallback
+      [src]="shown()!.path"
+      [width]="shown()!.width"
+      [height]="shown()!.height"
+      sizes="xs:100vw md:50vw"
+      rootClass="block h-auto max-w-full rounded-lg"
+      [rootAttrs]="{ alt: alt(), loading: loading }"
+    />
+  </ng-template>
+  @if (link()) {
+    <a
+      [uiLinkTo]="link()!"
+      [attr.aria-label]="alt() ? undefined : linkName()"
+      [class]="cx(rootClass())"
+      [uiAttrs]="{ ...picture()!.mark, ...rootAttrs() }"
+    ><ng-container [ngTemplateOutlet]="pictureTemplate" /></a>
+  }
+  @else {
+    <div [class]="cx(rootClass())" [uiAttrs]="{ ...picture()!.mark, ...rootAttrs() }">
+      <ng-container [ngTemplateOutlet]="pictureTemplate" />
+    </div>
+  }
+}

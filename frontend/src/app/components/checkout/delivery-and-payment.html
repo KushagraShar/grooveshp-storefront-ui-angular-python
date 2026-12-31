@@ -1,0 +1,10 @@
+@if (cartEnabled() && (delivery() || payment())) {
+  <div class="flex flex-col gap-1 text-sm text-toned" [class]="cx(rootClass())" data-testid="delivery-and-payment">
+    @if (delivery()) {
+      <p>{{ delivery()! }}</p>
+    }
+    @if (payment()) {
+      <p>{{ payment()! }}</p>
+    }
+  </div>
+}

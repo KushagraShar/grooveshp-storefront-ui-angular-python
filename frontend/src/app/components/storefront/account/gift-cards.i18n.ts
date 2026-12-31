@@ -1,0 +1,38 @@
+export const MESSAGES = {
+  el: {
+    title: 'Δωροκάρτες',
+    lead: 'Οι κάρτες που σου έκαναν δώρο ή αγόρασες για εσένα.',
+    load_error: 'Δεν μπορέσαμε να φορτώσουμε τις δωροκάρτες σου.',
+    of: 'από {value}',
+    expires: 'Λήγει {date}',
+    no_expiry: 'Δεν λήγει',
+    expired: 'Έληξε στις {date}',
+    used_up: 'Εξαντλήθηκε',
+    disabled: 'Απενεργοποιημένη',
+    empty: 'Δεν έχεις ακόμα δωροκάρτες στον λογαριασμό σου.',
+    send: {
+      title: 'Στείλε μία σε κάποιον',
+      range: 'Από {min} έως {max}, με email.',
+      lead: 'Παραδίδεται με email.',
+      buy: 'Αγορά δωροκάρτας',
+    },
+  },
+  en: {
+    title: 'Gift cards',
+    lead: 'Cards you received or bought for yourself.',
+    load_error: 'We could not load your gift cards.',
+    of: 'of {value}',
+    expires: 'Expires {date}',
+    no_expiry: 'Never expires',
+    expired: 'Expired on {date}',
+    used_up: 'Used up',
+    disabled: 'Disabled',
+    empty: 'You have no gift cards on your account yet.',
+    send: {
+      title: 'Send one to someone',
+      range: 'From {min} to {max}, delivered by email.',
+      lead: 'Delivered by email.',
+      buy: 'Buy a gift card',
+    },
+  },
+};

@@ -1,0 +1,32 @@
+@if (state(); as vm) {
+  <app-auth-panel
+    icon="i-lucide-shield-check"
+    [title]="vm.t('title')"
+    [lead]="vm.t('lead')"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-account2-fa-reauthenticate-flow>
+      <form class="flex flex-col gap-4" (submit)="$event.preventDefault(); vm.onSubmit()">
+        <ui-form-field [label]="vm.t('code')" [name]="'code'" [required]="true">
+          <ui-input
+            #codeInputRef
+            icon="i-lucide-life-buoy"
+            autocomplete="one-time-code"
+            rootClass="w-full"
+            [rootAttrs]="{ inputmode: 'numeric' }"
+            [(modelValue)]="vm.recoveryCode"
+          />
+        </ui-form-field>
+        <ui-button
+          [label]="vm.t('submit')"
+          [loading]="vm.submitting()"
+          [disabled]="vm.typed().length !== 8"
+          size="lg"
+          [block]="true"
+          type="submit"
+        />
+      </form>
+    </app-account2-fa-reauthenticate-flow>
+  </app-auth-panel>
+}

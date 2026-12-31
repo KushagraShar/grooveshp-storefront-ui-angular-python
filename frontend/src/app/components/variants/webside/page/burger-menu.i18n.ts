@@ -1,0 +1,28 @@
+export const MESSAGES = {
+  el: {
+    menu: 'Μενού',
+    navigation: 'Πλοήγηση',
+    loading: 'Φόρτωση',
+    hello_user: 'Γεια σου, {name}',
+    greeting: 'Γεια σου!',
+    sign_in_prompt: 'Συνδέσου για παραγγελίες και αγαπημένα.',
+    all_products: 'Όλα τα προϊόντα',
+    all_articles: 'Όλα τα άρθρα',
+    products: 'προϊόν | προϊόντα',
+    appearance: 'Εμφάνιση',
+    cookie_settings: 'Ρυθμίσεις cookies',
+  },
+  en: {
+    menu: 'Menu',
+    navigation: 'Navigation',
+    loading: 'Loading',
+    hello_user: 'Hello, {name}',
+    greeting: 'Hello!',
+    sign_in_prompt: 'Sign in for your orders and favourites.',
+    all_products: 'All products',
+    all_articles: 'All articles',
+    products: 'product | products',
+    appearance: 'Appearance',
+    cookie_settings: 'Cookie settings',
+  },
+};

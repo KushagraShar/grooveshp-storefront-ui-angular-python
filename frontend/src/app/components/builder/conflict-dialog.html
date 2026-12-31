@@ -1,0 +1,55 @@
+<ui-modal [open]="conflict() !== undefined" [dismissible]="false" [close]="false" [description]="i18n.t('description')">
+  <ng-template uiSlot="title">
+    @if (conflict()?.agent && isOwnApp()) {
+      <app-translated-text [i18n]="i18n" keypath="titleOwnApp">
+        <ng-template uiSlot="app">
+          <span class="inline-block max-w-48 truncate align-bottom" [attr.title]="conflict()!.agent">{{ conflict()!.agent }}</span>
+        </ng-template>
+        <ng-template uiSlot="document">{{ documentName() }}</ng-template>
+      </app-translated-text>
+    }
+    @else if (conflict()?.agent) {
+      <app-translated-text [i18n]="i18n" keypath="titleOtherApp">
+        <ng-template uiSlot="app">
+          <span class="inline-block max-w-48 truncate align-bottom" [attr.title]="conflict()!.agent">{{ conflict()!.agent }}</span>
+        </ng-template>
+        <ng-template uiSlot="name">{{ who() }}</ng-template>
+        <ng-template uiSlot="document">{{ documentName() }}</ng-template>
+      </app-translated-text>
+    }
+    @else {{{ i18n.t('title', { name: who(), document: documentName() }) }}}
+  </ng-template>
+  <ng-template uiSlot="body">
+    @if (conflict()) {
+      <p class="text-sm text-toned">{{ i18n.t('savedAt') }} <app-time-text
+          [datetime]="conflict()!.updatedAt"
+          [locale]="i18n.locale()"
+          dateStyle="medium"
+          timeStyle="short"
+        /></p>
+    }
+    @if (failed()) {
+      <p class="text-sm text-toned">{{ i18n.t('readFailed') }}</p>
+    }
+    @else if (changed().length) {
+      <p class="mt-3 text-sm text-toned">{{ i18n.t('changed') }}</p>
+      <ul class="mt-2 list-disc ps-5 text-sm">
+        @for (name of changed(); track name) {
+          <li>{{ name }}</li>
+        }
+      </ul>
+    }
+  </ng-template>
+  <ng-template uiSlot="footer">
+    <div class="flex w-full flex-wrap justify-end gap-2">
+      <ui-button
+        color="neutral"
+        variant="outline"
+        [label]="i18n.t('loadTheirs')"
+        [disabled]="!theirs() || busy()"
+        (click)="loadTheirs()"
+      />
+      <ui-button [label]="i18n.t('keepMine')" [loading]="busy()" (click)="keepMine()" />
+    </div>
+  </ng-template>
+</ui-modal>

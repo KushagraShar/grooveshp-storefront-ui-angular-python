@@ -1,0 +1,19 @@
+@if (businessHours.hasData()) {
+  <p
+    [class]="cx(
+      'flex min-h-5 items-center gap-2 text-sm font-bold',
+      businessHours.isOpen() ? 'text-success' : 'text-muted'
+    )"
+  >
+    @if (businessHours.isOpen() !== null) {
+      <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-current"></span>
+      @if (businessHours.isOpen()!) {
+        <span>{{ i18n.t('open_now') }}@if (businessHours.todayHours()) { · <span class="tabular-nums">{{ i18n.t('until', { time: businessHours.todayHours()!.closes }) }}</span>}</span>
+      }
+      @else {
+        <span>{{ i18n.t('closed_now') }}@if (businessHours.todayHours()) { ·
+          <span class="tabular-nums">{{ i18n.t('today', { opens: businessHours.todayHours()!.opens, closes: businessHours.todayHours()!.closes }) }}</span>}</span>
+      }
+    }
+  </p>
+}

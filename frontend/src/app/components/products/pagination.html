@@ -1,0 +1,26 @@
+<nav class="flex justify-center" [class]="cx(rootClass())" [attr.aria-label]="i18n.t('label')">
+  <!-- Wraps: seven 44px items and their gaps are 344px, more than a 320px
+       screen, and a narrow window on a desktop (which asks for a sibling on
+       each side) needs 444px. Whatever the width, the list gives way. -->
+  <ui-pagination
+    [page]="page()"
+    [total]="total()"
+    [itemsPerPage]="itemsPerPage()"
+    [to]="to()"
+    [siblingCount]="device.isMobile() ? 0 : 1"
+    size="sm"
+    color="neutral"
+    variant="ghost"
+    activeColor="primary"
+    activeVariant="solid"
+    [ui]="{
+      list: 'flex-wrap justify-center gap-1.5',
+      first: 'hidden',
+      last: 'hidden',
+      item: 'max-sm:min-h-11 max-sm:min-w-11',
+      prev: 'ring ring-default ring-inset max-sm:min-h-11 max-sm:min-w-11',
+      next: 'ring ring-default ring-inset max-sm:min-h-11 max-sm:min-w-11'
+    }"
+    (pageChange)="pageChange.emit($event)"
+  />
+</nav>

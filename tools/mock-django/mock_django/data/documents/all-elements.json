@@ -1,0 +1,1468 @@
+{
+  "document": {
+    "sections": {
+      "e-accordion-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "accordion default"
+        },
+        "blocks": {
+          "e-accordion-default-x": {
+            "type": "accordion@1",
+            "settings": {},
+            "blocks": {
+              "n36": {
+                "type": "accordion_item@1",
+                "settings": {}
+              },
+              "n37": {
+                "type": "accordion_item@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n36",
+              "n37"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-accordion-default-x"
+        ]
+      },
+      "e-alert-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "alert default"
+        },
+        "blocks": {
+          "e-alert-default-x": {
+            "type": "alert@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-alert-default-x"
+        ]
+      },
+      "e-avatar-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "avatar default"
+        },
+        "blocks": {
+          "e-avatar-default-x": {
+            "type": "avatar@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-avatar-default-x"
+        ]
+      },
+      "e-avatar-group-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "avatar_group default"
+        },
+        "blocks": {
+          "e-avatar-group-default-x": {
+            "type": "avatar_group@1",
+            "settings": {},
+            "blocks": {
+              "n38": {
+                "type": "avatar@1",
+                "settings": {}
+              },
+              "n39": {
+                "type": "avatar@1",
+                "settings": {}
+              },
+              "n40": {
+                "type": "avatar@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n38",
+              "n39",
+              "n40"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-avatar-group-default-x"
+        ]
+      },
+      "e-badge-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "badge default"
+        },
+        "blocks": {
+          "e-badge-default-x": {
+            "type": "badge@1",
+            "settings": {
+              "label": "Νέο"
+            }
+          }
+        },
+        "blockOrder": [
+          "e-badge-default-x"
+        ]
+      },
+      "e-blog-posts-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "blog_posts default"
+        },
+        "blocks": {
+          "e-blog-posts-default-x": {
+            "type": "blog_posts@1",
+            "settings": {
+              "posts": {
+                "mode": "filter",
+                "ordering": "newest",
+                "limit": 3
+              }
+            }
+          }
+        },
+        "blockOrder": [
+          "e-blog-posts-default-x"
+        ]
+      },
+      "e-button-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "button default"
+        },
+        "blocks": {
+          "e-button-default-x": {
+            "type": "button@1",
+            "settings": {
+              "to": {
+                "route": "/products"
+              },
+              "label": "Δείτε τα προϊόντα"
+            }
+          }
+        },
+        "blockOrder": [
+          "e-button-default-x"
+        ]
+      },
+      "e-card-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "card default"
+        },
+        "blocks": {
+          "e-card-default-x": {
+            "type": "card@1",
+            "settings": {},
+            "blocks": {
+              "n41": {
+                "type": "text@1",
+                "settings": {}
+              },
+              "e-card-default-x-footer": {
+                "type": "element_slot@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n41",
+              "e-card-default-x-footer"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-card-default-x"
+        ]
+      },
+      "e-carousel-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "carousel default"
+        },
+        "blocks": {
+          "e-carousel-default-x": {
+            "type": "carousel@1",
+            "settings": {},
+            "blocks": {
+              "n42": {
+                "type": "card@1",
+                "settings": {},
+                "blocks": {
+                  "n43": {
+                    "type": "text@1",
+                    "settings": {}
+                  },
+                  "n42-footer": {
+                    "type": "element_slot@1",
+                    "settings": {}
+                  }
+                },
+                "blockOrder": [
+                  "n43",
+                  "n42-footer"
+                ]
+              },
+              "n44": {
+                "type": "card@1",
+                "settings": {},
+                "blocks": {
+                  "n45": {
+                    "type": "text@1",
+                    "settings": {}
+                  },
+                  "n44-footer": {
+                    "type": "element_slot@1",
+                    "settings": {}
+                  }
+                },
+                "blockOrder": [
+                  "n45",
+                  "n44-footer"
+                ]
+              },
+              "n46": {
+                "type": "card@1",
+                "settings": {},
+                "blocks": {
+                  "n47": {
+                    "type": "text@1",
+                    "settings": {}
+                  },
+                  "n46-footer": {
+                    "type": "element_slot@1",
+                    "settings": {}
+                  }
+                },
+                "blockOrder": [
+                  "n47",
+                  "n46-footer"
+                ]
+              }
+            },
+            "blockOrder": [
+              "n42",
+              "n44",
+              "n46"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-carousel-default-x"
+        ]
+      },
+      "e-chart-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "chart default"
+        },
+        "blocks": {
+          "e-chart-default-x": {
+            "type": "chart@1",
+            "settings": {},
+            "blocks": {
+              "n48": {
+                "type": "chart_series@1",
+                "settings": {}
+              },
+              "n49": {
+                "type": "chart_point@1",
+                "settings": {}
+              },
+              "n50": {
+                "type": "chart_point@1",
+                "settings": {}
+              },
+              "n51": {
+                "type": "chart_point@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n48",
+              "n49",
+              "n50",
+              "n51"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-chart-default-x"
+        ]
+      },
+      "e-chat-message-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "chat_message default"
+        },
+        "blocks": {
+          "e-chat-message-default-x": {
+            "type": "chat_message@1",
+            "settings": {
+              "parts": "Πότε θα λάβω την παραγγελία μου;"
+            }
+          }
+        },
+        "blockOrder": [
+          "e-chat-message-default-x"
+        ]
+      },
+      "e-chat-shimmer-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "chat_shimmer default"
+        },
+        "blocks": {
+          "e-chat-shimmer-default-x": {
+            "type": "chat_shimmer@1",
+            "settings": {
+              "text": "Ετοιμάζεται τώρα"
+            }
+          }
+        },
+        "blockOrder": [
+          "e-chat-shimmer-default-x"
+        ]
+      },
+      "e-chip-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "chip default"
+        },
+        "blocks": {
+          "e-chip-default-x": {
+            "type": "chip@1",
+            "settings": {},
+            "blocks": {
+              "n52": {
+                "type": "avatar@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n52"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-chip-default-x"
+        ]
+      },
+      "e-collapsible-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "collapsible default"
+        },
+        "blocks": {
+          "e-collapsible-default-x": {
+            "type": "collapsible@1",
+            "settings": {},
+            "blocks": {
+              "n53": {
+                "type": "text@1",
+                "settings": {}
+              },
+              "e-collapsible-default-x-trigger": {
+                "type": "button@1",
+                "settings": {
+                  "label": "Δείτε περισσότερα"
+                }
+              }
+            },
+            "blockOrder": [
+              "n53",
+              "e-collapsible-default-x-trigger"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-collapsible-default-x"
+        ]
+      },
+      "e-color-mode-avatar-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "color_mode_avatar default"
+        },
+        "blocks": {
+          "e-color-mode-avatar-default-x": {
+            "type": "color_mode_avatar@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-color-mode-avatar-default-x"
+        ]
+      },
+      "e-color-mode-image-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "color_mode_image default"
+        },
+        "blocks": {
+          "e-color-mode-image-default-x": {
+            "type": "color_mode_image@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-color-mode-image-default-x"
+        ]
+      },
+      "e-container-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "container default"
+        },
+        "blocks": {
+          "e-container-default-x": {
+            "type": "container@1",
+            "settings": {},
+            "blocks": {
+              "n54": {
+                "type": "text@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n54"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-container-default-x"
+        ]
+      },
+      "e-dropdown-menu-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "dropdown_menu default"
+        },
+        "blocks": {
+          "e-dropdown-menu-default-x": {
+            "type": "dropdown_menu@1",
+            "settings": {},
+            "blocks": {
+              "n55": {
+                "type": "dropdown_menu_item@1",
+                "settings": {}
+              },
+              "n56": {
+                "type": "dropdown_menu_item@1",
+                "settings": {}
+              },
+              "e-dropdown-menu-default-x-trigger": {
+                "type": "button@1",
+                "settings": {
+                  "label": "Δείτε περισσότερα"
+                }
+              }
+            },
+            "blockOrder": [
+              "n55",
+              "n56",
+              "e-dropdown-menu-default-x-trigger"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-dropdown-menu-default-x"
+        ]
+      },
+      "e-empty-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "empty default"
+        },
+        "blocks": {
+          "e-empty-default-x": {
+            "type": "empty@1",
+            "settings": {
+              "title": "Έρχεται σύντομα",
+              "description": "Ετοιμάζουμε κάτι νέο."
+            },
+            "blocks": {
+              "e-empty-default-x-footer": {
+                "type": "element_slot@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "e-empty-default-x-footer"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-empty-default-x"
+        ]
+      },
+      "e-field-group-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "field_group default"
+        },
+        "blocks": {
+          "e-field-group-default-x": {
+            "type": "field_group@1",
+            "settings": {},
+            "blocks": {
+              "n57": {
+                "type": "button@1",
+                "settings": {
+                  "to": {
+                    "route": "/products"
+                  },
+                  "label": "Δείτε τα προϊόντα"
+                }
+              },
+              "n58": {
+                "type": "button@1",
+                "settings": {
+                  "to": {
+                    "route": "/products"
+                  },
+                  "label": "Δείτε τα προϊόντα"
+                }
+              }
+            },
+            "blockOrder": [
+              "n57",
+              "n58"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-field-group-default-x"
+        ]
+      },
+      "e-form-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "form default"
+        },
+        "blocks": {
+          "e-form-default-x": {
+            "type": "form@1",
+            "settings": {},
+            "blocks": {
+              "n59": {
+                "type": "input@1",
+                "settings": {}
+              },
+              "e-form-default-x-submitButton": {
+                "type": "button@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n59",
+              "e-form-default-x-submitButton"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-form-default-x"
+        ]
+      },
+      "e-icon-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "icon default"
+        },
+        "blocks": {
+          "e-icon-default-x": {
+            "type": "icon@1",
+            "settings": {
+              "name": "i-heroicons-sparkles",
+              "size": 32
+            }
+          }
+        },
+        "blockOrder": [
+          "e-icon-default-x"
+        ]
+      },
+      "e-image-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "image default"
+        },
+        "blocks": {
+          "e-image-default-x": {
+            "type": "image@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-image-default-x"
+        ]
+      },
+      "e-kbd-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "kbd default"
+        },
+        "blocks": {
+          "e-kbd-default-x": {
+            "type": "kbd@1",
+            "settings": {
+              "value": "Enter"
+            }
+          }
+        },
+        "blockOrder": [
+          "e-kbd-default-x"
+        ]
+      },
+      "e-language-select-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "language_select default"
+        },
+        "blocks": {
+          "e-language-select-default-x": {
+            "type": "language_select@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-language-select-default-x"
+        ]
+      },
+      "e-link-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "link default"
+        },
+        "blocks": {
+          "e-link-default-x": {
+            "type": "link@1",
+            "settings": {
+              "to": {
+                "route": "/products"
+              },
+              "label": "Δείτε περισσότερα"
+            }
+          }
+        },
+        "blockOrder": [
+          "e-link-default-x"
+        ]
+      },
+      "e-marquee-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "marquee default"
+        },
+        "blocks": {
+          "e-marquee-default-x": {
+            "type": "marquee@1",
+            "settings": {},
+            "blocks": {
+              "n60": {
+                "type": "badge@1",
+                "settings": {
+                  "label": "Νέο"
+                }
+              },
+              "n61": {
+                "type": "badge@1",
+                "settings": {
+                  "label": "Νέο"
+                }
+              },
+              "n62": {
+                "type": "badge@1",
+                "settings": {
+                  "label": "Νέο"
+                }
+              }
+            },
+            "blockOrder": [
+              "n60",
+              "n61",
+              "n62"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-marquee-default-x"
+        ]
+      },
+      "e-modal-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "modal default"
+        },
+        "blocks": {
+          "e-modal-default-x": {
+            "type": "modal@1",
+            "settings": {},
+            "blocks": {
+              "n63": {
+                "type": "text@1",
+                "settings": {}
+              },
+              "e-modal-default-x-trigger": {
+                "type": "button@1",
+                "settings": {
+                  "label": "Δείτε περισσότερα"
+                }
+              },
+              "e-modal-default-x-footer": {
+                "type": "element_slot@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n63",
+              "e-modal-default-x-trigger",
+              "e-modal-default-x-footer"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-modal-default-x"
+        ]
+      },
+      "e-page-columns-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "page_columns default"
+        },
+        "blocks": {
+          "e-page-columns-default-x": {
+            "type": "page_columns@1",
+            "settings": {},
+            "blocks": {
+              "n64": {
+                "type": "card@1",
+                "settings": {},
+                "blocks": {
+                  "n65": {
+                    "type": "text@1",
+                    "settings": {}
+                  },
+                  "n64-footer": {
+                    "type": "element_slot@1",
+                    "settings": {}
+                  }
+                },
+                "blockOrder": [
+                  "n65",
+                  "n64-footer"
+                ]
+              },
+              "n66": {
+                "type": "card@1",
+                "settings": {},
+                "blocks": {
+                  "n67": {
+                    "type": "text@1",
+                    "settings": {}
+                  },
+                  "n66-footer": {
+                    "type": "element_slot@1",
+                    "settings": {}
+                  }
+                },
+                "blockOrder": [
+                  "n67",
+                  "n66-footer"
+                ]
+              },
+              "n68": {
+                "type": "card@1",
+                "settings": {},
+                "blocks": {
+                  "n69": {
+                    "type": "text@1",
+                    "settings": {}
+                  },
+                  "n68-footer": {
+                    "type": "element_slot@1",
+                    "settings": {}
+                  }
+                },
+                "blockOrder": [
+                  "n69",
+                  "n68-footer"
+                ]
+              }
+            },
+            "blockOrder": [
+              "n64",
+              "n66",
+              "n68"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-page-columns-default-x"
+        ]
+      },
+      "e-page-contents-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "page_contents default"
+        },
+        "blocks": {
+          "e-page-contents-default-x": {
+            "type": "page_contents@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-page-contents-default-x"
+        ]
+      },
+      "e-page-feature-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "page_feature default"
+        },
+        "blocks": {
+          "e-page-feature-default-x": {
+            "type": "page_feature@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-page-feature-default-x"
+        ]
+      },
+      "e-page-grid-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "page_grid default"
+        },
+        "blocks": {
+          "e-page-grid-default-x": {
+            "type": "page_grid@1",
+            "settings": {},
+            "blocks": {
+              "n70": {
+                "type": "card@1",
+                "settings": {},
+                "blocks": {
+                  "n71": {
+                    "type": "text@1",
+                    "settings": {}
+                  },
+                  "n70-footer": {
+                    "type": "element_slot@1",
+                    "settings": {}
+                  }
+                },
+                "blockOrder": [
+                  "n71",
+                  "n70-footer"
+                ]
+              },
+              "n72": {
+                "type": "card@1",
+                "settings": {},
+                "blocks": {
+                  "n73": {
+                    "type": "text@1",
+                    "settings": {}
+                  },
+                  "n72-footer": {
+                    "type": "element_slot@1",
+                    "settings": {}
+                  }
+                },
+                "blockOrder": [
+                  "n73",
+                  "n72-footer"
+                ]
+              },
+              "n74": {
+                "type": "card@1",
+                "settings": {},
+                "blocks": {
+                  "n75": {
+                    "type": "text@1",
+                    "settings": {}
+                  },
+                  "n74-footer": {
+                    "type": "element_slot@1",
+                    "settings": {}
+                  }
+                },
+                "blockOrder": [
+                  "n75",
+                  "n74-footer"
+                ]
+              }
+            },
+            "blockOrder": [
+              "n70",
+              "n72",
+              "n74"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-page-grid-default-x"
+        ]
+      },
+      "e-page-list-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "page_list default"
+        },
+        "blocks": {
+          "e-page-list-default-x": {
+            "type": "page_list@1",
+            "settings": {
+              "divide": true
+            },
+            "blocks": {
+              "n76": {
+                "type": "user@1",
+                "settings": {}
+              },
+              "n77": {
+                "type": "user@1",
+                "settings": {}
+              },
+              "n78": {
+                "type": "user@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n76",
+              "n77",
+              "n78"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-page-list-default-x"
+        ]
+      },
+      "e-page-logos-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "page_logos default"
+        },
+        "blocks": {
+          "e-page-logos-default-x": {
+            "type": "page_logos@1",
+            "settings": {
+              "title": "Οι μάρκες μας"
+            },
+            "blocks": {
+              "n79": {
+                "type": "page_logo@1",
+                "settings": {}
+              },
+              "n80": {
+                "type": "page_logo@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n79",
+              "n80"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-page-logos-default-x"
+        ]
+      },
+      "e-page-section-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "page_section default"
+        },
+        "blocks": {
+          "e-page-section-default-x": {
+            "type": "page_section@1",
+            "settings": {},
+            "blocks": {
+              "n81": {
+                "type": "image@1",
+                "settings": {}
+              },
+              "e-page-section-default-x-body": {
+                "type": "element_slot@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n81",
+              "e-page-section-default-x-body"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-page-section-default-x"
+        ]
+      },
+      "e-page-trail-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "page_trail default"
+        },
+        "blocks": {
+          "e-page-trail-default-x": {
+            "type": "page_trail@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-page-trail-default-x"
+        ]
+      },
+      "e-popover-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "popover default"
+        },
+        "blocks": {
+          "e-popover-default-x": {
+            "type": "popover@1",
+            "settings": {},
+            "blocks": {
+              "n82": {
+                "type": "text@1",
+                "settings": {}
+              },
+              "e-popover-default-x-trigger": {
+                "type": "button@1",
+                "settings": {
+                  "label": "Δείτε περισσότερα"
+                }
+              }
+            },
+            "blockOrder": [
+              "n82",
+              "e-popover-default-x-trigger"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-popover-default-x"
+        ]
+      },
+      "e-pricing-plans-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "pricing_plans default"
+        },
+        "blocks": {
+          "e-pricing-plans-default-x": {
+            "type": "pricing_plans@1",
+            "settings": {},
+            "blocks": {
+              "n83": {
+                "type": "pricing_plan@1",
+                "settings": {}
+              },
+              "n84": {
+                "type": "pricing_plan@1",
+                "settings": {}
+              },
+              "n85": {
+                "type": "pricing_plan@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n83",
+              "n84",
+              "n85"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-pricing-plans-default-x"
+        ]
+      },
+      "e-progress-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "progress default"
+        },
+        "blocks": {
+          "e-progress-default-x": {
+            "type": "progress@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-progress-default-x"
+        ]
+      },
+      "e-progress-group-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "progress_group default"
+        },
+        "blocks": {
+          "e-progress-group-default-x": {
+            "type": "progress_group@1",
+            "settings": {},
+            "blocks": {
+              "n86": {
+                "type": "progress_group_item@1",
+                "settings": {}
+              },
+              "n87": {
+                "type": "progress_group_item@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n86",
+              "n87"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-progress-group-default-x"
+        ]
+      },
+      "e-search-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "search default"
+        },
+        "blocks": {
+          "e-search-default-x": {
+            "type": "search@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-search-default-x"
+        ]
+      },
+      "e-separator-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "separator default"
+        },
+        "blocks": {
+          "e-separator-default-x": {
+            "type": "separator@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-separator-default-x"
+        ]
+      },
+      "e-slideover-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "slideover default"
+        },
+        "blocks": {
+          "e-slideover-default-x": {
+            "type": "slideover@1",
+            "settings": {},
+            "blocks": {
+              "n88": {
+                "type": "text@1",
+                "settings": {}
+              },
+              "e-slideover-default-x-trigger": {
+                "type": "button@1",
+                "settings": {
+                  "label": "Δείτε περισσότερα"
+                }
+              },
+              "e-slideover-default-x-footer": {
+                "type": "element_slot@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n88",
+              "e-slideover-default-x-trigger",
+              "e-slideover-default-x-footer"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-slideover-default-x"
+        ]
+      },
+      "e-stepper-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "stepper default"
+        },
+        "blocks": {
+          "e-stepper-default-x": {
+            "type": "stepper@1",
+            "settings": {},
+            "blocks": {
+              "n89": {
+                "type": "stepper_item@1",
+                "settings": {}
+              },
+              "n90": {
+                "type": "stepper_item@1",
+                "settings": {}
+              },
+              "n91": {
+                "type": "stepper_item@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n89",
+              "n90",
+              "n91"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-stepper-default-x"
+        ]
+      },
+      "e-store-menu-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "store_menu default"
+        },
+        "blocks": {
+          "e-store-menu-default-x": {
+            "type": "store_menu@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-store-menu-default-x"
+        ]
+      },
+      "e-table-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "table default"
+        },
+        "blocks": {
+          "e-table-default-x": {
+            "type": "table@1",
+            "settings": {},
+            "blocks": {
+              "n92": {
+                "type": "table_column@1",
+                "settings": {}
+              },
+              "n93": {
+                "type": "table_column@1",
+                "settings": {}
+              },
+              "n94": {
+                "type": "table_row@1",
+                "settings": {}
+              },
+              "n95": {
+                "type": "table_row@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n92",
+              "n93",
+              "n94",
+              "n95"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-table-default-x"
+        ]
+      },
+      "e-tabs-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "tabs default"
+        },
+        "blocks": {
+          "e-tabs-default-x": {
+            "type": "tabs@1",
+            "settings": {},
+            "blocks": {
+              "n96": {
+                "type": "tabs_item@1",
+                "settings": {}
+              },
+              "n97": {
+                "type": "tabs_item@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n96",
+              "n97"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-tabs-default-x"
+        ]
+      },
+      "e-text-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "text default"
+        },
+        "blocks": {
+          "e-text-default-x": {
+            "type": "text@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-text-default-x"
+        ]
+      },
+      "e-timeline-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "timeline default"
+        },
+        "blocks": {
+          "e-timeline-default-x": {
+            "type": "timeline@1",
+            "settings": {},
+            "blocks": {
+              "n98": {
+                "type": "timeline_item@1",
+                "settings": {}
+              },
+              "n99": {
+                "type": "timeline_item@1",
+                "settings": {}
+              },
+              "n100": {
+                "type": "timeline_item@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n98",
+              "n99",
+              "n100"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-timeline-default-x"
+        ]
+      },
+      "e-tree-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "tree default"
+        },
+        "blocks": {
+          "e-tree-default-x": {
+            "type": "tree@1",
+            "settings": {},
+            "blocks": {
+              "n101": {
+                "type": "tree_item@1",
+                "settings": {}
+              },
+              "n102": {
+                "type": "tree_item@1",
+                "settings": {}
+              }
+            },
+            "blockOrder": [
+              "n101",
+              "n102"
+            ]
+          }
+        },
+        "blockOrder": [
+          "e-tree-default-x"
+        ]
+      },
+      "e-user-default": {
+        "type": "free_section@1",
+        "settings": {
+          "heading": "user default"
+        },
+        "blocks": {
+          "e-user-default-x": {
+            "type": "user@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "e-user-default-x"
+        ]
+      }
+    },
+    "order": [
+      "e-accordion-default",
+      "e-alert-default",
+      "e-avatar-default",
+      "e-avatar-group-default",
+      "e-badge-default",
+      "e-blog-posts-default",
+      "e-button-default",
+      "e-card-default",
+      "e-carousel-default",
+      "e-chart-default",
+      "e-chat-message-default",
+      "e-chat-shimmer-default",
+      "e-chip-default",
+      "e-collapsible-default",
+      "e-color-mode-avatar-default",
+      "e-color-mode-image-default",
+      "e-container-default",
+      "e-dropdown-menu-default",
+      "e-empty-default",
+      "e-field-group-default",
+      "e-form-default",
+      "e-icon-default",
+      "e-image-default",
+      "e-kbd-default",
+      "e-language-select-default",
+      "e-link-default",
+      "e-marquee-default",
+      "e-modal-default",
+      "e-page-columns-default",
+      "e-page-contents-default",
+      "e-page-feature-default",
+      "e-page-grid-default",
+      "e-page-list-default",
+      "e-page-logos-default",
+      "e-page-section-default",
+      "e-page-trail-default",
+      "e-popover-default",
+      "e-pricing-plans-default",
+      "e-progress-default",
+      "e-progress-group-default",
+      "e-search-default",
+      "e-separator-default",
+      "e-slideover-default",
+      "e-stepper-default",
+      "e-store-menu-default",
+      "e-table-default",
+      "e-tabs-default",
+      "e-text-default",
+      "e-timeline-default",
+      "e-tree-default",
+      "e-user-default"
+    ]
+  },
+  "i18n": {}
+}

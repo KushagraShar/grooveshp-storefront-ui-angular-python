@@ -1,0 +1,63 @@
+@if (state(); as vm) {
+  <app-webside-account-area-page-wrapper
+    [rootClass]="cx('flex flex-col gap-4 md:gap-8 md:p-0!', rootClass())"
+    [rootAttrs]="rootAttrs()"
+  >
+    <app-webside-page-title [text]="vm.t('title')" rootClass="sr-only" />
+    <div class="grid gap-4 lg:flex">
+      <aside class="md:sticky md:top-16 md:self-start">
+        <app-webside-account-auth-settings-navigation />
+      </aside>
+      <!-- `min-w-0`: as a flex item beside the menu this column cannot
+           shrink below its widest table otherwise, and the page grew
+           past the viewport. -->
+      <div class="w-full min-w-0 space-y-6">
+        @if (vm.supportedFactors().length) {
+          @if (!vm.authenticators()) {
+            <ui-alert
+              color="warning"
+              variant="soft"
+              icon="i-heroicons-exclamation-triangle"
+              [title]="vm.t('two_step.load_error')"
+              [actions]="[{ label: vm.t('retry'), color: 'neutral', variant: 'outline', onClick: vm.load }]"
+              [rootAttrs]="{ role: 'alert' }"
+            />
+          }
+          @else {
+            <app-webside-account-area-section
+              icon="i-heroicons-shield-check"
+              [title]="vm.t('two_step.title')"
+              [description]="vm.twoStepSummary()"
+              [rootAttrs]="{ id: 'two-step' }"
+            >
+              <ng-template uiSlot="default">
+                <app-webside-account-security-two-step />
+              </ng-template>
+            </app-webside-account-area-section>
+            @if (vm.supports('webauthn')) {
+              <app-webside-account2-fa-web-authn-list [rootAttrs]="{ id: 'passkeys' }" />
+            }
+          }
+        }
+        <app-webside-account-area-section
+          icon="i-heroicons-lock-closed"
+          [title]="vm.t('password.title')"
+          [description]="vm.hasCurrentPassword() ? vm.t('password.set') : vm.t('password.unset')"
+          [rootAttrs]="{ id: 'password' }"
+        >
+          <ng-template uiSlot="actions">
+            <ui-button
+              [label]="vm.hasCurrentPassword() ? vm.t('password.change') : vm.t('password.create')"
+              [to]="vm.localePath('account-password-change')"
+              color="neutral"
+              variant="outline"
+            />
+          </ng-template>
+        </app-webside-account-area-section>
+        <app-webside-account-email-manage [rootAttrs]="{ id: 'emails' }" />
+        <app-webside-account-sessions-manage [rootAttrs]="{ id: 'devices' }" />
+        <app-webside-account-providers-manage [rootAttrs]="{ id: 'connected-accounts' }" />
+      </div>
+    </div>
+  </app-webside-account-area-page-wrapper>
+}

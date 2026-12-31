@@ -1,0 +1,65 @@
+@if (chatEnabled()) {
+  <div [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <ui-button
+      [icon]="shopChat.open() && !device.isMobile() ? 'i-lucide-x' : 'i-lucide-sparkles'"
+      size="xl"
+      color="secondary"
+      rootClass="fixed right-4 bottom-(--dock-top) z-40 rounded-full p-3.5 shadow-lg transition hover:shadow-xl motion-safe:hover:scale-105 motion-safe:active:scale-95"
+      [rootAttrs]="{
+        'aria-label': shopChat.open() ? i18n.t('chat.close') : i18n.t('chat.open'),
+        'aria-expanded': shopChat.open()
+      }"
+      (click)="shopChat.open.set(!shopChat.open())"
+    />
+    <!-- Phones get the native bottom-sheet pattern; the sheet carries the
+         panel's own branded header, so the drawer chrome stays hidden. -->
+    @if (device.isMobile() && drawerMounted()) {
+      @defer (on immediate; hydrate on interaction; hydrate when true) {
+        <ui-drawer
+          [title]="i18n.t('chat.title')"
+          [description]="i18n.t('chat.description')"
+          [ui]="{ content: 'max-h-[92dvh]', container: 'overflow-hidden p-0' }"
+          [(open)]="shopChat.open"
+        >
+          <ng-template uiSlot="content">
+            <div class="h-[88dvh]">
+              @defer (on immediate; hydrate on interaction; hydrate when true) {
+                <app-chat-panel (closed)="shopChat.open.set(false)" />
+              }
+            </div>
+          </ng-template>
+        </ui-drawer>
+      }
+    }
+    <!-- Larger screens get a floating, non-modal assistant panel anchored
+         to the launcher — the shopper keeps browsing while chatting. It
+         stands a gap above the launcher, which stands on the bottom dock
+         (`--dock-top`), and its height takes the same offset off the
+         screen, so its header stays on screen whatever the dock holds. -->
+    <ui-transition
+      enterActiveClass="
+        motion-safe:transition motion-safe:duration-200 motion-safe:ease-out
+      "
+      enterFromClass="translate-y-2 scale-95 opacity-0"
+      leaveActiveClass="
+        motion-safe:transition motion-safe:duration-150 motion-safe:ease-in
+      "
+      leaveToClass="translate-y-2 scale-95 opacity-0"
+    >
+      @if (shopChat.open() && !device.isMobile()) {
+        <div
+          role="dialog"
+          aria-modal="false"
+          [attr.aria-label]="i18n.t('chat.title')"
+          class="fixed right-4 bottom-[calc(var(--dock-top)+var(--dock-fab-size)+var(--dock-gap))] z-50 flex w-[min(26rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl shadow-2xl ring ring-default"
+          [style]="{ height: 'min(40rem, calc(100dvh - var(--dock-top) - var(--dock-fab-size) - 3 * var(--dock-gap)))' }"
+          (keydown.escape)="shopChat.open.set(false)"
+        >
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-chat-panel [autofocusPrompt]="true" (closed)="shopChat.open.set(false)" />
+          }
+        </div>
+      }
+    </ui-transition>
+  </div>
+}

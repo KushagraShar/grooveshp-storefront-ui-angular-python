@@ -1,0 +1,133 @@
+<ng-content select="[uiSlot]" />
+@if (vm(); as vm) {
+  <div id="checkout-sidebar" class="flex flex-col gap-5 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6">
+    <div class="flex items-baseline justify-between gap-3">
+      <h2 class="font-display text-xl font-bold text-highlighted">{{ vm.t('title') }}</h2>
+      <ui-link [to]="vm.localePath('cart')" rootClass="text-sm font-semibold text-accent">{{ vm.t('edit') }}</ui-link>
+    </div>
+    <ng-container [ngTemplateOutlet]="slots().items" />
+    <ng-container [ngTemplateOutlet]="slots().offer" />
+    <div class="flex flex-col gap-3 border-t border-default pt-5">
+      <ng-container [ngTemplateOutlet]="slots().coupon" />
+      <ng-container [ngTemplateOutlet]="slots()['gift-card']" />
+      <ng-container [ngTemplateOutlet]="slots().loyalty" />
+    </div>
+    <!-- The line prices already carry the group pricing (computed on the
+         cart); this says why they differ from the catalogue. -->
+    @if (vm.cart()?.b2bPricing?.applied) {
+      <ui-badge
+        [label]="vm.cart()!.b2bPricing!.groupName ? vm.t('b2b_pricing_applied', { group: vm.cart()!.b2bPricing!.groupName }) : vm.t('b2b_pricing_applied_generic')"
+        icon="i-lucide-building-2"
+        color="info"
+        variant="soft"
+        rootClass="w-full justify-center"
+      />
+    }
+    <!-- A coupon attached to the cart that order creation would refuse
+         (the quote's `blockingCoupon`): said before «Place order», with
+         Django's reason, so the order is not refused for it. -->
+    @if (quote()?.blockingCoupon) {
+      <ui-alert
+        [title]="vm.t('coupon_blocked', { code: quote()!.blockingCoupon!.code })"
+        [description]="`${vm.rejectionMessage(quote()!.blockingCoupon!.reason)}. ${vm.t('coupon_blocked_hint')}`"
+        icon="i-lucide-ticket-x"
+        color="warning"
+        variant="soft"
+      />
+    }
+    @if (vm.cart()?.b2bPricing?.belowMinimum) {
+      <ui-alert
+        [description]="vm.t(
+          'b2b_below_minimum',
+          { minimum: vm.n(Number(vm.cart()!.b2bPricing!.minOrderValue ?? 0), 'currency') }
+        )"
+        icon="i-lucide-triangle-alert"
+        color="warning"
+        variant="soft"
+      />
+    }
+    <dl class="flex flex-col gap-2.5 text-sm">
+      <div class="flex justify-between gap-3">
+        <dt class="text-toned">{{ vm.t('subtotal') }}</dt>
+        <dd class="font-mono text-highlighted">{{ quote() ? vm.n(quote()!.itemsSubtotal, 'currency') : '—' }}</dd>
+      </div>
+      <!-- One row per offer that took money off, so the shopper sees which
+           applied; a coupon is credited only with what it earned. -->
+      @for (promo of quote()?.appliedPromotions ?? []; track `promo-${promo.promotionId}-${promo.code ?? 'auto'}`) {
+        <div class="flex justify-between gap-3 text-success">
+          <dt>{{ promo.code ? vm.t('coupon', { code: promo.code }) : (promo.name || vm.t('promotion_discount')) }}</dt>
+          <dd class="shrink-0 font-mono">{{ vm.minus(Number(promo.amount ?? 0)) }}</dd>
+        </div>
+      }
+      @for (gift of vm.cart()?.promotionGiftItems ?? []; track `gift-${gift.promotionId}-${gift.productId}`) {
+        <app-checkout-gift-item [gift]="gift" />
+      }
+      @if (vm.loyaltyDiscount() > 0) {
+        <div class="flex justify-between gap-3 text-success">
+          <dt>{{ vm.t('loyalty_discount', { points: vm.n(quotedFor()?.loyaltyPointsToRedeem ?? 0) }) }}</dt>
+          <dd class="font-mono">{{ vm.minus(vm.loyaltyDiscount()) }}</dd>
+        </div>
+      }
+      @if (vm.giftCardAmount() > 0) {
+        <div class="flex justify-between gap-3 text-success">
+          <dt>{{ vm.t('gift_card') }}</dt>
+          <dd class="font-mono">{{ vm.minus(vm.giftCardAmount()) }}</dd>
+        </div>
+      }
+      <div class="flex justify-between gap-3">
+        <dt class="text-toned">{{ vm.t('shipping') }}</dt>
+        <dd class="font-mono text-highlighted">
+          @if (!includeShipping()) {
+            @if (vm.shippingEstimateFree()) {
+              <span class="text-success">{{ vm.t('free') }}</span>
+            }
+            @else if (vm.shippingFrom()) {{{ vm.t('shipping_from', { price: vm.n(vm.shippingFrom()!.price, { key: 'currency', currency: vm.shippingFrom()!.currency }) }) }}}
+            @else {{{ vm.t('calculated_next') }}}
+          }
+          @else if (vm.shipping() === null) { — }
+          @else if (vm.shipping()! === 0) {
+            <span class="text-success">{{ vm.t('free') }}</span>
+          }
+          @else {{{ vm.n(vm.shipping()!, 'currency') }}}
+        </dd>
+      </div>
+      @if (vm.paymentFee() > 0) {
+        <div class="flex justify-between gap-3">
+          <dt class="text-toned">{{ vm.payWayName() }}</dt>
+          <dd class="font-mono text-highlighted">{{ vm.n(vm.paymentFee(), 'currency') }}</dd>
+        </div>
+      }
+    </dl>
+    <div class="flex flex-col gap-1 border-t border-default pt-4">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="font-semibold text-highlighted">{{ vm.t('total') }}</span>
+        @if (quote()?.amountDue != null) {
+          <span class="font-mono text-xl font-bold text-highlighted">{{ vm.n(quote()!.amountDue!, 'currency') }}</span>
+        }
+        @else if (quoteRefusal()) {
+          <span class="font-mono text-xl font-bold text-highlighted">—</span>
+        }
+        @else {
+          <span class="text-sm text-toned">{{ vm.t('calculated_at_payment') }}</span>
+        }
+      </div>
+      @if (quote()?.amountDue == null && quoteRefusal()) {
+        <div class="flex items-start justify-between gap-3">
+          <p role="status" class="text-sm text-warning">{{ vm.t('quote_refused', { reason: quoteRefusal()! }) }}</p>
+          <ui-button
+            [label]="vm.t('retry_quote')"
+            color="neutral"
+            variant="link"
+            size="sm"
+            rootClass="shrink-0 p-0"
+            (click)="retryQuote.emit()"
+          />
+        </div>
+      }
+      @if (vm.cart()?.totalVatValue) {
+        <p class="text-xs text-toned">{{ vm.t('vat_items', { amount: vm.n(vm.cart()!.totalVatValue, 'currency') }) }}</p>
+      }
+    </div>
+    <ng-container [ngTemplateOutlet]="slots()['points-earned']" />
+  </div>
+}

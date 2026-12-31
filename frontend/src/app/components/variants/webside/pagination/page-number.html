@@ -1,0 +1,14 @@
+@if (totalPages() > 1) {
+  <ui-pagination
+    [page]="page()"
+    [total]="count()"
+    [itemsPerPage]="pageSize()"
+    [to]="to"
+    [disabled]="loading()"
+    [size]="size()"
+    [showEdges]="device.isMobileOrTablet() ? false : true"
+    color="neutral"
+    [rootClass]="rootClass()"
+    [rootAttrs]="{ ...rootAttrs(), max: maxVisibleButtons() }"
+  />
+}

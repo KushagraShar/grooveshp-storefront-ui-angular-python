@@ -1,0 +1,52 @@
+<ng-template #handle>
+  @if (resizable()) {
+    <div
+      role="separator"
+      data-slot="handle"
+      [attr.aria-controls]="elementId()"
+      [class]="handleClasses()"
+      (pointerdown)="startDrag($event)"
+      (dblclick)="resetSize()"
+    ></div>
+  }
+</ng-template>
+
+<ng-template #parts let-menu="menu">
+  @if (slots()['header']; as header) {
+    <div data-slot="header" [class]="styles().header({ class: ui()?.['header'], menu })"><ng-container [ngTemplateOutlet]="header" /></div>
+  } @else if (menu) {
+    <div data-slot="header" [class]="styles().header({ class: ui()?.['header'], menu })"></div>
+  }
+  <div data-slot="body" [class]="styles().body({ class: ui()?.['body'], menu })"><ng-container [ngTemplateOutlet]="slots()['default'] ?? null" /></div>
+  @if (slots()['footer']; as footer) {
+    <div data-slot="footer" [class]="styles().footer({ class: ui()?.['footer'], menu })"><ng-container [ngTemplateOutlet]="footer" /></div>
+  }
+</ng-template>
+
+@if (side() === 'right') {
+  <ng-container [ngTemplateOutlet]="handle" />
+}
+<div
+  #pane
+  data-slot="root"
+  data-collapsed="false"
+  [id]="elementId()"
+  [attr.data-dragging]="isDragging()"
+  [class]="styles().root({ class: [ui()?.['root'], rootClass()] })"
+  [style.--width]="size() + 'px'"
+  [uiAttrs]="rootAttrs()"
+>
+  <ng-container [ngTemplateOutlet]="parts" [ngTemplateOutletContext]="{ menu: false }" />
+</div>
+@if (side() === 'left') {
+  <ng-container [ngTemplateOutlet]="handle" />
+}
+
+<ng-template #menu><ng-container [ngTemplateOutlet]="parts" [ngTemplateOutletContext]="{ menu: true }" /></ng-template>
+<ui-slideover
+  side="left"
+  [(open)]="open"
+  [title]="t('dashboardSidebarToggle.open')"
+  [ui]="menuUi()"
+  [slotTemplates]="{ content: menu }"
+/>

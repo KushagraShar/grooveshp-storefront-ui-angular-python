@@ -1,0 +1,36 @@
+export const MESSAGES = {
+  el: {
+    open: 'Εργαλεία προσβασιμότητας',
+    title: 'Εργαλεία προσβασιμότητας',
+    description: 'Προσαρμόστε την εμφάνιση της σελίδας. Οι επιλογές σας θυμούνται σε αυτή τη συσκευή.',
+    text_size: 'Μέγεθος κειμένου',
+    smaller: 'Μικρότερο κείμενο',
+    larger: 'Μεγαλύτερο κείμενο',
+    reset: 'Επαναφορά',
+    toggles: {
+      contrast: 'Υψηλή αντίθεση',
+      grayscale: 'Αποχρώσεις του γκρι',
+      links: 'Υπογράμμιση συνδέσμων',
+      font: 'Ευανάγνωστη γραμματοσειρά',
+      spacing: 'Αποστάσεις κειμένου',
+      motion: 'Παύση κινήσεων',
+    },
+  },
+  en: {
+    open: 'Accessibility tools',
+    title: 'Accessibility tools',
+    description: 'Adjust how the page looks. Your choices are remembered on this device.',
+    text_size: 'Text size',
+    smaller: 'Smaller text',
+    larger: 'Larger text',
+    reset: 'Reset',
+    toggles: {
+      contrast: 'High contrast',
+      grayscale: 'Grayscale',
+      links: 'Underline links',
+      font: 'Readable font',
+      spacing: 'Text spacing',
+      motion: 'Stop motion',
+    },
+  },
+};

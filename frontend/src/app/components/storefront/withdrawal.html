@@ -1,0 +1,20 @@
+<app-page-section-band [surface]="surface()" padding="sm" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+  <ng-template uiSlot="default">
+    <div class="mx-auto flex w-full max-w-2xl flex-col gap-8">
+      <header class="flex flex-col gap-2">
+        @if (pageAnchor.heading()) {
+          <ui-primitive
+            [as]="pageAnchor.heading()!"
+            rootClass="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[2.25rem]/[1.1]"
+          >{{ i18n.t('title') }}</ui-primitive>
+        }
+        <p class="text-toned">{{ i18n.t('lead') }}</p>
+        @if (customerAccounts()) {
+          <p class="text-toned">{{ i18n.t('account_holders') }}
+            <ui-link [to]="localePath('account-orders')" rootClass="font-semibold text-highlighted underline">{{ i18n.t('sign_in') }}</ui-link></p>
+        }
+      </header>
+      <app-withdrawal-flow />
+    </div>
+  </ng-template>
+</app-page-section-band>

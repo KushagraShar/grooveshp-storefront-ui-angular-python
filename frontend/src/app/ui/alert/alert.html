@@ -1,0 +1,67 @@
+<ng-content select="[uiSlot]" />
+<ng-template #actionList>
+  @if (slots()['actions']; as own) {
+    <ng-container [ngTemplateOutlet]="own" />
+  } @else {
+    @for (action of actions(); track $index) {
+      <ng-container [uiDynamic]="Button" [uiDynamicProps]="{ size: 'xs', ...action }" />
+    }
+  }
+</ng-template>
+
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  @if (slots()['leading']; as leading) {
+    <ng-container [ngTemplateOutlet]="leading" [ngTemplateOutletContext]="{ ui: styles() }" />
+  } @else if (avatar(); as avatar) {
+    <ng-container
+      [uiDynamic]="Avatar"
+      [uiDynamicProps]="{
+        size: ui()?.['avatarSize'] || styles().avatarSize(),
+        ...avatar,
+        'data-slot': 'avatar',
+        class: [avatar.class, styles().avatar({ class: ui()?.['avatar'] })],
+      }"
+    />
+  } @else if (icon(); as name) {
+    <ui-icon [name]="name" [rootClass]="styles().icon({ class: ui()?.['icon'] })" [rootAttrs]="{ 'data-slot': 'icon' }" />
+  }
+
+  <div data-slot="wrapper" [class]="styles().wrapper({ class: ui()?.['wrapper'] })">
+    @if (title() || slots()['title']) {
+      <div data-slot="title" [class]="styles().title({ class: ui()?.['title'] })">
+        @if (slots()['title']; as own) {
+          <ng-container [ngTemplateOutlet]="own" />
+        } @else {
+          {{ title() }}
+        }
+      </div>
+    }
+    @if (description() || slots()['description']) {
+      <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+        @if (slots()['description']; as own) {
+          <ng-container [ngTemplateOutlet]="own" />
+        } @else {
+          {{ description() }}
+        }
+      </div>
+    }
+    @if (orientation() === 'vertical' && hasActions()) {
+      <div data-slot="actions" [class]="styles().actions({ class: ui()?.['actions'] })">
+        <ng-container [ngTemplateOutlet]="actionList" />
+      </div>
+    }
+  </div>
+
+  @if ((orientation() === 'horizontal' && hasActions()) || close()) {
+    <div data-slot="actions" [class]="styles().actions({ class: ui()?.['actions'], orientation: 'horizontal' })">
+      @if (orientation() === 'horizontal' && hasActions()) {
+        <ng-container [ngTemplateOutlet]="actionList" />
+      }
+      @if (slots()['close']; as own) {
+        <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+      } @else if (close()) {
+        <ng-container [uiDynamic]="Button" [uiDynamicProps]="closeButton()" />
+      }
+    </div>
+  }
+</ui-primitive>

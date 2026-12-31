@@ -1,0 +1,127 @@
+@if (vm(); as vm) {
+  <!-- Alert-active state on the product page (logged-in user already
+       subscribed): skip the modal entirely so the user isn't asked to
+       re-subscribe and hit a 409. Offers an inline cancel path. -->
+  @let alert = vm.activeAlertProps();
+  @if (alert && !compact()) {
+    <ui-alert
+      [title]="alert.title"
+      [description]="alert.description"
+      [color]="alert.color"
+      [variant]="alert.variant"
+      [icon]="alert.icon"
+      [actions]="alert.actions"
+      [rootClass]="rootClass()"
+      [rootAttrs]="rootAttrs()"
+    />
+  }
+  @else {
+    <!-- Default state: open the modal to create an alert. A card's compact
+         trigger opens it in both states. -->
+    <ui-modal
+      [title]="vm.t(`${kind()!}.modal_title`)"
+      [description]="vm.t(`${kind()!}.modal_description`)"
+      [(open)]="vm.open"
+    >
+      <ng-template uiSlot="body">
+        @if (alert) {
+          <ui-alert
+            [title]="alert.title"
+            [description]="alert.description"
+            [color]="alert.color"
+            [variant]="alert.variant"
+            [icon]="alert.icon"
+            [actions]="alert.actions"
+          />
+        }
+        @else {
+          <ui-form
+            [schema]="vm.schema()"
+            [state]="vm.state"
+            [handleSubmit]="vm.onSubmit"
+            rootClass="space-y-4"
+            (errored)="scrollToFirstFormError($event)"
+          >
+            @if (!vm.loggedIn()) {
+              <ui-form-field [label]="vm.t('email_label')" [name]="'email'" [required]="true">
+                <ui-input
+                  type="email"
+                  autocomplete="email"
+                  [placeholder]="vm.t('email_placeholder')"
+                  rootClass="w-full"
+                  [rootAttrs]="{ inputmode: 'email' }"
+                  [(modelValue)]="vm.state.email"
+                />
+              </ui-form-field>
+            }
+            @else {
+              <p class="text-sm text-neutral-600 dark:text-neutral-300">{{ vm.t('logged_in_hint', { email: vm.state.email }) }}</p>
+            }
+            @if (vm.isPriceDrop()) {
+              <ui-form-field
+                [label]="vm.t('price_drop.target_price_label')"
+                [help]="vm.t('price_drop.target_price_help')"
+                [name]="'targetPrice'"
+                [required]="true"
+              >
+                <ui-input
+                  type="number"
+                  [placeholder]="vm.t('price_drop.target_price_placeholder')"
+                  rootClass="w-full"
+                  [rootAttrs]="{ inputmode: 'decimal', step: '0.01', min: '0', max: currentPrice() ?? undefined }"
+                  [(modelValue)]="vm.state.targetPrice"
+                >
+                  <ng-template uiSlot="leading">
+                    <span class="pl-1 text-sm font-medium text-neutral-700 dark:text-neutral-200">€</span>
+                  </ng-template>
+                </ui-input>
+              </ui-form-field>
+            }
+            <div class="flex justify-end gap-2">
+              <ui-button
+                type="button"
+                color="neutral"
+                variant="outline"
+                [disabled]="vm.submitting()"
+                (click)="vm.open.set(false)"
+              >{{ vm.t('cancel') }}</ui-button>
+              <ui-button
+                type="submit"
+                color="primary"
+                [loading]="vm.submitting()"
+                [disabled]="vm.submitting()"
+                icon="i-heroicons-bell-alert"
+              >{{ vm.t('submit') }}</ui-button>
+            </div>
+          </ui-form>
+        }
+      </ng-template>
+      @if (compact()) {
+        <ui-button
+          [icon]="vm.existingAlert() ? 'i-heroicons-bell-alert-solid' : 'i-heroicons-bell'"
+          [label]="vm.existingAlert() ? vm.t('compact.active') : vm.t('compact.cta')"
+          color="secondary"
+          [variant]="vm.existingAlert() ? 'soft' : 'outline'"
+          size="lg"
+          [ui]="{ base: 'place-content-center place-items-center' }"
+          [rootClass]="rootClass()"
+          [rootAttrs]="{
+            ...rootAttrs(),
+            'aria-label': vm.existingAlert() ? vm.t(`${kind()!}.compact.active_name`) : vm.t(`${kind()!}.compact.name`)
+          }"
+        />
+      }
+      @else {
+        <ui-button
+          [block]="true"
+          color="secondary"
+          variant="outline"
+          icon="i-heroicons-bell-alert"
+          size="xl"
+          [rootClass]="cx('max-sm:min-h-11', rootClass())"
+          [rootAttrs]="rootAttrs()"
+        >{{ vm.t(`${kind()!}.cta`) }}</ui-button>
+      }
+    </ui-modal>
+  }
+}

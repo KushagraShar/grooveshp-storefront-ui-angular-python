@@ -1,0 +1,6 @@
+[
+  {"id": 1, "code": "WELCOME10", "benefit": "PERCENTAGE", "value": 10, "scope": "ORDER", "el": "Καλωσόρισμα 10%", "en": "Welcome 10%", "aboutEl": "10% έκπτωση σε όλη την παραγγελία.", "aboutEn": "10% off the whole order."},
+  {"id": 2, "code": "FREESHIP", "benefit": "FREE_SHIPPING", "value": 0, "scope": "ORDER", "minSubtotal": 25, "el": "Δωρεάν μεταφορικά", "en": "Free delivery", "aboutEl": "Χωρίς μεταφορικά για αγορές από 25 €.", "aboutEn": "No delivery charge from 25 €."},
+  {"id": 3, "code": null, "benefit": "FIXED_AMOUNT", "value": 15, "scope": "ORDER", "minSubtotal": 150, "el": "15 € έκπτωση από 150 €", "en": "15 € off from 150 €", "aboutEl": "Αφαιρείται μόνη της στο καλάθι.", "aboutEn": "Taken off in the cart by itself."},
+  {"id": 4, "code": null, "benefit": "BXGY", "value": 0, "scope": "CATEGORIES", "category": 12, "buy": 2, "get": 1, "el": "2+1 δώρο στα καλώδια", "en": "Cables: buy 2, get 1 free", "aboutEl": "Με δύο καλώδια, το τρίτο και φθηνότερο είναι δώρο.", "aboutEn": "With two cables, the third and cheapest one is free."}
+]

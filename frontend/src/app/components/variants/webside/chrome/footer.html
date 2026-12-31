@@ -1,0 +1,43 @@
+<app-mobile-or-tablet-only>
+  <ng-template uiSlot="default">
+    @if (!hideNewsletter()) {
+      <div data-footer-newsletter class="px-4 pt-6 lg:hidden">
+        @for (key of [newsletterKey.partKey()]; track key) {
+          @defer (on immediate; hydrate on viewport) {
+            <app-webside-footer-newsletter (hydrated)="newsletterKey.onPartHydrated()" />
+          }
+        }
+      </div>
+    }
+    @if (!hideSocials()) {
+      <div class="my-6 flex flex-wrap items-center justify-center lg:hidden">
+        <app-webside-socials />
+      </div>
+    }
+  </ng-template>
+</app-mobile-or-tablet-only>
+@if (device.isMobileOrTablet()) {
+  @for (key2 of [`mobile-${footerKey.partKey()}`]; track key2) {
+    @defer (on immediate; hydrate on viewport) {
+      <app-webside-footer-mobile
+        [hideHours]="hideHours()"
+        [hidePayments]="hidePayments()"
+        (hydrated)="footerKey.onPartHydrated()"
+      />
+    }
+  }
+}
+@else {
+  @for (key3 of [`desktop-${footerKey.partKey()}`]; track key3) {
+    @defer (on immediate; hydrate on viewport) {
+      <app-webside-footer-desktop
+        [hideIntro]="hideIntro()"
+        [hideNewsletter]="hideNewsletter()"
+        [hideSocials]="hideSocials()"
+        [hideHours]="hideHours()"
+        [hidePayments]="hidePayments()"
+        (hydrated)="footerKey.onPartHydrated()"
+      />
+    }
+  }
+}

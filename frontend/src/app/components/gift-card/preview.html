@@ -1,0 +1,21 @@
+<figure
+  [attr.aria-label]="i18n.t('label')"
+  class="relative flex min-h-64 flex-col justify-between overflow-hidden rounded-[1.25rem] bg-inverted p-6 text-inverted sm:min-h-80 sm:p-8"
+>
+  <span class="absolute -top-16 -right-12 size-64 rounded-full bg-volt" aria-hidden="true"></span>
+  <span class="absolute top-10 right-14 size-28 rounded-full bg-secondary" aria-hidden="true"></span>
+  <!-- Positioned so it paints over the decorative circles: TenantLogo
+       does not take a class on its root. -->
+  <div class="relative">
+    <app-tenant-logo [inverted]="true" [width]="132" [height]="34" />
+  </div>
+  <figcaption class="relative flex flex-col gap-1">
+    @if (addressLine()) {
+      <p class="text-sm opacity-80">{{ addressLine() }}</p>
+    }
+    <p class="font-mono text-5xl font-bold tracking-tight">{{ nuxtApp.$i18n.n(amount() ?? 0, { key: 'currency', minimumFractionDigits: 0 }) }}</p>
+    @if (message()?.trim()) {
+      <p class="mt-1 line-clamp-2 text-sm opacity-90"> “{{ message()!.trim() }}” </p>
+    }
+  </figcaption>
+</figure>

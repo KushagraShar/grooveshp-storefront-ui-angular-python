@@ -1,0 +1,80 @@
+@if (cartStore.cart()) {
+  <section
+    [attr.aria-label]="i18n.t('title')"
+    class="flex flex-col gap-5 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+  >
+    <h2 class="font-display text-xl font-bold text-highlighted">{{ i18n.t('title') }}</h2>
+    @if (cartStore.cart()!.b2bPricing?.applied) {
+      <ui-badge color="info" variant="soft" icon="i-lucide-briefcase" rootClass="w-full justify-center">{{ cartStore.cart()!.b2bPricing!.groupName ? i18n.t('b2b_pricing_applied', { group: cartStore.cart()!.b2bPricing!.groupName }) : i18n.t('b2b_pricing_applied_generic') }}</ui-badge>
+    }
+    @if (cartStore.cart()!.b2bPricing?.belowMinimum) {
+      <ui-alert
+        color="warning"
+        variant="soft"
+        icon="i-lucide-triangle-alert"
+        [description]="i18n.t(
+          'b2b_below_minimum',
+          { minimum: i18n.n(Number(cartStore.cart()!.b2bPricing!.minOrderValue ?? 0), 'currency') }
+        )"
+      />
+    }
+    <app-checkout-coupon-input />
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      class="flex flex-col gap-3 border-t border-default pt-5 text-sm"
+    >
+      <div class="flex justify-between gap-3">
+        <span class="text-toned">{{ i18n.t('subtotal') }}</span>
+        <span class="font-mono tabular-nums">{{ i18n.n(cartStore.cart()!.totalPrice, 'currency') }}</span>
+      </div>
+      <!-- Catalogue markdown. It is ALREADY inside the line prices and
+           is never subtracted again, so it reads as information. -->
+      @if (cartStore.cart()!.totalDiscountValue > 0) {
+        <div class="flex justify-between gap-3 text-muted">
+          <span>{{ i18n.t('discount') }}</span>
+          <span class="font-mono tabular-nums">-{{ i18n.n(cartStore.cart()!.totalDiscountValue, 'currency') }}</span>
+        </div>
+      }
+      <!-- One line per offer that actually took money off. -->
+      @for (promo of cartStore.cart()!.appliedPromotions || []; track `promo-${promo.promotionId}-${promo.code ?? 'auto'}`) {
+        <div class="flex items-start justify-between gap-3">
+          <span class="flex flex-wrap items-center gap-1.5 text-toned">{{ promo.name || i18n.t('promotion_discount') }} @if (promo.code) {
+              <ui-badge color="success" variant="soft" size="sm" rootClass="font-mono">{{ promo.code }}</ui-badge>
+            }</span>
+          <span class="shrink-0 font-mono tabular-nums">-{{ i18n.n(Number(promo.amount ?? 0), 'currency') }}</span>
+        </div>
+      }
+      @for (gift of cartStore.cart()!.promotionGiftItems || []; track `gift-${gift.promotionId}-${gift.productId}`) {
+        <div class="flex items-start justify-between gap-3">
+          <span class="flex min-w-0 items-center gap-1.5 text-toned"><ui-icon [name]="'i-lucide-gift'" rootClass="size-4 shrink-0" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+            {{ i18n.t('gift', { name: gift.productName || gift.name || '' }) }}</span>
+          <span class="shrink-0 font-mono tabular-nums">{{ i18n.t('free') }}</span>
+        </div>
+      }
+      <div class="flex justify-between gap-3">
+        <span class="text-toned">{{ i18n.t('delivery') }}</span>
+        <span class="font-mono tabular-nums">{{ deliveryText() }}</span>
+      </div>
+      <div class="flex items-baseline justify-between gap-3 border-t border-default pt-4">
+        <span class="text-base font-bold text-highlighted">{{ i18n.t('total') }}</span>
+        <span class="font-mono text-lg font-bold text-highlighted tabular-nums">{{ i18n.n(total(), 'currency') }}</span>
+      </div>
+      <p class="text-xs text-toned">{{ vatRate() === null ? i18n.t('vat_included') : i18n.t('vat_included_rate', { rate: vatRate() }) }}
+        <span class="font-mono tabular-nums">{{ i18n.n(cartStore.cart()!.totalVatValue, 'currency') }}</span></p>
+    </div>
+    <app-checkout-points-earned />
+    <!-- The tenant accent, solid. The stock-issue state keeps `warning`,
+         which is paired with a dark foreground in `ui.config.ts`. -->
+    <ui-button
+      [to]="localePath('checkout')"
+      [disabled]="cartStore.hasProblems()"
+      [color]="cartStore.hasProblems() ? 'warning' : 'secondary'"
+      icon="i-lucide-lock"
+      size="xl"
+      [block]="true"
+    >{{ cartStore.hasProblems() ? i18n.t('fix_stock_issues_first') : i18n.t('checkout') }}</ui-button>
+    <app-checkout-delivery-and-payment />
+  </section>
+}

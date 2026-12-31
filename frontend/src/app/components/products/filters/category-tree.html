@@ -1,0 +1,20 @@
+@if (categoryForest.forest().length) {
+  <div class="flex flex-col gap-2">
+    <!-- The way back from a category to everything. -->
+    <ui-link
+      [to]="localePath('products')"
+      [rootClass]="cx(
+        '-my-0.5 py-0.5 text-sm font-semibold',
+        onIndex() ? 'text-accent' : 'text-highlighted hover:text-accent'
+      )"
+      [rootAttrs]="{ 'aria-current': onIndex() ? 'page' : undefined }"
+    >
+      <span>{{ i18n.t('all_products') }}</span>
+    </ui-link>
+    <app-products-filters-category-tree-level
+      [nodes]="categoryForest.forest()"
+      [trailIds]="trailIds()"
+      [rootAttrs]="{ 'aria-label': i18n.t('label') }"
+    />
+  </div>
+}

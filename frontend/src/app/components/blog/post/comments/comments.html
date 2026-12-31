@@ -1,0 +1,110 @@
+@if (state(); as vm) {
+  @if (vm.blogCommentsEnabled()) {
+    <div
+      [attr.id]="BLOG_POST_COMMENTS_ID"
+      class="flex flex-col items-start justify-center gap-4"
+      [uiAttrs]="rootAttrs()"
+    >
+      <div class="grid w-full">
+        <h2 class="flex items-baseline gap-2 font-display text-2xl font-bold text-highlighted">
+          <app-blog-post-comments-summary [commentsCount]="commentsCount()" />
+        </h2>
+      </div>
+      @if (vm.isLoading()) {
+        <div class="flex w-full justify-center py-8">
+          <ui-icon [name]="'i-lucide-refresh-cw'" rootClass="size-6 animate-spin" />
+        </div>
+      }
+      @if (vm.showCommentsList()) {
+        <app-blog-post-comments-list
+          [blogPostId]="blogPostId()"
+          [comments]="vm.allComments()"
+          [commentsCount]="commentsCount()"
+          [displayImageOf]="displayImageOf()"
+          (replyAdd)="vm.onReplyAdd($event)"
+        />
+      }
+      @if (vm.showLoadMoreButton()) {
+        <div class="flex w-full justify-center">
+          <ui-button
+            [label]="vm.t('load.more')"
+            [loading]="vm.isLoadingMore()"
+            size="md"
+            color="neutral"
+            variant="outline"
+            trailingIcon="i-lucide-chevron-down"
+            (click)="vm.loadMoreComments()"
+          />
+        </div>
+      }
+      <!-- The server sends the guest button. Keep the two branches separate
+           so useSessionAfterHydration creates the member button after mount,
+           even when this section hydrates after the session arrives. -->
+      @if (vm.showEmptyState() && !vm.loggedIn()) {
+        <ui-button [label]="vm.t('write')" size="sm" color="neutral" (click)="vm.isOpen.set(true)" />
+        @if (vm.isOpen()) {
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-account-login-form-modal [(modelValue)]="vm.isOpen" />
+          }
+        }
+      }
+      @else if (vm.showEmptyState()) {
+        @if (!vm.writingFirstComment()) {
+          <ui-button [label]="vm.t('write')" size="sm" color="neutral" (click)="vm.writingFirstComment.set(true)" />
+        }
+        @else {
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-dynamic-form
+              [buttonLabel]="vm.t('submit')"
+              [schema]="vm.addCommentFormSchema"
+              rootClass="container mx-auto w-full"
+              [rootAttrs]="{ id: 'add-comment-form' }"
+              (submitted)="vm.onAddCommentSubmit($event)"
+            />
+          }
+        }
+      }
+      @if (vm.showCommentsList() && vm.loggedIn()) {
+        <div class="w-full">
+          @defer (on immediate; hydrate on interaction; hydrate when true) {
+            <app-dynamic-form
+              [buttonLabel]="vm.t('submit')"
+              [schema]="vm.addCommentFormSchema"
+              rootClass="container mx-auto"
+              [rootAttrs]="{ id: 'add-comment-form-with-comments' }"
+              (submitted)="vm.onAddCommentSubmit($event)"
+            />
+          }
+        </div>
+      }
+      @if (vm.showCommentsList() && !vm.loggedIn()) {
+        <div class="flex w-full justify-center">
+          <ui-button
+            [label]="vm.t('reply.login')"
+            size="md"
+            color="neutral"
+            variant="outline"
+            (click)="vm.isOpen.set(true)"
+          />
+          @if (vm.isOpen()) {
+            @defer (on immediate; hydrate on interaction; hydrate when true) {
+              <app-account-login-form-modal [(modelValue)]="vm.isOpen" />
+            }
+          }
+        </div>
+      }
+      @if (vm.pagination() && !vm.isLoading() && paginationType() !== 'cursor') {
+        <app-pagination
+          [loading]="false"
+          [paginationType]="paginationType()"
+          [count]="vm.pagination()!.count"
+          [cursorKey]="PaginationCursorStateEnum.BLOG_POST_COMMENTS"
+          [links]="vm.pagination()!.links"
+          [page]="vm.pagination()!.page"
+          [pageSize]="vm.pagination()!.pageSize"
+          [totalPages]="vm.pagination()!.totalPages"
+        />
+      }
+    </div>
+  }
+}

@@ -1,0 +1,607 @@
+{
+  "a11y": {
+    "enlarge_image": "Enlarge image",
+    "enlarge_image_named": "Enlarge image: {alt}",
+    "play_video": "Play video",
+    "watch_on_youtube": "Watch the video on YouTube (opens in a new tab)",
+    "skip_to_content": "Skip to main content",
+    "table": "Table"
+  },
+  "id": "ID",
+  "type": "Type",
+  "favourites": "Favourites",
+  "notifications": "Notifications",
+  "subscriptions": "Subscriptions",
+  "loyalty": "Loyalty Programme",
+  "gift_cards": "Gift Cards",
+  "offers": "Offers",
+  "business_account": "Business account",
+  "error": {
+    "default": "Error",
+    "rate_limited": "Too many requests. Please try again shortly.",
+    "service": {
+      "unavailable": "The service is temporarily unavailable. Please try again shortly."
+    },
+    "page": {
+      "not": {
+        "found": "Page not found"
+      }
+    },
+    "server": "Something went wrong on our side. Please try again shortly.",
+    "unanswered": {
+      "title": "We are still checking",
+      "description": "The answer is taking longer than usual. It may have gone through, so check before you try again.",
+      "payment_page": "The payment page is taking longer than usual to open. Try again in a moment.",
+      "read": "The answer is taking longer than usual. Nothing was ordered or changed. Try again in a moment."
+    },
+    "rejected": "The request was not accepted.",
+    "details": "Details",
+    "code_label": "Code",
+    "request_id_label": "Request ID",
+    "part_lost": {
+      "title": "Part of the page did not load",
+      "description": "If something on the page does not respond, it has to load again. Anything typed and not sent will be lost.",
+      "under_way": "The page should not be loaded again until what is under way on it is finished, such as an order or a payment.",
+      "reload": "Load again"
+    }
+  },
+  "chat": {
+    "error": {
+      "generic": "The conversation was interrupted — please try again.",
+      "conversationFull": "This conversation has ended — start a new one.",
+      "rateLimited": "The assistant is handling a lot of questions right now — please try again {when}.",
+      "rateLimitedSoon": "The assistant is handling a lot of questions right now — please try again in a little while."
+    }
+  },
+  "subscription_notifications": {
+    "subscribe": {
+      "success_title": "Subscribed",
+      "success_description": "You have been subscribed to this notification topic",
+      "pending_title": "Confirm your subscription",
+      "pending_description": "We sent you an email: follow its link to finish subscribing.",
+      "error_title": "Subscription error",
+      "error_description": "You could not be subscribed. Please try again."
+    },
+    "unsubscribe": {
+      "success_title": "Unsubscribed",
+      "success_description": "You have been unsubscribed from this notification topic",
+      "error_title": "Unsubscribe error",
+      "error_description": "You could not be unsubscribed. Please try again."
+    }
+  },
+  "email_preferences_notifications": {
+    "enabled_title": "Emails turned on",
+    "enabled_description": "You will receive these store emails again.",
+    "disabled_title": "Emails turned off",
+    "disabled_description": "You will no longer receive these store emails.",
+    "by_purchases_enabled_title": "Setting turned on",
+    "by_purchases_enabled_description": "The store may again pick you for a newsletter based on your purchases.",
+    "by_purchases_disabled_title": "Setting turned off",
+    "by_purchases_disabled_description": "The store will no longer pick you for a newsletter based on your purchases. Your newsletter subscription does not change.",
+    "error_title": "Your choice was not saved",
+    "error_description": "We could not make the change. Please try again."
+  },
+  "settings": "Settings",
+  "addresses": "Addresses",
+  "orders": "Orders",
+  "reviews": "Reviews",
+  "help": "Help",
+  "cart": {
+    "title": "Basket",
+    "left_out": "Some products were left out because they did not fit in your cart."
+  },
+  "cancel": "Cancel",
+  "error_occurred": "An error occurred",
+  "add_to_cart": "Buy",
+  "cart_empty": "Your basket is empty",
+  "submit": "Submit",
+  "share": "Share",
+  "confirm": "Confirm",
+  "entry": "Entry",
+  "loading": "Loading...",
+  "message": "Message",
+  "comments": {
+    "label": "Comments",
+    "count": "No comments | 1 comment | {count} comments"
+  },
+  "ordering": {
+    "created_at": "Date created",
+    "updated_at": "Date updated",
+    "published_at": "Date published",
+    "price": "Price",
+    "status": "Status",
+    "title": "Title"
+  },
+  "login": "Sign in",
+  "register": "Sign up",
+  "continue": "Continue",
+  "deactivate": "Deactivate",
+  "passkey": "passkey",
+  "security_key": "Security key",
+  "success": {
+    "title": "Success"
+  },
+  "empty": {
+    "title": "Empty",
+    "description": "There are no results",
+    "button": "Back to Home"
+  },
+  "delete": {
+    "title": "Delete"
+  },
+  "reauthenticate": {
+    "recovery_code": "Enter a recovery code",
+    "totp": "Enter your multi-factor code"
+  },
+  "authenticate": {
+    "recovery_code": "Enter a recovery code",
+    "totp": "Enter your multi-factor code"
+  },
+  "activate": "Activate",
+  "generate": "Generate",
+  "view": "View",
+  "regenerate": "Regenerate",
+  "menu": "Menu",
+  "password": {
+    "title": "Password",
+    "change": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm password",
+    "reset": {
+      "request": {
+        "success": "A password reset email has been sent to you"
+      },
+      "success": "Your password was reset successfully"
+    }
+  },
+  "enter_password": "Enter your password",
+  "home": "Home",
+  "saved": "Saved",
+  "account": "Account",
+  "save": "Save",
+  "actions": "Actions",
+  "results": "Results",
+  "edit": {
+    "title": "Edit"
+  },
+  "upload": "Upload",
+  "theme": "Theme",
+  "tags": "Tags",
+  "read_less": "Read less",
+  "read_more": "Read more",
+  "search": {
+    "title": "Search"
+  },
+  "filters": {
+    "title": "Filters",
+    "clear": "Clear",
+    "active": "Active",
+    "apply": "Apply",
+    "clear_all": "Clear All",
+    "categories": "Categories",
+    "price": "Price",
+    "price_min": "Minimum price",
+    "price_max": "Maximum price",
+    "minimum_price": "Minimum Price",
+    "maximum_price": "Maximum Price",
+    "selected_range": "Selected Range",
+    "min_placeholder": "Min",
+    "max_placeholder": "Max",
+    "popularity": "Popularity",
+    "view_count": "Views",
+    "min_likes": "At least {count} likes",
+    "min_views": "At least {count} views",
+    "search": "Search",
+    "sort": "Sort",
+    "brands": "Brands",
+    "in_stock": "In stock",
+    "on_offer": "On offer",
+    "remove_filter": "Remove {filter} filter",
+    "price_range": "Price Range",
+    "price_range_value": "€{min} - €{max}",
+    "popularity_slider": "Minimum Popularity",
+    "view_count_slider": "Minimum Views"
+  },
+  "sort": {
+    "default": "Default",
+    "price_asc": "Price (Low to High)",
+    "price_desc": "Price (High to Low)",
+    "popularity": "Popular",
+    "most_viewed": "Most Viewed",
+    "newest": "Newest"
+  },
+  "pagination": {
+    "page_info": "Page {current} of {total}",
+    "navigation": "Product page navigation"
+  },
+  "products": {
+    "results_count": "no products | {count} product | {count} products",
+    "per_page": "Per page",
+    "count": "{count} products",
+    "no_results": {
+      "title": "No products found",
+      "description": "Try changing your filters",
+      "clear_filters": "Clear filters",
+      "no_filters": "We could not find any products. Please check back later or browse our categories.",
+      "try_different_search": "Try different search terms or check your spelling.",
+      "try_broader_price": "Try adjusting the price range to see more products.",
+      "try_different_category": "Try selecting different categories or remove the category filters.",
+      "try_lower_popularity": "Try lowering the minimum popularity threshold.",
+      "try_lower_views": "Try lowering the minimum views threshold.",
+      "try_different_attributes": "Try selecting different attributes or remove the attribute filters.",
+      "try_different_brands": "Try selecting different brands or remove the brand filter.",
+      "try_any_availability": "Try removing the In stock or On offer filter."
+    }
+  },
+  "product_image": {
+    "alt": "{name} – photo {number}"
+  },
+  "categories": "Categories",
+  "load": {
+    "more": "More"
+  },
+  "logout": "Sign out",
+  "shop": "Shop",
+  "blog": "Blog",
+  "email": {
+    "added": "We sent a code to the new address",
+    "removed": "The email was removed",
+    "title": "Email",
+    "add": "Change email",
+    "replaces": "The new address takes the old one's place once you confirm it.",
+    "primary_signs_out": "Making another address primary signs out your other devices.",
+    "mark_as_primary": "Set as primary",
+    "remove": "Remove email",
+    "request_verification": "Request verification",
+    "verification_requested": "A verification email has been sent to you",
+    "enter_code": "Enter code",
+    "resend_refused": "We can't send another code right now. Enter the one we already sent.",
+    "actions": "Actions for {email}",
+    "marked_as_primary": "The email was set as primary",
+    "verification": {
+      "requested": "A verification email has been sent to you",
+      "too_many_requests": "Too many verification requests",
+      "marked_as_primary": "A verification email has been sent to you"
+    }
+  },
+  "primary": "Primary",
+  "verified": "Verified",
+  "unverified": "Unverified",
+  "clipboard": {
+    "refused": "Not copied",
+    "by_hand": "Your browser did not allow it. Copy it from the page."
+  },
+  "unknown": {
+    "error": "Unknown error"
+  },
+  "next": "Next",
+  "previous": "Previous",
+  "items": "Items",
+  "like": "Like",
+  "reply": "Reply",
+  "floor": "Floor",
+  "location_type": "Location type",
+  "phone": "Phone",
+  "notes": "Notes",
+  "code": "Code",
+  "disconnect": "Disconnect",
+  "add": {
+    "title": "Add",
+    "email": "Add email"
+  },
+  "used": "Used",
+  "unused": "Unused",
+  "last_used_at": "Last used",
+  "social_accounts": "Social accounts",
+  "sessions": "Sessions",
+  "two_factor": {
+    "authentication": "Two-factor authentication (2FA)",
+    "activate": "Enable 2FA",
+    "deactivate": "Disable 2FA",
+    "webauthn": {
+      "title": "Security keys",
+      "manage": "Manage security keys",
+      "add": {
+        "title": "Add a security key"
+      }
+    },
+    "recovery_codes": {
+      "title": "Recovery codes",
+      "generate": "Generate recovery codes",
+      "view": "View recovery codes"
+    },
+    "totp": "Multi-factor code"
+  },
+  "name": "Name",
+  "display": "Display",
+  "uid": "UID",
+  "reset": "Reset",
+  "back": "Back",
+  "twitter": "X",
+  "instagram": "Instagram",
+  "facebook": "Facebook",
+  "reddit": "Reddit",
+  "pinterest": "Pinterest",
+  "tiktok": "TikTok",
+  "youtube": "YouTube",
+  "discord": "Discord",
+  "ip_address": "IP address",
+  "user_agent": "Browser",
+  "payment_methods": {
+    "CREDIT_CARD": "Card Payment",
+    "PAY_ON_DELIVERY": "Cash on Delivery",
+    "BOX_NOW_PAY_ON_THE_GO": "BOX NOW PAY ON THE GO!",
+    "PAY_ON_STORE": "Pay in Store",
+    "PAY_PAL": "PayPal",
+    "STRIPE": "Stripe",
+    "VIVA_WALLET": "Viva Wallet",
+    "BANK_TRANSFER": "Bank Transfer",
+    "APPLE_PAY": "Apple Pay",
+    "GOOGLE_PAY": "Google Pay",
+    "fee": "{method} fee"
+  },
+  "product_assurances": {
+    "label": "Delivery, payment and returns",
+    "delivery_range": "Delivery in {min}–{max} business days after dispatch",
+    "delivery_range_in": "Delivery in {min}–{max} business days after dispatch, to {regions}",
+    "delivery_days": "Delivery in {count} business day after dispatch | Delivery in {count} business days after dispatch",
+    "delivery_days_in": "Delivery in {count} business day after dispatch, to {regions} | Delivery in {count} business days after dispatch, to {regions}",
+    "delivery_estimate": "Estimated delivery by {date}",
+    "shipping_from": "Shipping from {price}",
+    "shipping_from_free_over": "Shipping from {price} · free over {amount}",
+    "ships_free": "Free shipping",
+    "cart_amount_left": "You're {amount} away from free delivery",
+    "cart_items_left": "You're {count} item away from free delivery | You're {count} items away from free delivery",
+    "cart_ships_free": "Your delivery is free",
+    "payment_secure": "Secure payment",
+    "payment_card": "card",
+    "payment_cash_on_delivery": "cash on delivery",
+    "payment_bank_transfer": "bank transfer",
+    "returns": "Return within {count} day | Return within {count} days"
+  },
+  "store_assurances": {
+    "delivery_range": "Delivered in {min}–{max} business days",
+    "delivery_range_in": "Delivered in {min}–{max} business days to {regions}",
+    "delivery_days": "Delivered in {count} business day | Delivered in {count} business days",
+    "delivery_days_in": "Delivered in {count} business day to {regions} | Delivered in {count} business days to {regions}",
+    "dispatch_cutoff": "Orders placed by {time} leave the same business day",
+    "free_shipping_from": "Free shipping from {amount}",
+    "carrier_price": "{carrier} {price}",
+    "carrier_price_in": "{carrier} {price} to {regions}",
+    "returns": "{count}-day returns | {count}-day returns"
+  },
+  "tracking": {
+    "boxnow": {
+      "name": "BOX NOW",
+      "state": {
+        "pending_creation": "Not sent yet",
+        "new": "Registered",
+        "in_depot": "At a BOX NOW depot",
+        "final_destination": "In the locker, ready for collection",
+        "delivered": "Delivered",
+        "returned": "Returned",
+        "expired": "Expired",
+        "canceled": "Cancelled",
+        "accepted_for_return": "Accepted for return",
+        "accepted_to_locker": "In transit",
+        "missing": "Not found",
+        "lost": "Lost"
+      }
+    },
+    "acs": {
+      "name": "ACS",
+      "state": {
+        "pending_creation": "Not sent yet",
+        "new": "Registered",
+        "in_transit": "In transit",
+        "at_destination": "At the destination branch",
+        "out_for_delivery": "Out for delivery",
+        "delivered": "Delivered",
+        "attempted": "Delivery attempt failed",
+        "returned": "Returned",
+        "canceled": "Cancelled",
+        "lost": "Not found"
+      }
+    }
+  },
+  "footer": {
+    "about_us": "About us",
+    "about": {
+      "us": "About us",
+      "site": "What is {storeName}"
+    },
+    "vision": "Vision",
+    "terms_conditions": "Terms and Conditions",
+    "term_of_use": "Terms of Use",
+    "privacy_policy": "Privacy Policy",
+    "cookies_policy": "Cookie Policy",
+    "help_center": "Help centre",
+    "pages": "Pages",
+    "contact": {
+      "us": "Contact"
+    },
+    "feedback": "Feedback & Comments",
+    "shop": "Shop",
+    "help": "Help",
+    "all_products": "All products",
+    "rewards_programme": "Rewards programme",
+    "leave_feedback": "Leave feedback",
+    "company_legal": "Company & legal"
+  },
+  "promotion": {
+    "code_label": "Code",
+    "copy_code": "Copy code",
+    "code_copied": "Code copied",
+    "automatic": "Applied automatically at the basket",
+    "with_code": "With a code at checkout",
+    "outdone": "Another offer gives one item as much or more",
+    "benefit": {
+      "percentage": "-{value}%",
+      "fixed": "-{amount}",
+      "free_shipping": "Free shipping",
+      "bxgy_free": "{buy}+{get} free",
+      "bxgy_discounted": "{buy}+{get} at -{value}%",
+      "free_gift": "Gift"
+    },
+    "benefit_name": {
+      "percentage": "Percentage off",
+      "fixed": "Amount off",
+      "free_shipping": "Free shipping",
+      "bxgy": "Get more",
+      "free_gift": "Free gift"
+    },
+    "condition": {
+      "min_subtotal": "On orders from {amount}",
+      "min_quantity": "On {count} items or more",
+      "max_discount": "Maximum discount {amount}",
+      "first_order": "On your first order only",
+      "no_sale_items": "Does not apply to products already on sale",
+      "not_stackable": "Cannot be combined with other offers on the same product",
+      "per_customer": "Once per customer | Once per customer | Up to {count} times per customer"
+    },
+    "relation": {
+      "PRODUCT": "For this product",
+      "REWARD": "Yours as a gift",
+      "CATEGORY": "For its category",
+      "ORDER": "Store-wide"
+    },
+    "expiry": {
+      "today": "Ends today",
+      "tomorrow": "Ends tomorrow",
+      "days": "Ends in {count} days | Ends in {count} day | Ends in {count} days",
+      "on": "Until {date}"
+    },
+    "rejection": {
+      "generic": "The coupon could not be applied",
+      "discount_code_invalid": "The code is not valid",
+      "discount_code_expired": "The offer has ended",
+      "discount_code_not_started": "The offer has not started yet",
+      "discount_code_minimum_not_met": "Your basket does not meet the offer minimum",
+      "discount_code_usage_limit_reached": "The code has been used up",
+      "discount_code_combination_disallowed": "Your basket already has an equal or better offer",
+      "wholesale": "Codes do not apply to wholesale prices",
+      "discount_code_user_ineligible": "The code is not available for your account",
+      "discount_code_not_applicable": "Nothing in your basket is covered by this code",
+      "discount_code_gift_unavailable": "The gift for this code is not available right now"
+    }
+  },
+  "account_nav": {
+    "overview": "Overview",
+    "orders": "Orders",
+    "addresses": "Addresses",
+    "favourites": "Favourites",
+    "reviews": "Reviews",
+    "notifications": "Notifications",
+    "rewards": "Rewards",
+    "gift_cards": "Gift cards",
+    "business": "Business",
+    "newsletter": "Newsletter",
+    "profile": "Profile",
+    "security": "Security",
+    "privacy": "Privacy",
+    "sign_out": "Sign out",
+    "sign_out_error": "You were not signed out. Please try again.",
+    "back": "Account"
+  },
+  "reorder": {
+    "cta": "Buy again",
+    "success_title": "Added to your cart",
+    "success_description": "{count} item was added to your cart. | {count} items were added to your cart.",
+    "success_with_skipped": "Added: {added}. No longer available: {skipped}.",
+    "empty_title": "Nothing is available",
+    "empty_description": "The products on this order are no longer sold.",
+    "error_title": "Not added to your cart",
+    "error_description": "We could not put those products in your cart. Please try again."
+  },
+  "errors": {
+    "codes": {
+      "country_not_served": "We do not deliver to this country.",
+      "must_have_purchased": "You can only review products you have bought.",
+      "order_not_payable": "This order can no longer be paid: it has already been paid or was closed.",
+      "payment_window_expired": "The time to pay for this order has run out. To buy these items, place a new order.",
+      "quantity_not_positive": "The quantity must be at least 1.",
+      "region_not_served": "We do not deliver to this region. Choose another region, or a pickup point where we offer one.",
+      "shipping_region_unavailable": "This delivery method does not reach your region. Choose another one.",
+      "withdrawal_line_duplicate": "Each item can be named only once.",
+      "withdrawal_line_unavailable": "One of the items can no longer be withdrawn from. Check your choice again.",
+      "withdrawal_lines_required": "Choose at least one item.",
+      "withdrawal_not_available": "No purchase with these details can be withdrawn from.",
+      "withdrawal_quantity_exceeded": "Fewer units are left than you chose. Check the quantities again."
+    }
+  },
+  "maps": {
+    "title": "Map",
+    "marker": "Map marker",
+    "unavailable": "The map is currently unavailable.",
+    "attribution_toggle": "Show or hide the map sources",
+    "find_my_location": "Find my location",
+    "location_not_available": "Location not available",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "reset_bearing": "Reset the bearing to north",
+    "popup_close": "Close",
+    "gestures_windows": "Use Ctrl + scroll to zoom the map",
+    "gestures_mac": "Use ⌘ + scroll to zoom the map",
+    "gestures_mobile": "Use two fingers to move the map"
+  },
+  "feeds": {
+    "store": "{name}: articles and products",
+    "blog": "{name}: articles"
+  },
+  "socials": {
+    "discord": "Discord",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "linkedin": "LinkedIn",
+    "pinterest": "Pinterest",
+    "reddit": "Reddit",
+    "tiktok": "TikTok",
+    "twitter": "X",
+    "youtube": "YouTube"
+  },
+  "withdrawal": {
+    "entry": "Withdraw from contract here",
+    "confirm": "Confirm withdrawal",
+    "period": "You may withdraw within {days} days of receipt, without giving a reason.",
+    "return_fees_customer": "You pay the cost of returning the goods.",
+    "return_fees_free": "We pay the cost of returning the goods.",
+    "notice": "You can withdraw from the contract with the “Withdraw from contract here” link at the foot of the store's pages and, for an account's order, from the order's page.",
+    "notice_no_accounts": "You can withdraw from the contract with the “Withdraw from contract here” link at the foot of the store's pages.",
+    "gift_card_period": "You may withdraw within {days} days of the purchase, without giving a reason.",
+    "gift_card_refund": "The gift card is blocked as soon as you withdraw, and we refund the value not used on orders.",
+    "gift_card_notice": "You can withdraw from the contract with the “Withdraw from contract here” link at the foot of the store's pages, with the purchase number you will receive by email."
+  },
+  "video_embed": {
+    "opens_on_youtube": "Opens on YouTube, in a new tab",
+    "notice": "This video plays from YouTube. The {terms} and the {privacy} apply.",
+    "terms": "YouTube Terms of Service",
+    "privacy": "Google Privacy Policy",
+    "editor_made_for_kids": "Only in the editor: YouTube says this video is Made For Kids, so on your store it opens on YouTube and does not play in the page.",
+    "editor_unknown": "Only in the editor: we do not know yet whether this video is Made For Kids, so it opens on YouTube. YouTube is asked as soon as the page is saved. If it gives no answer for the video (for example, the video is private), it keeps opening on YouTube."
+  },
+  "builder_canvas": {
+    "empty_element": "Empty element: click it to fill it in",
+    "no_store_menu": "The store has no menu of its own yet",
+    "trail_not_shown": "The trail does not show here. Put it in a section that always shows: not inside the article, a window, a tab or a slide",
+    "no_trail": "There is no page trail here",
+    "unnamed": "No name",
+    "empty_row": "Empty row",
+    "section_failed": {
+      "title": "This section cannot be shown",
+      "description": "Only in the editor: on your store the page shows without it. Change its settings or remove it."
+    }
+  },
+  "elements": {
+    "step": "Step {step} of {total}: {name}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "carousel": "Slides",
+    "table": "Table",
+    "tree": "List with levels",
+    "numbers": "See the numbers",
+    "page_contents": "On this page",
+    "header_menu": "Links of the store",
+    "footer_menu": "Links of the footer"
+  }
+}

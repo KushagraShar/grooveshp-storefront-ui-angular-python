@@ -1,0 +1,62 @@
+<div class="space-y-6">
+  <app-auth-step-ended [ended]="loginCodeConfirm.ended()" />
+  <app-auth-daily-limit [reached]="loginCodeConfirm.limit()" otherWay="sign-in" />
+  @if (loginCodeConfirm.hasError()) {
+    <ui-alert
+      color="error"
+      variant="soft"
+      icon="i-heroicons-exclamation-circle"
+      [title]="i18n.t('error.title')"
+      [description]="i18n.t('error.description')"
+      [close]="true"
+      (openChange)="loginCodeConfirm.hasError.set(false)"
+    />
+  }
+  @if (!loginCodeConfirm.limit()) {
+    <ui-form
+      [schema]="loginCodeConfirm.schema"
+      [state]="{ code: loginCodeConfirm.codeString() }"
+      [handleSubmit]="event => loginCodeConfirm.onSubmit()"
+      rootClass="space-y-6"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      <ui-form-field [name]="'code'" [label]="i18n.t('code_label')">
+        <ng-template uiSlot="hint">
+          <div class="mt-2 text-center text-sm text-muted">{{ i18n.t('code_hint') }}</div>
+        </ng-template>
+        <div class="flex justify-center pt-2">
+          <ui-pin-input
+            #codeInputRef
+            [length]="6"
+            type="text"
+            [otp]="true"
+            size="xl"
+            placeholder="○"
+            [ui]="{ base: 'max-[22.5rem]:w-9' }"
+            rootClass="gap-2"
+            [(modelValue)]="loginCodeConfirm.code"
+          />
+        </div>
+      </ui-form-field>
+      <ui-button
+        type="submit"
+        [disabled]="loginCodeConfirm.codeString().length !== 6"
+        [block]="true"
+        color="neutral"
+        variant="subtle"
+        size="lg"
+        icon="i-heroicons-arrow-right-on-rectangle"
+      >{{ i18n.t('submit') }}</ui-button>
+    </ui-form>
+  }
+  @if (!loginCodeConfirm.limit()) {
+    <div class="text-center">
+      <ui-separator [label]="i18n.t('separator')" />
+      <div class="mt-4 text-sm text-muted">{{ i18n.t('no_code') }} <ui-button
+          variant="link"
+          [to]="localePath(authLinks.authLink('account-login-code'))"
+          rootClass="p-0 font-medium"
+        >{{ i18n.t('resend') }}</ui-button></div>
+    </div>
+  }
+</div>

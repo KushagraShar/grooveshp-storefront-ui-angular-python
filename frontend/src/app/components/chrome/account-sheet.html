@@ -1,0 +1,39 @@
+<ui-drawer [ui]="UI" [(open)]="open">
+  <ng-template uiSlot="title">
+    <span data-clarity-mask="true" class="flex items-center gap-3.5">
+      <ui-avatar [src]="menu.avatarSrc()" alt="" size="xl" [ui]="AVATAR_UI" />
+      <span class="truncate">{{ menu.name() }}</span>
+    </span>
+  </ng-template>
+  <ng-template uiSlot="description">
+    <span data-clarity-mask="true">{{ standing() }}</span>
+  </ng-template>
+  <ng-template uiSlot="body">
+    <ul class="flex flex-col">
+      @for (page of menu.pages(); track page.key) {
+        <li>
+          <a
+            [uiLinkTo]="page.to"
+            class="flex h-12 items-center gap-3.5 rounded-xl px-3 text-base font-medium text-highlighted transition-colors hover:bg-elevated"
+          >
+            <ui-icon [name]="page.icon" rootClass="size-5 text-toned" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+            <span class="flex-1">{{ page.key === 'overview' ? i18n.t('account') : page.label }}</span>
+            @if (page.badge) {
+              <span
+                class="rounded-full bg-(--ui-secondary-soft) px-2 py-0.5 font-mono text-xs font-semibold text-accent"
+              >{{ page.badge }} <span class="sr-only">{{ i18n.t('unread') }}</span></span>
+            }
+          </a>
+        </li>
+      }
+      <li>
+        <button
+          type="button"
+          class="flex h-12 w-full cursor-pointer items-center gap-3.5 rounded-xl px-3 text-left text-base font-medium text-highlighted transition-colors hover:bg-elevated"
+          (click)="signOut.signOut()"
+        ><ui-icon [name]="'i-lucide-log-out'" rootClass="size-5 text-toned" [rootAttrs]="{ 'aria-hidden': 'true' }" />
+          {{ i18n.t('sign_out') }}</button>
+      </li>
+    </ul>
+  </ng-template>
+</ui-drawer>

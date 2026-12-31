@@ -1,0 +1,67 @@
+@if (vm(); as vm) {
+  <ui-form-field [label]="label()" [name]="name()" [required]="required()">
+    <ui-field-group [size]="size()!" rootClass="w-full">
+      <!-- A name of its own too: a form filler would find two phones. -->
+      <ng-container appBesideTheNumber>
+        <ui-select-menu
+          [id]="vm.pickerId"
+          [name]="`${name()}Country`"
+          [modelValue]="vm.country()?.alpha2"
+          [items]="vm.items()"
+          valueKey="value"
+          [filterFields]="['label', 'searchTerms']"
+          [searchInput]="{ placeholder: vm.t('search_placeholder'), icon: 'i-lucide:search' }"
+          [virtualize]="true"
+          [content]="{ align: 'start' }"
+          [ui]="{ base: 'w-auto shrink-0', content: `w-72 max-w-[calc(100vw-2rem)]`, placeholder: `hidden` }"
+          [rootAttrs]="{
+            'aria-label': vm.country() ? vm.t('country_label', { country: vm.countryName(), code: vm.dialCode() }) : vm.t('country_label_unset')
+          }"
+          [(searchTerm)]="vm.searchTerm"
+          (modelValueChange)="vm.pick(String($event))"
+        >
+          <ng-template uiSlot="item-leading" let-item="item">
+            <app-form-country-flag [alpha2]="(item).value" />
+          </ng-template>
+          <ng-template uiSlot="item-label" let-item="item">
+            <span class="truncate">{{ (item).label }}</span>
+            <span class="ms-2 text-muted">{{ (item).dialCode }}</span>
+          </ng-template>
+          <ng-template uiSlot="empty">{{ vm.t('no_results') }}</ng-template>
+          <ng-template uiSlot="default">
+            @if (vm.country()) {
+              <app-form-country-flag [alpha2]="vm.country()!.alpha2" />
+            }
+            @else {
+              <ui-icon [name]="'i-lucide-globe'" rootClass="size-4 text-muted" />
+            }
+          </ng-template>
+        </ui-select-menu>
+      </ng-container>
+      <!-- The dial code is fixed text in the input's own leading slot, and the
+           start padding is sized to ITS length in `ch` so that `+30`, `+357` and `+1264` can never overlap
+           the digits. The slot text starts one start-inset in from the
+           edge (0.75rem, or up to 1rem in Volt: 1.5 to 1.8ch), so 1.5ch of
+           padding beyond the code leaves NO gap; the extra 1ch is the gap between
+           the code and the digits. -->
+      <ui-input
+        #numberInputRef
+        [modelValue]="vm.national()"
+        type="tel"
+        autocomplete="tel"
+        [placeholder]="vm.country()?.phoneMetadata?.exampleMobile ?? ''"
+        [ui]="{ base: vm.dialCode() ? 'ps-(--dial-code-length)' : undefined, leading: 'pointer-events-none text-muted' }"
+        rootClass="w-full"
+        [rootAttrs]="{
+          inputmode: 'tel',
+          style: styleText(vm.dialCode() ? { '--dial-code-length': `${vm.dialCode().length + 2.5}ch` } : undefined)
+        }"
+        (modelValueChange)="vm.onInput(String($event ?? ''))"
+      >
+        @if (vm.dialCode()) {
+          <ng-template uiSlot="leading">{{ vm.dialCode() }}</ng-template>
+        }
+      </ui-input>
+    </ui-field-group>
+  </ui-form-field>
+}

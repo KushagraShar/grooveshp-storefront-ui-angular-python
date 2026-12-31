@@ -1,0 +1,19 @@
+<div [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+  <ui-container rootClass="pt-3.5 pb-5 lg:pb-8">
+    <app-products-header
+      [title]="pageAnchor.heading() && listingPage.title()"
+      [level]="pageAnchor.heading()"
+      [description]="listingPage.description?.()"
+    />
+  </ui-container>
+  <!-- The chips and the tree are the internal links into
+       /products/category/**; without them those pages sit in the
+       sitemap with no inbound link at all. -->
+  <ui-container rootClass="flex flex-col gap-4.5 pb-12 lg:gap-7 lg:pb-22">
+    <app-products-category-chips />
+    <app-products-browse />
+    @if (listingPage.footer?.(); as footer) {
+      <div class="article max-w-none" [innerHTML]="trustedHtml(footer)"></div>
+    }
+  </ui-container>
+</div>

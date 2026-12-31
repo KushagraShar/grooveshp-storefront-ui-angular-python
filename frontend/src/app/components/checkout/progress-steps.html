@@ -1,0 +1,42 @@
+<nav [attr.aria-label]="i18n.t('label')">
+  <ol class="grid grid-cols-4 gap-2 sm:gap-3">
+    @for (item of items(); track item.key) {
+      <li>
+        <ui-primitive
+          [as]="item.selectable ? 'button' : 'div'"
+          [rootClass]="cx(
+            'flex w-full flex-col gap-2 text-start',
+            item.selectable && 'cursor-pointer',
+            (item.selectable || item.current) && 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary'
+          )"
+          [rootAttrs]="{
+            type: item.selectable ? 'button' : undefined,
+            'aria-current': item.current ? 'step' : undefined,
+            tabindex: item.current ? -1 : undefined
+          }"
+          (click)="item.selectable ? selected.emit(item.page) : undefined"
+        >
+          <span aria-hidden="true" [class]="cx('h-1 rounded-full', item.reached ? 'bg-secondary' : 'bg-accented')"></span>
+          <span
+            [class]="cx(
+              'flex items-center gap-1.5 text-xs sm:text-sm',
+              item.reached ? 'font-semibold text-highlighted' : 'text-toned'
+            )"
+          >
+            @if (item.done) {
+              <ui-icon [name]="'i-lucide-check'" rootClass="size-3.5 shrink-0 text-accent" />
+            }
+            @else {
+              <span class="font-mono">{{ item.number }}</span>
+            }
+            <span class="truncate">{{ i18n.t(item.key) }}</span>
+            <!-- Not on the open step, which the focus lands on: "current" and "done" at once says neither. -->
+            @if (item.done && !item.current) {
+              <span class="sr-only">{{ i18n.t('done') }}</span>
+            }
+          </span>
+        </ui-primitive>
+      </li>
+    }
+  </ol>
+</nav>

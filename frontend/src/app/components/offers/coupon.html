@@ -1,0 +1,48 @@
+<article
+  class="flex flex-col gap-4 rounded-[1.375rem] border border-(--ui-text-inverted)/15 bg-(--ui-text-inverted)/5 p-6"
+  [class]="cx(rootClass())"
+>
+  <!-- A figure where the benefit is a number; the headline's words
+       where it is not ("Δωρεάν αποστολή"), a size down so they fit. -->
+  <p
+    class="font-display font-bold text-(--ui-volt-on-inverted)"
+    [class]="promotionOffer.figure(offer()) ? 'text-[3.5rem]/none' : 'text-[2rem]/[1.05]'"
+  >{{ promotionOffer.figure(offer()) ?? promotionOffer.headline(offer()) }}</p>
+  <div class="flex flex-col gap-1">
+    <h3 class="text-[1.0625rem] font-bold text-inverted">{{ offer().name }}</h3>
+    @if (promotionOffer.conditions(offer()).length) {
+      <p class="text-sm text-inverted/65">{{ promotionOffer.conditions(offer()).join(' · ') }}</p>
+    }
+  </div>
+  <!-- The coupon's tear line: what you take to checkout. An AUTOMATIC
+       promotion has no code, and saying so beats an empty slot. The
+       row keeps the button's height whether or not the button is
+       there, so it does not grow when the client adds it. -->
+  <div
+    class="mt-auto flex min-h-13 items-center justify-between gap-3 rounded-[0.875rem] border-[1.5px] border-dashed border-(--ui-text-inverted)/30 py-2 ps-4 pe-2"
+  >
+    @if (offer().code) {
+      <span class="sr-only">{{ i18n.t('promotion.code_label') }}</span>
+      <code class="truncate font-mono font-bold tracking-[0.06em] text-inverted">{{ offer().code! }}</code>
+      <!-- In the browser alone: `isSupported` is false during SSR and true on
+           the client, so the button would appear mid-hydration
+           beside markup the server never drew. -->
+      @if (mounted()) {
+        @if (clipboardSupported()) {
+          <ui-button
+            color="neutral"
+            size="sm"
+            icon="i-heroicons-document-duplicate"
+            [label]="i18n.t('copy')"
+            rootClass="shrink-0 bg-default text-highlighted hover:bg-default/90 active:bg-default/90"
+            [rootAttrs]="{ 'aria-label': i18n.t('promotion.copy_code') }"
+            (click)="copied.emit(offer().code!)"
+          />
+        }
+      }
+    }
+    @else {
+      <p class="flex items-center gap-2 text-sm font-semibold text-inverted"><ui-icon [name]="'i-heroicons-sparkles'" rootClass="size-4 shrink-0" /> {{ i18n.t('promotion.automatic') }}</p>
+    }
+  </div>
+</article>

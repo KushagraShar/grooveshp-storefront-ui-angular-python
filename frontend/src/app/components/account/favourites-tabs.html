@@ -1,0 +1,25 @@
+@if (state(); as vm) {
+  <nav [attr.aria-label]="vm.t('label')" class="border-b border-default">
+    <ul class="flex gap-6">
+      @for (tab of vm.tabs(); track tab.key) {
+        <li>
+          <ui-link
+            [to]="tab.to"
+            [raw]="true"
+            [rootClass]="cx(
+              '-mb-px flex items-center gap-2 border-b-2 py-3 text-[0.9375rem] font-semibold transition-colors',
+              tab.key === current() ? 'border-(--ui-text-highlighted) text-highlighted' : 'border-transparent text-toned hover:text-highlighted'
+            )"
+            [rootAttrs]="{ 'aria-current': tab.key === current() ? 'page' : undefined }"
+          >{{ tab.label }} <ui-badge
+              [label]="String(tab.count)"
+              [color]="tab.key === current() ? undefined : 'neutral'"
+              [variant]="tab.key === current() ? undefined : 'soft'"
+              size="sm"
+              [rootClass]="tab.key === current() ? 'bg-inverted text-inverted ring-0' : ''"
+            /></ui-link>
+        </li>
+      }
+    </ul>
+  </nav>
+}

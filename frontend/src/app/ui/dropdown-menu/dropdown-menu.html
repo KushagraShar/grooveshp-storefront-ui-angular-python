@@ -1,0 +1,159 @@
+<ng-content select="[uiSlot]" />
+@if (slotTemplates()?.['default']; as own) {
+  <ng-container [ngTemplateOutlet]="own" />
+} @else {
+  <ng-content />
+}
+
+<ng-template #itemContent let-item="item" let-active="active" let-index="index">
+  @if (itemSlot(item); as own) {
+    <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ item, active, index, ui: styles() }" />
+  } @else {
+    @if (itemSlot(item, 'leading'); as leading) {
+      <ng-container [ngTemplateOutlet]="leading" [ngTemplateOutletContext]="{ item, active, index, ui: styles() }" />
+    } @else if (item.icon) {
+      <ui-icon
+        [name]="item.icon"
+        [rootClass]="styles().itemLeadingIcon({ class: [ui()?.['itemLeadingIcon'], item.ui?.itemLeadingIcon], color: item.color, active })"
+        [rootAttrs]="{ 'data-slot': 'itemLeadingIcon' }"
+      />
+    } @else if (item.avatar) {
+      <ng-container
+        [uiDynamic]="Avatar"
+        [uiDynamicProps]="{
+          size: item.ui?.itemLeadingAvatarSize || ui()?.['itemLeadingAvatarSize'] || styles().itemLeadingAvatarSize(),
+          ...item.avatar,
+          'data-slot': 'itemLeadingAvatar',
+          class: [item.avatar.class, styles().itemLeadingAvatar({ class: [ui()?.['itemLeadingAvatar'], item.ui?.itemLeadingAvatar], active })],
+        }"
+      />
+    }
+
+    @let label = itemSlot(item, 'label');
+    @let description = itemSlot(item, 'description');
+    @if (item.label || label || item.description || description) {
+      <span data-slot="itemWrapper" [class]="styles().itemWrapper({ class: [ui()?.['itemWrapper'], item.ui?.itemWrapper] })">
+        <span data-slot="itemLabel" [class]="styles().itemLabel({ class: [ui()?.['itemLabel'], item.ui?.itemLabel], active })">
+          @if (label) {
+            <ng-container [ngTemplateOutlet]="label" [ngTemplateOutletContext]="{ item, active, index }" />
+          } @else {
+            {{ item.label }}
+          }
+          @if (item.target === '_blank') {
+            <ui-icon
+              [name]="icons['external']"
+              [rootClass]="styles().itemLabelExternalIcon({ class: [ui()?.['itemLabelExternalIcon'], item.ui?.itemLabelExternalIcon], color: item.color, active })"
+              [rootAttrs]="{ 'data-slot': 'itemLabelExternalIcon' }"
+            />
+          }
+        </span>
+        @if (item.description || description) {
+          <span data-slot="itemDescription" [class]="styles().itemDescription({ class: [ui()?.['itemDescription'], item.ui?.itemDescription] })">
+            @if (description) {
+              <ng-container [ngTemplateOutlet]="description" [ngTemplateOutletContext]="{ item, active, index }" />
+            } @else {
+              {{ item.description }}
+            }
+          </span>
+        }
+      </span>
+    }
+
+    <span data-slot="itemTrailing" [class]="styles().itemTrailing({ class: [ui()?.['itemTrailing'], item.ui?.itemTrailing] })">
+      @if (itemSlot(item, 'trailing'); as trailing) {
+        <ng-container [ngTemplateOutlet]="trailing" [ngTemplateOutletContext]="{ item, active, index, ui: styles() }" />
+      }
+      @if (item.type === 'checkbox' && item.checked) {
+        <ui-icon
+          [name]="icons['check']"
+          [rootClass]="styles().itemTrailingIcon({ class: [ui()?.['itemTrailingIcon'], item.ui?.itemTrailingIcon], color: item.color })"
+          [rootAttrs]="{ 'data-slot': 'itemTrailingIcon', 'data-state': 'checked' }"
+        />
+      }
+    </span>
+  }
+</ng-template>
+
+@if (presence.present()) {
+  <ng-template uiPortal>
+    <div [uiPopper]="trigger()" uiPopperName="dropdown-menu" [uiPopperPlacement]="placement()">
+      <div
+        #panel
+        data-slot="content"
+        role="menu"
+        aria-orientation="vertical"
+        tabindex="-1"
+        style="outline: none"
+        [id]="contentId"
+        [attr.aria-labelledby]="trigger()?.id"
+        [attr.data-state]="isOpen() ? 'open' : 'closed'"
+        [uiPresence]="presence"
+        [class]="styles().content({ class: [!trigger() && rootClass(), ui()?.['content']] })"
+        [uiAttrs]="attrs()"
+        (keydown)="onKey($event)"
+      >
+        <ng-container [ngTemplateOutlet]="slots()['content-top'] ?? null" />
+        <div role="presentation" data-slot="viewport" [class]="styles().viewport({ class: ui()?.['viewport'] })">
+          @for (group of groups(); track $index) {
+            @let labelId = contentId + '-label-' + $index;
+            <div role="group" [attr.aria-labelledby]="isTitled(group) ? labelId : null" data-slot="group" [class]="styles().group({ class: ui()?.['group'] })">
+              @for (item of group; track $index) {
+                @let itemClass = { class: [ui()?.['item'], item.ui?.['item'], item.class], color: item.color };
+                @if (item.type === 'label') {
+                  <div data-slot="label" [id]="labelId" [class]="styles().label({ class: [ui()?.['label'], item.ui?.['label'], item.class] })">
+                    <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ item, active: false, index: $index }" />
+                  </div>
+                } @else if (item.type === 'separator') {
+                  <div role="separator" data-slot="separator" [class]="styles().separator({ class: [ui()?.['separator'], item.ui?.['separator'], item.class] })"></div>
+                } @else if (target(item); as to) {
+                  @let active = isActive(item);
+                  <a
+                    role="menuitem"
+                    data-slot="item"
+                    [uiListItem]="list"
+                    [itemDisabled]="item.disabled"
+                    [uiLinkTo]="to"
+                    [target]="item.target"
+                    [rel]="item.rel"
+                    [noRel]="item.noRel"
+                    [external]="item.external"
+                    [replace]="item.replace"
+                    [linkDisabled]="item.disabled"
+                    [ariaCurrentValue]="null"
+                    [class]="styles().item({ ...itemClass, active })"
+                    [uiAttrs]="itemAttrs(item)"
+                    (click)="choose(item, $event.currentTarget)"
+                  >
+                    <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ item, active, index: $index }" />
+                  </a>
+                } @else {
+                  @let isCheckbox = item.type === 'checkbox';
+                  @let active = !isCheckbox && isActive(item);
+                  <button
+                    type="button"
+                    data-slot="item"
+                    [attr.role]="isCheckbox ? 'menuitemcheckbox' : 'menuitem'"
+                    [attr.aria-checked]="isCheckbox ? !!item.checked : null"
+                    [attr.data-state]="isCheckbox ? (item.checked ? 'checked' : 'unchecked') : null"
+                    [uiListItem]="list"
+                    [itemDisabled]="item.disabled"
+                    [disabled]="item.disabled"
+                    [class]="styles().item({ ...itemClass, active })"
+                    [uiAttrs]="itemAttrs(item)"
+                    (click)="choose(item, $event.currentTarget)"
+                  >
+                    <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ item, active, index: $index }" />
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
+        <ng-container [ngTemplateOutlet]="slots()['content-bottom'] ?? null" />
+        @if (arrow()) {
+          <ui-popper-arrow [rootClass]="styles().arrow({ class: ui()?.['arrow'] })" />
+        }
+      </div>
+    </div>
+  </ng-template>
+}

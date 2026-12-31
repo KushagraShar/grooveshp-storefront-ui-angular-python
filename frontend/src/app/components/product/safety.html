@@ -1,0 +1,47 @@
+<section [attr.aria-labelledby]="headingId" class="@container text-sm" [class]="cx(rootClass())">
+  <h2 [attr.id]="headingId" class="text-base font-bold text-highlighted">{{ i18n.t('title') }}</h2>
+  @if (contacts().length > 0) {
+    <div class="mt-4 grid gap-5 @xl:grid-cols-2">
+      @for (entry of contacts(); track entry.label) {
+        @let label = entry.label;
+        @let contact = entry.contact;
+        <div class="min-w-0">
+          <h3 class="font-semibold text-muted">{{ label }}</h3>
+          <address class="mt-1 flex flex-col items-start wrap-break-word text-default not-italic">
+            @if (contact.name) {
+              <span>{{ contact.name }}</span>
+            }
+            @if (contact.postalAddress) {
+              <span class="whitespace-pre-line">{{ contact.postalAddress }}</span>
+            }
+            @if (contact.email) {
+              <a
+                [attr.href]="`mailto:${contact.email}`"
+                class="max-w-full py-0.5 wrap-anywhere underline underline-offset-2"
+              >{{ contact.email }}</a>
+            }
+            @if (contact.website) {
+              <a
+                [uiLinkTo]="contact.website"
+                [external]="true"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="max-w-full py-0.5 wrap-anywhere underline underline-offset-2"
+              >{{ contact.website }} <span class="sr-only">({{ i18n.t('new_tab') }})</span></a>
+            }
+          </address>
+        </div>
+      }
+    </div>
+  }
+  @if (warnings()) {
+    <div class="mt-5">
+      <h3 class="font-semibold text-muted">{{ i18n.t('warnings') }}</h3>
+      <div
+        class="article mt-1 max-w-none min-w-0"
+        [attr.lang]="warnings()!.lang"
+        [innerHTML]="trustedHtml(warnings()!.html)"
+      ></div>
+    </div>
+  }
+</section>

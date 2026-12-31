@@ -1,0 +1,66 @@
+@if (items().length > 0) {
+  <div #containerRef>
+    <ui-tree
+      [items]="items()"
+      [nested]="false"
+      [modelValue]="builderEditorView.selected() ? find(items(), builderEditorView.selected()!) : undefined"
+      [getKey]="idOf"
+      [defaultExpanded]="builderEditorView.selected() ? ancestorsOf(items(), builderEditorView.selected()!) : []"
+      size="sm"
+      [rootAttrs]="{ 'aria-label': label() }"
+      (modelValueChange)="onSelect($event)"
+    >
+      <!-- The grip shows where a row is held: on hover, and always on a touch screen. -->
+      <ng-template uiSlot="item-leading" let-item="item">
+        @if (store.canEdit() && !item.part) {
+          <span
+            [attr.data-builder-drag]="item.id"
+            aria-hidden="true"
+            class="relative size-4 shrink-0 cursor-grab touch-none active:cursor-grabbing"
+          >
+            <ui-icon [name]="item.icon" rootClass="size-4 group-hover:invisible pointer-coarse:invisible" />
+            <ui-icon
+              [name]="'i-lucide-grip-vertical'"
+              rootClass="invisible absolute inset-0 size-4 group-hover:visible pointer-coarse:visible"
+            />
+          </span>
+        }
+        @else {
+          <ui-icon [name]="item.icon" rootClass="size-4 shrink-0" />
+        }
+      </ng-template>
+      <ng-template uiSlot="item-trailing" let-item="item">
+        @if (item.assistant) {
+          <ui-badge icon="i-lucide-sparkles" [label]="i18n.t('assistant')" size="sm" variant="subtle" />
+        }
+        @else if (item.children?.length) {
+          <ui-icon
+            [name]="'i-lucide-chevron-down'"
+            rootClass="size-4 shrink-0 transform transition-transform duration-200 ease-out motion-reduce:transition-none group-data-expanded:rotate-180"
+          />
+        }
+      </ng-template>
+      <ng-template uiSlot="item-label" let-item="item">
+        <span class="truncate" [class]="item.hidden ? 'text-dimmed' : ''" [attr.title]="item.label">{{ item.label }}</span>
+        @if (item.blockName) {
+          <span class="sr-only">, {{ item.blockName }}</span>
+        }
+        @if (item.anchor) {
+          <ui-icon [name]="'i-lucide-lock'" rootClass="ms-1 size-3.5 shrink-0 align-middle text-dimmed" />
+          <span class="sr-only">, {{ i18n.t(everyPage() ? 'lockedGroup' : item.staysFirst ? 'lockedFirst' : 'locked') }}</span>
+        }
+        @if (item.problem) {
+          <ui-icon [name]="'i-lucide-circle-alert'" rootClass="ms-1 size-3.5 shrink-0 align-middle text-error" />
+          <span class="sr-only">, {{ i18n.t('problem') }}</span>
+        }
+        @if (item.hidden) {
+          <ui-icon [name]="'i-lucide-eye-off'" rootClass="ms-1 size-3.5 shrink-0 align-middle text-dimmed" />
+          <span class="sr-only">, {{ i18n.t('hidden') }}</span>
+        }
+      </ng-template>
+    </ui-tree>
+  </div>
+}
+@else {
+  <p class="px-2 text-sm text-muted">{{ i18n.t(emptyLine()) }}</p>
+}

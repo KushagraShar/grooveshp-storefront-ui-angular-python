@@ -1,0 +1,104 @@
+@if (vm(); as vm) {
+  <ui-modal
+    [title]="productName()"
+    [description]="vm.t('position', { current: index() + 1, total: images().length })"
+    [fullscreen]="true"
+    [ui]="{ content: 'flex flex-col bg-neutral-950 text-white' }"
+    [(open)]="modelValue"
+  >
+    <ng-template uiSlot="content">
+      <div class="flex items-center justify-between px-5 py-4">
+        <span class="font-mono text-sm" aria-hidden="true">{{ index() + 1 }} / {{ images().length }}</span>
+        <ui-button
+          icon="i-lucide-x"
+          color="neutral"
+          variant="outline"
+          [square]="true"
+          [rootClass]="ARROW"
+          [rootAttrs]="{ 'aria-label': vm.t('close') }"
+          (click)="modelValue.set(false)"
+        />
+      </div>
+      <div class="flex min-h-0 flex-1 items-center justify-center gap-5 lg:px-5">
+        @if (vm.hasMany()) {
+          <ui-button
+            icon="i-lucide-chevron-left"
+            color="neutral"
+            variant="outline"
+            [square]="true"
+            [disabled]="index() === 0"
+            [rootClass]="cx(ARROW, 'max-lg:hidden')"
+            [rootAttrs]="{ 'aria-label': vm.t('previous') }"
+            (click)="vm.go(index() - 1)"
+          />
+        }
+        <ui-carousel
+          #carouselRef
+          [items]="images()"
+          [startIndex]="vm.startIndex"
+          [watchDrag]="!vm.zoomed()"
+          [ui]="{ container: 'ms-0', item: 'ps-0' }"
+          [rootClass]="FRAME"
+          (selected)="vm.onSelect($event)"
+        >
+          <ng-template uiSlot="default" let-item="item">
+            <div class="aspect-square overflow-hidden lg:rounded-[1.25rem]">
+              <app-product-image
+                [image]="item"
+                [alt]="vm.altOf(item)"
+                [width]="680"
+                [height]="680"
+                imgLoading="eager"
+                [rootClass]="cx(
+                  'size-full object-cover transition-transform duration-200 select-none',
+                  vm.zoomed() && item === images()[index()] ? 'scale-[2.5] cursor-zoom-out' : `cursor-zoom-in`
+                )"
+                [rootAttrs]="{
+                  style: styleText(
+                    vm.zoomed() && item === images()[index()] ? { transformOrigin: vm.zoomOrigin() } : undefined
+                  ),
+                  draggable: 'false'
+                }"
+                (click)="vm.zoomed.set(!vm.zoomed())"
+              />
+            </div>
+          </ng-template>
+        </ui-carousel>
+        @if (vm.hasMany()) {
+          <ui-button
+            icon="i-lucide-chevron-right"
+            color="neutral"
+            variant="outline"
+            [square]="true"
+            [disabled]="index() === images().length - 1"
+            [rootClass]="cx(ARROW, 'max-lg:hidden')"
+            [rootAttrs]="{ 'aria-label': vm.t('next') }"
+            (click)="vm.go(index() + 1)"
+          />
+        }
+      </div>
+      @if (vm.hasMany()) {
+        <div class="flex justify-center gap-2 overflow-x-auto p-4">
+          @for (image of images(); track image.id; let place = $index) {
+            <button
+              type="button"
+              [attr.aria-label]="vm.t('show_image', { number: place + 1 })"
+              [attr.aria-current]="index() === place ? 'true' : undefined"
+              class="size-13 shrink-0 cursor-pointer overflow-hidden rounded-[0.75rem] opacity-50 outline-offset-2 transition-opacity hover:opacity-80 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white aria-current:opacity-100 aria-current:outline-2 aria-current:outline-white"
+              (click)="vm.go(place)"
+            >
+              <app-product-image
+                [image]="image"
+                [alt]="vm.altOf(image)"
+                [width]="52"
+                [height]="52"
+                imgLoading="lazy"
+                rootClass="size-full object-cover"
+              />
+            </button>
+          }
+        </div>
+      }
+    </ng-template>
+  </ui-modal>
+}

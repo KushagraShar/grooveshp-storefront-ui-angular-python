@@ -1,0 +1,10 @@
+/**
+ * Reduced motion support for Product Card
+ * Disables transitions for users who prefer reduced motion
+ */
+@media (prefers-reduced-motion: reduce) {
+  ::ng-deep .transition-colors,
+  .transition-colors {
+    transition: none;
+  }
+}

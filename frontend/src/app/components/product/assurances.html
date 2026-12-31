@@ -1,0 +1,55 @@
+@if (rows().length) {
+  <ul
+    [attr.aria-label]="label()"
+    class="flex list-none flex-col divide-y divide-default rounded-[1rem] border border-default bg-muted px-4 py-1 text-sm"
+  >
+    @for (row of rows(); track row.kind) {
+      <li class="flex items-start gap-3 py-3">
+        <ui-icon [name]="row.icon" rootClass="mt-0.5 size-5 shrink-0 text-toned" />
+        <span class="flex min-w-0 flex-col">
+          @if (row.to) {
+            <ui-link [to]="row.to" rootClass="font-medium text-highlighted hover:underline">{{ row.text }}</ui-link>
+          }
+          @else {
+            <app-product-assurance-line
+              [text]="row.text"
+              [room]="row.note ? undefined : row.room"
+              rootClass="font-medium text-highlighted"
+            />
+          }
+          @if (row.estimate) {
+            <span class="text-default">{{ row.estimate }}</span>
+          }
+          @if (row.note) {
+            <app-product-assurance-line [text]="row.note" [room]="row.room" rootClass="text-xs text-muted" />
+          }
+          @if (row.marks) {
+            <ul class="mt-1.5 flex list-none flex-wrap gap-x-3 gap-y-1.5">
+              @for (mark of row.marks; track mark.key) {
+                <li class="flex items-center gap-1.5 text-xs text-muted">
+                  @if (mark.image) {
+                    <app-img-with-fallback
+                      [src]="mark.image"
+                      [width]="16"
+                      [height]="16"
+                      fit="contain"
+                      format="svg"
+                      background="transparent"
+                      densities="x1 x2"
+                      rootClass="size-4 shrink-0 object-contain"
+                      [rootAttrs]="{ alt: '' }"
+                    />
+                  }
+                  @else {
+                    <ui-icon [name]="mark.icon" rootClass="size-4 shrink-0" />
+                  }
+                  <span>{{ mark.name }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </span>
+      </li>
+    }
+  </ul>
+}

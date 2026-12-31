@@ -1,0 +1,10 @@
+@if (state(); as vm) {
+  @if (vm.asked()) {
+    @for (key of [vm.asked()!.surface]; track key) {
+      <ng-container
+        [uiDynamic]="ProductSuggestions"
+        [uiDynamicProps]="{ ...vm.asked()!, band: true, class: rootClass(), ...rootAttrs() }"
+      />
+    }
+  }
+}

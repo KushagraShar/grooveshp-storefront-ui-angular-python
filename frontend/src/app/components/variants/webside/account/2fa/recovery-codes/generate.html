@@ -1,0 +1,96 @@
+@if (state(); as vm) {
+  <div class="grid gap-4 lg:flex">
+    <ng-content />
+    <div class="w-full space-y-6">
+      <ui-card>
+        <ng-template uiSlot="header">
+          <div class="flex items-center gap-3">
+            <div class="flex size-10 min-w-10 items-center justify-center rounded-full bg-neutral-100">
+              <ui-icon [name]="'i-heroicons-arrow-path'" rootClass="size-5 text-primary-900" />
+            </div>
+            <div>
+              <h1 class="text-lg font-semibold text-gray-900 md:text-xl dark:text-white">{{ vm.t('title') }}</h1>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-200">{{ vm.t('subtitle') }}</p>
+            </div>
+          </div>
+        </ng-template>
+        <ng-template uiSlot="footer">
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <ui-button color="neutral" variant="outline" size="lg" [disabled]="vm.loading()" (click)="vm.onCancel()">{{ vm.t('cancel') }}</ui-button>
+            <ui-button
+              color="neutral"
+              size="lg"
+              icon="i-heroicons-arrow-path"
+              [loading]="vm.loading()"
+              [disabled]="!vm.ready()"
+              (click)="vm.onSubmit()"
+            >{{ vm.t('action.generate') }}</ui-button>
+          </div>
+        </ng-template>
+        <div class="space-y-6">
+          @if (vm.hasCodes()) {
+            <ui-alert color="warning" variant="soft" icon="i-heroicons-exclamation-triangle">
+              <ng-template uiSlot="title">{{ vm.t('existing.title', vm.unusedCodeCount()) }}</ng-template>
+              <ng-template uiSlot="description">{{ vm.t('existing.description') }}</ng-template>
+            </ui-alert>
+          }
+          @else {
+            <ui-alert color="info" variant="soft" icon="i-heroicons-information-circle">
+              <ng-template uiSlot="title">{{ vm.t('no_existing.title') }}</ng-template>
+              <ng-template uiSlot="description">{{ vm.t('no_existing.description') }}</ng-template>
+            </ui-alert>
+          }
+          <div class="space-y-4">
+            <h2 class="text-sm font-medium text-gray-900 dark:text-white">{{ vm.t('info.title') }}</h2>
+            <div class="space-y-3 text-sm text-gray-600 dark:text-gray-200">
+              <div class="flex items-start gap-3">
+                <div class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <span class="text-xs font-bold text-primary">1</span>
+                </div>
+                <p>{{ vm.t('info.step1') }}</p>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <span class="text-xs font-bold text-primary">2</span>
+                </div>
+                <p>{{ vm.t('info.step2') }}</p>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <span class="text-xs font-bold text-primary">3</span>
+                </div>
+                <p>{{ vm.t('info.step3') }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+            <h3 class="mb-3 flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white"><ui-icon [name]="'i-heroicons-list-bullet'" rootClass="size-4" /> {{ vm.t('what_happens.title') }}</h3>
+            <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-200">
+              <li class="flex items-start gap-2">
+                <ui-icon [name]="'i-heroicons-check'" rootClass="mt-0.5 size-4 shrink-0 text-success" />
+                <span>{{ vm.t('what_happens.point1') }}</span>
+              </li>
+              @if (vm.hasCodes()) {
+                <li class="flex items-start gap-2">
+                  <ui-icon [name]="'i-heroicons-x-mark'" rootClass="mt-0.5 size-4 shrink-0 text-error" />
+                  <span>{{ vm.t('what_happens.point2') }}</span>
+                </li>
+              }
+              <li class="flex items-start gap-2">
+                <ui-icon [name]="'i-heroicons-check'" rootClass="mt-0.5 size-4 shrink-0 text-success" />
+                <span>{{ vm.t('what_happens.point3') }}</span>
+              </li>
+            </ul>
+          </div>
+          @if (vm.hasCodes()) {
+            <ui-checkbox
+              [label]="vm.t('confirmation.checkbox')"
+              [ui]="{ label: 'text-sm font-medium' }"
+              [(modelValue)]="vm.confirmed"
+            />
+          }
+        </div>
+      </ui-card>
+    </div>
+  </div>
+}

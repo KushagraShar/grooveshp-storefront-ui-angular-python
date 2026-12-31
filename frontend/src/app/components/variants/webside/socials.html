@@ -1,0 +1,16 @@
+@for (s of storeSocials.socials(); track s.key) {
+  <ui-button
+    [external]="true"
+    [size]="buttonSize()"
+    [to]="s.url"
+    color="neutral"
+    target="_blank"
+    rel="noopener noreferrer"
+    variant="link"
+    [rootClass]="cx('transition-colors motion-reduce:transition-none', BRAND_COLOR_CLASS[s.key])"
+    [rootAttrs]="{ 'aria-label': s.label, title: s.label }"
+  >
+    <ui-icon [name]="s.icon" [rootClass]="iconClass()" />
+    <span class="sr-only">{{ s.label }}</span>
+  </ui-button>
+}

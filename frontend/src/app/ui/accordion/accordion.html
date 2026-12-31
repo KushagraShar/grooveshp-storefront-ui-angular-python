@@ -1,0 +1,99 @@
+<ng-content select="[uiSlot]" />
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="{ 'data-slot': 'root', ...rootAttrs() }">
+  @for (entry of entries(); track entry.value) {
+    @let item = entry.item;
+    @let scope = { item, index: $index, open: entry.open, ui: styles() };
+    <div
+      data-slot="item"
+      data-orientation="vertical"
+      [attr.data-state]="entry.open ? 'open' : 'closed'"
+      [attr.data-disabled]="entry.disabled ? '' : null"
+      [class]="styles().item({ class: [ui()?.['item'], item.ui?.['item'], item.class] })"
+      (keydown)="moveFocus($event)"
+    >
+      <div
+        data-slot="header"
+        data-orientation="vertical"
+        [attr.data-state]="entry.open ? 'open' : 'closed'"
+        [attr.data-disabled]="entry.disabled ? '' : null"
+        [class]="styles().header({ class: [ui()?.['header'], item.ui?.['header']] })"
+      >
+        <button
+          type="button"
+          data-slot="trigger"
+          data-reka-collection-item
+          data-orientation="vertical"
+          [id]="entry.triggerId"
+          [attr.aria-controls]="entry.hasContent ? entry.contentId : null"
+          [attr.aria-disabled]="entry.disabled || null"
+          [attr.aria-expanded]="entry.open"
+          [attr.data-state]="entry.open ? 'open' : 'closed'"
+          [attr.data-disabled]="entry.disabled ? '' : null"
+          [disabled]="entry.disabled"
+          [class]="styles().trigger({ class: [ui()?.['trigger'], item.ui?.['trigger']], disabled: item.disabled })"
+          (click)="press(entry.value, entry.open)"
+        >
+          @if (slots()['leading']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+          } @else if (item.icon) {
+            <ui-icon
+              [name]="item.icon"
+              [rootClass]="styles().leadingIcon({ class: [ui()?.['leadingIcon'], item.ui?.['leadingIcon']] })"
+              [rootAttrs]="{ 'data-slot': 'leadingIcon' }"
+            />
+          }
+          @if (entry.label || slots()['default']) {
+            <span data-slot="label" [class]="styles().label({ class: [ui()?.['label'], item.ui?.['label']] })">
+              @if (slots()['default']; as own) {
+                <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+              } @else {
+                {{ entry.label }}
+              }
+            </span>
+          }
+          @if (slots()['trailing']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+          } @else {
+            <ui-icon
+              [name]="item.trailingIcon || trailingIconName()"
+              [rootClass]="styles().trailingIcon({ class: [ui()?.['trailingIcon'], item.ui?.['trailingIcon']] })"
+              [rootAttrs]="{ 'data-slot': 'trailingIcon' }"
+            />
+          }
+        </button>
+      </div>
+
+      @if (entry.hasContent) {
+        <div
+          #panel="uiCollapse"
+          uiCollapse
+          role="region"
+          data-slot="content"
+          data-orientation="vertical"
+          style="--reka-accordion-content-width: var(--reka-collapsible-content-width); --reka-accordion-content-height: var(--reka-collapsible-content-height)"
+          [id]="entry.contentId"
+          [collapseOpen]="entry.open"
+          [collapseUnmount]="unmountOnHide()"
+          [collapseFound]="entry.toggle"
+          [attr.aria-labelledby]="entry.triggerId"
+          [attr.data-disabled]="entry.disabled ? '' : null"
+          [class]="styles().content({ class: [ui()?.['content'], item.ui?.['content']] })"
+        >
+          @if (panel.drawn()) {
+            @if (slots()[item.slot || 'content']; as own) {
+              <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+            } @else {
+              <div data-slot="body" [class]="styles().body({ class: [ui()?.['body'], item.ui?.['body']] })">
+                @if (slots()[item.slot ? item.slot + '-body' : 'body']; as own) {
+                  <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+                } @else {
+                  {{ item.content }}
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</ui-primitive>

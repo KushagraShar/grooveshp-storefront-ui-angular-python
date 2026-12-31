@@ -1,0 +1,10 @@
+<app-page-section-band padding="none" [rootClass]="rootClass()" [rootAttrs]="rootAttrs()">
+  <ng-template uiSlot="default">
+    @if (variant() === 'thread') {
+      <hr aria-hidden="true" class="woven-thread">
+    }
+    @else {
+      <ui-separator />
+    }
+  </ng-template>
+</app-page-section-band>

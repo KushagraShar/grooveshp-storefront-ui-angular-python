@@ -1,0 +1,18 @@
+{
+  "cookies": {
+    "necessary": "Necessary Cookies",
+    "necessary_description": "Necessary cookies help make a website usable by enabling basic functions such as page navigation and access to secure areas of the site. The website cannot function properly without these cookies. If you came with a friend's invitation, we keep it in a cookie for up to 30 days. If you refuse emails at sign-up and continue with an account from another service, we keep your refusal in a cookie for up to 30 minutes.",
+    "ad_storage": "Advertising Cookies",
+    "ad_storage_description": "Used to display relevant advertising.",
+    "ad_user_data": "Advertising User Data",
+    "ad_user_data_description": "Allows your data to be used for advertising purposes.",
+    "ad_personalization": "Ad Personalisation",
+    "ad_personalization_description": "Shows advertising tailored to your interests.",
+    "analytics_storage": "Analytics Cookies",
+    "analytics_storage_description": "Visit statistics using an identifier for your device and, where used, recordings of visits to improve the pages.",
+    "functionality_storage": "Functional Cookies",
+    "functionality_storage_description": "Stores preferences to improve the functionality of the website.",
+    "personalization_storage": "Content Personalisation",
+    "personalization_storage_description": "Remembers the products you viewed and what you searched for, on this device."
+  }
+}

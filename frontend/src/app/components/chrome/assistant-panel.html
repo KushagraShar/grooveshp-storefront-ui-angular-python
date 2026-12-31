@@ -1,0 +1,151 @@
+<div class="flex h-full flex-col overflow-hidden bg-default">
+  <div class="flex shrink-0 items-center gap-3 border-b border-default px-4 py-3.5">
+    <span class="grid size-10 shrink-0 place-items-center rounded-[0.75rem] bg-inverted">
+      <ui-icon [name]="'i-lucide-zap'" rootClass="size-5 text-(--ui-volt-on-inverted)" />
+    </span>
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-[0.9375rem] font-bold text-highlighted">{{ i18n.t('title') }}</p>
+      <p class="truncate text-xs text-muted">{{ i18n.t('subtitle') }}</p>
+    </div>
+    @if (shopChat.messages().length > 0 && shopChat.status() !== 'streaming') {
+      <ui-button
+        icon="i-lucide-rotate-ccw"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        [rootAttrs]="{ 'aria-label': i18n.t('new') }"
+        (click)="shopChat.reset()"
+      />
+    }
+    <ui-button
+      icon="i-lucide-x"
+      color="neutral"
+      variant="ghost"
+      size="sm"
+      [rootAttrs]="{ 'aria-label': i18n.t('close') }"
+      (click)="closed.emit()"
+    />
+  </div>
+  <ui-chat-palette rootClass="min-h-0 flex-1">
+    <ng-template uiSlot="prompt">
+      @if (shopChat.status() !== 'streaming') {
+        <div class="flex flex-wrap gap-2 px-4 pb-3">
+          @for (suggestion of suggestions(); track suggestion.label) {
+            <ui-button
+              [label]="suggestion.label"
+              color="neutral"
+              variant="outline"
+              size="xs"
+              rootClass="rounded-full"
+              (click)="shopChat.send(suggestion.label)"
+            />
+          }
+        </div>
+      }
+      <ui-chat-prompt
+        variant="outline"
+        [autofocus]="autofocusPrompt()"
+        [placeholder]="i18n.t('placeholder')"
+        [maxrows]="5"
+        rootClass="px-4 pb-3"
+        [rootAttrs]="{ maxlength: 2000 }"
+        [(modelValue)]="input"
+        (submitted)="onSubmit()"
+      >
+        <ng-template uiSlot="footer">
+          <p class="w-full text-center text-[0.6875rem] text-muted">{{ i18n.t('disclaimer') }}</p>
+        </ng-template>
+        <ui-chat-prompt-submit [status]="uiStatus()" color="secondary" (stop)="shopChat.stop()" />
+      </ui-chat-prompt>
+    </ng-template>
+    @if (uiMessages().length === 0 && uiStatus() === 'ready') {
+      <div class="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
+        <span class="grid size-12 place-items-center rounded-[0.875rem] bg-volt text-on-volt">
+          <ui-icon [name]="'i-lucide-zap'" rootClass="size-6" />
+        </span>
+        <p class="mt-2 font-display text-lg font-bold text-highlighted">{{ i18n.t('welcome.title') }}</p>
+        <p class="text-sm text-muted">{{ i18n.t('welcome.text') }}</p>
+      </div>
+    }
+    @else {
+      <ui-chat-messages
+        [messages]="uiMessages()"
+        [status]="uiStatus()"
+        [shouldAutoScroll]="true"
+        [user]="{
+          side: 'right',
+          variant: 'soft',
+          ui: { content: 'rounded-2xl rounded-br-md bg-inverted px-4 py-3 text-inverted' }
+        }"
+        [assistant]="{
+          side: 'left',
+          variant: 'naked',
+          ui: { content: 'rounded-2xl rounded-bl-md bg-elevated px-4 py-3 text-default' }
+        }"
+      >
+        <ng-template uiSlot="leading" let-role="role">
+          @if (role === 'assistant') {
+            <span class="grid size-8 place-items-center rounded-[0.625rem] bg-volt text-on-volt">
+              <ui-icon [name]="'i-lucide-zap'" rootClass="size-4" />
+            </span>
+          }
+        </ng-template>
+        <ng-template uiSlot="content" let-message="message">
+          @if (message.role === 'assistant') {
+            @for (tool of shownMessage(message.id)?.tools; track $index) {
+              <ui-chat-tool
+                [icon]="toolIcon(tool)"
+                [text]="i18n.t(`tools.${toolMeta(tool.name).key}`)"
+                [streaming]="tool.status === 'running'"
+                [suffix]="tool.status === 'error' ? i18n.t('tools.failed') : undefined"
+              />
+            }
+            @for (segment of shownMessage(message.id)?.segments; track segment.key; let index = $index) {
+              @if (segment.type === 'text') {
+                <ui-markdown
+                  [value]="segment.text"
+                  [streaming]="message.id === streamingMessageId() && index === (shownMessage(message.id)?.segments.length ?? 0) - 1"
+                  rootClass="*:first:mt-0 *:last:mb-0"
+                />
+              }
+              @else {
+                <app-chrome-assistant-products [event]="segment.event" (navigate)="closed.emit()" />
+              }
+            }
+          }
+          @else {
+            <p class="whitespace-pre-wrap">{{ message.parts[0]?.text }}</p>
+          }
+        </ng-template>
+        <ng-template uiSlot="indicator">
+          <ui-chat-shimmer [text]="i18n.t('thinking')" rootClass="px-2 text-sm" />
+        </ng-template>
+      </ui-chat-messages>
+    }
+    @if (shopChat.status() === 'error' && shopChat.errorMessage()) {
+      <ui-alert
+        color="error"
+        variant="soft"
+        [description]="shopChat.errorMessage()"
+        [actions]="errorActions()"
+        rootClass="mx-3 mb-2 w-auto"
+      />
+    }
+    @if (shopChat.cartMutated() && shopChat.status() === 'ready') {
+      <div class="mx-3 mb-2 flex items-center justify-between gap-2 rounded-xl bg-(--ui-success-soft) px-3 py-2">
+        <div class="flex min-w-0 items-center gap-2">
+          <ui-icon [name]="'i-lucide-check'" rootClass="size-4 shrink-0" />
+          <p class="truncate text-xs text-default">{{ i18n.t('cartUpdated') }}</p>
+        </div>
+        <ui-button
+          [label]="i18n.t('viewCart')"
+          color="neutral"
+          variant="outline"
+          size="xs"
+          [to]="localePath('cart')"
+          (click)="closed.emit()"
+        />
+      </div>
+    }
+  </ui-chat-palette>
+</div>

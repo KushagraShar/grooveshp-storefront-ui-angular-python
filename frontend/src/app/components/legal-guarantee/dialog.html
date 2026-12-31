@@ -1,0 +1,49 @@
+<ui-modal
+  [title]="i18n.t('title')"
+  [description]="i18n.t('description')"
+  [fullscreen]="device.isMobile()"
+  [ui]="{ ...DIALOG_UI, content: device.isMobile() ? '' : ` ${DIALOG_UI.content} max-w-2xl `, description: 'sr-only' }"
+  [(open)]="open"
+>
+  <ng-template uiSlot="body">
+    <div class="flex flex-col gap-5">
+      <ui-image
+        provider="none"
+        [src]="notice().file"
+        [width]="LEGAL_GUARANTEE_NOTICE_SIZE.width"
+        [height]="LEGAL_GUARANTEE_NOTICE_SIZE.height"
+        [alt]="i18n.t('image_alt')"
+        rootClass="mx-auto h-auto w-full max-w-[595px] bg-white"
+      />
+      <ui-link
+        [to]="notice().url"
+        [external]="true"
+        target="_blank"
+        rel="noopener noreferrer"
+        rootClass="self-center py-2 text-center text-sm wrap-anywhere text-default underline underline-offset-4"
+      >{{ i18n.t('address') }} <span class="sr-only">({{ i18n.t('new_tab') }})</span></ui-link>
+      <section [attr.aria-labelledby]="textHeadingId" class="flex flex-col gap-3 text-sm text-default">
+        <h3 [attr.id]="textHeadingId" class="text-base font-bold text-highlighted">{{ i18n.t('text_heading') }}</h3>
+        <p class="font-semibold text-highlighted">{{ i18n.t('claim') }}</p>
+        <p>{{ i18n.t('rights') }}</p>
+        <ul class="list-disc ps-5">
+          <li>{{ i18n.t('not_as_described') }}</li>
+          <li>{{ i18n.t('not_working') }}</li>
+        </ul>
+        <p>{{ i18n.t('liable') }}</p>
+        <ul class="list-disc ps-5">
+          <li>{{ i18n.t('remedy_repair') }}</li>
+          <li>{{ i18n.t('remedy_reduction') }}</li>
+        </ul>
+        <h4 class="font-semibold text-highlighted">{{ i18n.t('what_to_do') }}</h4>
+        <ol class="list-decimal ps-5">
+          <li>{{ i18n.t('step_contact') }}</li>
+          <li>{{ i18n.t('step_proof') }}</li>
+        </ol>
+        <p>{{ i18n.t('longer') }}</p>
+        <p>{{ i18n.t('more_information') }}</p>
+        <p>{{ i18n.t('commercial') }}</p>
+      </section>
+    </div>
+  </ng-template>
+</ui-modal>

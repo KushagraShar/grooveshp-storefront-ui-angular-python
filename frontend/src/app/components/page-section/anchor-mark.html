@@ -1,0 +1,12 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@if (onCanvas) {
+  <div [uiAttrs]="mark()" class="contents">
+    <ng-container [ngTemplateOutlet]="defaultSlot()" />
+  </div>
+}
+@else {
+  <ng-container [ngTemplateOutlet]="defaultSlot()" />
+}

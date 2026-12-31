@@ -1,0 +1,28 @@
+@if (state(); as vm) {
+  <div class="space-y-6">
+    <div class="space-y-2 text-center">
+      <h3 class="text-2xl font-bold text-highlighted">{{ vm.t('2fa.title') }}</h3>
+      <p class="text-sm text-muted">{{ vm.t('2fa.subtitle') }}</p>
+    </div>
+    <ng-content />
+    @if ((vm.flow()?.types?.length ?? 0) > 1) {
+      <div class="space-y-4">
+        <ui-separator [label]="vm.t('alternative_options')" />
+        <div class="grid gap-3">
+          @for (f of vm.filteredFlows(); track f.id) {
+            <ui-button
+              [label]="f.label"
+              [icon]="f.icon"
+              [to]="vm.localePath({ name: f.path, query: { next: vm.next } })"
+              variant="outline"
+              color="neutral"
+              size="lg"
+              [block]="true"
+              [ui]="{ label: 'whitespace-normal' }"
+            />
+          }
+        </div>
+      </div>
+    }
+  </div>
+}

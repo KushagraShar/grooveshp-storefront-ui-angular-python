@@ -1,0 +1,217 @@
+@if (schema().steps && schema().steps!.length > 0) {
+  <div class="space-y-6" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <app-steps
+      #stepperRef
+      [modelValue]="currentStepIndex()"
+      [items]="stepperItems()"
+      (modelValueChange)="handleStepChange($event)"
+    >
+      <ng-template uiSlot="content">
+        <ui-form
+          #formRef
+          [state]="formState"
+          [schema]="combinedSchema()"
+          [handleSubmit]="event => handleSubmit(event)"
+          rootClass="space-y-4"
+          (errored)="scrollToFirstFormError($event)"
+        >
+          @for (field of currentStepFields(); track field.name) {
+            <div [class]="cx({ hidden: !isFieldVisible(field) })">
+              <!-- Input field -->
+              @if (field.as === 'input') {
+                <ui-form-field [label]="field.label" [name]="field.name" [required]="field.required" [ui]="schema().ui">
+                  <ui-input
+                    [type]="field.type"
+                    [placeholder]="field.placeholder"
+                    [autocomplete]="field.autocomplete"
+                    [disabled]="isFieldDisabled(field)"
+                    [ui]="field.ui"
+                    [rootAttrs]="{ readonly: field.readonly }"
+                    [(modelValue)]="formState[field.name]"
+                  />
+                </ui-form-field>
+              }
+              @else if (field.as === 'textarea') {
+                <!-- Textarea field -->
+                <ui-form-field [label]="field.label" [name]="field.name" [required]="field.required" [ui]="schema().ui">
+                  <ui-textarea
+                    [placeholder]="field.placeholder"
+                    [disabled]="isFieldDisabled(field)"
+                    [ui]="field.ui"
+                    [rootAttrs]="{ autocomplete: field.autocomplete, readonly: field.readonly }"
+                    [(modelValue)]="formState[field.name]"
+                  />
+                </ui-form-field>
+              }
+              @else if (field.as === 'select') {
+                <!-- Select field -->
+                <ui-form-field [label]="field.label" [name]="field.name" [required]="field.required" [ui]="schema().ui">
+                  <ui-select
+                    [items]="getSelectOptions(field)"
+                    [placeholder]="field.placeholder"
+                    [disabled]="isFieldDisabled(field)"
+                    [ui]="field.ui"
+                    [(modelValue)]="formState[field.name]"
+                    (modelValueChange)="handleSelectChange(field.name, $event)"
+                  />
+                </ui-form-field>
+              }
+              @else if (field.as === 'radio' && field.items) {
+                <!-- Radio field -->
+                <ui-form-field [name]="field.name" [required]="field.required" [ui]="schema().ui">
+                  <ui-radio-group
+                    [legend]="field.label"
+                    [items]="field.items"
+                    [color]="field.color || 'primary'"
+                    [disabled]="isFieldDisabled(field)"
+                    [ui]="field.ui"
+                    [(modelValue)]="formState[field.name]"
+                  />
+                </ui-form-field>
+              }
+              @else if (field.as === 'checkbox') {
+                <!-- Checkbox field -->
+                <ui-form-field [name]="field.name" [required]="field.required" [ui]="schema().ui">
+                  <ui-checkbox
+                    [label]="field.label"
+                    [disabled]="isFieldDisabled(field)"
+                    [ui]="field.ui"
+                    [(modelValue)]="formState[field.name]"
+                  />
+                </ui-form-field>
+              }
+              @else if (field.as === 'rating') {
+                <!-- Rating field -->
+                <ui-form-field [label]="field.label" [name]="field.name" [required]="field.required" [ui]="schema().ui">
+                  <ui-input-rating
+                    [name]="field.name"
+                    [color]="field.color || 'warning'"
+                    [disabled]="isFieldDisabled(field)"
+                    size="xl"
+                    [hoverable]="true"
+                    [(modelValue)]="formState[field.name]"
+                  />
+                </ui-form-field>
+              }
+            </div>
+          }
+          <!-- Navigation buttons for stepper -->
+          @if (schema().steps! && schema().steps!.length > 1) {
+            <div class="flex justify-between gap-2 pt-4">
+              <ui-button type="button" variant="outline" [disabled]="!stepper()?.hasPrev" (click)="handlePrev()">{{ i18n.t('previous') }}</ui-button>
+              @if (currentStepIndex() < schema().steps!.length - 1) {
+                <ui-button type="button" (click)="handleNext()">{{ i18n.t('next') }}</ui-button>
+              }
+              @else {
+                <ui-button type="submit" color="secondary" [loading]="loading()">{{ buttonLabel()! }}</ui-button>
+              }
+            </div>
+          }
+          @else {
+            <!-- Submit button for non-stepper forms -->
+            <div class="pt-4">
+              <ui-button type="submit" color="secondary" [loading]="loading()">{{ buttonLabel()! }}</ui-button>
+            </div>
+          }
+        </ui-form>
+      </ng-template>
+    </app-steps>
+  </div>
+}
+@else if (schema().fields && schema().fields!.length > 0) {
+  <!-- Non-stepper form (single step with fields) -->
+  <div class="w-full" [class]="cx(rootClass())" [uiAttrs]="rootAttrs()">
+    <ui-form
+      #formRef
+      [state]="formState"
+      [schema]="combinedSchema()"
+      [handleSubmit]="event => handleSubmit(event)"
+      rootClass="space-y-4"
+      (errored)="scrollToFirstFormError($event)"
+    >
+      @for (field of schema().fields!; track field.name) {
+        <div [class]="cx({ hidden: !isFieldVisible(field) })">
+          <!-- Input field -->
+          @if (field.as === 'input') {
+            <ui-form-field [label]="field.label" [name]="field.name" [required]="field.required" [ui]="schema().ui">
+              <ui-input
+                [type]="field.type"
+                [placeholder]="field.placeholder"
+                [autocomplete]="field.autocomplete"
+                [disabled]="isFieldDisabled(field)"
+                [ui]="field.ui"
+                [rootAttrs]="{ readonly: field.readonly }"
+                [(modelValue)]="formState[field.name]"
+              />
+            </ui-form-field>
+          }
+          @else if (field.as === 'textarea') {
+            <!-- Textarea field -->
+            <ui-form-field [label]="field.label" [name]="field.name" [required]="field.required" [ui]="schema().ui">
+              <ui-textarea
+                [placeholder]="field.placeholder"
+                [disabled]="isFieldDisabled(field)"
+                [ui]="field.ui"
+                [rootAttrs]="{ autocomplete: field.autocomplete, readonly: field.readonly }"
+                [(modelValue)]="formState[field.name]"
+              />
+            </ui-form-field>
+          }
+          @else if (field.as === 'select') {
+            <!-- Select field -->
+            <ui-form-field [label]="field.label" [name]="field.name" [required]="field.required" [ui]="schema().ui">
+              <ui-select
+                [items]="getSelectOptions(field)"
+                [placeholder]="field.placeholder"
+                [disabled]="isFieldDisabled(field)"
+                [ui]="field.ui"
+                [(modelValue)]="formState[field.name]"
+                (modelValueChange)="handleSelectChange(field.name, $event)"
+              />
+            </ui-form-field>
+          }
+          @else if (field.as === 'radio' && field.items) {
+            <!-- Radio field -->
+            <ui-form-field [name]="field.name" [required]="field.required" [ui]="schema().ui">
+              <ui-radio-group
+                [legend]="field.label"
+                [items]="field.items"
+                [color]="field.color || 'primary'"
+                [disabled]="isFieldDisabled(field)"
+                [ui]="field.ui"
+                [(modelValue)]="formState[field.name]"
+              />
+            </ui-form-field>
+          }
+          @else if (field.as === 'checkbox') {
+            <!-- Checkbox field -->
+            <ui-form-field [name]="field.name" [required]="field.required" [ui]="schema().ui">
+              <ui-checkbox
+                [label]="field.label"
+                [disabled]="isFieldDisabled(field)"
+                [ui]="field.ui"
+                [(modelValue)]="formState[field.name]"
+              />
+            </ui-form-field>
+          }
+          @else if (field.as === 'rating') {
+            <!-- Rating field -->
+            <ui-form-field [label]="field.label" [name]="field.name" [required]="field.required" [ui]="schema().ui">
+              <ui-input-rating
+                [name]="field.name"
+                [color]="field.color || 'warning'"
+                [disabled]="isFieldDisabled(field)"
+                size="xl"
+                [hoverable]="true"
+                [(modelValue)]="formState[field.name]"
+              />
+            </ui-form-field>
+          }
+        </div>
+      }
+      <div class="pt-4">
+        <ui-button type="submit" color="secondary" [loading]="loading()">{{ buttonLabel()! }}</ui-button>
+      </div>
+    </ui-form>
+  </div>
+}

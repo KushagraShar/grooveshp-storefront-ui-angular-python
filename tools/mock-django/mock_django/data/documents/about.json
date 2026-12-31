@@ -1,0 +1,149 @@
+{
+  "document": {
+    "sections": {
+      "hero": {
+        "type": "hero_banner@5",
+        "settings": {
+          "layout": "split",
+          "eyebrow": "Ποιοι είμαστε",
+          "heading": "Μικρό κατάστημα, μεγάλη περιέργεια",
+          "subheading": "Διαλέγουμε συσκευές που θα κρατούσαμε οι ίδιοι."
+        },
+        "blocks": {
+          "hero-primaryButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Δες τα προϊόντα",
+              "to": {
+                "route": "/products"
+              }
+            }
+          },
+          "hero-secondaryButton": {
+            "type": "button@1",
+            "settings": {
+              "label": "Επικοινωνία",
+              "to": {
+                "route": "/contact"
+              }
+            }
+          },
+          "hero-image": {
+            "type": "image@1",
+            "settings": {
+              "image": 4
+            }
+          }
+        },
+        "blockOrder": [
+          "hero-primaryButton",
+          "hero-secondaryButton",
+          "hero-image"
+        ]
+      },
+      "start": {
+        "type": "media_text@5",
+        "settings": {
+          "eyebrow": "Πώς ξεκίνησε",
+          "heading": "Από έναν πάγκο στη Θεσσαλονίκη",
+          "body": "Ξεκινήσαμε επισκευάζοντας φορτιστές και μάθαμε τι χαλάει πρώτο.\n\nΣήμερα πουλάμε μόνο ό,τι έχουμε δοκιμάσει."
+        },
+        "blocks": {
+          "start-image": {
+            "type": "image@1",
+            "settings": {
+              "image": 5
+            }
+          },
+          "start-primaryButton": {
+            "type": "button@1",
+            "settings": {}
+          }
+        },
+        "blockOrder": [
+          "start-image",
+          "start-primaryButton"
+        ]
+      },
+      "values": {
+        "type": "features_grid@3",
+        "settings": {
+          "surface": "muted",
+          "heading": "Τι προσέχουμε",
+          "columns": 3
+        },
+        "blocks": {
+          "values-tested": {
+            "type": "feature_item@2",
+            "settings": {
+              "title": "Δοκιμασμένα",
+              "text": "Κάθε προϊόν περνά έναν μήνα στα χέρια μας.",
+              "icon": "i-lucide-badge-check"
+            }
+          },
+          "values-repair": {
+            "type": "feature_item@2",
+            "settings": {
+              "title": "Επισκευάσιμα",
+              "text": "Προτιμάμε όσα ανοίγουν με ένα κατσαβίδι.",
+              "icon": "i-lucide-wrench"
+            }
+          },
+          "values-human": {
+            "type": "feature_item@2",
+            "settings": {
+              "title": "Άνθρωποι στο τηλέφωνο",
+              "text": "Απαντάμε εμείς, όχι ένα μενού.",
+              "icon": "i-heroicons-chat-bubble-left-right"
+            }
+          }
+        },
+        "blockOrder": [
+          "values-tested",
+          "values-repair",
+          "values-human"
+        ]
+      }
+    },
+    "order": [
+      "hero",
+      "start",
+      "values"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "hero": {
+        "/eyebrow": "Who we are",
+        "/heading": "A small store, a lot of curiosity",
+        "/subheading": "We pick devices we would keep ourselves."
+      },
+      "hero-primaryButton": {
+        "/label": "See the products"
+      },
+      "hero-secondaryButton": {
+        "/label": "Contact"
+      },
+      "start": {
+        "/eyebrow": "How it began",
+        "/heading": "From a workbench in Thessaloniki",
+        "/body": "We began by repairing chargers and learned what breaks first.\n\nToday we sell only what we have tried."
+      },
+      "values": {
+        "/heading": "What we care about"
+      },
+      "values-tested": {
+        "/title": "Tried first",
+        "/text": "Every product spends a month in our hands."
+      },
+      "values-repair": {
+        "/title": "Repairable",
+        "/text": "We prefer what opens with a screwdriver."
+      },
+      "values-human": {
+        "/title": "People on the phone",
+        "/text": "We answer, not a menu."
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+<ui-modal
+  [fullscreen]="device.isMobile()"
+  [title]="parentType() ? i18n.t('titleBlock', { name: builderLabels.blockLabel(parentType()!) }) : i18n.t('titleSection')"
+  [description]="i18n.t('description')"
+  [ui]="{
+    content: device.isMobile() ? '' : 'h-[80dvh] sm:max-w-2xl',
+    header: 'pe-12',
+    body: 'flex min-h-0 flex-1 flex-col overflow-hidden p-0 sm:p-0'
+  }"
+  [(open)]="open"
+>
+  <ng-template uiSlot="body">
+    <p role="status" class="sr-only">{{ query().trim() === '' ? '' : i18n.t('count', { count: found().length }) }}</p>
+    <ui-command-palette
+      [groups]="groups()"
+      [resultLimit]="Infinity"
+      [input]="searchField()"
+      [placeholder]="i18n.t('placeholder')"
+      [autofocus]="!device.isMobile()"
+      [ui]="{
+        item: 'items-center gap-3 data-highlighted:before:ring data-highlighted:before:ring-primary',
+        itemLabel: 'font-medium whitespace-normal',
+        itemDescription: 'whitespace-normal'
+      }"
+      rootClass="min-h-0 flex-1"
+      [(searchTerm)]="query"
+    >
+      <ng-template uiSlot="item-leading" let-item="item">
+        <span
+          class="block w-20 shrink-0 overflow-hidden rounded-sm bg-muted"
+          [class]="cx(item.refusal && 'opacity-50')"
+        >
+          <app-builder-schematic [type]="item.type" />
+        </span>
+      </ng-template>
+      <ng-template uiSlot="item-description" let-item="item">
+        <span class="block">{{ item.description }}</span>
+        @if (item.refusal) {
+          <span class="mt-0.5 flex items-start gap-1 text-xs text-default"><ui-icon [name]="'i-lucide-lock'" rootClass="mt-0.5 size-3 shrink-0" /> {{ item.refusal }}</span>
+        }
+      </ng-template>
+      <ng-template uiSlot="empty">
+        <ui-empty
+          icon="i-lucide-search-x"
+          variant="naked"
+          [title]="i18n.t('none.title')"
+          [description]="i18n.t('none.description')"
+        />
+      </ng-template>
+    </ui-command-palette>
+  </ng-template>
+</ui-modal>

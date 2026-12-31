@@ -1,0 +1,59 @@
+<ng-content select="[uiSlot]" />
+<ui-primitive [as]="tags().root" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  @if (slots()['header'] || iconName() || avatar() || slots()['leading'] || title() || slots()['title'] || description() || slots()['description']) {
+    <div data-slot="header" [class]="styles().header({ class: ui()?.['header'] })">
+      @if (slots()['header']; as header) {
+        <ng-container [ngTemplateOutlet]="header" />
+      } @else {
+        @if (slots()['leading']; as leading) {
+          <ng-container [ngTemplateOutlet]="leading" [ngTemplateOutletContext]="{ ui: styles() }" />
+        } @else if (iconName() || avatar()) {
+          <ng-container
+            [uiDynamic]="Avatar"
+            [uiDynamicProps]="{ icon: iconName(), ...avatar(), 'data-slot': 'avatar', class: [avatar()?.class, styles().avatar({ class: ui()?.['avatar'] })] }"
+          />
+        }
+        @if (title() || slots()['title']) {
+          <ui-primitive [as]="tags().title" [rootClass]="styles().title({ class: ui()?.['title'] })" [rootAttrs]="{ 'data-slot': 'title' }">
+            @if (slots()['title']; as own) {
+              <ng-container [ngTemplateOutlet]="own" />
+            } @else {
+              {{ title() }}
+            }
+          </ui-primitive>
+        }
+        @if (description() || slots()['description']) {
+          <div data-slot="description" [class]="styles().description({ class: ui()?.['description'] })">
+            @if (slots()['description']; as own) {
+              <ng-container [ngTemplateOutlet]="own" />
+            } @else {
+              {{ description() }}
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+
+  @if (slots()['body'] || actions()?.length || slots()['actions']) {
+    <div data-slot="body" [class]="styles().body({ class: ui()?.['body'] })">
+      @if (slots()['body']; as body) {
+        <ng-container [ngTemplateOutlet]="body" />
+      } @else {
+        <div data-slot="actions" [class]="styles().actions({ class: ui()?.['actions'] })">
+          @if (slots()['actions']; as own) {
+            <ng-container [ngTemplateOutlet]="own" />
+          } @else {
+            @for (action of actions(); track $index) {
+              <ng-container [uiDynamic]="Button" [uiDynamicProps]="{ size: size(), ...action }" />
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (slots()['footer']; as footer) {
+    <div data-slot="footer" [class]="styles().footer({ class: ui()?.['footer'] })"><ng-container [ngTemplateOutlet]="footer" /></div>
+  }
+</ui-primitive>

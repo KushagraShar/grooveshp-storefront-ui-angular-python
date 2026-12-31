@@ -1,0 +1,251 @@
+<app-webside-page-wrapper [rootClass]="cx('max-w-6xl', rootClass())" [rootAttrs]="rootAttrs()">
+  @if (trailAtTop()) {
+    <ui-breadcrumb [items]="breadcrumb()" rootClass="mb-8" [rootAttrs]="{ divider: 'chevron' }" />
+  }
+  <app-order-awaiting-payment-reminder rootClass="mb-6" />
+  @if (showRecoveredBanner()) {
+    <ui-alert
+      color="info"
+      variant="soft"
+      icon="i-heroicons-shopping-cart"
+      [title]="i18n.t('recovered.title')"
+      [description]="i18n.t(recoveredDescription)"
+      [close]="true"
+      rootClass="mb-6"
+      (openChange)="void (!$event && (wasRecovered.set(false)))"
+    />
+  }
+  @if (!cartStore.initialLoading() && cartStore.hasProblems()) {
+    <app-cart-problems rootClass="mb-6" />
+  }
+  <div class="relative flex w-full flex-col gap-4 lg:flex-row lg:gap-8">
+    <div class="grid w-full grid-cols-[minmax(0,1fr)] content-start gap-6">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <h1 class="text-2xl font-bold">{{ i18n.t('shopping_cart') }}</h1>
+        @if (!cartStore.initialLoading() && cartStore.cart()?.totalItems) {
+          <p class="text-toned">{{ i18n.t('items_in_cart', { count: cartStore.cart()!.totalItems }) }}</p>
+        }
+        @else if (cartStore.initialLoading()) {
+          <ui-skeleton rootClass="h-6 w-24" />
+        }
+      </div>
+      @if (!cartStore.initialLoading() && cartStore.cart()?.items?.length) {
+        <app-cart-extras [group]="extras()">
+          <div class="flex w-full flex-col gap-4">
+            @for (cartItem of cartStore.cart()!.items; track cartItem.id) {
+              <ui-card variant="outline" [ui]="mainCardUI(cartItem)">
+                <app-cart-line-problem [cartItem]="cartItem" rootClass="mb-4" />
+                <app-webside-cart-item-card [cartItem]="cartItem" />
+              </ui-card>
+            }
+          </div>
+        </app-cart-extras>
+      }
+      @else if (!cartStore.initialLoading() && !cartStore.cart()?.items?.length) {
+        @defer (on immediate; hydrate on interaction; hydrate when true) {
+          <app-webside-empty-state
+            [title]="i18n.t('empty.title')"
+            [description]="i18n.t('empty.description_long')"
+            rootClass="w-full"
+          >
+            <ng-template uiSlot="icon">
+              <ui-icon [name]="'i-heroicons-shopping-cart'" size="xl" />
+            </ng-template>
+            <ng-template uiSlot="actions">
+              <ui-button
+                [to]="localePath('index')"
+                color="secondary"
+                variant="solid"
+                size="lg"
+                icon="i-heroicons-arrow-right"
+                [trailing]="true"
+              >{{ i18n.t('empty.description') }}</ui-button>
+            </ng-template>
+          </app-webside-empty-state>
+        }
+      }
+      @else {
+        <div class="flex w-full flex-col gap-4">
+          @for (index of countTo((cartStore.cart()?.items?.length || 2)); track index) {
+            <ui-card variant="outline" [ui]="mainCardUI()">
+              <div class="flex flex-col gap-4 sm:flex-row sm:gap-6">
+                <ui-skeleton rootClass="h-24 w-full shrink-0 rounded-lg sm:w-24" />
+                <div class="flex-1">
+                  <div class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:gap-0">
+                    <div class="space-y-2">
+                      <ui-skeleton rootClass="h-5 w-48" />
+                      <ui-skeleton rootClass="h-4 w-32" />
+                    </div>
+                    <ui-skeleton rootClass="size-8" />
+                  </div>
+                  <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:justify-between sm:gap-0">
+                    <ui-skeleton rootClass="h-8 w-32" />
+                    <ui-skeleton rootClass="h-5 w-24" />
+                  </div>
+                </div>
+              </div>
+            </ui-card>
+          }
+        </div>
+      }
+    </div>
+    @if (!cartStore.initialLoading() && cartStore.cart()?.items?.length) {
+      <div class="w-full lg:max-w-md">
+        <ui-card variant="outline" [ui]="summaryCardUI">
+          <ng-template uiSlot="header">
+            <h2 class="text-xl font-semibold">{{ i18n.t('order_summary') }}</h2>
+          </ng-template>
+          <ng-template uiSlot="footer">
+            <ui-button
+              [to]="localePath('checkout')"
+              [disabled]="cartStore.hasProblems()"
+              [color]="cartStore.hasProblems() ? 'warning' : 'secondary'"
+              size="xl"
+              [block]="true"
+            >{{ cartStore.hasProblems() ? i18n.t('fix_stock_issues_first') : i18n.t('proceed_to_checkout') }}</ui-button>
+            <app-checkout-delivery-and-payment rootClass="mt-3" />
+          </ng-template>
+          <div role="status" aria-live="polite" aria-atomic="true" class="grid grid-cols-[minmax(0,1fr)] gap-4">
+            <!-- Wholesale badge — line prices/totals below are already
+                 server-computed with the group pricing. -->
+            @let b2bPricing = cartStore.cart()!.b2bPricing;
+            @if (b2bPricing?.applied) {
+              <ui-badge color="info" variant="subtle" icon="i-heroicons-briefcase" rootClass="w-full justify-center">{{ b2bPricing!.groupName ? i18n.t('b2b_pricing_applied', { group: b2bPricing!.groupName }) : i18n.t('b2b_pricing_applied_generic') }}</ui-badge>
+            }
+            @if (b2bPricing?.belowMinimum) {
+              <ui-alert
+                color="warning"
+                variant="subtle"
+                icon="i-heroicons-exclamation-triangle"
+                [description]="i18n.t(
+                  'b2b_below_minimum',
+                  { minimum: nuxtApp.$i18n.n(Number(b2bPricing!.minOrderValue ?? 0), 'currency') }
+                )"
+              />
+            }
+            <div class="flex justify-between">
+              <span>{{ i18n.t('subtotal', cartStore.cart()!.totalItems) }}</span>
+              <span>{{ nuxtApp.$i18n.n(cartStore.cart()!.totalPrice - cartStore.cart()!.totalVatValue, 'currency') }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>{{ i18n.t('vat') }}</span>
+              <span>{{ nuxtApp.$i18n.n(cartStore.cart()!.totalVatValue, 'currency') }}</span>
+            </div>
+            <!-- Catalogue markdown. It is ALREADY inside the line
+                 prices above and is never subtracted again, so it is
+                 styled as information, not as money coming off here. -->
+            @if (cartStore.cart()!.totalDiscountValue > 0) {
+              <div class="flex justify-between text-sm opacity-75">
+                <span>{{ i18n.t('discount') }}</span>
+                <span>-{{ nuxtApp.$i18n.n(cartStore.cart()!.totalDiscountValue, 'currency') }}</span>
+              </div>
+            }
+            <!-- One line per offer that actually took money off, so the
+                 shopper can see WHICH offers applied instead of a
+                 single lump sum. The amounts always sum to
+                 promotionDiscount (the engine clamps each entry). -->
+            @for (promo of cartStore.cart()!.appliedPromotions || []; track `promo-${promo.promotionId}-${promo.code ?? 'auto'}`) {
+              <div class="flex items-start justify-between gap-3 text-green-600">
+                <span class="flex flex-wrap items-center gap-1.5">{{ promo.name || i18n.t('promotion_discount') }} @if (promo.code) {
+                    <ui-badge color="success" variant="soft" size="sm" rootClass="font-mono">{{ promo.code }}</ui-badge>
+                  }</span>
+                <span class="shrink-0">-{{ nuxtApp.$i18n.n(Number(promo.amount ?? 0), 'currency') }}</span>
+              </div>
+            }
+            @for (gift of cartStore.cart()!.promotionGiftItems || []; track `gift-${gift.promotionId}-${gift.productId}`) {
+              <app-webside-checkout-gift-item [gift]="gift" />
+            }
+            @if (cartShippingFrom.free() || cartShippingFrom.from()) {
+              <div class="flex justify-between">
+                <span>{{ i18n.t('shipping') }}</span>
+                @if (cartShippingFrom.free()) {
+                  <span>{{ i18n.t('shipping_free') }}</span>
+                }
+                @else if (cartShippingFrom.from()) {
+                  <span>{{ i18n.t('shipping_from', { price: nuxtApp.$i18n.n(cartShippingFrom.from()!.price, { key: 'currency', currency: cartShippingFrom.from()!.currency }) }) }}</span>
+                }
+              </div>
+            }
+            <ui-separator />
+            <div class="flex justify-between text-lg font-semibold">
+              <span>{{ i18n.t('total') }}</span>
+              <span>{{ nuxtApp.$i18n.n(total(), 'currency') }}</span>
+            </div>
+            <app-webside-checkout-coupon-input />
+            <!-- One teaser per offer the cart is just short of: one of the
+                 reward products, a few more items, or a few more euros. -->
+            @for (miss of cartStore.getOfferNearMisses(); track `miss-${miss.promotionId}`) {
+              <ui-alert icon="i-heroicons-sparkles" color="info" variant="subtle">
+                <ng-template uiSlot="description">
+                  <div class="flex flex-col gap-2">
+                    @if (miss.rewardProducts.length) {
+                      <p>{{ i18n.t('near_miss_reward', { name: miss.name }, miss.rewardProducts.length) }}</p>
+                    }
+                    @else if (miss.remainingQuantity !== null) {
+                      <p>{{ i18n.t('near_miss_quantity', { count: miss.remainingQuantity, name: miss.name }, miss.remainingQuantity) }}</p>
+                    }
+                    @else if (miss.remainingAmount !== null) {
+                      <p>{{ i18n.t('near_miss', { amount: nuxtApp.$i18n.n(miss.remainingAmount, 'currency'), name: miss.name }) }}</p>
+                    }
+                    @if (miss.rewardProducts.length) {
+                      <ul class="flex flex-wrap gap-2">
+                        @for (product of miss.rewardProducts.slice(0, NEAR_MISS_REWARD_CHIPS); track product.id) {
+                          <li class="min-w-0">
+                            <app-webside-offers-product-chip [product]="product" />
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                </ng-template>
+              </ui-alert>
+            }
+            <app-webside-shipping-free-shipping-notice [progress]="cartStore.cart()!.freeShippingProgress" />
+          </div>
+        </ui-card>
+      </div>
+    }
+    @else if (cartStore.initialLoading()) {
+      <div class="w-full lg:max-w-md">
+        <ui-card variant="outline" [ui]="summaryCardUI">
+          <ng-template uiSlot="header">
+            <ui-skeleton rootClass="h-7 w-40" />
+          </ng-template>
+          <ng-template uiSlot="footer">
+            <ui-skeleton rootClass="h-11 w-full" />
+          </ng-template>
+          <div class="grid gap-4">
+            <div class="flex justify-between">
+              <ui-skeleton rootClass="h-5 w-20" />
+              <ui-skeleton rootClass="h-5 w-24" />
+            </div>
+            <div class="flex justify-between">
+              <ui-skeleton rootClass="h-5 w-16" />
+              <ui-skeleton rootClass="h-5 w-24" />
+            </div>
+            <ui-separator />
+            <div class="flex justify-between">
+              <ui-skeleton rootClass="h-6 w-16" />
+              <ui-skeleton rootClass="h-6 w-28" />
+            </div>
+          </div>
+        </ui-card>
+      </div>
+    }
+  </div>
+  @if (!saved() && suggestionsEnabled() && cartStore.getCartProductIds().length) {
+    @defer (on immediate; hydrate on viewport; hydrate when suggestionsChanged()) {
+      <app-webside-product-suggestions surface="cart" [seedIds]="cartStore.getCartProductIds()" rootClass="mt-10" />
+    }
+  }
+  @else if (!saved() && suggestionsEnabled() && !cartStore.initialLoading() && !cartStore.cart()?.items?.length) {
+    @defer (on immediate; hydrate on viewport) {
+      <app-webside-product-suggestions surface="empty_cart" rootClass="mt-10" />
+    }
+  }
+  @if (mounted()) {
+    @if (!cartStore.initialLoading() && cartStore.cart()?.items?.length) {
+      <app-webside-cart-action-bar [total]="total()" [blocked]="cartStore.hasProblems()" />
+    }
+  }
+</app-webside-page-wrapper>

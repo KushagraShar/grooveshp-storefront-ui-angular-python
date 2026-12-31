@@ -1,0 +1,124 @@
+<ng-content select="[uiSlot]" />
+<ng-template #content>
+  <ng-content />
+</ng-template>
+@let ground = surface();
+@if (look() === 'bold') {
+  <app-page-section-band-bold
+    [surface]="boldSurface()"
+    [colorScheme]="colorScheme()"
+    [eyebrow]="eyebrow()"
+    [heading]="heading()"
+    [subheading]="subheading()"
+    [button]="button()"
+    [texts]="texts()"
+    [padding]="padding()!"
+    [bleed]="bleed()"
+    [phoneCta]="phoneCta()"
+    [phoneCtaText]="phoneCtaText()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    @if (slots().header) {
+      <ng-template uiSlot="header">
+        <ng-container [ngTemplateOutlet]="slots().header" />
+      </ng-template>
+    }
+    <ng-template uiSlot="default">
+      <ng-container [ngTemplateOutlet]="defaultSlot()" />
+    </ng-template>
+  </app-page-section-band-bold>
+}
+@else if (look() === 'magazine') {
+  <app-page-section-band-magazine
+    [surface]="ground === 'inverted' ? 'ink' : ground"
+    [colorScheme]="colorScheme()"
+    [eyebrow]="eyebrow()"
+    [heading]="heading()"
+    [subheading]="subheading()"
+    [button]="button()"
+    [texts]="texts()"
+    [rootClass]="rootClass()"
+    [rootAttrs]="rootAttrs()"
+  >
+    <ng-container [ngTemplateOutlet]="defaultSlot()" />
+  </app-page-section-band-magazine>
+}
+@else {
+  <section
+    [class]="cx(
+      'w-full',
+      colorSchemeClass(colorScheme()),
+      ground === 'muted' && BAND_MUTED,
+      ground === 'default' && 'band-ruled bg-default',
+      ground === 'inverted' && 'bg-inverted text-inverted',
+      (ground === 'soft' || ground === 'primary' || ground === 'ink') && bandGroundClass(ground),
+      padding()! === 'md' && 'py-12 lg:py-22',
+      padding()! === 'sm' && 'py-8 lg:py-14',
+      rootClass()
+    )"
+    [uiAttrs]="rootAttrs()"
+  >
+    <ng-template #bodyTemplate>
+      @if (slots().header; as headerSlot) {
+        <ng-container [ngTemplateOutlet]="headerSlot" />
+      }
+      @else {
+        @if (heading() || subheading() || eyebrow() || button()) {
+          <div
+            class="flex justify-between gap-4"
+            [class]="align() ? ALIGNED[align()!] : headingSize()! === 'lg' ? 'flex-col items-start gap-3.5 lg:flex-row lg:items-end lg:gap-4' : 'flex-col items-start sm:flex-row sm:items-end'"
+          >
+            <div class="flex max-w-full min-w-0 flex-col" [class]="headingSize()! === 'lg' ? 'gap-2' : 'gap-1.5'">
+              @if (eyebrow()) {
+                <p
+                  [attr.data-builder-text]="mark.text(texts()?.eyebrow)"
+                  class="text-xs font-bold tracking-[0.08em] uppercase"
+                  [class]="cx(ground === 'inverted' ? 'text-(--ui-volt-on-inverted)' : lineColour())"
+                >{{ eyebrow()! }}</p>
+              }
+              @if (heading()) {
+                <h2
+                  [attr.data-builder-text]="mark.text(texts()?.heading)"
+                  class="font-display font-bold tracking-[-0.02em] text-balance wrap-break-word"
+                  [class]="cx(
+                    ground === 'inverted' ? 'text-inverted' : 'text-highlighted',
+                    headingSize()! === 'lg' ? 'text-[1.875rem]/[1.05] lg:text-[2.75rem]/[1.05]' : 'text-[1.625rem]/[1.1] lg:text-4xl/[1.1]'
+                  )"
+                >{{ heading()! }}</h2>
+              }
+              @if (subheading()) {
+                <p
+                  [attr.data-builder-text]="mark.text(texts()?.subheading)"
+                  class="max-w-2xl text-sm lg:text-base"
+                  [class]="cx(ground === 'inverted' ? 'text-inverted/75' : lineColour())"
+                >{{ subheading()! }}</p>
+              }
+            </div>
+            @if (button()) {
+              <app-page-section-button
+                [button]="button()!"
+                [rootClass]="cx(
+                  'min-h-11 shrink-0 sm:min-h-0',
+                  ground === 'inverted' && button()!.ownLook && 'bg-volt text-on-volt hover:bg-volt/90'
+                )"
+                [trailingIcon]="button()!.arrow ? 'i-heroicons-arrow-right' : undefined"
+              />
+            }
+          </div>
+        }
+      }
+      <ng-container [ngTemplateOutlet]="defaultSlot()" />
+    </ng-template>
+    @if (bleed()) {
+      <div class="flex flex-col gap-5 lg:gap-7" [class]="width() === 'narrow' ? 'max-w-3xl' : ''">
+        <ng-container [ngTemplateOutlet]="bodyTemplate" />
+      </div>
+    }
+    @else {
+      <ui-container [rootClass]="cx('flex flex-col gap-5 lg:gap-7', width() === 'narrow' && 'max-w-3xl')">
+        <ng-container [ngTemplateOutlet]="bodyTemplate" />
+      </ui-container>
+    }
+  </section>
+}

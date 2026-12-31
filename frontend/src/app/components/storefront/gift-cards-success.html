@@ -1,0 +1,30 @@
+<ui-container
+  [rootClass]="cx('flex flex-col gap-6 pt-6 pb-14 lg:gap-8 lg:pb-22', rootClass())"
+  [rootAttrs]="rootAttrs()"
+>
+  <app-page-breadcrumb [items]="breadcrumb()" />
+  <header>
+    <h1
+      class="font-display text-[1.875rem]/[1.1] font-bold tracking-[-0.02em] text-highlighted lg:text-[2.25rem]/[1.1]"
+    >{{ i18n.t('title') }}</h1>
+  </header>
+  <section
+    class="flex max-w-xl flex-col items-start gap-4 rounded-[1.25rem] bg-default p-5 ring ring-default sm:p-6"
+    role="status"
+  >
+    <span class="flex size-12 items-center justify-center rounded-xl" [class]="view().tile">
+      <ui-icon
+        [name]="view().icon"
+        [rootClass]="cx('size-6 text-highlighted', view().key === 'pending' ? 'animate-spin' : '')"
+      />
+    </span>
+    <h2 class="font-display text-xl font-bold text-highlighted">{{ i18n.t(`${view().key}.title`) }}</h2>
+    <p class="text-toned">{{ i18n.t(`${view().key}.description`) }}</p>
+    @if (view().action === 'continue') {
+      <ui-button [to]="localePath('index')" color="neutral" [label]="i18n.t('paid.continue')" />
+    }
+    @else if (view().action === 'retry') {
+      <ui-button [to]="localePath('gift-cards')" color="neutral" [label]="i18n.t('failed.retry')" />
+    }
+  </section>
+</ui-container>

@@ -1,0 +1,162 @@
+<div
+  data-sticky-header
+  [attr.data-scrolls-away]="scrollsAway() ? '' : undefined"
+  [class]="cx(scrollsAway() ? 'relative' : 'sticky top-0', 'z-50', rootClass())"
+  [uiAttrs]="rootAttrs()"
+>
+  <app-chrome-announcement-bar />
+  <header data-slot="root" class="h-(--ui-header-height) border-b border-default bg-muted/90 backdrop-blur-sm">
+    <ui-container
+      rootClass="flex h-full items-center gap-1 max-lg:ps-1 max-lg:pe-2 lg:gap-4"
+      [rootAttrs]="{ 'data-slot': 'container' }"
+    >
+      <ui-button
+        #menuButtonRef
+        icon="i-heroicons-bars-3"
+        color="neutral"
+        variant="ghost"
+        [square]="true"
+        rootClass="max-sm:min-h-11 max-sm:min-w-11 xl:hidden"
+        [rootAttrs]="{ 'aria-label': i18n.t('menu') }"
+        (click)="mobileMenuOpen.set(true)"
+      />
+      <!-- `!w-auto`: Anchor hardcodes `w-full` on its
+           link to a page of ours, which in a flex row makes the logo
+           eat the space the nav and the icon cluster need.
+           `min-w-0` rather than `shrink-0`: a store with no logo
+           asset renders its NAME here, and a name long enough to
+           fill the row has to ellipse rather than push the header
+           past the viewport — which needs both this and the
+           wordmark's own `min-w-0` — on a phone. From `lg` it does
+           not shrink (the board's `flex-shrink: 0`): the search pill
+           gives way instead, and a long name ellipses at a 240px cap.
+           Shrinking first, it cut "GrooveShop Demo" to "Gr…" beside
+           the Greek menu. -->
+      <app-anchor
+        [to]="'index'"
+        rootClass="flex w-auto! min-w-0 items-center lg:max-w-60 lg:shrink-0"
+        [rootAttrs]="{ 'aria-label': appTitle() }"
+      >
+        <ng-template uiSlot="default">
+          <app-tenant-logo [width]="132" [height]="34" [priority]="true" />
+          <span class="sr-only">{{ appTitle() }}</span>
+        </ng-template>
+      </app-anchor>
+      <!-- `static`: the catalogue panel is positioned against the
+           sticky wrapper, so it spans the full width under the
+           header instead of the width of the menu. -->
+      <!-- Hydrated by the mouse, a press, a key or the focus on it, whichever
+           is first: the mouse opens a panel by moving over its section, so a
+           menu that waited for a press opened nothing on the first hover after
+           a page load. Still lazy, so its code runs only for a visitor who
+           reaches for it. -->
+      <!-- Who opens and closes the menu's panels: the mouse, a tap or a key
+           (`useMenuPanels`); `contents`: it lays nothing out. -->
+      <div
+        class="contents"
+        [uiAttrs]="{ onClickCapture: menuPanels.onClickCapture }"
+        (pointermove)="menuPanels.onPointermove($event)"
+        (pointerleave)="menuPanels.onPointerleave($event)"
+        (pointerdown)="menuPanels.onPointerdown($event)"
+        (pointerup)="menuPanels.onPointerup($event)"
+      >
+        @defer (on immediate; hydrate on hover; hydrate on interaction; hydrate when menuChanged()) {
+          <ui-navigation-menu
+            [content]="{ onEscapeKeyDown: menuPanels.onEscapeKeyDown }"
+            [items]="barItems()"
+            color="neutral"
+            [ui]="{
+              root: 'static',
+              item: 'py-0',
+              link: 'h-10 px-3 text-[0.9375rem]',
+              linkTrailingIcon: 'size-4',
+              viewportWrapper: 'z-10',
+              viewport: 'rounded-none border-b border-default shadow-(--ui-overlay-shadow) ring-0'
+            }"
+            rootClass="hidden xl:flex"
+            [rootAttrs]="{ 'aria-label': i18n.t('navigation') }"
+            [(modelValue)]="openItem"
+          >
+            @if (mark.onCanvas) {
+              <ng-template uiSlot="item-label" let-item="item">
+                <span [attr.data-builder-text]="mark.text('/label')">{{ item.label }}</span>
+              </ng-template>
+            }
+            <ng-template uiSlot="shop-content">
+              <app-chrome-mega-menu [categories]="categoryMenu.categories()" [offersEnabled]="offersServing()" />
+            </ng-template>
+          </ui-navigation-menu>
+        }
+      </div>
+      <div class="ms-auto flex min-w-0 items-center gap-0.5">
+        @if (searchServing()) {
+          @defer (on immediate; hydrate on idle) {
+            <app-search-input [compact]="true" rootClass="lg:me-1" />
+          }
+        }
+        <!-- A new key draws the switcher anew, which may first have to fetch
+             its script: `ui-suspense` keeps the old one until the new is drawn. -->
+        @if (!hideLanguages() && tenantStore.availableLocales().length > 1) {
+          <ui-suspense>
+            <ng-template uiSlot="default">
+              @for (key of [localeKeyUntilHydrated.partKey()]; track key) {
+                @defer (on immediate; hydrate on hover; hydrate on interaction) {
+                  <app-language-switcher
+                    [compact]="true"
+                    rootClass="hidden lg:flex"
+                    (hydrated)="localeKeyUntilHydrated.onPartHydrated()"
+                  />
+                }
+              }
+            </ng-template>
+          </ui-suspense>
+        }
+        @if (!hideColorMode()) {
+          <ui-color-mode-button color="neutral" variant="ghost" rootClass="hidden lg:inline-flex" />
+        }
+        @if (savedServing() && !hideFavourites()) {
+          <ui-button
+            [to]="localePath('account-favourites-products')"
+            icon="i-heroicons-heart"
+            color="neutral"
+            variant="ghost"
+            [square]="true"
+            rootClass="hidden lg:inline-flex"
+            [rootAttrs]="{ 'aria-label': i18n.t('favourites') }"
+          />
+        }
+        @if (mounted()) {
+          @if (userSession.loggedIn()) {
+            @defer (on immediate; hydrate on interaction; hydrate when true) {
+              <app-user-notifications-bell rootClass="hidden lg:flex" />
+            }
+          }
+        }
+        @if (cartEnabled()) {
+          <app-cart-button />
+        }
+        <!-- The classes sit on a wrapper: `ChromeAccountMenu` draws
+             another button on the server than in the browser, and one
+             place decides for both. -->
+        @if (accountServing()) {
+          <div class="hidden lg:ms-2 lg:flex">
+            <app-chrome-account-menu />
+          </div>
+        }
+      </div>
+    </ui-container>
+  </header>
+  <!-- Dims the page under the open catalogue panel. Pointer events
+       pass through: leaving the panel closes it, as the menu's own
+       hover handling expects. `-z-10` keeps it under the header —
+       whose backdrop filter makes it a stacking context of its own —
+       and over the page, which sits outside this sticky wrapper. -->
+  @if (catalogueOpen()) {
+    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-full -z-10 h-dvh bg-(--ui-scrim)"></div>
+  }
+  @if (mounted()) {
+    @defer (on immediate; hydrate on interaction; hydrate when true) {
+      <app-chrome-mobile-menu [items]="mobileMenuItems()" [(open)]="mobileMenuOpen" />
+    }
+  }
+</div>

@@ -1,0 +1,15 @@
+<!-- First on its page, it stands right under the breadcrumb: the shell's space above its sections is not this page's. -->
+<div
+  class="mx-auto w-full max-w-4xl"
+  [class]="cx(pageAnchor.position() === 0 && '-mt-4', rootClass())"
+  [uiAttrs]="rootAttrs()"
+>
+  @if (pageAnchor.heading()) {
+    <app-webside-page-title
+      [level]="pageAnchor.heading()!"
+      [text]="i18n.t('title')"
+      rootClass="mb-4 text-center capitalize"
+    />
+  }
+  <app-webside-feedback-form />
+</div>

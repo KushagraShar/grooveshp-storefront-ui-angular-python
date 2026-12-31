@@ -1,0 +1,37 @@
+<!-- Ink by default — the design's bar. An operator who picks a
+     colour in the setting still gets it. -->
+@if (announcementBar.bar()) {
+  <!-- A 44px target on a phone (WCAG 2.5.5): 44px wide, and its hit area
+       reaching 6px above and below the 32px button, so the bar keeps its
+       height. Nothing hangs out sideways. -->
+  <ui-banner
+    [id]="announcementBar.bannerId()"
+    [icon]="announcementBar.bar()!.icon"
+    [title]="announcementBar.text()"
+    [to]="announcementBar.bar()!.link"
+    [color]="announcementBar.bar()!.color ?? 'neutral'"
+    [close]="announcementBar.bar()!.dismissible !== false"
+    [ui]="{
+      root: 'z-40',
+      container: 'h-(--announcement-height) justify-center',
+      center: 'justify-center',
+      icon: 'size-4',
+      close: 'relative min-w-11 justify-center after:absolute after:inset-x-0 after:-inset-y-1.5 sm:min-w-0',
+      title: 'min-w-0 truncate text-[0.8125rem] font-semibold'
+    }"
+  >
+    <ng-template uiSlot="title">
+      <span [class]="announcementBar.shortText() ? 'max-sm:hidden' : ''">{{ announcementBar.text() }}</span>
+      @if (announcementBar.shortText()) {
+        <span class="sm:hidden">{{ announcementBar.shortText() }}</span>
+      }
+      <!-- A fill, not coloured text: volt text on a light bar fails
+           contrast, and the chip reads the same on either ground. -->
+      @if (announcementBar.bar()!.code) {
+        <span class="ms-2 rounded-md bg-volt px-1.5 py-0.5 font-mono text-xs font-bold tracking-[0.04em] text-on-volt">{{ announcementBar.bar()!.code }}</span>
+      }
+    </ng-template>
+    <!-- `title` stays the plain sentence: it is the link's accessible
+         name, which a pair of width-toggled spans would double. -->
+  </ui-banner>
+}

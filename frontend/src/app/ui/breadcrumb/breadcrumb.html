@@ -1,0 +1,90 @@
+<ng-content select="[uiSlot]" />
+<ng-template #inner let-entry>
+  @let item = entry.item;
+  @let scope = { item, active: entry.active, index: entry.index };
+  @if (slots()[item.slot || 'item']; as own) {
+    <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ item, active: entry.active, index: entry.index, ui: styles() }" />
+  } @else {
+    @if (slots()[(item.slot || 'item') + '-leading']; as own) {
+      <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ item, active: entry.active, index: entry.index, ui: styles() }" />
+    } @else if (item.icon) {
+      <ui-icon
+        [name]="item.icon"
+        [rootClass]="styles().linkLeadingIcon({ class: [ui()?.['linkLeadingIcon'], item.ui?.['linkLeadingIcon']], active: entry.active })"
+        [rootAttrs]="{ 'data-slot': 'linkLeadingIcon' }"
+      />
+    } @else if (item.avatar) {
+      <ng-container
+        [uiDynamic]="Avatar"
+        [uiDynamicProps]="{
+          size: ui()?.['linkLeadingAvatarSize'] || styles().linkLeadingAvatarSize(),
+          ...item.avatar,
+          'data-slot': 'linkLeadingAvatar',
+          class: [
+            item.avatar.class,
+            styles().linkLeadingAvatar({ class: [ui()?.['linkLeadingAvatar'], item.ui?.['linkLeadingAvatar']], active: entry.active }),
+          ],
+        }"
+      />
+    }
+    @let label = slots()[(item.slot || 'item') + '-label'];
+    @if (entry.label || label) {
+      <span data-slot="linkLabel" [class]="styles().linkLabel({ class: [ui()?.['linkLabel'], item.ui?.['linkLabel']] })">
+        @if (label) {
+          <ng-container [ngTemplateOutlet]="label" [ngTemplateOutletContext]="scope" />
+        } @else {
+          {{ entry.label }}
+        }
+      </span>
+    }
+    @if (slots()[(item.slot || 'item') + '-trailing']; as own) {
+      <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="scope" />
+    }
+  }
+</ng-template>
+
+<ui-primitive [as]="this.as()" [rootClass]="styles().root({ class: [ui()?.['root'], rootClass()] })" [rootAttrs]="attrs()">
+  <ol data-slot="list" [class]="styles().list({ class: ui()?.['list'] })">
+    @for (entry of entries(); track entry.index) {
+      @let item = entry.item;
+      <li data-slot="item" [class]="styles().item({ class: [ui()?.['item'], item.ui?.['item']] })">
+        @if (entry.to; as to) {
+          <a
+            data-slot="link"
+            [uiLinkTo]="to"
+            [target]="item.target"
+            [rel]="item.rel"
+            [noRel]="item.noRel"
+            [external]="item.external"
+            [replace]="item.replace"
+            [linkDisabled]="item.disabled"
+            [ariaCurrentValue]="null"
+            [attr.aria-disabled]="item.disabled || null"
+            [attr.role]="item.disabled ? 'link' : null"
+            [attr.tabindex]="item.disabled ? -1 : null"
+            [class]="entry.classes"
+            [uiAttrs]="entry.attrs"
+            ><ng-container [ngTemplateOutlet]="inner" [ngTemplateOutletContext]="{ $implicit: entry }"
+          /></a>
+        } @else {
+          <span data-slot="link" [class]="entry.classes" [uiAttrs]="entry.attrs"
+            ><ng-container [ngTemplateOutlet]="inner" [ngTemplateOutletContext]="{ $implicit: entry }"
+          /></span>
+        }
+      </li>
+      @if (!$last) {
+        <li role="presentation" aria-hidden="true" data-slot="separator" [class]="styles().separator({ class: [ui()?.['separator'], item.ui?.['separator']] })">
+          @if (slots()['separator']; as own) {
+            <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ ui: styles() }" />
+          } @else {
+            <ui-icon
+              [name]="separatorIconName()"
+              [rootClass]="styles().separatorIcon({ class: [ui()?.['separatorIcon'], item.ui?.['separatorIcon']] })"
+              [rootAttrs]="{ 'data-slot': 'separatorIcon' }"
+            />
+          }
+        </li>
+      }
+    }
+  </ol>
+</ui-primitive>

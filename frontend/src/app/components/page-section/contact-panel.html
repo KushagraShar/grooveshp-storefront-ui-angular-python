@@ -1,0 +1,60 @@
+@if (hasContent()) {
+  <section [class]="cx(ground())">
+    <div
+      class="mx-auto grid w-full max-w-7xl grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))] items-end gap-x-18 gap-y-10 px-6 py-[clamp(64px,7vw,96px)]"
+    >
+      <div class="flex flex-col items-start gap-4.5">
+        @if (eyebrow()) {
+          <p [attr.data-builder-text]="mark.text('/eyebrow')" class="text-[13px] font-bold tracking-[0.16em] uppercase">{{ eyebrow()! }}</p>
+        }
+        @if (heading()) {
+          <h2
+            [attr.data-builder-text]="mark.text('/heading')"
+            class="font-display text-[clamp(36px,3.8vw,54px)] leading-[1.04] font-extrabold text-balance text-highlighted"
+          >{{ heading()! }}</h2>
+        }
+        @if (body()) {
+          <p [attr.data-builder-text]="mark.text('/body')" class="max-w-[32em] text-lg/relaxed text-pretty">{{ body()! }}</p>
+        }
+        @if (phone()) {
+          <a
+            [attr.href]="phoneHref()"
+            class="font-display text-[clamp(44px,6vw,84px)] leading-none font-extrabold tracking-[-0.02em] text-highlighted lining-nums focus-visible:outline-3 focus-visible:outline-offset-3"
+          >{{ phone() }}</a>
+        }
+        @if (email()) {
+          <a
+            [attr.href]="`mailto:${email()}`"
+            class="inline-flex min-h-11 items-center text-xl font-semibold break-all underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3"
+          >{{ email() }}</a>
+        }
+      </div>
+      <div class="flex flex-col items-start gap-7">
+        @if (facts().length) {
+          <dl class="grid w-full grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-6">
+            @for (fact of facts(); track fact.key) {
+              <div class="flex flex-col gap-1.5 border-t-[1.5px] border-dashed border-current pt-4">
+                <dt class="text-[13px] font-bold tracking-[0.12em] uppercase">{{ fact.label }}</dt>
+                <dd class="text-[17px]/relaxed">
+                  @for (line of fact.lines; track index; let index = $index) {
+                    <span class="block">{{ line }}</span>
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+        }
+        @if (hint()) {
+          <p [attr.data-builder-text]="mark.text('/hint')" class="text-[15px]/relaxed">{{ hint()! }}</p>
+        }
+        @if (write()) {
+          <app-page-section-button
+            [button]="write()!"
+            rootClass="min-h-11"
+            [trailingIcon]="write()!.arrow ? 'i-lucide:arrow-right' : undefined"
+          />
+        }
+      </div>
+    </div>
+  </section>
+}

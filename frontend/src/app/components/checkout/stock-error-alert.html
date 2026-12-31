@@ -1,0 +1,41 @@
+<ui-alert
+  color="warning"
+  variant="soft"
+  [title]="i18n.t('stock_error.title')"
+  [description]="i18n.t('stock_error.description')"
+  icon="i-heroicons-exclamation-triangle"
+  [close]="{ variant: 'link' }"
+  rootClass="mb-6"
+  (openChange)="onOpenChange($event)"
+>
+  <ng-template uiSlot="description">
+    <div class="space-y-3">
+      <p class="text-sm">{{ i18n.t('stock_error.description') }}</p>
+      <!-- Failed Items List -->
+      <div class="space-y-2">
+        @for (item of stockError().failedItems; track item.productId) {
+          <div class="rounded-lg bg-warning-50 p-3 dark:bg-warning-950/50">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-medium text-default">{{ item.productName }}</p>
+                <p class="mt-1 text-sm text-toned">{{ i18n.t('stock_error.requested_vs_available', { requested: item.requested, available: item.available }) }}</p>
+              </div>
+              <ui-badge color="warning" variant="subtle">{{ i18n.t('stock_error.shortage', { count: item.requested - item.available }) }}</ui-badge>
+            </div>
+          </div>
+        }
+      </div>
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap gap-2 pt-2">
+        <ui-button color="neutral" variant="outline" icon="i-heroicons-shopping-cart" [to]="localePath('cart')">{{ i18n.t('stock_error.update_cart') }}</ui-button>
+        <ui-button
+          color="neutral"
+          variant="outline"
+          icon="i-heroicons-arrow-path"
+          [rootAttrs]="{ 'aria-disabled': !canRetry() }"
+          (click)="onRetry()"
+        >{{ i18n.t('stock_error.retry') }}</ui-button>
+      </div>
+    </div>
+  </ng-template>
+</ui-alert>

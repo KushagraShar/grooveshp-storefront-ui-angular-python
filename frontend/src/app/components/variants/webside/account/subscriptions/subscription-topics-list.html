@@ -1,0 +1,49 @@
+<div class="space-y-6">
+  @if (loading() && !hasTopics()) {
+    <div class="space-y-6">
+      @for (i of countTo(3); track i) {
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <ui-skeleton rootClass="size-10 rounded-md" />
+            <ui-skeleton rootClass="h-10 w-32 rounded-md" />
+            <ui-skeleton rootClass="size-8 rounded-full" />
+          </div>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            @for (j of countTo(3); track j) {
+              <ui-skeleton rootClass="h-52 rounded-lg" />
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+  @else if (error()) {
+    <ui-alert
+      color="error"
+      variant="soft"
+      icon="i-heroicons-exclamation-triangle"
+      [title]="i18n.t('error.title')"
+      [description]="error()!.message || i18n.t('error.description')"
+    />
+  }
+  @else if (!hasTopics()) {
+    <div class="flex flex-col items-center justify-center py-12 text-center">
+      <ui-icon [name]="'i-heroicons-bell-slash'" rootClass="mb-4 size-16 text-muted" />
+      <h3 class="mb-2 text-lg font-semibold text-default">{{ i18n.t('empty.title') }}</h3>
+      <p class="max-w-md text-sm text-muted">{{ i18n.t('empty.description') }}</p>
+    </div>
+  }
+  @else {
+    <div class="space-y-8">
+      @for (category of categoriesWithTopics(); track category) {
+        <app-webside-account-subscriptions-subscription-category-group
+          [category]="category"
+          [topics]="groupedByCategory()[category] || []"
+          [subscriptions]="fetchSubscriptions.data() || []"
+          (subscribe)="handleSubscribe($event)"
+          (unsubscribe)="handleUnsubscribe($event)"
+        />
+      }
+    </div>
+  }
+</div>

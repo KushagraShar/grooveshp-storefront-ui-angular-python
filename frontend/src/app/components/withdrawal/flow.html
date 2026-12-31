@@ -1,0 +1,34 @@
+@if (vm(); as vm) {
+  <div #frameRef tabindex="-1" role="group" [attr.aria-label]="vm.stepName()" class="flex flex-col gap-4 outline-none">
+    <app-api-error-alert [error]="vm.error()" [title]="vm.t('error_title')" />
+    @if (vm.showAccountHint()) {
+      <p class="text-sm">{{ vm.t('account_hint') }}
+        <ui-link [to]="vm.localePath('account-orders')" rootClass="font-medium underline">{{ vm.t('sign_in') }}</ui-link></p>
+    }
+    @if (vm.showGiftCardHint()) {
+      <p class="text-sm">{{ vm.loggedIn() ? vm.t('gift_card_check_signed_in') : vm.t('gift_card_check') }} {{ vm.t('gift_card_conditions') }}
+        @if (vm.customerAccounts() && !vm.loggedIn()) {{{ vm.t('gift_card_account_hint') }}
+        <ui-link [to]="vm.localePath(vm.signIn())" rootClass="font-medium underline">{{ vm.t('sign_in') }}</ui-link>}</p>
+    }
+    @if (vm.step() === 'identify') {
+      <app-withdrawal-identify [pending]="vm.pending()" [(kind)]="vm.kind" (submitted)="vm.identify($event)" />
+    }
+    @else if (vm.step() === 'lines' && vm.offer()) {
+      <app-withdrawal-lines [offer]="vm.offer()!" [initial]="vm.details()" (review)="vm.review($event)" />
+    }
+    @else if (vm.step() === 'confirm' && vm.subject() && vm.offer() && vm.details()) {
+      <app-withdrawal-confirm
+        [subject]="vm.subject()!"
+        [offer]="vm.offer()!"
+        [email]="vm.acknowledgementEmail()"
+        [details]="vm.details()!"
+        [pending]="vm.pending()"
+        (confirm)="vm.confirm()"
+        (back)="vm.back()"
+      />
+    }
+    @else if (vm.step() === 'done' && vm.statement()) {
+      <app-withdrawal-statement [statement]="vm.statement()!" />
+    }
+  </div>
+}
