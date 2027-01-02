@@ -6,11 +6,10 @@ and Python. All of it happened on 31 December 2026; times are UTC.
 | Section | |
 |---|---|
 | 1 | Tools |
-| 2 | The user's prompts |
-| 3 | How the work was organised |
-| 4 | Steps, with what went wrong |
-| 5 | What the AI decided without asking |
-| 6 | What no one has checked |
+| 2 | How the work was organised |
+| 3 | Steps, with what went wrong |
+| 4 | What the AI decided without asking |
+| 5 | What no one has checked |
 | A–D | Every agent's prompt, the shared instructions, messages between the agents, their reports |
 
 ## 1. Tools
@@ -38,41 +37,7 @@ service was used. Nothing was published or uploaded until the user asked for it 
 | Reference | An installed and built copy of the original, in front of the same API |
 | Real platform | Docker, with the author's published images of the Django API and the media stream |
 
-## 2. The user's prompts
-
-Word for word (a few automatic messages of the tool itself, “Tool loaded.”, aside). At the start:
-
-> I want you to clone the whole storefront node and nuxt project and migrate to storefront angular and python using the Angular for
-> frontend and python for backend make the the UI and ux and all the feature should remain same as per the original project make sure
-> the code quality and readablity should be good one thing that you have to make sure - - all the feature that exist in the original
-> project should also be in the Migrated one - Layout and design tokens and fonts should also be same as per the original project -
-> Assets and images and font and styling should have to same as per the original project make sure you create Migration.md file as well
-> in the migratedproject/doc folder and also architecture.md and and also create one more md where you can store the logs of the A
-> complete log of AI tools, prompts, and development steps used.
-
-Near the end, while the last checks ran:
-
-> the data which is actually getting served on the actual project why it is not getting served on my clone project i want my clone project
-> should serve the actual project data
-
-And while the last comparison ran:
-
-> i want to submit the project and its time to submit why it is still not completed
-
-After the documents were handed over:
-
-> publish this project on vercel so that i can submit this migrated project
-
-The AI asked three things. The answers: the site may be public, “I have permission”; it should hold a copy of the demo data; the user
-signs in to Vercel themselves. While the package for Vercel was being made:
-
-> do one thing just create a final build
-
-And when that was there:
-
-> i have logged in to vercel, now deploy it
-
-## 3. How the work was organised
+## 2. How the work was organised
 
 The lead kept what everything else depends on (the converter, the Angular core, routing, the render server) and gave agents areas with
 clear borders. Every agent got a prompt of its own (appendix A) and the shared instructions (appendix B), wrote only in its own files,
@@ -88,7 +53,7 @@ and ended with a report (appendix D). When an agent found something in another's
 
 An agent's report was not taken as proof. What counted was the comparison with the running original.
 
-## 4. Steps, with what went wrong
+## 3. Steps, with what went wrong
 
 ### Preparing (09:53 to 10:13)
 
@@ -225,7 +190,7 @@ Measured on a page load as on a phone, with the processor slowed down four times
 - An order by a guest and one by a signed-in shopper went through on the real API, with coupon, gift, e-mails and live notification.
 - What was compared, and what differs, is in [Migration.md](Migration.md), sections 5 and 6.
 
-## 5. What the AI decided without asking
+## 4. What the AI decided without asking
 
 - The empty folder `grooveshp-storefront-ui-angular-python` is the target.
 - “Node backend” means the layer between browser and Django. Django itself stays.
@@ -237,7 +202,7 @@ Measured on a page load as on a phone, with the processor slowed down four times
   locally as asked and nothing was published. The licence file and the author's name are kept. Asking the author is up to the user.
   Before the package for Vercel was made, the user stated that they have the permission.
 
-## 6. What no one has checked
+## 5. What no one has checked
 
 - Real payments, couriers, a real sign-in with Google or Facebook, and push messages.
 - Safari, Firefox, touch screens, right-to-left languages.
